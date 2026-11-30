@@ -7,7 +7,8 @@ section 1).
     python scripts/part_prompts.py --style anatomical=data/breeds/dog_breeds_anatomical.json --style pebbles=other.json
 
 Every breed is generated in two styles (aesthetics), each its own breed database of prompts (`breeds[].prompts.<part>`):
-anatomical, the breed's real anatomy simplified (decision 141), and pebbles, built from a set number of pebble forms.
+anatomical, a few rounded triangular pebble forms shaped to the breed (decision 141), and pebbles, each part one sculpted
+pebble with softly scalloped folds (decision 143).
 The page has a part picker and a style switch; the breeds are an index in a sidebar with a column per part and, in each
 cell, a tick per style; each breed shows its prompt for the chosen part and style with a copy button (also split into
 the prompt and its `--no` list, for a separate negative-prompt box); the file name to save the model as (a head is the
@@ -40,7 +41,7 @@ PARTS = {"head": "Head", "torso": "Torso", "fore_leg": "Front leg", "hind_leg": 
 SHORT = {"head": "Hd", "torso": "To", "fore_leg": "Fr", "hind_leg": "Hi", "hind_leg_sitting": "Si", "tail": "Ta"}
 # The styles every breed is generated in: id -> (label, database, file-name suffix). The first is the default variant.
 STYLES = {"anatomical": ("Anatomical", ROOT / "data/breeds/dog_breeds_anatomical.json", ""),
-          "pebbles": ("Pebbles", ROOT / "data/breeds/dog_pebbles_simple.json", "pebbles")}
+          "pebbles": ("Pebbles", ROOT / "data/breeds/dog_pebbles_sculpted.json", "pebbles")}
 
 
 def split(prompt: str) -> tuple[str, str]:

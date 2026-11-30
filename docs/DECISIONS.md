@@ -431,3 +431,16 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    default variant. The pebbles one is a variant of its own in Studio, so both upload side by side: a head
    `<breed>__head__pebbles` (a breed head variant, decision 131), a shared part `shared__<part>__<variant>_pebbles`.
    Whether customers choose a style, or one style wins per breed, is left for when both are generated.
+143. **Pebbles as one sculpted pebble (2026-11-30).** The pebble prompts built each head from a counted set of pebbles
+   fused together with visible seams. Nishant wants the look of a single sculpted pebble, with softly scalloped joins
+   where folds would normally be. `data/breeds/dog_pebbles_sculpted.json`, derived from the pebble database by
+   `scripts/derive_sculpted_pebbles.py`, is what the prompts page now uses for the pebbles style:
+   - Heads are "sculpted as a single smooth, slightly rotund triangular pebble form". Their features (ears, cheeks,
+     jowls, brows, topknots, beards, ruffs) flow out of that one form, each set off by a softly scalloped fold where the
+     animal has one. There are no counts, numbered pebbles or seams.
+   - The torso, legs and tail were one pebble already. Their prompts now say "sculpted as a single", and the legs gain
+     a softly scalloped fold at the wrist, the hock or the seated fold.
+   - `--no extra forms` becomes `--no seams --no separate pieces`.
+
+   Shapes, colours, views and file names are unchanged. `dog_pebbles_simple.json` stays as it is: it is the source of
+   both derived databases.
