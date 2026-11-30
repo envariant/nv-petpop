@@ -9010,9 +9010,9 @@
     "long figure: sized to 120 mm nose to tail, so it stands 50 mm tall"
    ]
   },
-  "chinese_temple_dog": {
-   "breed_id": "chinese_temple_dog",
-   "label": "Chinese Temple Dog",
+  "fu_quan": {
+   "breed_id": "fu_quan",
+   "label": "Fu Quan",
    "mm_per_torso_height": 43.7,
    "figure_mm": {
     "height": 90.0,

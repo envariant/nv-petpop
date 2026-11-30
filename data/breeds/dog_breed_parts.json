@@ -7132,8 +7132,8 @@
     "markings": []
    }
   },
-  "chinese_temple_dog": {
-   "label": "Chinese Temple Dog",
+  "fu_quan": {
+   "label": "Fu Quan",
    "parts": {
     "head": {
      "default": "default",

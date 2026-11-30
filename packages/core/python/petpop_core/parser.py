@@ -45,7 +45,7 @@ NICKNAMES = {
             # the HDB list's names for breeds the breed list names otherwise
             "bohemian terrier": "cesky_terrier", "czech terrier": "cesky_terrier", "little lion dog": "lowchen",
             "small english terrier": "english_toy_terrier", "toy terrier": "russian_toy", "russian toy terrier": "russian_toy",
-            "griffon brabancon": "petit_brabancon", "small continental spaniel": "papillon", "chinese temple": "chinese_temple_dog",
+            "griffon brabancon": "petit_brabancon", "small continental spaniel": "papillon", "chinese temple": "fu_quan", "chinese temple dog": "fu_quan", "foo dog": "fu_quan", "fu dog": "fu_quan",
             "jagdterrier": "german_hunting_terrier", "dandie": "dandie_dinmont", "king charles spaniel": "english_toy_spaniel",
             "xolo": "hairless_dog", "peruvian hairless": "hairless_dog", "mexican hairless": "hairless_dog",
             "japanese spaniel": "japanese_chin", "australian silky terrier": "silky_terrier", "bichon havanese": "havanese"},

@@ -491,5 +491,6 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
 
    Each new breed's body parts are an existing breed's shared variants, relabelled and recoloured; its head is written
    in the pebble template with its own forms (decision 144). The parser folds accents ("Löwchen") and knows the HDB
-   list's names for these breeds.
+   list's names for these breeds. The Chinese Temple Dog is listed as the Fu Quan (`fu_quan`, Nishant); "Chinese
+   Temple Dog", "foo dog" and "fu dog" still find it.
 

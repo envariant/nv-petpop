@@ -5908,9 +5908,9 @@
    }
   },
   {
-   "id": "chinese_temple_dog",
+   "id": "fu_quan",
    "species": "dog",
-   "label": "Chinese Temple Dog",
+   "label": "Fu Quan",
    "prompt_hint": "Small, plush, lion-like spitz with a mane, a short muzzle, small pricked ears and a tail curled over the back.",
    "preset": {
     "body": {
