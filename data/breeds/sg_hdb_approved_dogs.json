@@ -1,0 +1,389 @@
+{
+ "about": "Singapore's HDB-approved dog breeds (62, as listed by NParks/AVS; compiled 2026-11-30 from Shiok Living, Kohepets and Home & Decor, whose lists agree; the official page was not reachable) and the breeds in data/breeds/dog.json that make each. `scaled_from`: no breed of its own, essentially that breed at another size (decision 146). scripts/hdb_coverage.py reports the coverage.",
+ "approved": [
+  {
+   "name": "Affenpinscher",
+   "breeds": [
+    "affenpinscher"
+   ]
+  },
+  {
+   "name": "Australian Silky Terrier",
+   "breeds": [
+    "silky_terrier"
+   ]
+  },
+  {
+   "name": "Australian Terrier",
+   "breeds": [
+    "australian_terrier"
+   ]
+  },
+  {
+   "name": "Bichon Havanese",
+   "breeds": [
+    "havanese"
+   ]
+  },
+  {
+   "name": "Bichon Frise",
+   "breeds": [
+    "bichon_frise"
+   ]
+  },
+  {
+   "name": "Bolognese",
+   "breeds": [
+    "bolognese"
+   ]
+  },
+  {
+   "name": "Border Terrier",
+   "breeds": [
+    "border_terrier"
+   ]
+  },
+  {
+   "name": "Boston Terrier",
+   "breeds": [
+    "boston_terrier"
+   ]
+  },
+  {
+   "name": "Bohemian Terrier",
+   "breeds": [
+    "cesky_terrier"
+   ]
+  },
+  {
+   "name": "Brussels Griffon",
+   "breeds": [
+    "brussels_griffon"
+   ]
+  },
+  {
+   "name": "Cairn Terrier",
+   "breeds": [
+    "cairn_terrier"
+   ]
+  },
+  {
+   "name": "Cavalier King Charles Spaniel",
+   "breeds": [
+    "cavalier"
+   ]
+  },
+  {
+   "name": "Chihuahua",
+   "breeds": [
+    "chihuahua",
+    "chihuahua_longcoat"
+   ]
+  },
+  {
+   "name": "Chinese Crested Dog",
+   "breeds": [
+    "chinese_crested"
+   ]
+  },
+  {
+   "name": "Chinese Imperial Chin",
+   "breeds": [],
+   "scaled_from": "pekingese"
+  },
+  {
+   "name": "Chinese Temple Dog",
+   "breeds": [
+    "chinese_temple_dog"
+   ]
+  },
+  {
+   "name": "Coton de Tulear",
+   "breeds": [
+    "coton_de_tulear"
+   ]
+  },
+  {
+   "name": "Czech Terrier",
+   "breeds": [
+    "cesky_terrier"
+   ]
+  },
+  {
+   "name": "Dachshund (Miniature)",
+   "breeds": [
+    "dachshund",
+    "dachshund_longhaired",
+    "dachshund_wirehaired"
+   ]
+  },
+  {
+   "name": "Dandie Dinmont Terrier",
+   "breeds": [
+    "dandie_dinmont"
+   ]
+  },
+  {
+   "name": "English Toy Spaniel",
+   "breeds": [
+    "english_toy_spaniel"
+   ]
+  },
+  {
+   "name": "German Hunting Terrier",
+   "breeds": [
+    "german_hunting_terrier"
+   ]
+  },
+  {
+   "name": "Griffon Belge",
+   "breeds": [
+    "griffon_belge"
+   ]
+  },
+  {
+   "name": "Griffon Brabancon",
+   "breeds": [
+    "petit_brabancon"
+   ]
+  },
+  {
+   "name": "Hairless Dog",
+   "breeds": [
+    "hairless_dog"
+   ]
+  },
+  {
+   "name": "Italian Greyhound",
+   "breeds": [
+    "italian_greyhound"
+   ]
+  },
+  {
+   "name": "Jack Russell Terrier",
+   "breeds": [
+    "jack_russell"
+   ]
+  },
+  {
+   "name": "Japanese Spaniel (Chin)",
+   "breeds": [
+    "japanese_chin"
+   ]
+  },
+  {
+   "name": "Japanese Spitz",
+   "breeds": [
+    "japanese_spitz"
+   ]
+  },
+  {
+   "name": "Lakeland Terrier",
+   "breeds": [
+    "lakeland_terrier"
+   ]
+  },
+  {
+   "name": "Lhasa Apso",
+   "breeds": [
+    "lhasa_apso"
+   ]
+  },
+  {
+   "name": "Little Lion Dog (Lowchen)",
+   "breeds": [
+    "lowchen"
+   ]
+  },
+  {
+   "name": "Maltese",
+   "breeds": [
+    "maltese"
+   ]
+  },
+  {
+   "name": "Manchester Terrier",
+   "breeds": [
+    "manchester_terrier"
+   ]
+  },
+  {
+   "name": "Miniature Pinscher",
+   "breeds": [
+    "miniature_pinscher"
+   ]
+  },
+  {
+   "name": "Miniature Schnauzer",
+   "breeds": [
+    "schnauzer_mini"
+   ]
+  },
+  {
+   "name": "Norfolk Terrier",
+   "breeds": [
+    "norfolk_terrier"
+   ]
+  },
+  {
+   "name": "Norwegian Lundehund",
+   "breeds": [
+    "norwegian_lundehund"
+   ]
+  },
+  {
+   "name": "Norwich Terrier",
+   "breeds": [
+    "norwich_terrier"
+   ]
+  },
+  {
+   "name": "Papillon",
+   "breeds": [
+    "papillon"
+   ]
+  },
+  {
+   "name": "Pekingese",
+   "breeds": [
+    "pekingese"
+   ]
+  },
+  {
+   "name": "Pomeranian",
+   "breeds": [
+    "pomeranian"
+   ]
+  },
+  {
+   "name": "Poodle (Toy or Miniature)",
+   "breeds": [
+    "poodle_toy",
+    "poodle_miniature"
+   ]
+  },
+  {
+   "name": "Pug",
+   "breeds": [
+    "pug"
+   ]
+  },
+  {
+   "name": "Schipperke",
+   "breeds": [
+    "schipperke"
+   ]
+  },
+  {
+   "name": "Scottish Terrier",
+   "breeds": [
+    "scottish_terrier"
+   ]
+  },
+  {
+   "name": "Sealyham Terrier",
+   "breeds": [
+    "sealyham_terrier"
+   ]
+  },
+  {
+   "name": "Shetland Sheepdog",
+   "breeds": [
+    "sheltie"
+   ]
+  },
+  {
+   "name": "Shih Tzu",
+   "breeds": [
+    "shih_tzu"
+   ]
+  },
+  {
+   "name": "Silky Terrier",
+   "breeds": [
+    "silky_terrier"
+   ]
+  },
+  {
+   "name": "Small Continental Spaniel",
+   "breeds": [
+    "papillon",
+    "phalene"
+   ]
+  },
+  {
+   "name": "Small English Terrier",
+   "breeds": [
+    "english_toy_terrier"
+   ]
+  },
+  {
+   "name": "Small Spitz",
+   "breeds": [],
+   "scaled_from": "pomeranian"
+  },
+  {
+   "name": "Smooth Fox Terrier",
+   "breeds": [
+    "smooth_fox_terrier"
+   ]
+  },
+  {
+   "name": "Tibetan Spaniel",
+   "breeds": [
+    "tibetan_spaniel"
+   ]
+  },
+  {
+   "name": "Toy Fox Terrier",
+   "breeds": [
+    "toy_fox_terrier"
+   ]
+  },
+  {
+   "name": "Toy Terrier",
+   "breeds": [
+    "russian_toy"
+   ]
+  },
+  {
+   "name": "Volpino Italiano",
+   "breeds": [],
+   "scaled_from": "japanese_spitz"
+  },
+  {
+   "name": "Welsh Terrier",
+   "breeds": [],
+   "scaled_from": "airedale"
+  },
+  {
+   "name": "West Highland White Terrier",
+   "breeds": [
+    "west_highland"
+   ]
+  },
+  {
+   "name": "Wire Haired Fox Terrier",
+   "breeds": [
+    "wire_fox_terrier"
+   ]
+  },
+  {
+   "name": "Yorkshire Terrier",
+   "breeds": [
+    "yorkshire_terrier"
+   ]
+  }
+ ],
+ "project_adore": {
+  "local": [
+   "singapore_special"
+  ],
+  "k9": [
+   "labrador",
+   "springer_spaniel",
+   "cocker_spaniel",
+   "english_pointer"
+  ]
+ }
+}

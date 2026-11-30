@@ -48,7 +48,7 @@ def test_palettes_cover_schema():
 
 def test_breed_preset_counts_and_validity():
     dogs, cats = all_breeds("dog"), all_breeds("cat")
-    assert 100 <= len(dogs) <= 130 and 22 <= len(cats) <= 30
+    assert 100 <= len(dogs) <= 200 and 22 <= len(cats) <= 30
     for b in dogs + cats:
         assert b["prompt_hint"].count(".") >= 1 and len(b["prompt_hint"]) < 200
         spec = default_spec(b["species"], b["id"], seed=1)

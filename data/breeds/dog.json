@@ -5702,6 +5702,1170 @@
    }
   },
   {
+   "id": "affenpinscher",
+   "species": "dog",
+   "label": "Affenpinscher",
+   "prompt_hint": "Small, wiry black toy with a monkey-like face, a domed skull, a short muzzle and a shaggy halo of coat.",
+   "preset": {
+    "body": {
+     "size": "tiny",
+     "build": "stocky",
+     "leg_length": "medium",
+     "pose": "sitting"
+    },
+    "head": {
+     "muzzle_length": "short",
+     "muzzle_width": "wide",
+     "brachycephalic": false
+    },
+    "ears": {
+     "shape": "erect",
+     "size": "small",
+     "tip": "pointed"
+    },
+    "tail": {
+     "type": "bob",
+     "length": "short",
+     "curl": "none"
+    },
+    "coat": {
+     "length": "medium",
+     "texture": "wiry",
+     "fluffiness": 0.5
+    },
+    "colour": {
+     "base": {
+      "name": "black",
+      "hex": "#1E1B1A"
+     },
+     "pattern": "solid",
+     "markings": []
+    },
+    "eyes": {
+     "colour": "brown",
+     "hex": "#3B2412",
+     "heterochromia": false
+    },
+    "nose": {
+     "colour": "black"
+    }
+   }
+  },
+  {
+   "id": "australian_terrier",
+   "species": "dog",
+   "label": "Australian Terrier",
+   "prompt_hint": "Small, sturdy, rough-coated terrier with a soft topknot, a ruff round the neck and pricked ears. Blue and tan.",
+   "preset": {
+    "body": {
+     "size": "small",
+     "build": "standard",
+     "leg_length": "short",
+     "pose": "sitting"
+    },
+    "head": {
+     "muzzle_length": "medium",
+     "muzzle_width": "medium",
+     "brachycephalic": false
+    },
+    "ears": {
+     "shape": "erect",
+     "size": "small",
+     "tip": "pointed"
+    },
+    "tail": {
+     "type": "straight",
+     "length": "short",
+     "curl": "none"
+    },
+    "coat": {
+     "length": "medium",
+     "texture": "wiry",
+     "fluffiness": 0.4
+    },
+    "colour": {
+     "base": {
+      "name": "blue_grey",
+      "hex": "#6F7F8F"
+     },
+     "pattern": "bicolour",
+     "markings": [
+      "points"
+     ],
+     "secondary": {
+      "name": "tan",
+      "hex": "#B5793E"
+     }
+    },
+    "eyes": {
+     "colour": "brown",
+     "hex": "#3B2412",
+     "heterochromia": false
+    },
+    "nose": {
+     "colour": "black"
+    }
+   }
+  },
+  {
+   "id": "bolognese",
+   "species": "dog",
+   "label": "Bolognese",
+   "prompt_hint": "Small white toy with a fluffy, flocked coat standing out all over, a round head and a short muzzle.",
+   "preset": {
+    "body": {
+     "size": "tiny",
+     "build": "standard",
+     "leg_length": "short",
+     "pose": "sitting"
+    },
+    "head": {
+     "muzzle_length": "short",
+     "muzzle_width": "medium",
+     "brachycephalic": false
+    },
+    "ears": {
+     "shape": "drop",
+     "size": "medium",
+     "tip": "rounded"
+    },
+    "tail": {
+     "type": "plume",
+     "length": "medium",
+     "curl": "slight"
+    },
+    "coat": {
+     "length": "long",
+     "texture": "fluffy",
+     "fluffiness": 0.9
+    },
+    "colour": {
+     "base": {
+      "name": "white",
+      "hex": "#F4EFE6"
+     },
+     "pattern": "solid",
+     "markings": []
+    },
+    "eyes": {
+     "colour": "brown",
+     "hex": "#3B2412",
+     "heterochromia": false
+    },
+    "nose": {
+     "colour": "black"
+    }
+   }
+  },
+  {
+   "id": "cesky_terrier",
+   "species": "dog",
+   "label": "Cesky Terrier",
+   "prompt_hint": "Long, low terrier from Bohemia with a soft, silky coat, long brows and beard and drop ears. Grey.",
+   "preset": {
+    "body": {
+     "size": "small",
+     "build": "standard",
+     "leg_length": "short",
+     "pose": "sitting"
+    },
+    "head": {
+     "muzzle_length": "long",
+     "muzzle_width": "medium",
+     "brachycephalic": false
+    },
+    "ears": {
+     "shape": "drop",
+     "size": "small",
+     "tip": "rounded"
+    },
+    "tail": {
+     "type": "straight",
+     "length": "medium",
+     "curl": "none"
+    },
+    "coat": {
+     "length": "medium",
+     "texture": "silky",
+     "fluffiness": 0.5
+    },
+    "colour": {
+     "base": {
+      "name": "grey",
+      "hex": "#8A8580"
+     },
+     "pattern": "solid",
+     "markings": []
+    },
+    "eyes": {
+     "colour": "brown",
+     "hex": "#3B2412",
+     "heterochromia": false
+    },
+    "nose": {
+     "colour": "black"
+    }
+   }
+  },
+  {
+   "id": "chinese_temple_dog",
+   "species": "dog",
+   "label": "Chinese Temple Dog",
+   "prompt_hint": "Small, plush, lion-like spitz with a mane, a short muzzle, small pricked ears and a tail curled over the back.",
+   "preset": {
+    "body": {
+     "size": "small",
+     "build": "stocky",
+     "leg_length": "short",
+     "pose": "sitting"
+    },
+    "head": {
+     "muzzle_length": "short",
+     "muzzle_width": "wide",
+     "brachycephalic": false
+    },
+    "ears": {
+     "shape": "erect",
+     "size": "small",
+     "tip": "rounded"
+    },
+    "tail": {
+     "type": "curled",
+     "length": "medium",
+     "curl": "tight"
+    },
+    "coat": {
+     "length": "long",
+     "texture": "fluffy",
+     "fluffiness": 0.8
+    },
+    "colour": {
+     "base": {
+      "name": "red",
+      "hex": "#B4532A"
+     },
+     "pattern": "solid",
+     "markings": []
+    },
+    "eyes": {
+     "colour": "brown",
+     "hex": "#3B2412",
+     "heterochromia": false
+    },
+    "nose": {
+     "colour": "black"
+    }
+   }
+  },
+  {
+   "id": "dandie_dinmont",
+   "species": "dog",
+   "label": "Dandie Dinmont Terrier",
+   "prompt_hint": "Long, low terrier with a large domed head under a big, soft topknot, hanging tasselled ears and a curved tail.",
+   "preset": {
+    "body": {
+     "size": "small",
+     "build": "stocky",
+     "leg_length": "short",
+     "pose": "sitting"
+    },
+    "head": {
+     "muzzle_length": "medium",
+     "muzzle_width": "wide",
+     "brachycephalic": false
+    },
+    "ears": {
+     "shape": "drop",
+     "size": "large",
+     "tip": "rounded"
+    },
+    "tail": {
+     "type": "straight",
+     "length": "medium",
+     "curl": "slight"
+    },
+    "coat": {
+     "length": "medium",
+     "texture": "silky",
+     "fluffiness": 0.5
+    },
+    "colour": {
+     "base": {
+      "name": "grey",
+      "hex": "#8A8580"
+     },
+     "pattern": "solid",
+     "markings": []
+    },
+    "eyes": {
+     "colour": "brown",
+     "hex": "#3B2412",
+     "heterochromia": false
+    },
+    "nose": {
+     "colour": "black"
+    }
+   }
+  },
+  {
+   "id": "german_hunting_terrier",
+   "species": "dog",
+   "label": "German Hunting Terrier",
+   "prompt_hint": "Small, sturdy, black-and-tan hunting terrier with a flat, wedge-shaped head, strong jaws and folded V ears.",
+   "preset": {
+    "body": {
+     "size": "small",
+     "build": "stocky",
+     "leg_length": "medium",
+     "pose": "sitting"
+    },
+    "head": {
+     "muzzle_length": "medium",
+     "muzzle_width": "medium",
+     "brachycephalic": false
+    },
+    "ears": {
+     "shape": "folded",
+     "size": "small",
+     "tip": "pointed"
+    },
+    "tail": {
+     "type": "straight",
+     "length": "short",
+     "curl": "none"
+    },
+    "coat": {
+     "length": "short",
+     "texture": "wiry",
+     "fluffiness": 0.2
+    },
+    "colour": {
+     "base": {
+      "name": "black",
+      "hex": "#1E1B1A"
+     },
+     "pattern": "bicolour",
+     "markings": [
+      "points"
+     ],
+     "secondary": {
+      "name": "tan",
+      "hex": "#B5793E"
+     }
+    },
+    "eyes": {
+     "colour": "brown",
+     "hex": "#3B2412",
+     "heterochromia": false
+    },
+    "nose": {
+     "colour": "black"
+    }
+   }
+  },
+  {
+   "id": "lakeland_terrier",
+   "species": "dog",
+   "label": "Lakeland Terrier",
+   "prompt_hint": "Small, wiry, square terrier with a brick-shaped bearded head and folded V ears. Wheaten with a black saddle.",
+   "preset": {
+    "body": {
+     "size": "small",
+     "build": "standard",
+     "leg_length": "medium",
+     "pose": "sitting"
+    },
+    "head": {
+     "muzzle_length": "medium",
+     "muzzle_width": "medium",
+     "brachycephalic": false
+    },
+    "ears": {
+     "shape": "folded",
+     "size": "small",
+     "tip": "pointed"
+    },
+    "tail": {
+     "type": "straight",
+     "length": "short",
+     "curl": "none"
+    },
+    "coat": {
+     "length": "medium",
+     "texture": "wiry",
+     "fluffiness": 0.4
+    },
+    "colour": {
+     "base": {
+      "name": "tan",
+      "hex": "#B5793E"
+     },
+     "pattern": "bicolour",
+     "markings": [],
+     "secondary": {
+      "name": "black",
+      "hex": "#1E1B1A"
+     }
+    },
+    "eyes": {
+     "colour": "brown",
+     "hex": "#3B2412",
+     "heterochromia": false
+    },
+    "nose": {
+     "colour": "black"
+    }
+   }
+  },
+  {
+   "id": "lowchen",
+   "species": "dog",
+   "label": "Löwchen",
+   "prompt_hint": "Little lion dog in a lion clip: a full mane in front, clipped hindquarters, a plumed tail tip and a short, broad face.",
+   "preset": {
+    "body": {
+     "size": "tiny",
+     "build": "standard",
+     "leg_length": "medium",
+     "pose": "sitting"
+    },
+    "head": {
+     "muzzle_length": "short",
+     "muzzle_width": "wide",
+     "brachycephalic": false
+    },
+    "ears": {
+     "shape": "drop",
+     "size": "medium",
+     "tip": "rounded"
+    },
+    "tail": {
+     "type": "plume",
+     "length": "medium",
+     "curl": "slight"
+    },
+    "coat": {
+     "length": "long",
+     "texture": "silky",
+     "fluffiness": 0.7
+    },
+    "colour": {
+     "base": {
+      "name": "cream",
+      "hex": "#EFE3C8"
+     },
+     "pattern": "solid",
+     "markings": []
+    },
+    "eyes": {
+     "colour": "brown",
+     "hex": "#3B2412",
+     "heterochromia": false
+    },
+    "nose": {
+     "colour": "black"
+    }
+   }
+  },
+  {
+   "id": "manchester_terrier",
+   "species": "dog",
+   "label": "Manchester Terrier",
+   "prompt_hint": "Sleek, smooth black-and-tan terrier with a long, flat, wedge-shaped head, small V ears and a whip tail.",
+   "preset": {
+    "body": {
+     "size": "small",
+     "build": "slim",
+     "leg_length": "medium",
+     "pose": "sitting"
+    },
+    "head": {
+     "muzzle_length": "long",
+     "muzzle_width": "narrow",
+     "brachycephalic": false
+    },
+    "ears": {
+     "shape": "folded",
+     "size": "small",
+     "tip": "pointed"
+    },
+    "tail": {
+     "type": "long_thin",
+     "length": "medium",
+     "curl": "none"
+    },
+    "coat": {
+     "length": "short",
+     "texture": "smooth",
+     "fluffiness": 0.0
+    },
+    "colour": {
+     "base": {
+      "name": "black",
+      "hex": "#1E1B1A"
+     },
+     "pattern": "bicolour",
+     "markings": [
+      "points"
+     ],
+     "secondary": {
+      "name": "tan",
+      "hex": "#B5793E"
+     }
+    },
+    "eyes": {
+     "colour": "brown",
+     "hex": "#3B2412",
+     "heterochromia": false
+    },
+    "nose": {
+     "colour": "black"
+    }
+   }
+  },
+  {
+   "id": "norwegian_lundehund",
+   "species": "dog",
+   "label": "Norwegian Lundehund",
+   "prompt_hint": "Small, agile spitz-type puffin hunter with a wedge-shaped head, pricked triangular ears and a curled tail.",
+   "preset": {
+    "body": {
+     "size": "small",
+     "build": "slim",
+     "leg_length": "medium",
+     "pose": "sitting"
+    },
+    "head": {
+     "muzzle_length": "medium",
+     "muzzle_width": "medium",
+     "brachycephalic": false
+    },
+    "ears": {
+     "shape": "erect",
+     "size": "medium",
+     "tip": "pointed"
+    },
+    "tail": {
+     "type": "curled",
+     "length": "medium",
+     "curl": "slight"
+    },
+    "coat": {
+     "length": "short",
+     "texture": "smooth",
+     "fluffiness": 0.2
+    },
+    "colour": {
+     "base": {
+      "name": "fawn",
+      "hex": "#D2B48C"
+     },
+     "pattern": "bicolour",
+     "markings": [
+      "white_chest"
+     ],
+     "secondary": {
+      "name": "white",
+      "hex": "#F4EFE6"
+     }
+    },
+    "eyes": {
+     "colour": "brown",
+     "hex": "#3B2412",
+     "heterochromia": false
+    },
+    "nose": {
+     "colour": "black"
+    }
+   }
+  },
+  {
+   "id": "sealyham_terrier",
+   "species": "dog",
+   "label": "Sealyham Terrier",
+   "prompt_hint": "Low, sturdy white terrier with a long, broad, rectangular head, heavy brows, a full beard and folded drop ears.",
+   "preset": {
+    "body": {
+     "size": "small",
+     "build": "stocky",
+     "leg_length": "short",
+     "pose": "sitting"
+    },
+    "head": {
+     "muzzle_length": "long",
+     "muzzle_width": "wide",
+     "brachycephalic": false
+    },
+    "ears": {
+     "shape": "drop",
+     "size": "medium",
+     "tip": "rounded"
+    },
+    "tail": {
+     "type": "straight",
+     "length": "short",
+     "curl": "none"
+    },
+    "coat": {
+     "length": "medium",
+     "texture": "wiry",
+     "fluffiness": 0.4
+    },
+    "colour": {
+     "base": {
+      "name": "white",
+      "hex": "#F4EFE6"
+     },
+     "pattern": "solid",
+     "markings": []
+    },
+    "eyes": {
+     "colour": "brown",
+     "hex": "#3B2412",
+     "heterochromia": false
+    },
+    "nose": {
+     "colour": "black"
+    }
+   }
+  },
+  {
+   "id": "english_toy_terrier",
+   "species": "dog",
+   "label": "English Toy Terrier",
+   "prompt_hint": "Tiny, sleek black-and-tan terrier with a long, narrow, wedge-shaped head and tall, candle-flame ears.",
+   "preset": {
+    "body": {
+     "size": "tiny",
+     "build": "slim",
+     "leg_length": "long",
+     "pose": "sitting"
+    },
+    "head": {
+     "muzzle_length": "long",
+     "muzzle_width": "narrow",
+     "brachycephalic": false
+    },
+    "ears": {
+     "shape": "erect",
+     "size": "large",
+     "tip": "pointed"
+    },
+    "tail": {
+     "type": "long_thin",
+     "length": "medium",
+     "curl": "none"
+    },
+    "coat": {
+     "length": "short",
+     "texture": "smooth",
+     "fluffiness": 0.0
+    },
+    "colour": {
+     "base": {
+      "name": "black",
+      "hex": "#1E1B1A"
+     },
+     "pattern": "bicolour",
+     "markings": [
+      "points"
+     ],
+     "secondary": {
+      "name": "tan",
+      "hex": "#B5793E"
+     }
+    },
+    "eyes": {
+     "colour": "brown",
+     "hex": "#3B2412",
+     "heterochromia": false
+    },
+    "nose": {
+     "colour": "black"
+    }
+   }
+  },
+  {
+   "id": "russian_toy",
+   "species": "dog",
+   "label": "Russian Toy",
+   "prompt_hint": "Tiny, long-legged, elegant toy with a small head, a fine muzzle and very large, pricked triangular ears.",
+   "preset": {
+    "body": {
+     "size": "tiny",
+     "build": "slim",
+     "leg_length": "long",
+     "pose": "sitting"
+    },
+    "head": {
+     "muzzle_length": "medium",
+     "muzzle_width": "narrow",
+     "brachycephalic": false
+    },
+    "ears": {
+     "shape": "erect",
+     "size": "large",
+     "tip": "pointed"
+    },
+    "tail": {
+     "type": "long_thin",
+     "length": "medium",
+     "curl": "slight"
+    },
+    "coat": {
+     "length": "short",
+     "texture": "smooth",
+     "fluffiness": 0.1
+    },
+    "colour": {
+     "base": {
+      "name": "black",
+      "hex": "#1E1B1A"
+     },
+     "pattern": "bicolour",
+     "markings": [
+      "points"
+     ],
+     "secondary": {
+      "name": "tan",
+      "hex": "#B5793E"
+     }
+    },
+    "eyes": {
+     "colour": "brown",
+     "hex": "#3B2412",
+     "heterochromia": false
+    },
+    "nose": {
+     "colour": "black"
+    }
+   }
+  },
+  {
+   "id": "phalene",
+   "species": "dog",
+   "label": "Phalène",
+   "prompt_hint": "The drop-eared Continental Toy Spaniel: a dainty toy with a fine muzzle and large, fringed, drooping ears.",
+   "preset": {
+    "body": {
+     "size": "tiny",
+     "build": "slim",
+     "leg_length": "medium",
+     "pose": "sitting"
+    },
+    "head": {
+     "muzzle_length": "medium",
+     "muzzle_width": "narrow",
+     "brachycephalic": false
+    },
+    "ears": {
+     "shape": "drop",
+     "size": "large",
+     "tip": "rounded"
+    },
+    "tail": {
+     "type": "plume",
+     "length": "long",
+     "curl": "tight"
+    },
+    "coat": {
+     "length": "long",
+     "texture": "silky",
+     "fluffiness": 0.6
+    },
+    "colour": {
+     "base": {
+      "name": "white",
+      "hex": "#F4EFE6"
+     },
+     "pattern": "bicolour",
+     "markings": [
+      "white_blaze"
+     ],
+     "secondary": {
+      "name": "red",
+      "hex": "#C8763A"
+     }
+    },
+    "eyes": {
+     "colour": "brown",
+     "hex": "#3B2412",
+     "heterochromia": false
+    },
+    "nose": {
+     "colour": "black"
+    }
+   }
+  },
+  {
+   "id": "griffon_belge",
+   "species": "dog",
+   "label": "Griffon Belge",
+   "prompt_hint": "Tiny, rough-coated black griffon with a large, round head, a very short upturned face and a bearded chin.",
+   "preset": {
+    "body": {
+     "size": "tiny",
+     "build": "stocky",
+     "leg_length": "short",
+     "pose": "sitting"
+    },
+    "head": {
+     "muzzle_length": "short",
+     "muzzle_width": "wide",
+     "brachycephalic": true
+    },
+    "ears": {
+     "shape": "semi_erect",
+     "size": "small",
+     "tip": "rounded"
+    },
+    "tail": {
+     "type": "bob",
+     "length": "short",
+     "curl": "none"
+    },
+    "coat": {
+     "length": "short",
+     "texture": "wiry",
+     "fluffiness": 0.4
+    },
+    "colour": {
+     "base": {
+      "name": "black",
+      "hex": "#1E1B1A"
+     },
+     "pattern": "solid",
+     "markings": []
+    },
+    "eyes": {
+     "colour": "brown",
+     "hex": "#3B2412",
+     "heterochromia": false
+    },
+    "nose": {
+     "colour": "black"
+    }
+   }
+  },
+  {
+   "id": "petit_brabancon",
+   "species": "dog",
+   "label": "Petit Brabançon",
+   "prompt_hint": "The smooth-coated griffon: a large, round head with a very short, upturned face and a black mask, no beard.",
+   "preset": {
+    "body": {
+     "size": "tiny",
+     "build": "stocky",
+     "leg_length": "short",
+     "pose": "sitting"
+    },
+    "head": {
+     "muzzle_length": "short",
+     "muzzle_width": "wide",
+     "brachycephalic": true
+    },
+    "ears": {
+     "shape": "semi_erect",
+     "size": "small",
+     "tip": "rounded"
+    },
+    "tail": {
+     "type": "bob",
+     "length": "short",
+     "curl": "none"
+    },
+    "coat": {
+     "length": "short",
+     "texture": "smooth",
+     "fluffiness": 0.0
+    },
+    "colour": {
+     "base": {
+      "name": "red",
+      "hex": "#B4532A"
+     },
+     "pattern": "solid",
+     "markings": [
+      "dark_mask"
+     ]
+    },
+    "eyes": {
+     "colour": "brown",
+     "hex": "#3B2412",
+     "heterochromia": false
+    },
+    "nose": {
+     "colour": "black"
+    }
+   }
+  },
+  {
+   "id": "smooth_fox_terrier",
+   "species": "dog",
+   "label": "Smooth Fox Terrier",
+   "prompt_hint": "Mostly white, smooth-coated terrier with a long, flat head, folded V ears and tan or black head patches.",
+   "preset": {
+    "body": {
+     "size": "small",
+     "build": "standard",
+     "leg_length": "medium",
+     "pose": "sitting"
+    },
+    "head": {
+     "muzzle_length": "long",
+     "muzzle_width": "narrow",
+     "brachycephalic": false
+    },
+    "ears": {
+     "shape": "semi_erect",
+     "size": "small",
+     "tip": "pointed"
+    },
+    "tail": {
+     "type": "straight",
+     "length": "short",
+     "curl": "none"
+    },
+    "coat": {
+     "length": "short",
+     "texture": "smooth",
+     "fluffiness": 0.0
+    },
+    "colour": {
+     "base": {
+      "name": "white",
+      "hex": "#F4EFE6"
+     },
+     "pattern": "tricolour",
+     "markings": [],
+     "secondary": {
+      "name": "tan",
+      "hex": "#B5793E"
+     }
+    },
+    "eyes": {
+     "colour": "brown",
+     "hex": "#3B2412",
+     "heterochromia": false
+    },
+    "nose": {
+     "colour": "black"
+    }
+   }
+  },
+  {
+   "id": "norwich_terrier",
+   "species": "dog",
+   "label": "Norwich Terrier",
+   "prompt_hint": "Tiny, sturdy, wiry red terrier with a broad, slightly rounded skull, a keen expression and pricked ears.",
+   "preset": {
+    "body": {
+     "size": "tiny",
+     "build": "stocky",
+     "leg_length": "short",
+     "pose": "sitting"
+    },
+    "head": {
+     "muzzle_length": "short",
+     "muzzle_width": "medium",
+     "brachycephalic": false
+    },
+    "ears": {
+     "shape": "erect",
+     "size": "small",
+     "tip": "pointed"
+    },
+    "tail": {
+     "type": "straight",
+     "length": "short",
+     "curl": "none"
+    },
+    "coat": {
+     "length": "medium",
+     "texture": "wiry",
+     "fluffiness": 0.5
+    },
+    "colour": {
+     "base": {
+      "name": "red",
+      "hex": "#C8763A"
+     },
+     "pattern": "solid",
+     "markings": []
+    },
+    "eyes": {
+     "colour": "brown",
+     "hex": "#3B2412",
+     "heterochromia": false
+    },
+    "nose": {
+     "colour": "black"
+    }
+   }
+  },
+  {
+   "id": "english_toy_spaniel",
+   "species": "dog",
+   "label": "English Toy Spaniel",
+   "prompt_hint": "Compact toy spaniel with a large, domed skull, a very short upturned face and long, feathered ears.",
+   "preset": {
+    "body": {
+     "size": "tiny",
+     "build": "standard",
+     "leg_length": "short",
+     "pose": "sitting"
+    },
+    "head": {
+     "muzzle_length": "short",
+     "muzzle_width": "wide",
+     "brachycephalic": true
+    },
+    "ears": {
+     "shape": "drop",
+     "size": "large",
+     "tip": "rounded"
+    },
+    "tail": {
+     "type": "plume",
+     "length": "medium",
+     "curl": "none"
+    },
+    "coat": {
+     "length": "long",
+     "texture": "silky",
+     "fluffiness": 0.6
+    },
+    "colour": {
+     "base": {
+      "name": "black",
+      "hex": "#1E1B1A"
+     },
+     "pattern": "bicolour",
+     "markings": [
+      "points"
+     ],
+     "secondary": {
+      "name": "tan",
+      "hex": "#B5793E"
+     }
+    },
+    "eyes": {
+     "colour": "brown",
+     "hex": "#3B2412",
+     "heterochromia": false
+    },
+    "nose": {
+     "colour": "black"
+    }
+   }
+  },
+  {
+   "id": "toy_fox_terrier",
+   "species": "dog",
+   "label": "Toy Fox Terrier",
+   "prompt_hint": "Tiny, smooth, tricolour terrier with a slightly domed skull, a fine muzzle and tall, pointed ears.",
+   "preset": {
+    "body": {
+     "size": "tiny",
+     "build": "slim",
+     "leg_length": "medium",
+     "pose": "sitting"
+    },
+    "head": {
+     "muzzle_length": "medium",
+     "muzzle_width": "narrow",
+     "brachycephalic": false
+    },
+    "ears": {
+     "shape": "erect",
+     "size": "large",
+     "tip": "pointed"
+    },
+    "tail": {
+     "type": "bob",
+     "length": "short",
+     "curl": "none"
+    },
+    "coat": {
+     "length": "short",
+     "texture": "smooth",
+     "fluffiness": 0.0
+    },
+    "colour": {
+     "base": {
+      "name": "white",
+      "hex": "#F4EFE6"
+     },
+     "pattern": "tricolour",
+     "markings": [
+      "white_blaze"
+     ],
+     "secondary": {
+      "name": "black",
+      "hex": "#1E1B1A"
+     }
+    },
+    "eyes": {
+     "colour": "brown",
+     "hex": "#3B2412",
+     "heterochromia": false
+    },
+    "nose": {
+     "colour": "black"
+    }
+   }
+  },
+  {
+   "id": "hairless_dog",
+   "species": "dog",
+   "label": "Hairless Dog",
+   "prompt_hint": "Lean, elegant, hairless sighthound type (Peruvian or Mexican) with smooth skin and large pricked ears.",
+   "preset": {
+    "body": {
+     "size": "small",
+     "build": "slim",
+     "leg_length": "long",
+     "pose": "sitting"
+    },
+    "head": {
+     "muzzle_length": "long",
+     "muzzle_width": "narrow",
+     "brachycephalic": false
+    },
+    "ears": {
+     "shape": "erect",
+     "size": "large",
+     "tip": "pointed"
+    },
+    "tail": {
+     "type": "long_thin",
+     "length": "long",
+     "curl": "none"
+    },
+    "coat": {
+     "length": "short",
+     "texture": "smooth",
+     "fluffiness": 0.0
+    },
+    "colour": {
+     "base": {
+      "name": "grey",
+      "hex": "#8A8580"
+     },
+     "pattern": "solid",
+     "markings": []
+    },
+    "eyes": {
+     "colour": "brown",
+     "hex": "#3B2412",
+     "heterochromia": false
+    },
+    "nose": {
+     "colour": "black"
+    }
+   }
+  },
+  {
    "id": "mixed",
    "species": "dog",
    "label": "Mixed / not sure",

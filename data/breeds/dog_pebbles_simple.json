@@ -11162,6 +11162,2273 @@
    }
   },
   {
+   "id": "affenpinscher",
+   "species": "dog",
+   "label": "Affenpinscher",
+   "prompt_hint": "Small, wiry black toy with a monkey-like face, a domed skull, a short muzzle and a shaggy halo of coat.",
+   "pebble_counts": {
+    "head": 5,
+    "torso": 1,
+    "fore_leg": 1,
+    "hind_leg": 1,
+    "tail": 1
+   },
+   "part_types": {
+    "torso": "compact",
+    "fore_leg": "peg",
+    "hind_leg": "bean",
+    "hind_leg_sitting": "sitting_fold",
+    "tail": "bob",
+    "finish": "wiry",
+    "dynamic_pose": "head_tilt"
+   },
+   "prompts": {
+    "head": "The head only of a stylised Affenpinscher figurine, made of exactly five smooth, slightly rotund triangular pebble forms, like polished river stones, fused together with soft, visible seams. Each pebble is gently bent, rounded, elongated or tapered to shape the breed; there are no other forms:\n1. one large pebble forming the head and snout as a single form: small, round and domed at the crown, with a short, blunt snout and a prominent chin, its tip softly rounded and painted black as the nose, the underside gently bent up toward the chin;\n2–3. two small ear pebbles, each a short upright triangle with a firm point;\n4. one brow pebble bent across both eyes like bushy eyebrows;\n5. one squared beard pebble hanging beneath the snout.\nTwo shallow, smooth, perfectly round, circular eye sockets set into the head pebble, one on each side above the snout, left empty for eye inserts, with no eyeballs. No sculpted mouth.\nMatte, flat colours: black. Soft, convex, minimal designer-toy style. Looking straight ahead, symmetric. Plain white background. --no body --no neck --no eyeballs --no open mouth --no fur --no realistic anatomy --no extra forms",
+    "torso": "The torso only of a stylised Affenpinscher figurine, made of exactly one smooth pebble form, like a polished river stone: a single horizontal lozenge, about as long as it is tall and broad and full from side to side, with a softly domed front end and a rounded rear end. Along the top runs a short, level back; underneath, a rounded belly line; in mass, it is square and solid. Seen from the side these are simple, gently bowed lines; its cross-section is a softly rounded triangle with bowed sides and no sharp edges, one face resting downward. A crisp, slightly squared outline. No other shaping. The surface is otherwise completely featureless: no sockets, bosses, holes or attachment marks anywhere.\nMatte, flat colours: black. Soft, convex, minimal designer-toy style. Lying level, three-quarter view from the front left, symmetric about its long axis. Plain white background. --no ribs --no muscles --no visible shoulders or hips --no anatomical detail --no triangular silhouette --no head --no neck --no legs --no tail --no sockets --no holes --no bosses --no pegs --no fur --no realistic anatomy --no extra forms",
+    "fore_leg": "A single left front leg only of a stylised Affenpinscher figurine, made of exactly one smooth pebble form, like a polished river stone: a thick, stout tube, barely taller than it is wide, slightly swollen at the middle, with a gently domed top and a softly flattened base so it stands upright. Seen from the side it is a straight, upright column with parallel, gently bowed sides; its cross-section is a softly rounded triangle with bowed sides and no sharp edges. It ends in a smooth, rounded paw end. No other shaping.\nMatte, flat colours: black. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no triangular silhouette --no wedge --no taper to a point --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "hind_leg": "A single left hind leg only of a stylised Affenpinscher figurine, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone. Seen from the side it is a squat, rounded triangle, about as tall as it is wide, standing on one corner: a broad, full top edge where it meets the body, two gently bowed sides narrowing downward, and the lower corner softly blunted and flattened into a small base so it stands. Its lower corner sits directly beneath the top. From the front it is narrower, a soft lens with no sharp edges. It ends in a smooth, rounded paw end. No other shaping. Seen with the front of the animal to the left.\nMatte, flat colours: black. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no tube --no cylinder --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "hind_leg_sitting": "A single left hind leg only of a stylised Affenpinscher figurine, for a seated pose, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone, lying on one face: seen from the side it is a low rounded triangle with gently bowed sides, its broad, full rear side where it meets the body and one softly blunted corner pointing forward along the ground. From above it is a soft lens with no sharp edges. Its forward corner is a smooth, rounded paw end. No other shaping. Seen with the front of the animal to the left.\nMatte, flat colours: black. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no tube --no cylinder --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "tail": "The tail only of a stylised Affenpinscher figurine, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone: a short, rounded bobbed stub, its root ending in a smooth rounded dome where it joins the body. Seen with the front of the animal to the left.\nMatte, flat colours: black. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no body --no legs --no fur --no realistic anatomy --no extra forms"
+   },
+   "preset": {
+    "body": {
+     "size": "tiny",
+     "build": "stocky",
+     "leg_length": "medium",
+     "pose": "sitting"
+    },
+    "head": {
+     "muzzle_length": "short",
+     "muzzle_width": "wide",
+     "brachycephalic": false
+    },
+    "ears": {
+     "shape": "erect",
+     "size": "small",
+     "tip": "pointed"
+    },
+    "tail": {
+     "type": "bob",
+     "length": "short",
+     "curl": "none"
+    },
+    "coat": {
+     "length": "medium",
+     "texture": "wiry",
+     "fluffiness": 0.5
+    },
+    "colour": {
+     "base": {
+      "name": "black",
+      "hex": "#1E1B1A"
+     },
+     "pattern": "solid",
+     "markings": []
+    },
+    "eyes": {
+     "colour": "brown",
+     "hex": "#3B2412",
+     "heterochromia": false
+    },
+    "nose": {
+     "colour": "black"
+    }
+   },
+   "surface": {
+    "coat": "wiry",
+    "pattern": "wiry_ripples",
+    "tile_mm": 2.5,
+    "normal_scale": 0.8,
+    "sheen": 0.0,
+    "print_relief_mm": 0.4,
+    "projection": "triplanar",
+    "flow": {
+     "torso": "back and down",
+     "fore_leg": "down",
+     "hind_leg": "down",
+     "tail": "along the tail, root to tip",
+     "head": "back from the face"
+    },
+    "parts": {
+     "head": 0.5,
+     "torso": 1.0,
+     "fore_leg": 0.7,
+     "hind_leg": 0.7,
+     "tail": 1.0
+    },
+    "masks": {
+     "joint_fade_mm": 3.0,
+     "paw_end": {
+      "fade_start": 0.75,
+      "fade_end": 0.95,
+      "axis": "leg height, 0 at the top, 1 at the base"
+     },
+     "tail_root_fade_mm": 4.0,
+     "head_face_clear": "pattern only on crown, ears and cheeks; zero on the muzzle and around the eye sockets"
+    }
+   }
+  },
+  {
+   "id": "australian_terrier",
+   "species": "dog",
+   "label": "Australian Terrier",
+   "prompt_hint": "Small, sturdy, rough-coated terrier with a soft topknot, a ruff round the neck and pricked ears. Blue and tan.",
+   "pebble_counts": {
+    "head": 5,
+    "torso": 1,
+    "fore_leg": 1,
+    "hind_leg": 1,
+    "tail": 1
+   },
+   "part_types": {
+    "torso": "compact",
+    "fore_leg": "boot",
+    "hind_leg": "bean",
+    "hind_leg_sitting": "sitting_fold",
+    "tail": "straight",
+    "finish": "wiry",
+    "dynamic_pose": "alert"
+   },
+   "prompts": {
+    "head": "The head only of a stylised Australian Terrier figurine, made of exactly five smooth, slightly rotund triangular pebble forms, like polished river stones, fused together with soft, visible seams. Each pebble is gently bent, rounded, elongated or tapered to shape the breed; there are no other forms:\n1. one large pebble forming the head and snout as a single form: long and flat-topped, tapering into a strong snout of medium length, its tip softly rounded and painted black as the nose, the underside gently bent up toward the chin;\n2–3. two small ear pebbles, each a short upright triangle with a firm point;\n4. one rounded topknot pebble crowning the skull;\n5. one broad ruff pebble, softly scalloped, framing the face behind the cheeks.\nTwo shallow, smooth, perfectly round, circular eye sockets set into the head pebble, one on each side above the snout, left empty for eye inserts, with no eyeballs. No sculpted mouth.\nMatte, flat colours: blue-grey, with a soft tan topknot and tan cheeks. Soft, convex, minimal designer-toy style. Looking straight ahead, symmetric. Plain white background. --no body --no neck --no eyeballs --no open mouth --no fur --no realistic anatomy --no extra forms",
+    "torso": "The torso only of a stylised Australian Terrier figurine, made of exactly one smooth pebble form, like a polished river stone: a single horizontal lozenge, about 1.4 times as long as it is tall and broad and full from side to side, with a softly domed front end and a squared rear end. Along the top runs a short, level back; underneath, a low, rounded belly line; in mass, it is fullest at the front. Seen from the side these are simple, gently bowed lines; its cross-section is a softly rounded triangle with bowed sides and no sharp edges, one face resting downward. A crisp, slightly squared outline. No other shaping. The surface is otherwise completely featureless: no sockets, bosses, holes or attachment marks anywhere.\nMatte, flat colours: blue-grey saddle over tan. Soft, convex, minimal designer-toy style. Lying level, three-quarter view from the front left, symmetric about its long axis. Plain white background. --no ribs --no muscles --no visible shoulders or hips --no anatomical detail --no triangular silhouette --no head --no neck --no legs --no tail --no sockets --no holes --no bosses --no pegs --no fur --no realistic anatomy --no extra forms",
+    "fore_leg": "A single left front leg only of a stylised Australian Terrier figurine, made of exactly one smooth pebble form, like a polished river stone: a thick, stout tube, barely taller than it is wide, slightly swollen at the middle, with a gently domed top and a softly flattened base so it stands upright. Seen from the side it is a straight, upright column with parallel, gently bowed sides; its cross-section is a softly rounded triangle with bowed sides and no sharp edges. Its base widens very slightly and is softly scalloped, like a fluffy boot. It ends in a smooth, rounded paw end. No other shaping.\nMatte, flat colours: tan. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no triangular silhouette --no wedge --no taper to a point --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "hind_leg": "A single left hind leg only of a stylised Australian Terrier figurine, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone. Seen from the side it is a squat, rounded triangle, about as tall as it is wide, standing on one corner: a broad, full top edge where it meets the body, two gently bowed sides narrowing downward, and the lower corner softly blunted and flattened into a small base so it stands. Its lower corner sits directly beneath the top. From the front it is narrower, a soft lens with no sharp edges. Its lower corner is softly scalloped, like a fluffy boot. It ends in a smooth, rounded paw end. No other shaping. Seen with the front of the animal to the left.\nMatte, flat colours: tan. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no tube --no cylinder --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "hind_leg_sitting": "A single left hind leg only of a stylised Australian Terrier figurine, for a seated pose, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone, lying on one face: seen from the side it is a low rounded triangle with gently bowed sides, its broad, full rear side where it meets the body and one softly blunted corner pointing forward along the ground. From above it is a soft lens with no sharp edges. Its forward corner is a smooth, rounded paw end. No other shaping. Seen with the front of the animal to the left.\nMatte, flat colours: tan. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no tube --no cylinder --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "tail": "The tail only of a stylised Australian Terrier figurine, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone: short, tapering to a rounded tip, carried straight back, its root ending in a smooth rounded dome where it joins the body. Seen with the front of the animal to the left.\nMatte, flat colours: blue-grey. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no body --no legs --no fur --no realistic anatomy --no extra forms"
+   },
+   "preset": {
+    "body": {
+     "size": "small",
+     "build": "standard",
+     "leg_length": "short",
+     "pose": "sitting"
+    },
+    "head": {
+     "muzzle_length": "medium",
+     "muzzle_width": "medium",
+     "brachycephalic": false
+    },
+    "ears": {
+     "shape": "erect",
+     "size": "small",
+     "tip": "pointed"
+    },
+    "tail": {
+     "type": "straight",
+     "length": "short",
+     "curl": "none"
+    },
+    "coat": {
+     "length": "medium",
+     "texture": "wiry",
+     "fluffiness": 0.4
+    },
+    "colour": {
+     "base": {
+      "name": "blue_grey",
+      "hex": "#6F7F8F"
+     },
+     "pattern": "bicolour",
+     "markings": [
+      "points"
+     ],
+     "secondary": {
+      "name": "tan",
+      "hex": "#B5793E"
+     }
+    },
+    "eyes": {
+     "colour": "brown",
+     "hex": "#3B2412",
+     "heterochromia": false
+    },
+    "nose": {
+     "colour": "black"
+    }
+   },
+   "surface": {
+    "coat": "wiry",
+    "pattern": "wiry_ripples",
+    "tile_mm": 2.5,
+    "normal_scale": 0.8,
+    "sheen": 0.0,
+    "print_relief_mm": 0.4,
+    "projection": "triplanar",
+    "flow": {
+     "torso": "back and down",
+     "fore_leg": "down",
+     "hind_leg": "down",
+     "tail": "along the tail, root to tip",
+     "head": "back from the face"
+    },
+    "parts": {
+     "head": 0.5,
+     "torso": 1.0,
+     "fore_leg": 0.7,
+     "hind_leg": 0.7,
+     "tail": 1.0
+    },
+    "masks": {
+     "joint_fade_mm": 3.0,
+     "paw_end": {
+      "fade_start": 0.75,
+      "fade_end": 0.95,
+      "axis": "leg height, 0 at the top, 1 at the base"
+     },
+     "tail_root_fade_mm": 4.0,
+     "head_face_clear": "pattern only on crown, ears and cheeks; zero on the muzzle and around the eye sockets"
+    }
+   }
+  },
+  {
+   "id": "bolognese",
+   "species": "dog",
+   "label": "Bolognese",
+   "prompt_hint": "Small white toy with a fluffy, flocked coat standing out all over, a round head and a short muzzle.",
+   "pebble_counts": {
+    "head": 4,
+    "torso": 1,
+    "fore_leg": 1,
+    "hind_leg": 1,
+    "tail": 1
+   },
+   "part_types": {
+    "torso": "fluffy_round",
+    "fore_leg": "boot",
+    "hind_leg": "bean",
+    "hind_leg_sitting": "sitting_fold",
+    "tail": "brush",
+    "finish": "curly",
+    "dynamic_pose": "hop"
+   },
+   "prompts": {
+    "head": "The head only of a stylised Bolognese figurine, made of exactly four smooth, slightly rotund triangular pebble forms, like polished river stones, fused together with soft, visible seams. Each pebble is gently bent, rounded, elongated or tapered to shape the breed; there are no other forms:\n1. one large pebble forming the head and snout as a single form: round at the crown, with a short, square snout, its tip softly rounded and painted black as the nose, the underside gently bent up toward the chin;\n2–3. two ear pebbles hanging close to the cheeks, softly rounded;\n4. one rounded topknot pebble crowning the skull.\nTwo shallow, smooth, perfectly round, circular eye sockets set into the head pebble, one on each side above the snout, left empty for eye inserts, with no eyeballs. No sculpted mouth.\nMatte, flat colours: pure white. Soft, convex, minimal designer-toy style. Looking straight ahead, symmetric. Plain white background. --no body --no neck --no eyeballs --no open mouth --no fur --no realistic anatomy --no extra forms",
+    "torso": "The torso only of a stylised Bolognese figurine, made of exactly one smooth pebble form, like a polished river stone: a single horizontal lozenge, only slightly longer than it is tall and round and plump from side to side, with a softly domed front end and a rounded rear end. Along the top runs a level back; underneath, a rounded belly line; in mass, it is a soft, even powder-puff. Seen from the side these are simple, gently bowed lines; its cross-section is a softly rounded triangle with bowed sides and no sharp edges, one face resting downward. A softly scalloped outline. No other shaping. The surface is otherwise completely featureless: no sockets, bosses, holes or attachment marks anywhere.\nMatte, flat colours: pure white. Soft, convex, minimal designer-toy style. Lying level, three-quarter view from the front left, symmetric about its long axis. Plain white background. --no ribs --no muscles --no visible shoulders or hips --no anatomical detail --no triangular silhouette --no head --no neck --no legs --no tail --no sockets --no holes --no bosses --no pegs --no fur --no realistic anatomy --no extra forms",
+    "fore_leg": "A single left front leg only of a stylised Bolognese figurine, made of exactly one smooth pebble form, like a polished river stone: a fine tube, barely taller than it is wide, slightly swollen at the middle, with a gently domed top and a softly flattened base so it stands upright. Seen from the side it is a straight, upright column with parallel, gently bowed sides; its cross-section is a softly rounded triangle with bowed sides and no sharp edges. Its base widens very slightly and is softly scalloped, like a fluffy boot. It ends in a smooth, rounded paw end. No other shaping.\nMatte, flat colours: pure white. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no triangular silhouette --no wedge --no taper to a point --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "hind_leg": "A single left hind leg only of a stylised Bolognese figurine, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone. Seen from the side it is a squat, rounded triangle, about as tall as it is wide, standing on one corner: a broad, full top edge where it meets the body, two gently bowed sides narrowing downward, and the lower corner softly blunted and flattened into a small base so it stands. Its lower corner sits directly beneath the top. From the front it is narrower, a soft lens with no sharp edges. Its lower corner is softly scalloped, like a fluffy boot. It ends in a smooth, rounded paw end. No other shaping. Seen with the front of the animal to the left.\nMatte, flat colours: pure white. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no tube --no cylinder --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "hind_leg_sitting": "A single left hind leg only of a stylised Bolognese figurine, for a seated pose, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone, lying on one face: seen from the side it is a low rounded triangle with gently bowed sides, its broad, full rear side where it meets the body and one softly blunted corner pointing forward along the ground. From above it is a soft lens with no sharp edges. Its forward corner is a smooth, rounded paw end. No other shaping. Seen with the front of the animal to the left.\nMatte, flat colours: pure white. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no tube --no cylinder --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "tail": "The tail only of a stylised Bolognese figurine, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone: a full, swollen medium-length brush, softly scalloped along its outline, fanned up and over the back, its root ending in a smooth rounded dome where it joins the body. Seen with the front of the animal to the left.\nMatte, flat colours: pure white. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no body --no legs --no fur --no realistic anatomy --no extra forms"
+   },
+   "preset": {
+    "body": {
+     "size": "tiny",
+     "build": "standard",
+     "leg_length": "short",
+     "pose": "sitting"
+    },
+    "head": {
+     "muzzle_length": "short",
+     "muzzle_width": "medium",
+     "brachycephalic": false
+    },
+    "ears": {
+     "shape": "drop",
+     "size": "medium",
+     "tip": "rounded"
+    },
+    "tail": {
+     "type": "plume",
+     "length": "medium",
+     "curl": "slight"
+    },
+    "coat": {
+     "length": "long",
+     "texture": "fluffy",
+     "fluffiness": 0.9
+    },
+    "colour": {
+     "base": {
+      "name": "white",
+      "hex": "#F4EFE6"
+     },
+     "pattern": "solid",
+     "markings": []
+    },
+    "eyes": {
+     "colour": "brown",
+     "hex": "#3B2412",
+     "heterochromia": false
+    },
+    "nose": {
+     "colour": "black"
+    }
+   },
+   "surface": {
+    "coat": "curly",
+    "pattern": "curly_packed",
+    "tile_mm": 3.0,
+    "normal_scale": 0.9,
+    "sheen": 0.3,
+    "print_relief_mm": 0.5,
+    "projection": "triplanar",
+    "flow": {
+     "torso": "back and down",
+     "fore_leg": "down",
+     "hind_leg": "down",
+     "tail": "along the tail, root to tip",
+     "head": "back from the face"
+    },
+    "parts": {
+     "head": 0.5,
+     "torso": 1.0,
+     "fore_leg": 0.7,
+     "hind_leg": 0.7,
+     "tail": 1.0
+    },
+    "masks": {
+     "joint_fade_mm": 3.0,
+     "paw_end": {
+      "fade_start": 0.75,
+      "fade_end": 0.95,
+      "axis": "leg height, 0 at the top, 1 at the base"
+     },
+     "tail_root_fade_mm": 4.0,
+     "head_face_clear": "pattern only on crown, ears and cheeks; zero on the muzzle and around the eye sockets"
+    }
+   }
+  },
+  {
+   "id": "cesky_terrier",
+   "species": "dog",
+   "label": "Cesky Terrier",
+   "prompt_hint": "Long, low terrier from Bohemia with a soft, silky coat, long brows and beard and drop ears. Grey.",
+   "pebble_counts": {
+    "head": 5,
+    "torso": 1,
+    "fore_leg": 1,
+    "hind_leg": 1,
+    "tail": 1
+   },
+   "part_types": {
+    "torso": "long_low",
+    "fore_leg": "boot",
+    "hind_leg": "bean",
+    "hind_leg_sitting": "sitting_fold",
+    "tail": "straight",
+    "finish": "wiry",
+    "dynamic_pose": "dig"
+   },
+   "prompts": {
+    "head": "The head only of a stylised Cesky Terrier figurine, made of exactly five smooth, slightly rotund triangular pebble forms, like polished river stones, fused together with soft, visible seams. Each pebble is gently bent, rounded, elongated or tapered to shape the breed; there are no other forms:\n1. one large pebble forming the head and snout as a single form: long and blunt-wedged, tapering into a deep, long snout, its tip softly rounded and painted black as the nose, the underside gently bent up toward the chin;\n2–3. two small ear pebbles folded forward and down close to the skull;\n4. one brow pebble bent across both eyes like bushy eyebrows;\n5. one squared beard pebble hanging beneath the snout.\nTwo shallow, smooth, perfectly round, circular eye sockets set into the head pebble, one on each side above the snout, left empty for eye inserts, with no eyeballs. No sculpted mouth.\nMatte, flat colours: blue-grey, with lighter grey brows and beard. Soft, convex, minimal designer-toy style. Looking straight ahead, symmetric. Plain white background. --no body --no neck --no eyeballs --no open mouth --no fur --no realistic anatomy --no extra forms",
+    "torso": "The torso only of a stylised Cesky Terrier figurine, made of exactly one smooth pebble form, like a polished river stone: a single horizontal lozenge, about three times as long as it is tall and fairly narrow from side to side, with a softly domed front end and a rounded rear end. Along the top runs a very long, level back; underneath, a low, keel-like belly line close to the ground; in mass, it is deepest just behind the front end. Seen from the side these are simple, gently bowed lines; its cross-section is a softly rounded triangle with bowed sides and no sharp edges, one face resting downward. A crisp, slightly squared outline. No other shaping. The surface is otherwise completely featureless: no sockets, bosses, holes or attachment marks anywhere.\nMatte, flat colours: blue-grey. Soft, convex, minimal designer-toy style. Lying level, three-quarter view from the front left, symmetric about its long axis. Plain white background. --no ribs --no muscles --no visible shoulders or hips --no anatomical detail --no triangular silhouette --no head --no neck --no legs --no tail --no sockets --no holes --no bosses --no pegs --no fur --no realistic anatomy --no extra forms",
+    "fore_leg": "A single left front leg only of a stylised Cesky Terrier figurine, made of exactly one smooth pebble form, like a polished river stone: a slender tube, barely taller than it is wide, slightly swollen at the middle, with a gently domed top and a softly flattened base so it stands upright. Seen from the side it is a straight, upright column with parallel, gently bowed sides; its cross-section is a softly rounded triangle with bowed sides and no sharp edges. Its base widens very slightly and is softly scalloped, like a fluffy boot. It ends in a smooth, rounded paw end. No other shaping.\nMatte, flat colours: lighter grey. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no triangular silhouette --no wedge --no taper to a point --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "hind_leg": "A single left hind leg only of a stylised Cesky Terrier figurine, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone. Seen from the side it is a squat, rounded triangle, about as tall as it is wide, standing on one corner: a broad, full top edge where it meets the body, two gently bowed sides narrowing downward, and the lower corner softly blunted and flattened into a small base so it stands. Its lower corner sits directly beneath the top. From the front it is narrower, a soft lens with no sharp edges. Its lower corner is softly scalloped, like a fluffy boot. It ends in a smooth, rounded paw end. No other shaping. Seen with the front of the animal to the left.\nMatte, flat colours: lighter grey. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no tube --no cylinder --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "hind_leg_sitting": "A single left hind leg only of a stylised Cesky Terrier figurine, for a seated pose, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone, lying on one face: seen from the side it is a low rounded triangle with gently bowed sides, its broad, full rear side where it meets the body and one softly blunted corner pointing forward along the ground. From above it is a soft lens with no sharp edges. Its forward corner is a smooth, rounded paw end. No other shaping. Seen with the front of the animal to the left.\nMatte, flat colours: lighter grey. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no tube --no cylinder --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "tail": "The tail only of a stylised Cesky Terrier figurine, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone: long, tapering to a rounded tip, carried straight back, its root ending in a smooth rounded dome where it joins the body. Seen with the front of the animal to the left.\nMatte, flat colours: blue-grey. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no body --no legs --no fur --no realistic anatomy --no extra forms"
+   },
+   "preset": {
+    "body": {
+     "size": "small",
+     "build": "standard",
+     "leg_length": "short",
+     "pose": "sitting"
+    },
+    "head": {
+     "muzzle_length": "long",
+     "muzzle_width": "medium",
+     "brachycephalic": false
+    },
+    "ears": {
+     "shape": "drop",
+     "size": "small",
+     "tip": "rounded"
+    },
+    "tail": {
+     "type": "straight",
+     "length": "medium",
+     "curl": "none"
+    },
+    "coat": {
+     "length": "medium",
+     "texture": "silky",
+     "fluffiness": 0.5
+    },
+    "colour": {
+     "base": {
+      "name": "grey",
+      "hex": "#8A8580"
+     },
+     "pattern": "solid",
+     "markings": []
+    },
+    "eyes": {
+     "colour": "brown",
+     "hex": "#3B2412",
+     "heterochromia": false
+    },
+    "nose": {
+     "colour": "black"
+    }
+   },
+   "surface": {
+    "coat": "wiry",
+    "pattern": "wiry_ripples",
+    "tile_mm": 2.5,
+    "normal_scale": 0.8,
+    "sheen": 0.0,
+    "print_relief_mm": 0.4,
+    "projection": "triplanar",
+    "flow": {
+     "torso": "back and down",
+     "fore_leg": "down",
+     "hind_leg": "down",
+     "tail": "along the tail, root to tip",
+     "head": "back from the face"
+    },
+    "parts": {
+     "head": 0.5,
+     "torso": 1.0,
+     "fore_leg": 0.7,
+     "hind_leg": 0.7,
+     "tail": 1.0
+    },
+    "masks": {
+     "joint_fade_mm": 3.0,
+     "paw_end": {
+      "fade_start": 0.75,
+      "fade_end": 0.95,
+      "axis": "leg height, 0 at the top, 1 at the base"
+     },
+     "tail_root_fade_mm": 4.0,
+     "head_face_clear": "pattern only on crown, ears and cheeks; zero on the muzzle and around the eye sockets"
+    }
+   }
+  },
+  {
+   "id": "chinese_temple_dog",
+   "species": "dog",
+   "label": "Chinese Temple Dog",
+   "prompt_hint": "Small, plush, lion-like spitz with a mane, a short muzzle, small pricked ears and a tail curled over the back.",
+   "pebble_counts": {
+    "head": 4,
+    "torso": 1,
+    "fore_leg": 1,
+    "hind_leg": 1,
+    "tail": 1
+   },
+   "part_types": {
+    "torso": "fluffy_round",
+    "fore_leg": "boot",
+    "hind_leg": "bean",
+    "hind_leg_sitting": "sitting_fold",
+    "tail": "brush",
+    "finish": "plush",
+    "dynamic_pose": "alert"
+   },
+   "prompts": {
+    "head": "The head only of a stylised Chinese Temple Dog figurine, made of exactly four smooth, slightly rotund triangular pebble forms, like polished river stones, fused together with soft, visible seams. Each pebble is gently bent, rounded, elongated or tapered to shape the breed; there are no other forms:\n1. one large pebble forming the head and snout as a single form: broad and rounded at the crown, with a short, broad snout, its tip softly rounded and painted black as the nose, the underside gently bent up toward the chin;\n2–3. two small ear pebbles, each a short upright triangle with a softly rounded tip;\n4. one broad mane pebble framing the whole face.\nTwo shallow, smooth, perfectly round, circular eye sockets set into the head pebble, one on each side above the snout, left empty for eye inserts, with no eyeballs. No sculpted mouth.\nMatte, flat colours: red-gold. Soft, convex, minimal designer-toy style. Looking straight ahead, symmetric. Plain white background. --no body --no neck --no eyeballs --no open mouth --no fur --no realistic anatomy --no extra forms",
+    "torso": "The torso only of a stylised Chinese Temple Dog figurine, made of exactly one smooth pebble form, like a polished river stone: a single horizontal lozenge, about as long as it is tall and round and plump from side to side, with a softly domed front end and a rounded rear end. Along the top runs a very short, rounded back; underneath, a rounded belly line; in mass, it is a near-perfect ball, fullest at the chest ruff. Seen from the side these are simple, gently bowed lines; its cross-section is a softly rounded triangle with bowed sides and no sharp edges, one face resting downward. A softly scalloped outline. No other shaping. The surface is otherwise completely featureless: no sockets, bosses, holes or attachment marks anywhere.\nMatte, flat colours: red-gold. Soft, convex, minimal designer-toy style. Lying level, three-quarter view from the front left, symmetric about its long axis. Plain white background. --no ribs --no muscles --no visible shoulders or hips --no anatomical detail --no triangular silhouette --no head --no neck --no legs --no tail --no sockets --no holes --no bosses --no pegs --no fur --no realistic anatomy --no extra forms",
+    "fore_leg": "A single left front leg only of a stylised Chinese Temple Dog figurine, made of exactly one smooth pebble form, like a polished river stone: a thick, stout tube, barely taller than it is wide, slightly swollen at the middle, with a gently domed top and a softly flattened base so it stands upright. Seen from the side it is a straight, upright column with parallel, gently bowed sides; its cross-section is a softly rounded triangle with bowed sides and no sharp edges. Its base widens very slightly and is softly scalloped, like a fluffy boot. It ends in a smooth, rounded paw end. No other shaping.\nMatte, flat colours: red-gold. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no triangular silhouette --no wedge --no taper to a point --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "hind_leg": "A single left hind leg only of a stylised Chinese Temple Dog figurine, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone. Seen from the side it is a squat, rounded triangle, about as tall as it is wide, standing on one corner: a broad, full top edge where it meets the body, two gently bowed sides narrowing downward, and the lower corner softly blunted and flattened into a small base so it stands. Its lower corner sits directly beneath the top. From the front it is narrower, a soft lens with no sharp edges. Its lower corner is softly scalloped, like a fluffy boot. It ends in a smooth, rounded paw end. No other shaping. Seen with the front of the animal to the left.\nMatte, flat colours: red-gold. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no tube --no cylinder --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "hind_leg_sitting": "A single left hind leg only of a stylised Chinese Temple Dog figurine, for a seated pose, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone, lying on one face: seen from the side it is a low rounded triangle with gently bowed sides, its broad, full rear side where it meets the body and one softly blunted corner pointing forward along the ground. From above it is a soft lens with no sharp edges. Its forward corner is a smooth, rounded paw end. No other shaping. Seen with the front of the animal to the left.\nMatte, flat colours: red-gold. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no tube --no cylinder --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "tail": "The tail only of a stylised Chinese Temple Dog figurine, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone: a full, swollen medium-length brush, softly scalloped along its outline, fanned up and over the back, its root ending in a smooth rounded dome where it joins the body. Seen with the front of the animal to the left.\nMatte, flat colours: red-gold. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no body --no legs --no fur --no realistic anatomy --no extra forms"
+   },
+   "preset": {
+    "body": {
+     "size": "small",
+     "build": "stocky",
+     "leg_length": "short",
+     "pose": "sitting"
+    },
+    "head": {
+     "muzzle_length": "short",
+     "muzzle_width": "wide",
+     "brachycephalic": false
+    },
+    "ears": {
+     "shape": "erect",
+     "size": "small",
+     "tip": "rounded"
+    },
+    "tail": {
+     "type": "curled",
+     "length": "medium",
+     "curl": "tight"
+    },
+    "coat": {
+     "length": "long",
+     "texture": "fluffy",
+     "fluffiness": 0.8
+    },
+    "colour": {
+     "base": {
+      "name": "red",
+      "hex": "#B4532A"
+     },
+     "pattern": "solid",
+     "markings": []
+    },
+    "eyes": {
+     "colour": "brown",
+     "hex": "#3B2412",
+     "heterochromia": false
+    },
+    "nose": {
+     "colour": "black"
+    }
+   },
+   "surface": {
+    "coat": "plush",
+    "pattern": "plush_lobes",
+    "tile_mm": 8.0,
+    "normal_scale": 1.0,
+    "sheen": 0.7,
+    "print_relief_mm": 0.6,
+    "projection": "triplanar",
+    "flow": {
+     "torso": "back and down",
+     "fore_leg": "down",
+     "hind_leg": "down",
+     "tail": "along the tail, root to tip",
+     "head": "back from the face"
+    },
+    "parts": {
+     "head": 0.5,
+     "torso": 1.0,
+     "fore_leg": 0.0,
+     "hind_leg": 0.0,
+     "tail": 1.0
+    },
+    "masks": {
+     "joint_fade_mm": 3.0,
+     "paw_end": {
+      "fade_start": 0.75,
+      "fade_end": 0.95,
+      "axis": "leg height, 0 at the top, 1 at the base"
+     },
+     "tail_root_fade_mm": 4.0,
+     "head_face_clear": "pattern only on crown, ears and cheeks; zero on the muzzle and around the eye sockets"
+    },
+    "note": "smooth legs under a heavy coat"
+   }
+  },
+  {
+   "id": "dandie_dinmont",
+   "species": "dog",
+   "label": "Dandie Dinmont Terrier",
+   "prompt_hint": "Long, low terrier with a large domed head under a big, soft topknot, hanging tasselled ears and a curved tail.",
+   "pebble_counts": {
+    "head": 4,
+    "torso": 1,
+    "fore_leg": 1,
+    "hind_leg": 1,
+    "tail": 1
+   },
+   "part_types": {
+    "torso": "long_low",
+    "fore_leg": "boot",
+    "hind_leg": "bean",
+    "hind_leg_sitting": "sitting_fold",
+    "tail": "straight",
+    "finish": "wiry",
+    "dynamic_pose": "head_tilt"
+   },
+   "prompts": {
+    "head": "The head only of a stylised Dandie Dinmont Terrier figurine, made of exactly four smooth, slightly rotund triangular pebble forms, like polished river stones, fused together with soft, visible seams. Each pebble is gently bent, rounded, elongated or tapered to shape the breed; there are no other forms:\n1. one large pebble forming the head and snout as a single form: large, broad and domed at the crown, tapering into a deep, strong snout, its tip softly rounded and painted black as the nose, the underside gently bent up toward the chin;\n2–3. two long ear pebbles, each elongated and gently bent to hang close to the cheeks, rounded at the tips;\n4. one rounded topknot pebble crowning the skull.\nTwo shallow, smooth, perfectly round, circular eye sockets set into the head pebble, one on each side above the snout, left empty for eye inserts, with no eyeballs. No sculpted mouth.\nMatte, flat colours: pepper grey, with a silvery-white topknot. Soft, convex, minimal designer-toy style. Looking straight ahead, symmetric. Plain white background. --no body --no neck --no eyeballs --no open mouth --no fur --no realistic anatomy --no extra forms",
+    "torso": "The torso only of a stylised Dandie Dinmont Terrier figurine, made of exactly one smooth pebble form, like a polished river stone: a single horizontal lozenge, about three times as long as it is tall and fairly narrow from side to side, with a softly domed front end and a rounded rear end. Along the top runs a very long, level back; underneath, a low, keel-like belly line close to the ground; in mass, it is deepest just behind the front end. Seen from the side these are simple, gently bowed lines; its cross-section is a softly rounded triangle with bowed sides and no sharp edges, one face resting downward. A crisp, slightly squared outline. No other shaping. The surface is otherwise completely featureless: no sockets, bosses, holes or attachment marks anywhere.\nMatte, flat colours: pepper grey. Soft, convex, minimal designer-toy style. Lying level, three-quarter view from the front left, symmetric about its long axis. Plain white background. --no ribs --no muscles --no visible shoulders or hips --no anatomical detail --no triangular silhouette --no head --no neck --no legs --no tail --no sockets --no holes --no bosses --no pegs --no fur --no realistic anatomy --no extra forms",
+    "fore_leg": "A single left front leg only of a stylised Dandie Dinmont Terrier figurine, made of exactly one smooth pebble form, like a polished river stone: a slender tube, barely taller than it is wide, slightly swollen at the middle, with a gently domed top and a softly flattened base so it stands upright. Seen from the side it is a straight, upright column with parallel, gently bowed sides; its cross-section is a softly rounded triangle with bowed sides and no sharp edges. Its base widens very slightly and is softly scalloped, like a fluffy boot. It ends in a smooth, rounded paw end. No other shaping.\nMatte, flat colours: lighter grey. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no triangular silhouette --no wedge --no taper to a point --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "hind_leg": "A single left hind leg only of a stylised Dandie Dinmont Terrier figurine, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone. Seen from the side it is a squat, rounded triangle, about as tall as it is wide, standing on one corner: a broad, full top edge where it meets the body, two gently bowed sides narrowing downward, and the lower corner softly blunted and flattened into a small base so it stands. Its lower corner sits directly beneath the top. From the front it is narrower, a soft lens with no sharp edges. Its lower corner is softly scalloped, like a fluffy boot. It ends in a smooth, rounded paw end. No other shaping. Seen with the front of the animal to the left.\nMatte, flat colours: lighter grey. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no tube --no cylinder --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "hind_leg_sitting": "A single left hind leg only of a stylised Dandie Dinmont Terrier figurine, for a seated pose, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone, lying on one face: seen from the side it is a low rounded triangle with gently bowed sides, its broad, full rear side where it meets the body and one softly blunted corner pointing forward along the ground. From above it is a soft lens with no sharp edges. Its forward corner is a smooth, rounded paw end. No other shaping. Seen with the front of the animal to the left.\nMatte, flat colours: lighter grey. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no tube --no cylinder --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "tail": "The tail only of a stylised Dandie Dinmont Terrier figurine, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone: long, tapering to a rounded tip, carried straight back, its root ending in a smooth rounded dome where it joins the body. Seen with the front of the animal to the left.\nMatte, flat colours: pepper grey. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no body --no legs --no fur --no realistic anatomy --no extra forms"
+   },
+   "preset": {
+    "body": {
+     "size": "small",
+     "build": "stocky",
+     "leg_length": "short",
+     "pose": "sitting"
+    },
+    "head": {
+     "muzzle_length": "medium",
+     "muzzle_width": "wide",
+     "brachycephalic": false
+    },
+    "ears": {
+     "shape": "drop",
+     "size": "large",
+     "tip": "rounded"
+    },
+    "tail": {
+     "type": "straight",
+     "length": "medium",
+     "curl": "slight"
+    },
+    "coat": {
+     "length": "medium",
+     "texture": "silky",
+     "fluffiness": 0.5
+    },
+    "colour": {
+     "base": {
+      "name": "grey",
+      "hex": "#8A8580"
+     },
+     "pattern": "solid",
+     "markings": []
+    },
+    "eyes": {
+     "colour": "brown",
+     "hex": "#3B2412",
+     "heterochromia": false
+    },
+    "nose": {
+     "colour": "black"
+    }
+   },
+   "surface": {
+    "coat": "wiry",
+    "pattern": "wiry_ripples",
+    "tile_mm": 2.5,
+    "normal_scale": 0.8,
+    "sheen": 0.0,
+    "print_relief_mm": 0.4,
+    "projection": "triplanar",
+    "flow": {
+     "torso": "back and down",
+     "fore_leg": "down",
+     "hind_leg": "down",
+     "tail": "along the tail, root to tip",
+     "head": "back from the face"
+    },
+    "parts": {
+     "head": 0.5,
+     "torso": 1.0,
+     "fore_leg": 0.7,
+     "hind_leg": 0.7,
+     "tail": 1.0
+    },
+    "masks": {
+     "joint_fade_mm": 3.0,
+     "paw_end": {
+      "fade_start": 0.75,
+      "fade_end": 0.95,
+      "axis": "leg height, 0 at the top, 1 at the base"
+     },
+     "tail_root_fade_mm": 4.0,
+     "head_face_clear": "pattern only on crown, ears and cheeks; zero on the muzzle and around the eye sockets"
+    }
+   }
+  },
+  {
+   "id": "german_hunting_terrier",
+   "species": "dog",
+   "label": "German Hunting Terrier",
+   "prompt_hint": "Small, sturdy, black-and-tan hunting terrier with a flat, wedge-shaped head, strong jaws and folded V ears.",
+   "pebble_counts": {
+    "head": 4,
+    "torso": 1,
+    "fore_leg": 1,
+    "hind_leg": 1,
+    "tail": 1
+   },
+   "part_types": {
+    "torso": "standard",
+    "fore_leg": "paw",
+    "hind_leg": "bean",
+    "hind_leg_sitting": "sitting_fold",
+    "tail": "straight",
+    "finish": "smooth",
+    "dynamic_pose": "dig"
+   },
+   "prompts": {
+    "head": "The head only of a stylised German Hunting Terrier figurine, made of exactly four smooth, slightly rotund triangular pebble forms, like polished river stones, fused together with soft, visible seams. Each pebble is gently bent, rounded, elongated or tapered to shape the breed; there are no other forms:\n1. one large pebble forming the head and snout as a single form: long and flat-topped, wedge-shaped, tapering into a strong snout, its tip softly rounded and painted black as the nose, the underside gently bent up toward the chin;\n2–3. two small ear pebbles folded forward and down close to the skull;\n4. one squared beard pebble hanging beneath the snout.\nTwo shallow, smooth, perfectly round, circular eye sockets set into the head pebble, one on each side above the snout, left empty for eye inserts, with no eyeballs. No sculpted mouth.\nMatte, flat colours: black, with tan on the muzzle, cheeks and brows. Soft, convex, minimal designer-toy style. Looking straight ahead, symmetric. Plain white background. --no body --no neck --no eyeballs --no open mouth --no fur --no realistic anatomy --no extra forms",
+    "torso": "The torso only of a stylised German Hunting Terrier figurine, made of exactly one smooth pebble form, like a polished river stone: a single horizontal lozenge, about 1.35 times as long as it is tall and moderately full from side to side, with a softly domed front end and a squared rear end. Along the top runs a short, level back; underneath, a belly line rising gently toward the rear; in mass, it is slightly fuller toward the front. Seen from the side these are simple, gently bowed lines; its cross-section is a softly rounded triangle with bowed sides and no sharp edges, one face resting downward. A clean, smooth outline. No other shaping. The surface is otherwise completely featureless: no sockets, bosses, holes or attachment marks anywhere.\nMatte, flat colours: black, with tan on the chest. Soft, convex, minimal designer-toy style. Lying level, three-quarter view from the front left, symmetric about its long axis. Plain white background. --no ribs --no muscles --no visible shoulders or hips --no anatomical detail --no triangular silhouette --no head --no neck --no legs --no tail --no sockets --no holes --no bosses --no pegs --no fur --no realistic anatomy --no extra forms",
+    "fore_leg": "A single left front leg only of a stylised German Hunting Terrier figurine, made of exactly one smooth pebble form, like a polished river stone: a slender tube, about twice as tall as it is wide, slightly swollen at the middle, with a gently domed top and a softly flattened base so it stands upright. Seen from the side it is a straight, upright column with parallel, gently bowed sides; its cross-section is a softly rounded triangle with bowed sides and no sharp edges. It ends in a smooth, rounded paw end. No other shaping.\nMatte, flat colours: tan. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no triangular silhouette --no wedge --no taper to a point --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "hind_leg": "A single left hind leg only of a stylised German Hunting Terrier figurine, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone. Seen from the side it is a rounded triangle, about one and a half times as tall as it is wide, standing on one corner: a broad, full top edge where it meets the body, two gently bowed sides narrowing downward, and the lower corner softly blunted and flattened into a small base so it stands. Its lower corner sits directly beneath the top. From the front it is narrower, a soft lens with no sharp edges. It ends in a smooth, rounded paw end. No other shaping. Seen with the front of the animal to the left.\nMatte, flat colours: tan. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no tube --no cylinder --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "hind_leg_sitting": "A single left hind leg only of a stylised German Hunting Terrier figurine, for a seated pose, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone, lying on one face: seen from the side it is a low rounded triangle with gently bowed sides, its broad, full rear side where it meets the body and one softly blunted corner pointing forward along the ground. From above it is a soft lens with no sharp edges. Its forward corner is a smooth, rounded paw end. No other shaping. Seen with the front of the animal to the left.\nMatte, flat colours: tan. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no tube --no cylinder --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "tail": "The tail only of a stylised German Hunting Terrier figurine, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone: short, tapering to a rounded tip, carried straight back, its root ending in a smooth rounded dome where it joins the body. Seen with the front of the animal to the left.\nMatte, flat colours: black. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no body --no legs --no fur --no realistic anatomy --no extra forms"
+   },
+   "preset": {
+    "body": {
+     "size": "small",
+     "build": "stocky",
+     "leg_length": "medium",
+     "pose": "sitting"
+    },
+    "head": {
+     "muzzle_length": "medium",
+     "muzzle_width": "medium",
+     "brachycephalic": false
+    },
+    "ears": {
+     "shape": "folded",
+     "size": "small",
+     "tip": "pointed"
+    },
+    "tail": {
+     "type": "straight",
+     "length": "short",
+     "curl": "none"
+    },
+    "coat": {
+     "length": "short",
+     "texture": "wiry",
+     "fluffiness": 0.2
+    },
+    "colour": {
+     "base": {
+      "name": "black",
+      "hex": "#1E1B1A"
+     },
+     "pattern": "bicolour",
+     "markings": [
+      "points"
+     ],
+     "secondary": {
+      "name": "tan",
+      "hex": "#B5793E"
+     }
+    },
+    "eyes": {
+     "colour": "brown",
+     "hex": "#3B2412",
+     "heterochromia": false
+    },
+    "nose": {
+     "colour": "black"
+    }
+   },
+   "surface": {
+    "coat": "smooth",
+    "pattern": null,
+    "sheen": 0.1,
+    "print_relief_mm": 0.0,
+    "parts": {
+     "head": 0.0,
+     "torso": 0.0,
+     "fore_leg": 0.0,
+     "hind_leg": 0.0,
+     "tail": 0.0
+    }
+   }
+  },
+  {
+   "id": "lakeland_terrier",
+   "species": "dog",
+   "label": "Lakeland Terrier",
+   "prompt_hint": "Small, wiry, square terrier with a brick-shaped bearded head and folded V ears. Wheaten with a black saddle.",
+   "pebble_counts": {
+    "head": 5,
+    "torso": 1,
+    "fore_leg": 1,
+    "hind_leg": 1,
+    "tail": 1
+   },
+   "part_types": {
+    "torso": "standard",
+    "fore_leg": "boot",
+    "hind_leg": "bean",
+    "hind_leg_sitting": "sitting_fold",
+    "tail": "straight",
+    "finish": "wiry",
+    "dynamic_pose": "alert"
+   },
+   "prompts": {
+    "head": "The head only of a stylised Lakeland Terrier figurine, made of exactly five smooth, slightly rotund triangular pebble forms, like polished river stones, fused together with soft, visible seams. Each pebble is gently bent, rounded, elongated or tapered to shape the breed; there are no other forms:\n1. one large pebble forming the head and snout as a single form: flat-topped and rectangular, the snout as long as the skull, its tip softly rounded and painted black as the nose, the underside gently bent up toward the chin;\n2–3. two small ear pebbles folded forward and down close to the skull;\n4. one brow pebble bent across both eyes like bushy eyebrows;\n5. one squared beard pebble hanging beneath the snout.\nTwo shallow, smooth, perfectly round, circular eye sockets set into the head pebble, one on each side above the snout, left empty for eye inserts, with no eyeballs. No sculpted mouth.\nMatte, flat colours: wheaten. Soft, convex, minimal designer-toy style. Looking straight ahead, symmetric. Plain white background. --no body --no neck --no eyeballs --no open mouth --no fur --no realistic anatomy --no extra forms",
+    "torso": "The torso only of a stylised Lakeland Terrier figurine, made of exactly one smooth pebble form, like a polished river stone: a single horizontal lozenge, only slightly longer than it is tall and fairly narrow from side to side, with a softly domed front end and a squared rear end. Along the top runs a short, level back; underneath, a belly line rising gently toward the rear; in mass, it is slightly fuller toward the front. Seen from the side these are simple, gently bowed lines; its cross-section is a softly rounded triangle with bowed sides and no sharp edges, one face resting downward. A crisp, slightly squared outline. No other shaping. The surface is otherwise completely featureless: no sockets, bosses, holes or attachment marks anywhere.\nMatte, flat colours: wheaten, with a black saddle. Soft, convex, minimal designer-toy style. Lying level, three-quarter view from the front left, symmetric about its long axis. Plain white background. --no ribs --no muscles --no visible shoulders or hips --no anatomical detail --no triangular silhouette --no head --no neck --no legs --no tail --no sockets --no holes --no bosses --no pegs --no fur --no realistic anatomy --no extra forms",
+    "fore_leg": "A single left front leg only of a stylised Lakeland Terrier figurine, made of exactly one smooth pebble form, like a polished river stone: a sturdy tube, about twice as tall as it is wide, slightly swollen at the middle, with a gently domed top and a softly flattened base so it stands upright. Seen from the side it is a straight, upright column with parallel, gently bowed sides; its cross-section is a softly rounded triangle with bowed sides and no sharp edges. Its base widens very slightly and is softly scalloped, like a fluffy boot. It ends in a smooth, rounded paw end. No other shaping.\nMatte, flat colours: wheaten. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no triangular silhouette --no wedge --no taper to a point --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "hind_leg": "A single left hind leg only of a stylised Lakeland Terrier figurine, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone. Seen from the side it is a rounded triangle, about one and a half times as tall as it is wide, standing on one corner: a broad, full top edge where it meets the body, two gently bowed sides narrowing downward, and the lower corner softly blunted and flattened into a small base so it stands. Its lower corner sits directly beneath the top. From the front it is narrower, a soft lens with no sharp edges. Its lower corner is softly scalloped, like a fluffy boot. It ends in a smooth, rounded paw end. No other shaping. Seen with the front of the animal to the left.\nMatte, flat colours: wheaten. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no tube --no cylinder --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "hind_leg_sitting": "A single left hind leg only of a stylised Lakeland Terrier figurine, for a seated pose, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone, lying on one face: seen from the side it is a low rounded triangle with gently bowed sides, its broad, full rear side where it meets the body and one softly blunted corner pointing forward along the ground. From above it is a soft lens with no sharp edges. Its forward corner is a smooth, rounded paw end. No other shaping. Seen with the front of the animal to the left.\nMatte, flat colours: wheaten. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no tube --no cylinder --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "tail": "The tail only of a stylised Lakeland Terrier figurine, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone: short, tapering to a rounded tip, carried straight back, its root ending in a smooth rounded dome where it joins the body. Seen with the front of the animal to the left.\nMatte, flat colours: wheaten. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no body --no legs --no fur --no realistic anatomy --no extra forms"
+   },
+   "preset": {
+    "body": {
+     "size": "small",
+     "build": "standard",
+     "leg_length": "medium",
+     "pose": "sitting"
+    },
+    "head": {
+     "muzzle_length": "medium",
+     "muzzle_width": "medium",
+     "brachycephalic": false
+    },
+    "ears": {
+     "shape": "folded",
+     "size": "small",
+     "tip": "pointed"
+    },
+    "tail": {
+     "type": "straight",
+     "length": "short",
+     "curl": "none"
+    },
+    "coat": {
+     "length": "medium",
+     "texture": "wiry",
+     "fluffiness": 0.4
+    },
+    "colour": {
+     "base": {
+      "name": "tan",
+      "hex": "#B5793E"
+     },
+     "pattern": "bicolour",
+     "markings": [],
+     "secondary": {
+      "name": "black",
+      "hex": "#1E1B1A"
+     }
+    },
+    "eyes": {
+     "colour": "brown",
+     "hex": "#3B2412",
+     "heterochromia": false
+    },
+    "nose": {
+     "colour": "black"
+    }
+   },
+   "surface": {
+    "coat": "wiry",
+    "pattern": "wiry_ripples",
+    "tile_mm": 2.5,
+    "normal_scale": 0.8,
+    "sheen": 0.0,
+    "print_relief_mm": 0.4,
+    "projection": "triplanar",
+    "flow": {
+     "torso": "back and down",
+     "fore_leg": "down",
+     "hind_leg": "down",
+     "tail": "along the tail, root to tip",
+     "head": "back from the face"
+    },
+    "parts": {
+     "head": 0.5,
+     "torso": 1.0,
+     "fore_leg": 0.7,
+     "hind_leg": 0.7,
+     "tail": 1.0
+    },
+    "masks": {
+     "joint_fade_mm": 3.0,
+     "paw_end": {
+      "fade_start": 0.75,
+      "fade_end": 0.95,
+      "axis": "leg height, 0 at the top, 1 at the base"
+     },
+     "tail_root_fade_mm": 4.0,
+     "head_face_clear": "pattern only on crown, ears and cheeks; zero on the muzzle and around the eye sockets"
+    }
+   }
+  },
+  {
+   "id": "lowchen",
+   "species": "dog",
+   "label": "Löwchen",
+   "prompt_hint": "Little lion dog in a lion clip: a full mane in front, clipped hindquarters, a plumed tail tip and a short, broad face.",
+   "pebble_counts": {
+    "head": 4,
+    "torso": 1,
+    "fore_leg": 1,
+    "hind_leg": 1,
+    "tail": 1
+   },
+   "part_types": {
+    "torso": "fluffy_round",
+    "fore_leg": "boot",
+    "hind_leg": "bean",
+    "hind_leg_sitting": "sitting_fold",
+    "tail": "brush",
+    "finish": "curly",
+    "dynamic_pose": "trot"
+   },
+   "prompts": {
+    "head": "The head only of a stylised Löwchen figurine, made of exactly four smooth, slightly rotund triangular pebble forms, like polished river stones, fused together with soft, visible seams. Each pebble is gently bent, rounded, elongated or tapered to shape the breed; there are no other forms:\n1. one large pebble forming the head and snout as a single form: short and broad, rounded at the crown, with a short snout, its tip softly rounded and painted black as the nose, the underside gently bent up toward the chin;\n2–3. two long ear pebbles, each elongated and gently bent to hang close to the cheeks, rounded at the tips;\n4. one broad mane pebble framing the whole face.\nTwo shallow, smooth, perfectly round, circular eye sockets set into the head pebble, one on each side above the snout, left empty for eye inserts, with no eyeballs. No sculpted mouth.\nMatte, flat colours: cream. Soft, convex, minimal designer-toy style. Looking straight ahead, symmetric. Plain white background. --no body --no neck --no eyeballs --no open mouth --no fur --no realistic anatomy --no extra forms",
+    "torso": "The torso only of a stylised Löwchen figurine, made of exactly one smooth pebble form, like a polished river stone: a single horizontal lozenge, only slightly longer than it is tall and round and plump from side to side, with a softly domed front end and a rounded rear end. Along the top runs a level back; underneath, a rounded belly line; in mass, it is a soft, even powder-puff. Seen from the side these are simple, gently bowed lines; its cross-section is a softly rounded triangle with bowed sides and no sharp edges, one face resting downward. A softly scalloped outline. No other shaping. The surface is otherwise completely featureless: no sockets, bosses, holes or attachment marks anywhere.\nMatte, flat colours: cream, the mane full, the hindquarters clipped short. Soft, convex, minimal designer-toy style. Lying level, three-quarter view from the front left, symmetric about its long axis. Plain white background. --no ribs --no muscles --no visible shoulders or hips --no anatomical detail --no triangular silhouette --no head --no neck --no legs --no tail --no sockets --no holes --no bosses --no pegs --no fur --no realistic anatomy --no extra forms",
+    "fore_leg": "A single left front leg only of a stylised Löwchen figurine, made of exactly one smooth pebble form, like a polished river stone: a fine tube, barely taller than it is wide, slightly swollen at the middle, with a gently domed top and a softly flattened base so it stands upright. Seen from the side it is a straight, upright column with parallel, gently bowed sides; its cross-section is a softly rounded triangle with bowed sides and no sharp edges. Its base widens very slightly and is softly scalloped, like a fluffy boot. It ends in a smooth, rounded paw end. No other shaping.\nMatte, flat colours: cream, with rounded cuffs of coat at the paws. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no triangular silhouette --no wedge --no taper to a point --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "hind_leg": "A single left hind leg only of a stylised Löwchen figurine, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone. Seen from the side it is a squat, rounded triangle, about as tall as it is wide, standing on one corner: a broad, full top edge where it meets the body, two gently bowed sides narrowing downward, and the lower corner softly blunted and flattened into a small base so it stands. Its lower corner sits directly beneath the top. From the front it is narrower, a soft lens with no sharp edges. Its lower corner is softly scalloped, like a fluffy boot. It ends in a smooth, rounded paw end. No other shaping. Seen with the front of the animal to the left.\nMatte, flat colours: cream, with rounded cuffs of coat at the paws. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no tube --no cylinder --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "hind_leg_sitting": "A single left hind leg only of a stylised Löwchen figurine, for a seated pose, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone, lying on one face: seen from the side it is a low rounded triangle with gently bowed sides, its broad, full rear side where it meets the body and one softly blunted corner pointing forward along the ground. From above it is a soft lens with no sharp edges. Its forward corner is a smooth, rounded paw end. No other shaping. Seen with the front of the animal to the left.\nMatte, flat colours: cream, with rounded cuffs of coat at the paws. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no tube --no cylinder --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "tail": "The tail only of a stylised Löwchen figurine, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone: a full, swollen medium-length brush, softly scalloped along its outline, fanned up and over the back, its root ending in a smooth rounded dome where it joins the body. Seen with the front of the animal to the left.\nMatte, flat colours: cream, with a plume at the tip. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no body --no legs --no fur --no realistic anatomy --no extra forms"
+   },
+   "preset": {
+    "body": {
+     "size": "tiny",
+     "build": "standard",
+     "leg_length": "medium",
+     "pose": "sitting"
+    },
+    "head": {
+     "muzzle_length": "short",
+     "muzzle_width": "wide",
+     "brachycephalic": false
+    },
+    "ears": {
+     "shape": "drop",
+     "size": "medium",
+     "tip": "rounded"
+    },
+    "tail": {
+     "type": "plume",
+     "length": "medium",
+     "curl": "slight"
+    },
+    "coat": {
+     "length": "long",
+     "texture": "silky",
+     "fluffiness": 0.7
+    },
+    "colour": {
+     "base": {
+      "name": "cream",
+      "hex": "#EFE3C8"
+     },
+     "pattern": "solid",
+     "markings": []
+    },
+    "eyes": {
+     "colour": "brown",
+     "hex": "#3B2412",
+     "heterochromia": false
+    },
+    "nose": {
+     "colour": "black"
+    }
+   },
+   "surface": {
+    "coat": "curly",
+    "pattern": "curly_packed",
+    "tile_mm": 3.0,
+    "normal_scale": 0.9,
+    "sheen": 0.3,
+    "print_relief_mm": 0.5,
+    "projection": "triplanar",
+    "flow": {
+     "torso": "back and down",
+     "fore_leg": "down",
+     "hind_leg": "down",
+     "tail": "along the tail, root to tip",
+     "head": "back from the face"
+    },
+    "parts": {
+     "head": 0.5,
+     "torso": 1.0,
+     "fore_leg": 0.7,
+     "hind_leg": 0.7,
+     "tail": 1.0
+    },
+    "masks": {
+     "joint_fade_mm": 3.0,
+     "paw_end": {
+      "fade_start": 0.75,
+      "fade_end": 0.95,
+      "axis": "leg height, 0 at the top, 1 at the base"
+     },
+     "tail_root_fade_mm": 4.0,
+     "head_face_clear": "pattern only on crown, ears and cheeks; zero on the muzzle and around the eye sockets"
+    }
+   }
+  },
+  {
+   "id": "manchester_terrier",
+   "species": "dog",
+   "label": "Manchester Terrier",
+   "prompt_hint": "Sleek, smooth black-and-tan terrier with a long, flat, wedge-shaped head, small V ears and a whip tail.",
+   "pebble_counts": {
+    "head": 3,
+    "torso": 1,
+    "fore_leg": 1,
+    "hind_leg": 1,
+    "tail": 1
+   },
+   "part_types": {
+    "torso": "standard",
+    "fore_leg": "peg",
+    "hind_leg": "bean",
+    "hind_leg_sitting": "sitting_fold",
+    "tail": "long_thin",
+    "finish": "smooth",
+    "dynamic_pose": "alert"
+   },
+   "prompts": {
+    "head": "The head only of a stylised Manchester Terrier figurine, made of exactly three smooth, slightly rotund triangular pebble forms, like polished river stones, fused together with soft, visible seams. Each pebble is gently bent, rounded, elongated or tapered to shape the breed; there are no other forms:\n1. one large pebble forming the head and snout as a single form: long, flat and narrow, wedge-shaped, tapering into a clean snout, its tip softly rounded and painted black as the nose, the underside gently bent up toward the chin;\n2–3. two small ear pebbles folded forward and down close to the skull.\nTwo shallow, smooth, perfectly round, circular eye sockets set into the head pebble, one on each side above the snout, left empty for eye inserts, with no eyeballs. No sculpted mouth.\nMatte, flat colours: glossy black, with tan on the muzzle, cheeks and above each eye. Soft, convex, minimal designer-toy style. Looking straight ahead, symmetric. Plain white background. --no body --no neck --no eyeballs --no open mouth --no fur --no realistic anatomy --no extra forms",
+    "torso": "The torso only of a stylised Manchester Terrier figurine, made of exactly one smooth pebble form, like a polished river stone: a single horizontal lozenge, about as long as it is tall and slender and narrow from side to side, with a softly domed front end and a rounded rear end. Along the top runs a short back sloping very slightly to the rear; underneath, a belly line tucking up toward the rear; in mass, it is square and taut. Seen from the side these are simple, gently bowed lines; its cross-section is a softly rounded triangle with bowed sides and no sharp edges, one face resting downward. A clean, smooth outline. No other shaping. The surface is otherwise completely featureless: no sockets, bosses, holes or attachment marks anywhere.\nMatte, flat colours: glossy black, with tan on the chest. Soft, convex, minimal designer-toy style. Lying level, three-quarter view from the front left, symmetric about its long axis. Plain white background. --no ribs --no muscles --no visible shoulders or hips --no anatomical detail --no triangular silhouette --no head --no neck --no legs --no tail --no sockets --no holes --no bosses --no pegs --no fur --no realistic anatomy --no extra forms",
+    "fore_leg": "A single left front leg only of a stylised Manchester Terrier figurine, made of exactly one smooth pebble form, like a polished river stone: a fine tube, about twice as tall as it is wide, slightly swollen at the middle, with a gently domed top and a softly flattened base so it stands upright. Seen from the side it is a straight, upright column with parallel, gently bowed sides; its cross-section is a softly rounded triangle with bowed sides and no sharp edges. It ends in a smooth, rounded paw end. No other shaping.\nMatte, flat colours: tan, with black up the front. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no triangular silhouette --no wedge --no taper to a point --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "hind_leg": "A single left hind leg only of a stylised Manchester Terrier figurine, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone. Seen from the side it is a rounded triangle, about one and a half times as tall as it is wide, standing on one corner: a broad, full top edge where it meets the body, two gently bowed sides narrowing downward, and the lower corner softly blunted and flattened into a small base so it stands. Its lower corner sits directly beneath the top. From the front it is narrower, a soft lens with no sharp edges. It ends in a smooth, rounded paw end. No other shaping. Seen with the front of the animal to the left.\nMatte, flat colours: tan, with black up the front. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no tube --no cylinder --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "hind_leg_sitting": "A single left hind leg only of a stylised Manchester Terrier figurine, for a seated pose, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone, lying on one face: seen from the side it is a low rounded triangle with gently bowed sides, its broad, full rear side where it meets the body and one softly blunted corner pointing forward along the ground. From above it is a soft lens with no sharp edges. Its forward corner is a smooth, rounded paw end. No other shaping. Seen with the front of the animal to the left.\nMatte, flat colours: tan, with black up the front. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no tube --no cylinder --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "tail": "The tail only of a stylised Manchester Terrier figurine, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone: long and thin, tapering to a fine tip and bent into a gentle low curve, its root ending in a smooth rounded dome where it joins the body. Seen with the front of the animal to the left.\nMatte, flat colours: glossy black. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no body --no legs --no fur --no realistic anatomy --no extra forms"
+   },
+   "preset": {
+    "body": {
+     "size": "small",
+     "build": "slim",
+     "leg_length": "medium",
+     "pose": "sitting"
+    },
+    "head": {
+     "muzzle_length": "long",
+     "muzzle_width": "narrow",
+     "brachycephalic": false
+    },
+    "ears": {
+     "shape": "folded",
+     "size": "small",
+     "tip": "pointed"
+    },
+    "tail": {
+     "type": "long_thin",
+     "length": "medium",
+     "curl": "none"
+    },
+    "coat": {
+     "length": "short",
+     "texture": "smooth",
+     "fluffiness": 0.0
+    },
+    "colour": {
+     "base": {
+      "name": "black",
+      "hex": "#1E1B1A"
+     },
+     "pattern": "bicolour",
+     "markings": [
+      "points"
+     ],
+     "secondary": {
+      "name": "tan",
+      "hex": "#B5793E"
+     }
+    },
+    "eyes": {
+     "colour": "brown",
+     "hex": "#3B2412",
+     "heterochromia": false
+    },
+    "nose": {
+     "colour": "black"
+    }
+   },
+   "surface": {
+    "coat": "smooth",
+    "pattern": null,
+    "sheen": 0.1,
+    "print_relief_mm": 0.0,
+    "parts": {
+     "head": 0.0,
+     "torso": 0.0,
+     "fore_leg": 0.0,
+     "hind_leg": 0.0,
+     "tail": 0.0
+    }
+   }
+  },
+  {
+   "id": "norwegian_lundehund",
+   "species": "dog",
+   "label": "Norwegian Lundehund",
+   "prompt_hint": "Small, agile spitz-type puffin hunter with a wedge-shaped head, pricked triangular ears and a curled tail.",
+   "pebble_counts": {
+    "head": 3,
+    "torso": 1,
+    "fore_leg": 1,
+    "hind_leg": 1,
+    "tail": 1
+   },
+   "part_types": {
+    "torso": "standard",
+    "fore_leg": "paw",
+    "hind_leg": "bean",
+    "hind_leg_sitting": "sitting_fold",
+    "tail": "curl_tight",
+    "finish": "velvet",
+    "dynamic_pose": "alert"
+   },
+   "prompts": {
+    "head": "The head only of a stylised Norwegian Lundehund figurine, made of exactly three smooth, slightly rotund triangular pebble forms, like polished river stones, fused together with soft, visible seams. Each pebble is gently bent, rounded, elongated or tapered to shape the breed; there are no other forms:\n1. one large pebble forming the head and snout as a single form: clean and wedge-shaped, slightly domed at the crown with a pronounced stop, its tip softly rounded and painted black as the nose, the underside gently bent up toward the chin;\n2–3. two upright ear pebbles, each tapered to a firm point.\nTwo shallow, smooth, perfectly round, circular eye sockets set into the head pebble, one on each side above the snout, left empty for eye inserts, with no eyeballs. No sculpted mouth.\nMatte, flat colours: fawn, with black-tipped hairs and a white blaze. Soft, convex, minimal designer-toy style. Looking straight ahead, symmetric. Plain white background. --no body --no neck --no eyeballs --no open mouth --no fur --no realistic anatomy --no extra forms",
+    "torso": "The torso only of a stylised Norwegian Lundehund figurine, made of exactly one smooth pebble form, like a polished river stone: a single horizontal lozenge, only slightly longer than it is tall and moderately full from side to side, with a softly domed front end and a rounded rear end. Along the top runs a short, level back; underneath, a belly line rising slightly toward the rear; in mass, it is compact and evenly balanced. Seen from the side these are simple, gently bowed lines; its cross-section is a softly rounded triangle with bowed sides and no sharp edges, one face resting downward. A clean, smooth outline. No other shaping. The surface is otherwise completely featureless: no sockets, bosses, holes or attachment marks anywhere.\nMatte, flat colours: fawn, with a white chest. Soft, convex, minimal designer-toy style. Lying level, three-quarter view from the front left, symmetric about its long axis. Plain white background. --no ribs --no muscles --no visible shoulders or hips --no anatomical detail --no triangular silhouette --no head --no neck --no legs --no tail --no sockets --no holes --no bosses --no pegs --no fur --no realistic anatomy --no extra forms",
+    "fore_leg": "A single left front leg only of a stylised Norwegian Lundehund figurine, made of exactly one smooth pebble form, like a polished river stone: a sturdy tube, about twice as tall as it is wide, slightly swollen at the middle, with a gently domed top and a softly flattened base so it stands upright. Seen from the side it is a straight, upright column with parallel, gently bowed sides; its cross-section is a softly rounded triangle with bowed sides and no sharp edges. It ends in a smooth, rounded paw end. No other shaping.\nMatte, flat colours: white. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no triangular silhouette --no wedge --no taper to a point --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "hind_leg": "A single left hind leg only of a stylised Norwegian Lundehund figurine, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone. Seen from the side it is a rounded triangle, about one and a half times as tall as it is wide, standing on one corner: a broad, full top edge where it meets the body, two gently bowed sides narrowing downward, and the lower corner softly blunted and flattened into a small base so it stands. Its lower corner sits directly beneath the top. From the front it is narrower, a soft lens with no sharp edges. It ends in a smooth, rounded paw end. No other shaping. Seen with the front of the animal to the left.\nMatte, flat colours: white. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no tube --no cylinder --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "hind_leg_sitting": "A single left hind leg only of a stylised Norwegian Lundehund figurine, for a seated pose, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone, lying on one face: seen from the side it is a low rounded triangle with gently bowed sides, its broad, full rear side where it meets the body and one softly blunted corner pointing forward along the ground. From above it is a soft lens with no sharp edges. Its forward corner is a smooth, rounded paw end. No other shaping. Seen with the front of the animal to the left.\nMatte, flat colours: white. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no tube --no cylinder --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "tail": "The tail only of a stylised Norwegian Lundehund figurine, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone: medium-length, bent into a tight curl that rests over the back, its root ending in a smooth rounded dome where it joins the body. Seen with the front of the animal to the left.\nMatte, flat colours: fawn, with a white tip. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no body --no legs --no fur --no realistic anatomy --no extra forms"
+   },
+   "preset": {
+    "body": {
+     "size": "small",
+     "build": "slim",
+     "leg_length": "medium",
+     "pose": "sitting"
+    },
+    "head": {
+     "muzzle_length": "medium",
+     "muzzle_width": "medium",
+     "brachycephalic": false
+    },
+    "ears": {
+     "shape": "erect",
+     "size": "medium",
+     "tip": "pointed"
+    },
+    "tail": {
+     "type": "curled",
+     "length": "medium",
+     "curl": "slight"
+    },
+    "coat": {
+     "length": "short",
+     "texture": "smooth",
+     "fluffiness": 0.2
+    },
+    "colour": {
+     "base": {
+      "name": "fawn",
+      "hex": "#D2B48C"
+     },
+     "pattern": "bicolour",
+     "markings": [
+      "white_chest"
+     ],
+     "secondary": {
+      "name": "white",
+      "hex": "#F4EFE6"
+     }
+    },
+    "eyes": {
+     "colour": "brown",
+     "hex": "#3B2412",
+     "heterochromia": false
+    },
+    "nose": {
+     "colour": "black"
+    }
+   },
+   "surface": {
+    "coat": "velvet",
+    "pattern": "velvet_pips",
+    "tile_mm": 2.0,
+    "normal_scale": 0.25,
+    "sheen": 0.2,
+    "print_relief_mm": 0.2,
+    "projection": "triplanar",
+    "flow": {
+     "torso": "back and down",
+     "fore_leg": "down",
+     "hind_leg": "down",
+     "tail": "along the tail, root to tip",
+     "head": "back from the face"
+    },
+    "parts": {
+     "head": 0.5,
+     "torso": 1.0,
+     "fore_leg": 0.7,
+     "hind_leg": 0.7,
+     "tail": 1.0
+    },
+    "masks": {
+     "joint_fade_mm": 3.0,
+     "paw_end": {
+      "fade_start": 0.75,
+      "fade_end": 0.95,
+      "axis": "leg height, 0 at the top, 1 at the base"
+     },
+     "tail_root_fade_mm": 4.0,
+     "head_face_clear": "pattern only on crown, ears and cheeks; zero on the muzzle and around the eye sockets"
+    }
+   }
+  },
+  {
+   "id": "sealyham_terrier",
+   "species": "dog",
+   "label": "Sealyham Terrier",
+   "prompt_hint": "Low, sturdy white terrier with a long, broad, rectangular head, heavy brows, a full beard and folded drop ears.",
+   "pebble_counts": {
+    "head": 5,
+    "torso": 1,
+    "fore_leg": 1,
+    "hind_leg": 1,
+    "tail": 1
+   },
+   "part_types": {
+    "torso": "compact",
+    "fore_leg": "boot",
+    "hind_leg": "bean",
+    "hind_leg_sitting": "sitting_fold",
+    "tail": "straight",
+    "finish": "wiry",
+    "dynamic_pose": "dig"
+   },
+   "prompts": {
+    "head": "The head only of a stylised Sealyham Terrier figurine, made of exactly five smooth, slightly rotund triangular pebble forms, like polished river stones, fused together with soft, visible seams. Each pebble is gently bent, rounded, elongated or tapered to shape the breed; there are no other forms:\n1. one large pebble forming the head and snout as a single form: long, broad and rectangular, with a powerful, square snout, its tip softly rounded and painted black as the nose, the underside gently bent up toward the chin;\n2–3. two small ear pebbles folded forward and down close to the skull;\n4. one brow pebble bent across both eyes like bushy eyebrows;\n5. one squared beard pebble hanging beneath the snout.\nTwo shallow, smooth, perfectly round, circular eye sockets set into the head pebble, one on each side above the snout, left empty for eye inserts, with no eyeballs. No sculpted mouth.\nMatte, flat colours: white. Soft, convex, minimal designer-toy style. Looking straight ahead, symmetric. Plain white background. --no body --no neck --no eyeballs --no open mouth --no fur --no realistic anatomy --no extra forms",
+    "torso": "The torso only of a stylised Sealyham Terrier figurine, made of exactly one smooth pebble form, like a polished river stone: a single horizontal lozenge, about 1.7 times as long as it is tall and broad and full from side to side, with a softly domed front end and a squared rear end. Along the top runs a short, level back; underneath, a low belly line with a squared, skirted edge; in mass, it is fullest at the front. Seen from the side these are simple, gently bowed lines; its cross-section is a softly rounded triangle with bowed sides and no sharp edges, one face resting downward. A crisp, slightly squared outline. No other shaping. The surface is otherwise completely featureless: no sockets, bosses, holes or attachment marks anywhere.\nMatte, flat colours: white. Soft, convex, minimal designer-toy style. Lying level, three-quarter view from the front left, symmetric about its long axis. Plain white background. --no ribs --no muscles --no visible shoulders or hips --no anatomical detail --no triangular silhouette --no head --no neck --no legs --no tail --no sockets --no holes --no bosses --no pegs --no fur --no realistic anatomy --no extra forms",
+    "fore_leg": "A single left front leg only of a stylised Sealyham Terrier figurine, made of exactly one smooth pebble form, like a polished river stone: a thick, stout tube, barely taller than it is wide, slightly swollen at the middle, with a gently domed top and a softly flattened base so it stands upright. Seen from the side it is a straight, upright column with parallel, gently bowed sides; its cross-section is a softly rounded triangle with bowed sides and no sharp edges. Its base widens very slightly and is softly scalloped, like a fluffy boot. It ends in a smooth, rounded paw end. No other shaping.\nMatte, flat colours: white. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no triangular silhouette --no wedge --no taper to a point --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "hind_leg": "A single left hind leg only of a stylised Sealyham Terrier figurine, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone. Seen from the side it is a squat, rounded triangle, about as tall as it is wide, standing on one corner: a broad, full top edge where it meets the body, two gently bowed sides narrowing downward, and the lower corner softly blunted and flattened into a small base so it stands. Its lower corner sits directly beneath the top. From the front it is narrower, a soft lens with no sharp edges. Its lower corner is softly scalloped, like a fluffy boot. It ends in a smooth, rounded paw end. No other shaping. Seen with the front of the animal to the left.\nMatte, flat colours: white. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no tube --no cylinder --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "hind_leg_sitting": "A single left hind leg only of a stylised Sealyham Terrier figurine, for a seated pose, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone, lying on one face: seen from the side it is a low rounded triangle with gently bowed sides, its broad, full rear side where it meets the body and one softly blunted corner pointing forward along the ground. From above it is a soft lens with no sharp edges. Its forward corner is a smooth, rounded paw end. No other shaping. Seen with the front of the animal to the left.\nMatte, flat colours: white. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no tube --no cylinder --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "tail": "The tail only of a stylised Sealyham Terrier figurine, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone: short, tapering to a rounded tip, carried straight back, its root ending in a smooth rounded dome where it joins the body. Seen with the front of the animal to the left.\nMatte, flat colours: white. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no body --no legs --no fur --no realistic anatomy --no extra forms"
+   },
+   "preset": {
+    "body": {
+     "size": "small",
+     "build": "stocky",
+     "leg_length": "short",
+     "pose": "sitting"
+    },
+    "head": {
+     "muzzle_length": "long",
+     "muzzle_width": "wide",
+     "brachycephalic": false
+    },
+    "ears": {
+     "shape": "drop",
+     "size": "medium",
+     "tip": "rounded"
+    },
+    "tail": {
+     "type": "straight",
+     "length": "short",
+     "curl": "none"
+    },
+    "coat": {
+     "length": "medium",
+     "texture": "wiry",
+     "fluffiness": 0.4
+    },
+    "colour": {
+     "base": {
+      "name": "white",
+      "hex": "#F4EFE6"
+     },
+     "pattern": "solid",
+     "markings": []
+    },
+    "eyes": {
+     "colour": "brown",
+     "hex": "#3B2412",
+     "heterochromia": false
+    },
+    "nose": {
+     "colour": "black"
+    }
+   },
+   "surface": {
+    "coat": "wiry",
+    "pattern": "wiry_ripples",
+    "tile_mm": 2.5,
+    "normal_scale": 0.8,
+    "sheen": 0.0,
+    "print_relief_mm": 0.4,
+    "projection": "triplanar",
+    "flow": {
+     "torso": "back and down",
+     "fore_leg": "down",
+     "hind_leg": "down",
+     "tail": "along the tail, root to tip",
+     "head": "back from the face"
+    },
+    "parts": {
+     "head": 0.5,
+     "torso": 1.0,
+     "fore_leg": 0.7,
+     "hind_leg": 0.7,
+     "tail": 1.0
+    },
+    "masks": {
+     "joint_fade_mm": 3.0,
+     "paw_end": {
+      "fade_start": 0.75,
+      "fade_end": 0.95,
+      "axis": "leg height, 0 at the top, 1 at the base"
+     },
+     "tail_root_fade_mm": 4.0,
+     "head_face_clear": "pattern only on crown, ears and cheeks; zero on the muzzle and around the eye sockets"
+    }
+   }
+  },
+  {
+   "id": "english_toy_terrier",
+   "species": "dog",
+   "label": "English Toy Terrier",
+   "prompt_hint": "Tiny, sleek black-and-tan terrier with a long, narrow, wedge-shaped head and tall, candle-flame ears.",
+   "pebble_counts": {
+    "head": 3,
+    "torso": 1,
+    "fore_leg": 1,
+    "hind_leg": 1,
+    "tail": 1
+   },
+   "part_types": {
+    "torso": "deep_lean",
+    "fore_leg": "peg",
+    "hind_leg": "hock",
+    "hind_leg_sitting": "sitting_fold",
+    "tail": "long_thin",
+    "finish": "smooth",
+    "dynamic_pose": "alert"
+   },
+   "prompts": {
+    "head": "The head only of a stylised English Toy Terrier figurine, made of exactly three smooth, slightly rotund triangular pebble forms, like polished river stones, fused together with soft, visible seams. Each pebble is gently bent, rounded, elongated or tapered to shape the breed; there are no other forms:\n1. one large pebble forming the head and snout as a single form: long and narrow, wedge-shaped, slightly domed at the crown, its tip softly rounded and painted black as the nose, the underside gently bent up toward the chin;\n2–3. two tall ear pebbles, each elongated upward and tapered to a firm point, set wide apart on the crown.\nTwo shallow, smooth, perfectly round, circular eye sockets set into the head pebble, one on each side above the snout, left empty for eye inserts, with no eyeballs. No sculpted mouth.\nMatte, flat colours: glossy black, with tan on the muzzle and above each eye. Soft, convex, minimal designer-toy style. Looking straight ahead, symmetric. Plain white background. --no body --no neck --no eyeballs --no open mouth --no fur --no realistic anatomy --no extra forms",
+    "torso": "The torso only of a stylised English Toy Terrier figurine, made of exactly one smooth pebble form, like a polished river stone: a single horizontal lozenge, about 1.2 times as long as it is tall and very slender and narrow from side to side, with a softly domed front end and a small, sloping rear end. Along the top runs a back that arches gently over the loin; underneath, a deep front that sweeps up sharply into a tiny, tucked waist; in mass, it is deepest at the front. Seen from the side these are simple, gently bowed lines; its cross-section is a softly rounded triangle with bowed sides and no sharp edges, one face resting downward. A clean, smooth outline. No other shaping. The surface is otherwise completely featureless: no sockets, bosses, holes or attachment marks anywhere.\nMatte, flat colours: glossy black, with tan on the chest. Soft, convex, minimal designer-toy style. Lying level, three-quarter view from the front left, symmetric about its long axis. Plain white background. --no ribs --no muscles --no visible shoulders or hips --no anatomical detail --no triangular silhouette --no head --no neck --no legs --no tail --no sockets --no holes --no bosses --no pegs --no fur --no realistic anatomy --no extra forms",
+    "fore_leg": "A single left front leg only of a stylised English Toy Terrier figurine, made of exactly one smooth pebble form, like a polished river stone: a fine tube, about three times as tall as it is wide, slightly swollen at the middle, with a gently domed top and a softly flattened base so it stands upright. Seen from the side it is a straight, upright column with parallel, gently bowed sides; its cross-section is a softly rounded triangle with bowed sides and no sharp edges. It ends in a smooth, rounded paw end. No other shaping.\nMatte, flat colours: tan, with black up the front. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no triangular silhouette --no wedge --no taper to a point --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "hind_leg": "A single left hind leg only of a stylised English Toy Terrier figurine, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone. Seen from the side it is a tall, narrow rounded triangle, about two and a half times as tall as it is wide, standing on one corner: a broad, full top edge where it meets the body, two gently bowed sides narrowing downward, and the lower corner softly blunted and flattened into a small base so it stands. Its lower corner sits slightly behind the top, giving the leg a gentle backward lean. From the front it is narrower, a soft lens with no sharp edges. It ends in a smooth, rounded paw end. No other shaping. Seen with the front of the animal to the left.\nMatte, flat colours: tan, with black up the front. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no tube --no cylinder --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "hind_leg_sitting": "A single left hind leg only of a stylised English Toy Terrier figurine, for a seated pose, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone, lying on one face: seen from the side it is a low rounded triangle with gently bowed sides, its broad, full rear side where it meets the body and one softly blunted corner pointing forward along the ground. From above it is a soft lens with no sharp edges. Its forward corner is a smooth, rounded paw end. No other shaping. Seen with the front of the animal to the left.\nMatte, flat colours: tan, with black up the front. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no tube --no cylinder --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "tail": "The tail only of a stylised English Toy Terrier figurine, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone: long and thin, tapering to a fine tip and bent into a gentle low curve, its root ending in a smooth rounded dome where it joins the body. Seen with the front of the animal to the left.\nMatte, flat colours: glossy black. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no body --no legs --no fur --no realistic anatomy --no extra forms"
+   },
+   "preset": {
+    "body": {
+     "size": "tiny",
+     "build": "slim",
+     "leg_length": "long",
+     "pose": "sitting"
+    },
+    "head": {
+     "muzzle_length": "long",
+     "muzzle_width": "narrow",
+     "brachycephalic": false
+    },
+    "ears": {
+     "shape": "erect",
+     "size": "large",
+     "tip": "pointed"
+    },
+    "tail": {
+     "type": "long_thin",
+     "length": "medium",
+     "curl": "none"
+    },
+    "coat": {
+     "length": "short",
+     "texture": "smooth",
+     "fluffiness": 0.0
+    },
+    "colour": {
+     "base": {
+      "name": "black",
+      "hex": "#1E1B1A"
+     },
+     "pattern": "bicolour",
+     "markings": [
+      "points"
+     ],
+     "secondary": {
+      "name": "tan",
+      "hex": "#B5793E"
+     }
+    },
+    "eyes": {
+     "colour": "brown",
+     "hex": "#3B2412",
+     "heterochromia": false
+    },
+    "nose": {
+     "colour": "black"
+    }
+   },
+   "surface": {
+    "coat": "smooth",
+    "pattern": null,
+    "sheen": 0.1,
+    "print_relief_mm": 0.0,
+    "parts": {
+     "head": 0.0,
+     "torso": 0.0,
+     "fore_leg": 0.0,
+     "hind_leg": 0.0,
+     "tail": 0.0
+    }
+   }
+  },
+  {
+   "id": "russian_toy",
+   "species": "dog",
+   "label": "Russian Toy",
+   "prompt_hint": "Tiny, long-legged, elegant toy with a small head, a fine muzzle and very large, pricked triangular ears.",
+   "pebble_counts": {
+    "head": 3,
+    "torso": 1,
+    "fore_leg": 1,
+    "hind_leg": 1,
+    "tail": 1
+   },
+   "part_types": {
+    "torso": "standard",
+    "fore_leg": "peg",
+    "hind_leg": "bean",
+    "hind_leg_sitting": "sitting_fold",
+    "tail": "sickle",
+    "finish": "smooth",
+    "dynamic_pose": "head_tilt"
+   },
+   "prompts": {
+    "head": "The head only of a stylised Russian Toy figurine, made of exactly three smooth, slightly rotund triangular pebble forms, like polished river stones, fused together with soft, visible seams. Each pebble is gently bent, rounded, elongated or tapered to shape the breed; there are no other forms:\n1. one large pebble forming the head and snout as a single form: small and slightly rounded at the crown, tapering into a fine, pointed snout, its tip softly rounded and painted black as the nose, the underside gently bent up toward the chin;\n2–3. two tall ear pebbles, each elongated upward and tapered to a firm point, set wide apart on the crown.\nTwo shallow, smooth, perfectly round, circular eye sockets set into the head pebble, one on each side above the snout, left empty for eye inserts, with no eyeballs. No sculpted mouth.\nMatte, flat colours: black, with tan on the muzzle and above each eye. Soft, convex, minimal designer-toy style. Looking straight ahead, symmetric. Plain white background. --no body --no neck --no eyeballs --no open mouth --no fur --no realistic anatomy --no extra forms",
+    "torso": "The torso only of a stylised Russian Toy figurine, made of exactly one smooth pebble form, like a polished river stone: a single horizontal lozenge, only slightly longer than it is tall and fairly narrow from side to side, with a softly domed front end and a rounded rear end. Along the top runs a short, level back; underneath, a belly line rising toward the rear; in mass, it is slightly fuller toward the front. Seen from the side these are simple, gently bowed lines; its cross-section is a softly rounded triangle with bowed sides and no sharp edges, one face resting downward. A clean, smooth outline. No other shaping. The surface is otherwise completely featureless: no sockets, bosses, holes or attachment marks anywhere.\nMatte, flat colours: black, with tan on the chest. Soft, convex, minimal designer-toy style. Lying level, three-quarter view from the front left, symmetric about its long axis. Plain white background. --no ribs --no muscles --no visible shoulders or hips --no anatomical detail --no triangular silhouette --no head --no neck --no legs --no tail --no sockets --no holes --no bosses --no pegs --no fur --no realistic anatomy --no extra forms",
+    "fore_leg": "A single left front leg only of a stylised Russian Toy figurine, made of exactly one smooth pebble form, like a polished river stone: a fine tube, about twice as tall as it is wide, slightly swollen at the middle, with a gently domed top and a softly flattened base so it stands upright. Seen from the side it is a straight, upright column with parallel, gently bowed sides; its cross-section is a softly rounded triangle with bowed sides and no sharp edges. It ends in a smooth, rounded paw end. No other shaping.\nMatte, flat colours: tan. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no triangular silhouette --no wedge --no taper to a point --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "hind_leg": "A single left hind leg only of a stylised Russian Toy figurine, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone. Seen from the side it is a rounded triangle, about one and a half times as tall as it is wide, standing on one corner: a broad, full top edge where it meets the body, two gently bowed sides narrowing downward, and the lower corner softly blunted and flattened into a small base so it stands. Its lower corner sits directly beneath the top. From the front it is narrower, a soft lens with no sharp edges. It ends in a smooth, rounded paw end. No other shaping. Seen with the front of the animal to the left.\nMatte, flat colours: tan. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no tube --no cylinder --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "hind_leg_sitting": "A single left hind leg only of a stylised Russian Toy figurine, for a seated pose, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone, lying on one face: seen from the side it is a low rounded triangle with gently bowed sides, its broad, full rear side where it meets the body and one softly blunted corner pointing forward along the ground. From above it is a soft lens with no sharp edges. Its forward corner is a smooth, rounded paw end. No other shaping. Seen with the front of the animal to the left.\nMatte, flat colours: tan. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no tube --no cylinder --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "tail": "The tail only of a stylised Russian Toy figurine, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone: medium-length, bent up and over the back in a loose sickle, its root ending in a smooth rounded dome where it joins the body. Seen with the front of the animal to the left.\nMatte, flat colours: black. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no body --no legs --no fur --no realistic anatomy --no extra forms"
+   },
+   "preset": {
+    "body": {
+     "size": "tiny",
+     "build": "slim",
+     "leg_length": "long",
+     "pose": "sitting"
+    },
+    "head": {
+     "muzzle_length": "medium",
+     "muzzle_width": "narrow",
+     "brachycephalic": false
+    },
+    "ears": {
+     "shape": "erect",
+     "size": "large",
+     "tip": "pointed"
+    },
+    "tail": {
+     "type": "long_thin",
+     "length": "medium",
+     "curl": "slight"
+    },
+    "coat": {
+     "length": "short",
+     "texture": "smooth",
+     "fluffiness": 0.1
+    },
+    "colour": {
+     "base": {
+      "name": "black",
+      "hex": "#1E1B1A"
+     },
+     "pattern": "bicolour",
+     "markings": [
+      "points"
+     ],
+     "secondary": {
+      "name": "tan",
+      "hex": "#B5793E"
+     }
+    },
+    "eyes": {
+     "colour": "brown",
+     "hex": "#3B2412",
+     "heterochromia": false
+    },
+    "nose": {
+     "colour": "black"
+    }
+   },
+   "surface": {
+    "coat": "smooth",
+    "pattern": null,
+    "sheen": 0.1,
+    "print_relief_mm": 0.0,
+    "parts": {
+     "head": 0.0,
+     "torso": 0.0,
+     "fore_leg": 0.0,
+     "hind_leg": 0.0,
+     "tail": 0.0
+    }
+   }
+  },
+  {
+   "id": "phalene",
+   "species": "dog",
+   "label": "Phalène",
+   "prompt_hint": "The drop-eared Continental Toy Spaniel: a dainty toy with a fine muzzle and large, fringed, drooping ears.",
+   "pebble_counts": {
+    "head": 3,
+    "torso": 1,
+    "fore_leg": 1,
+    "hind_leg": 1,
+    "tail": 1
+   },
+   "part_types": {
+    "torso": "standard",
+    "fore_leg": "feathered",
+    "hind_leg": "feathered_haunch",
+    "hind_leg_sitting": "sitting_fold",
+    "tail": "plume",
+    "finish": "tufted",
+    "dynamic_pose": "head_tilt"
+   },
+   "prompts": {
+    "head": "The head only of a stylised Phalène figurine, made of exactly three smooth, slightly rotund triangular pebble forms, like polished river stones, fused together with soft, visible seams. Each pebble is gently bent, rounded, elongated or tapered to shape the breed; there are no other forms:\n1. one large pebble forming the head and snout as a single form: small and slightly rounded at the crown, tapering into a fine, pointed snout, its tip softly rounded and painted black as the nose, the underside gently bent up toward the chin;\n2–3. two long ear pebbles, each elongated and gently bent to hang close to the cheeks, rounded at the tips, slightly flared and softly scalloped along their lower edges.\nTwo shallow, smooth, perfectly round, circular eye sockets set into the head pebble, one on each side above the snout, left empty for eye inserts, with no eyeballs. No sculpted mouth.\nMatte, flat colours: red patches over the ears and eyes on white, with a white blaze. Soft, convex, minimal designer-toy style. Looking straight ahead, symmetric. Plain white background. --no body --no neck --no eyeballs --no open mouth --no fur --no realistic anatomy --no extra forms",
+    "torso": "The torso only of a stylised Phalène figurine, made of exactly one smooth pebble form, like a polished river stone: a single horizontal lozenge, only slightly longer than it is tall and fairly narrow from side to side, with a softly domed front end and a rounded rear end. Along the top runs a level back; underneath, a belly line softened by a gently scalloped fringe; in mass, it is fine and light. Seen from the side these are simple, gently bowed lines; its cross-section is a softly rounded triangle with bowed sides and no sharp edges, one face resting downward. A softly undulating outline. No other shaping. The surface is otherwise completely featureless: no sockets, bosses, holes or attachment marks anywhere.\nMatte, flat colours: white. Soft, convex, minimal designer-toy style. Lying level, three-quarter view from the front left, symmetric about its long axis. Plain white background. --no ribs --no muscles --no visible shoulders or hips --no anatomical detail --no triangular silhouette --no head --no neck --no legs --no tail --no sockets --no holes --no bosses --no pegs --no fur --no realistic anatomy --no extra forms",
+    "fore_leg": "A single left front leg only of a stylised Phalène figurine, made of exactly one smooth pebble form, like a polished river stone: a fine tube, about twice as tall as it is wide, slightly swollen at the middle, with a gently domed top and a softly flattened base so it stands upright. Seen from the side it is a straight, upright column with parallel, gently bowed sides; its cross-section is a softly rounded triangle with bowed sides and no sharp edges. Its back edge is softly scalloped into a short trailing fringe. It ends in a smooth, rounded paw end. No other shaping.\nMatte, flat colours: white. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no triangular silhouette --no wedge --no taper to a point --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "hind_leg": "A single left hind leg only of a stylised Phalène figurine, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone. Seen from the side it is a rounded triangle, about one and a half times as tall as it is wide, standing on one corner: a broad, full top edge where it meets the body, two gently bowed sides narrowing downward, and the lower corner softly blunted and flattened into a small base so it stands. Its lower corner sits directly beneath the top. From the front it is narrower, a soft lens with no sharp edges. Its back edge is softly scalloped into a short trailing fringe. It ends in a smooth, rounded paw end. No other shaping. Seen with the front of the animal to the left.\nMatte, flat colours: white. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no tube --no cylinder --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "hind_leg_sitting": "A single left hind leg only of a stylised Phalène figurine, for a seated pose, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone, lying on one face: seen from the side it is a low rounded triangle with gently bowed sides, its broad, full rear side where it meets the body and one softly blunted corner pointing forward along the ground. From above it is a soft lens with no sharp edges. Its upper edge is softly scalloped into a short fringe. Its forward corner is a smooth, rounded paw end. No other shaping. Seen with the front of the animal to the left.\nMatte, flat colours: white. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no tube --no cylinder --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "tail": "The tail only of a stylised Phalène figurine, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone: long and tapering, its underside softly scalloped into a feathered fringe, fanned up and over the back, its root ending in a smooth rounded dome where it joins the body. Seen with the front of the animal to the left.\nMatte, flat colours: white, edged with red. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no body --no legs --no fur --no realistic anatomy --no extra forms"
+   },
+   "preset": {
+    "body": {
+     "size": "tiny",
+     "build": "slim",
+     "leg_length": "medium",
+     "pose": "sitting"
+    },
+    "head": {
+     "muzzle_length": "medium",
+     "muzzle_width": "narrow",
+     "brachycephalic": false
+    },
+    "ears": {
+     "shape": "drop",
+     "size": "large",
+     "tip": "rounded"
+    },
+    "tail": {
+     "type": "plume",
+     "length": "long",
+     "curl": "tight"
+    },
+    "coat": {
+     "length": "long",
+     "texture": "silky",
+     "fluffiness": 0.6
+    },
+    "colour": {
+     "base": {
+      "name": "white",
+      "hex": "#F4EFE6"
+     },
+     "pattern": "bicolour",
+     "markings": [
+      "white_blaze"
+     ],
+     "secondary": {
+      "name": "red",
+      "hex": "#C8763A"
+     }
+    },
+    "eyes": {
+     "colour": "brown",
+     "hex": "#3B2412",
+     "heterochromia": false
+    },
+    "nose": {
+     "colour": "black"
+    }
+   },
+   "surface": {
+    "coat": "tufted",
+    "pattern": "tufted_lobes",
+    "tile_mm": 6.0,
+    "normal_scale": 0.5,
+    "sheen": 0.4,
+    "print_relief_mm": 0.4,
+    "projection": "triplanar",
+    "flow": {
+     "torso": "back and down",
+     "fore_leg": "down",
+     "hind_leg": "down",
+     "tail": "along the tail, root to tip",
+     "head": "back from the face"
+    },
+    "parts": {
+     "head": 0.5,
+     "torso": 1.0,
+     "fore_leg": 0.7,
+     "hind_leg": 0.7,
+     "tail": 1.0
+    },
+    "masks": {
+     "joint_fade_mm": 3.0,
+     "paw_end": {
+      "fade_start": 0.75,
+      "fade_end": 0.95,
+      "axis": "leg height, 0 at the top, 1 at the base"
+     },
+     "tail_root_fade_mm": 4.0,
+     "head_face_clear": "pattern only on crown, ears and cheeks; zero on the muzzle and around the eye sockets",
+     "torso_zones": [
+      "chest",
+      "back"
+     ]
+    }
+   }
+  },
+  {
+   "id": "griffon_belge",
+   "species": "dog",
+   "label": "Griffon Belge",
+   "prompt_hint": "Tiny, rough-coated black griffon with a large, round head, a very short upturned face and a bearded chin.",
+   "pebble_counts": {
+    "head": 7,
+    "torso": 1,
+    "fore_leg": 1,
+    "hind_leg": 1,
+    "tail": 1
+   },
+   "part_types": {
+    "torso": "compact",
+    "fore_leg": "peg",
+    "hind_leg": "bean",
+    "hind_leg_sitting": "sitting_fold",
+    "tail": "bob",
+    "finish": "wiry",
+    "dynamic_pose": "head_tilt"
+   },
+   "prompts": {
+    "head": "The head only of a stylised Griffon Belge figurine, made of exactly seven smooth, slightly rotund triangular pebble forms, like polished river stones, fused together with soft, visible seams. Each pebble is gently bent, rounded, elongated or tapered to shape the breed; there are no other forms:\n1. one large pebble forming the head and snout as a single form: round and domed at the crown, with only a very short, flat, broad snout barely projecting from the face, its tip softly rounded and painted black as the nose, the underside gently bent up toward the chin;\n2–3. two ear pebbles standing upright, each bent forward near the tip so the point folds over;\n4. one brow pebble bent across both eyes like bushy eyebrows;\n5–6. two plump cheek pebbles pressed against the sides of the face;\n7. one squared beard pebble hanging beneath the snout.\nTwo shallow, smooth, perfectly round, circular eye sockets set into the head pebble, one on each side above the snout, left empty for eye inserts, with no eyeballs. No sculpted mouth.\nMatte, flat colours: black. Soft, convex, minimal designer-toy style. Looking straight ahead, symmetric. Plain white background. --no body --no neck --no eyeballs --no open mouth --no fur --no realistic anatomy --no extra forms",
+    "torso": "The torso only of a stylised Griffon Belge figurine, made of exactly one smooth pebble form, like a polished river stone: a single horizontal lozenge, about as long as it is tall and broad and full from side to side, with a softly domed front end and a rounded rear end. Along the top runs a short, level back; underneath, a rounded belly line; in mass, it is square and solid. Seen from the side these are simple, gently bowed lines; its cross-section is a softly rounded triangle with bowed sides and no sharp edges, one face resting downward. A crisp, slightly squared outline. No other shaping. The surface is otherwise completely featureless: no sockets, bosses, holes or attachment marks anywhere.\nMatte, flat colours: black. Soft, convex, minimal designer-toy style. Lying level, three-quarter view from the front left, symmetric about its long axis. Plain white background. --no ribs --no muscles --no visible shoulders or hips --no anatomical detail --no triangular silhouette --no head --no neck --no legs --no tail --no sockets --no holes --no bosses --no pegs --no fur --no realistic anatomy --no extra forms",
+    "fore_leg": "A single left front leg only of a stylised Griffon Belge figurine, made of exactly one smooth pebble form, like a polished river stone: a thick, stout tube, barely taller than it is wide, slightly swollen at the middle, with a gently domed top and a softly flattened base so it stands upright. Seen from the side it is a straight, upright column with parallel, gently bowed sides; its cross-section is a softly rounded triangle with bowed sides and no sharp edges. It ends in a smooth, rounded paw end. No other shaping.\nMatte, flat colours: black. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no triangular silhouette --no wedge --no taper to a point --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "hind_leg": "A single left hind leg only of a stylised Griffon Belge figurine, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone. Seen from the side it is a squat, rounded triangle, about as tall as it is wide, standing on one corner: a broad, full top edge where it meets the body, two gently bowed sides narrowing downward, and the lower corner softly blunted and flattened into a small base so it stands. Its lower corner sits directly beneath the top. From the front it is narrower, a soft lens with no sharp edges. It ends in a smooth, rounded paw end. No other shaping. Seen with the front of the animal to the left.\nMatte, flat colours: black. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no tube --no cylinder --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "hind_leg_sitting": "A single left hind leg only of a stylised Griffon Belge figurine, for a seated pose, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone, lying on one face: seen from the side it is a low rounded triangle with gently bowed sides, its broad, full rear side where it meets the body and one softly blunted corner pointing forward along the ground. From above it is a soft lens with no sharp edges. Its forward corner is a smooth, rounded paw end. No other shaping. Seen with the front of the animal to the left.\nMatte, flat colours: black. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no tube --no cylinder --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "tail": "The tail only of a stylised Griffon Belge figurine, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone: a short, rounded bobbed stub, its root ending in a smooth rounded dome where it joins the body. Seen with the front of the animal to the left.\nMatte, flat colours: black. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no body --no legs --no fur --no realistic anatomy --no extra forms"
+   },
+   "preset": {
+    "body": {
+     "size": "tiny",
+     "build": "stocky",
+     "leg_length": "short",
+     "pose": "sitting"
+    },
+    "head": {
+     "muzzle_length": "short",
+     "muzzle_width": "wide",
+     "brachycephalic": true
+    },
+    "ears": {
+     "shape": "semi_erect",
+     "size": "small",
+     "tip": "rounded"
+    },
+    "tail": {
+     "type": "bob",
+     "length": "short",
+     "curl": "none"
+    },
+    "coat": {
+     "length": "short",
+     "texture": "wiry",
+     "fluffiness": 0.4
+    },
+    "colour": {
+     "base": {
+      "name": "black",
+      "hex": "#1E1B1A"
+     },
+     "pattern": "solid",
+     "markings": []
+    },
+    "eyes": {
+     "colour": "brown",
+     "hex": "#3B2412",
+     "heterochromia": false
+    },
+    "nose": {
+     "colour": "black"
+    }
+   },
+   "surface": {
+    "coat": "wiry",
+    "pattern": "wiry_ripples",
+    "tile_mm": 2.5,
+    "normal_scale": 0.8,
+    "sheen": 0.0,
+    "print_relief_mm": 0.4,
+    "projection": "triplanar",
+    "flow": {
+     "torso": "back and down",
+     "fore_leg": "down",
+     "hind_leg": "down",
+     "tail": "along the tail, root to tip",
+     "head": "back from the face"
+    },
+    "parts": {
+     "head": 0.5,
+     "torso": 1.0,
+     "fore_leg": 0.7,
+     "hind_leg": 0.7,
+     "tail": 1.0
+    },
+    "masks": {
+     "joint_fade_mm": 3.0,
+     "paw_end": {
+      "fade_start": 0.75,
+      "fade_end": 0.95,
+      "axis": "leg height, 0 at the top, 1 at the base"
+     },
+     "tail_root_fade_mm": 4.0,
+     "head_face_clear": "pattern only on crown, ears and cheeks; zero on the muzzle and around the eye sockets"
+    }
+   }
+  },
+  {
+   "id": "petit_brabancon",
+   "species": "dog",
+   "label": "Petit Brabançon",
+   "prompt_hint": "The smooth-coated griffon: a large, round head with a very short, upturned face and a black mask, no beard.",
+   "pebble_counts": {
+    "head": 3,
+    "torso": 1,
+    "fore_leg": 1,
+    "hind_leg": 1,
+    "tail": 1
+   },
+   "part_types": {
+    "torso": "compact",
+    "fore_leg": "peg",
+    "hind_leg": "bean",
+    "hind_leg_sitting": "sitting_fold",
+    "tail": "bob",
+    "finish": "smooth",
+    "dynamic_pose": "head_tilt"
+   },
+   "prompts": {
+    "head": "The head only of a stylised Petit Brabançon figurine, made of exactly three smooth, slightly rotund triangular pebble forms, like polished river stones, fused together with soft, visible seams. Each pebble is gently bent, rounded, elongated or tapered to shape the breed; there are no other forms:\n1. one large pebble forming the head and snout as a single form: large and round at the crown, with a very short, upturned snout, its tip softly rounded and painted black as the nose, the underside gently bent up toward the chin;\n2–3. two ear pebbles standing upright, each bent forward near the tip so the point folds over.\nTwo shallow, smooth, perfectly round, circular eye sockets set into the head pebble, one on each side above the snout, left empty for eye inserts, with no eyeballs. No sculpted mouth.\nMatte, flat colours: red, with a black mask. Soft, convex, minimal designer-toy style. Looking straight ahead, symmetric. Plain white background. --no body --no neck --no eyeballs --no open mouth --no fur --no realistic anatomy --no extra forms",
+    "torso": "The torso only of a stylised Petit Brabançon figurine, made of exactly one smooth pebble form, like a polished river stone: a single horizontal lozenge, about as long as it is tall and broad and full from side to side, with a softly domed front end and a rounded rear end. Along the top runs a short, level back; underneath, a rounded belly line; in mass, it is square and solid. Seen from the side these are simple, gently bowed lines; its cross-section is a softly rounded triangle with bowed sides and no sharp edges, one face resting downward. A crisp, slightly squared outline. No other shaping. The surface is otherwise completely featureless: no sockets, bosses, holes or attachment marks anywhere.\nMatte, flat colours: red. Soft, convex, minimal designer-toy style. Lying level, three-quarter view from the front left, symmetric about its long axis. Plain white background. --no ribs --no muscles --no visible shoulders or hips --no anatomical detail --no triangular silhouette --no head --no neck --no legs --no tail --no sockets --no holes --no bosses --no pegs --no fur --no realistic anatomy --no extra forms",
+    "fore_leg": "A single left front leg only of a stylised Petit Brabançon figurine, made of exactly one smooth pebble form, like a polished river stone: a thick, stout tube, barely taller than it is wide, slightly swollen at the middle, with a gently domed top and a softly flattened base so it stands upright. Seen from the side it is a straight, upright column with parallel, gently bowed sides; its cross-section is a softly rounded triangle with bowed sides and no sharp edges. It ends in a smooth, rounded paw end. No other shaping.\nMatte, flat colours: red. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no triangular silhouette --no wedge --no taper to a point --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "hind_leg": "A single left hind leg only of a stylised Petit Brabançon figurine, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone. Seen from the side it is a squat, rounded triangle, about as tall as it is wide, standing on one corner: a broad, full top edge where it meets the body, two gently bowed sides narrowing downward, and the lower corner softly blunted and flattened into a small base so it stands. Its lower corner sits directly beneath the top. From the front it is narrower, a soft lens with no sharp edges. It ends in a smooth, rounded paw end. No other shaping. Seen with the front of the animal to the left.\nMatte, flat colours: red. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no tube --no cylinder --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "hind_leg_sitting": "A single left hind leg only of a stylised Petit Brabançon figurine, for a seated pose, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone, lying on one face: seen from the side it is a low rounded triangle with gently bowed sides, its broad, full rear side where it meets the body and one softly blunted corner pointing forward along the ground. From above it is a soft lens with no sharp edges. Its forward corner is a smooth, rounded paw end. No other shaping. Seen with the front of the animal to the left.\nMatte, flat colours: red. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no tube --no cylinder --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "tail": "The tail only of a stylised Petit Brabançon figurine, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone: a short, rounded bobbed stub, its root ending in a smooth rounded dome where it joins the body. Seen with the front of the animal to the left.\nMatte, flat colours: red. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no body --no legs --no fur --no realistic anatomy --no extra forms"
+   },
+   "preset": {
+    "body": {
+     "size": "tiny",
+     "build": "stocky",
+     "leg_length": "short",
+     "pose": "sitting"
+    },
+    "head": {
+     "muzzle_length": "short",
+     "muzzle_width": "wide",
+     "brachycephalic": true
+    },
+    "ears": {
+     "shape": "semi_erect",
+     "size": "small",
+     "tip": "rounded"
+    },
+    "tail": {
+     "type": "bob",
+     "length": "short",
+     "curl": "none"
+    },
+    "coat": {
+     "length": "short",
+     "texture": "smooth",
+     "fluffiness": 0.0
+    },
+    "colour": {
+     "base": {
+      "name": "red",
+      "hex": "#B4532A"
+     },
+     "pattern": "solid",
+     "markings": [
+      "dark_mask"
+     ]
+    },
+    "eyes": {
+     "colour": "brown",
+     "hex": "#3B2412",
+     "heterochromia": false
+    },
+    "nose": {
+     "colour": "black"
+    }
+   },
+   "surface": {
+    "coat": "smooth",
+    "pattern": null,
+    "sheen": 0.1,
+    "print_relief_mm": 0.0,
+    "parts": {
+     "head": 0.0,
+     "torso": 0.0,
+     "fore_leg": 0.0,
+     "hind_leg": 0.0,
+     "tail": 0.0
+    }
+   }
+  },
+  {
+   "id": "smooth_fox_terrier",
+   "species": "dog",
+   "label": "Smooth Fox Terrier",
+   "prompt_hint": "Mostly white, smooth-coated terrier with a long, flat head, folded V ears and tan or black head patches.",
+   "pebble_counts": {
+    "head": 3,
+    "torso": 1,
+    "fore_leg": 1,
+    "hind_leg": 1,
+    "tail": 1
+   },
+   "part_types": {
+    "torso": "standard",
+    "fore_leg": "boot",
+    "hind_leg": "bean",
+    "hind_leg_sitting": "sitting_fold",
+    "tail": "straight",
+    "finish": "smooth",
+    "dynamic_pose": "alert"
+   },
+   "prompts": {
+    "head": "The head only of a stylised Smooth Fox Terrier figurine, made of exactly three smooth, slightly rotund triangular pebble forms, like polished river stones, fused together with soft, visible seams. Each pebble is gently bent, rounded, elongated or tapered to shape the breed; there are no other forms:\n1. one large pebble forming the head and snout as a single form: long, flat and narrow, the snout nearly as long as the skull, its tip softly rounded and painted black as the nose, the underside gently bent up toward the chin;\n2–3. two small ear pebbles folded forward and down close to the skull.\nTwo shallow, smooth, perfectly round, circular eye sockets set into the head pebble, one on each side above the snout, left empty for eye inserts, with no eyeballs. No sculpted mouth.\nMatte, flat colours: white, with tan patches over the ears and eyes. Soft, convex, minimal designer-toy style. Looking straight ahead, symmetric. Plain white background. --no body --no neck --no eyeballs --no open mouth --no fur --no realistic anatomy --no extra forms",
+    "torso": "The torso only of a stylised Smooth Fox Terrier figurine, made of exactly one smooth pebble form, like a polished river stone: a single horizontal lozenge, only slightly longer than it is tall and fairly narrow from side to side, with a softly domed front end and a squared rear end. Along the top runs a short, level back; underneath, a belly line rising gently toward the rear; in mass, it is slightly fuller toward the front. Seen from the side these are simple, gently bowed lines; its cross-section is a softly rounded triangle with bowed sides and no sharp edges, one face resting downward. A crisp, slightly squared outline. No other shaping. The surface is otherwise completely featureless: no sockets, bosses, holes or attachment marks anywhere.\nMatte, flat colours: white, with a black patch on the back. Soft, convex, minimal designer-toy style. Lying level, three-quarter view from the front left, symmetric about its long axis. Plain white background. --no ribs --no muscles --no visible shoulders or hips --no anatomical detail --no triangular silhouette --no head --no neck --no legs --no tail --no sockets --no holes --no bosses --no pegs --no fur --no realistic anatomy --no extra forms",
+    "fore_leg": "A single left front leg only of a stylised Smooth Fox Terrier figurine, made of exactly one smooth pebble form, like a polished river stone: a sturdy tube, about twice as tall as it is wide, slightly swollen at the middle, with a gently domed top and a softly flattened base so it stands upright. Seen from the side it is a straight, upright column with parallel, gently bowed sides; its cross-section is a softly rounded triangle with bowed sides and no sharp edges. Its base widens very slightly and is softly scalloped, like a fluffy boot. It ends in a smooth, rounded paw end. No other shaping.\nMatte, flat colours: white. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no triangular silhouette --no wedge --no taper to a point --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "hind_leg": "A single left hind leg only of a stylised Smooth Fox Terrier figurine, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone. Seen from the side it is a rounded triangle, about one and a half times as tall as it is wide, standing on one corner: a broad, full top edge where it meets the body, two gently bowed sides narrowing downward, and the lower corner softly blunted and flattened into a small base so it stands. Its lower corner sits directly beneath the top. From the front it is narrower, a soft lens with no sharp edges. Its lower corner is softly scalloped, like a fluffy boot. It ends in a smooth, rounded paw end. No other shaping. Seen with the front of the animal to the left.\nMatte, flat colours: white. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no tube --no cylinder --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "hind_leg_sitting": "A single left hind leg only of a stylised Smooth Fox Terrier figurine, for a seated pose, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone, lying on one face: seen from the side it is a low rounded triangle with gently bowed sides, its broad, full rear side where it meets the body and one softly blunted corner pointing forward along the ground. From above it is a soft lens with no sharp edges. Its forward corner is a smooth, rounded paw end. No other shaping. Seen with the front of the animal to the left.\nMatte, flat colours: white. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no tube --no cylinder --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "tail": "The tail only of a stylised Smooth Fox Terrier figurine, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone: short, tapering to a rounded tip, carried straight back, its root ending in a smooth rounded dome where it joins the body. Seen with the front of the animal to the left.\nMatte, flat colours: white, with a black tip. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no body --no legs --no fur --no realistic anatomy --no extra forms"
+   },
+   "preset": {
+    "body": {
+     "size": "small",
+     "build": "standard",
+     "leg_length": "medium",
+     "pose": "sitting"
+    },
+    "head": {
+     "muzzle_length": "long",
+     "muzzle_width": "narrow",
+     "brachycephalic": false
+    },
+    "ears": {
+     "shape": "semi_erect",
+     "size": "small",
+     "tip": "pointed"
+    },
+    "tail": {
+     "type": "straight",
+     "length": "short",
+     "curl": "none"
+    },
+    "coat": {
+     "length": "short",
+     "texture": "smooth",
+     "fluffiness": 0.0
+    },
+    "colour": {
+     "base": {
+      "name": "white",
+      "hex": "#F4EFE6"
+     },
+     "pattern": "tricolour",
+     "markings": [],
+     "secondary": {
+      "name": "tan",
+      "hex": "#B5793E"
+     }
+    },
+    "eyes": {
+     "colour": "brown",
+     "hex": "#3B2412",
+     "heterochromia": false
+    },
+    "nose": {
+     "colour": "black"
+    }
+   },
+   "surface": {
+    "coat": "smooth",
+    "pattern": null,
+    "sheen": 0.1,
+    "print_relief_mm": 0.0,
+    "parts": {
+     "head": 0.0,
+     "torso": 0.0,
+     "fore_leg": 0.0,
+     "hind_leg": 0.0,
+     "tail": 0.0
+    }
+   }
+  },
+  {
+   "id": "norwich_terrier",
+   "species": "dog",
+   "label": "Norwich Terrier",
+   "prompt_hint": "Tiny, sturdy, wiry red terrier with a broad, slightly rounded skull, a keen expression and pricked ears.",
+   "pebble_counts": {
+    "head": 4,
+    "torso": 1,
+    "fore_leg": 1,
+    "hind_leg": 1,
+    "tail": 1
+   },
+   "part_types": {
+    "torso": "compact",
+    "fore_leg": "boot",
+    "hind_leg": "bean",
+    "hind_leg_sitting": "sitting_fold",
+    "tail": "straight",
+    "finish": "wiry",
+    "dynamic_pose": "alert"
+   },
+   "prompts": {
+    "head": "The head only of a stylised Norwich Terrier figurine, made of exactly four smooth, slightly rotund triangular pebble forms, like polished river stones, fused together with soft, visible seams. Each pebble is gently bent, rounded, elongated or tapered to shape the breed; there are no other forms:\n1. one large pebble forming the head and snout as a single form: broad and slightly rounded at the crown, with a short, wedge-shaped snout, its tip softly rounded and painted black as the nose, the underside gently bent up toward the chin;\n2–3. two small ear pebbles, each a short upright triangle with a firm point;\n4. one brow pebble bent across both eyes like bushy eyebrows.\nTwo shallow, smooth, perfectly round, circular eye sockets set into the head pebble, one on each side above the snout, left empty for eye inserts, with no eyeballs. No sculpted mouth.\nMatte, flat colours: red. Soft, convex, minimal designer-toy style. Looking straight ahead, symmetric. Plain white background. --no body --no neck --no eyeballs --no open mouth --no fur --no realistic anatomy --no extra forms",
+    "torso": "The torso only of a stylised Norwich Terrier figurine, made of exactly one smooth pebble form, like a polished river stone: a single horizontal lozenge, about 1.4 times as long as it is tall and broad and full from side to side, with a softly domed front end and a rounded rear end. Along the top runs a short, level back; underneath, a low, rounded belly line; in mass, it is fullest at the front. Seen from the side these are simple, gently bowed lines; its cross-section is a softly rounded triangle with bowed sides and no sharp edges, one face resting downward. A crisp, slightly squared outline. No other shaping. The surface is otherwise completely featureless: no sockets, bosses, holes or attachment marks anywhere.\nMatte, flat colours: red. Soft, convex, minimal designer-toy style. Lying level, three-quarter view from the front left, symmetric about its long axis. Plain white background. --no ribs --no muscles --no visible shoulders or hips --no anatomical detail --no triangular silhouette --no head --no neck --no legs --no tail --no sockets --no holes --no bosses --no pegs --no fur --no realistic anatomy --no extra forms",
+    "fore_leg": "A single left front leg only of a stylised Norwich Terrier figurine, made of exactly one smooth pebble form, like a polished river stone: a thick, stout tube, barely taller than it is wide, slightly swollen at the middle, with a gently domed top and a softly flattened base so it stands upright. Seen from the side it is a straight, upright column with parallel, gently bowed sides; its cross-section is a softly rounded triangle with bowed sides and no sharp edges. Its base widens very slightly and is softly scalloped, like a fluffy boot. It ends in a smooth, rounded paw end. No other shaping.\nMatte, flat colours: red. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no triangular silhouette --no wedge --no taper to a point --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "hind_leg": "A single left hind leg only of a stylised Norwich Terrier figurine, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone. Seen from the side it is a squat, rounded triangle, about as tall as it is wide, standing on one corner: a broad, full top edge where it meets the body, two gently bowed sides narrowing downward, and the lower corner softly blunted and flattened into a small base so it stands. Its lower corner sits directly beneath the top. From the front it is narrower, a soft lens with no sharp edges. Its lower corner is softly scalloped, like a fluffy boot. It ends in a smooth, rounded paw end. No other shaping. Seen with the front of the animal to the left.\nMatte, flat colours: red. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no tube --no cylinder --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "hind_leg_sitting": "A single left hind leg only of a stylised Norwich Terrier figurine, for a seated pose, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone, lying on one face: seen from the side it is a low rounded triangle with gently bowed sides, its broad, full rear side where it meets the body and one softly blunted corner pointing forward along the ground. From above it is a soft lens with no sharp edges. Its forward corner is a smooth, rounded paw end. No other shaping. Seen with the front of the animal to the left.\nMatte, flat colours: red. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no tube --no cylinder --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "tail": "The tail only of a stylised Norwich Terrier figurine, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone: short, tapering to a rounded tip, carried straight back, its root ending in a smooth rounded dome where it joins the body. Seen with the front of the animal to the left.\nMatte, flat colours: red. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no body --no legs --no fur --no realistic anatomy --no extra forms"
+   },
+   "preset": {
+    "body": {
+     "size": "tiny",
+     "build": "stocky",
+     "leg_length": "short",
+     "pose": "sitting"
+    },
+    "head": {
+     "muzzle_length": "short",
+     "muzzle_width": "medium",
+     "brachycephalic": false
+    },
+    "ears": {
+     "shape": "erect",
+     "size": "small",
+     "tip": "pointed"
+    },
+    "tail": {
+     "type": "straight",
+     "length": "short",
+     "curl": "none"
+    },
+    "coat": {
+     "length": "medium",
+     "texture": "wiry",
+     "fluffiness": 0.5
+    },
+    "colour": {
+     "base": {
+      "name": "red",
+      "hex": "#C8763A"
+     },
+     "pattern": "solid",
+     "markings": []
+    },
+    "eyes": {
+     "colour": "brown",
+     "hex": "#3B2412",
+     "heterochromia": false
+    },
+    "nose": {
+     "colour": "black"
+    }
+   },
+   "surface": {
+    "coat": "wiry",
+    "pattern": "wiry_ripples",
+    "tile_mm": 2.5,
+    "normal_scale": 0.8,
+    "sheen": 0.0,
+    "print_relief_mm": 0.4,
+    "projection": "triplanar",
+    "flow": {
+     "torso": "back and down",
+     "fore_leg": "down",
+     "hind_leg": "down",
+     "tail": "along the tail, root to tip",
+     "head": "back from the face"
+    },
+    "parts": {
+     "head": 0.5,
+     "torso": 1.0,
+     "fore_leg": 0.7,
+     "hind_leg": 0.7,
+     "tail": 1.0
+    },
+    "masks": {
+     "joint_fade_mm": 3.0,
+     "paw_end": {
+      "fade_start": 0.75,
+      "fade_end": 0.95,
+      "axis": "leg height, 0 at the top, 1 at the base"
+     },
+     "tail_root_fade_mm": 4.0,
+     "head_face_clear": "pattern only on crown, ears and cheeks; zero on the muzzle and around the eye sockets"
+    }
+   }
+  },
+  {
+   "id": "english_toy_spaniel",
+   "species": "dog",
+   "label": "English Toy Spaniel",
+   "prompt_hint": "Compact toy spaniel with a large, domed skull, a very short upturned face and long, feathered ears.",
+   "pebble_counts": {
+    "head": 3,
+    "torso": 1,
+    "fore_leg": 1,
+    "hind_leg": 1,
+    "tail": 1
+   },
+   "part_types": {
+    "torso": "standard",
+    "fore_leg": "feathered",
+    "hind_leg": "feathered_haunch",
+    "hind_leg_sitting": "sitting_fold",
+    "tail": "plume",
+    "finish": "tufted",
+    "dynamic_pose": "head_tilt"
+   },
+   "prompts": {
+    "head": "The head only of a stylised English Toy Spaniel figurine, made of exactly three smooth, slightly rotund triangular pebble forms, like polished river stones, fused together with soft, visible seams. Each pebble is gently bent, rounded, elongated or tapered to shape the breed; there are no other forms:\n1. one large pebble forming the head and snout as a single form: large and domed at the crown, with a deep stop and a very short, upturned snout, its tip softly rounded and painted black as the nose, the underside gently bent up toward the chin;\n2–3. two long ear pebbles, each elongated and gently bent to hang close to the cheeks, rounded at the tips, slightly flared and softly scalloped along their lower edges.\nTwo shallow, smooth, perfectly round, circular eye sockets set into the head pebble, one on each side above the snout, left empty for eye inserts, with no eyeballs. No sculpted mouth.\nMatte, flat colours: black, with tan on the muzzle and above each eye. Soft, convex, minimal designer-toy style. Looking straight ahead, symmetric. Plain white background. --no body --no neck --no eyeballs --no open mouth --no fur --no realistic anatomy --no extra forms",
+    "torso": "The torso only of a stylised English Toy Spaniel figurine, made of exactly one smooth pebble form, like a polished river stone: a single horizontal lozenge, about 1.2 times as long as it is tall and moderately full from side to side, with a softly domed front end and a rounded rear end. Along the top runs a level back; underneath, a softly scalloped feathered belly line; in mass, it is slightly fuller toward the front. Seen from the side these are simple, gently bowed lines; its cross-section is a softly rounded triangle with bowed sides and no sharp edges, one face resting downward. A softly undulating outline. No other shaping. The surface is otherwise completely featureless: no sockets, bosses, holes or attachment marks anywhere.\nMatte, flat colours: black, with tan on the chest. Soft, convex, minimal designer-toy style. Lying level, three-quarter view from the front left, symmetric about its long axis. Plain white background. --no ribs --no muscles --no visible shoulders or hips --no anatomical detail --no triangular silhouette --no head --no neck --no legs --no tail --no sockets --no holes --no bosses --no pegs --no fur --no realistic anatomy --no extra forms",
+    "fore_leg": "A single left front leg only of a stylised English Toy Spaniel figurine, made of exactly one smooth pebble form, like a polished river stone: a sturdy tube, barely taller than it is wide, slightly swollen at the middle, with a gently domed top and a softly flattened base so it stands upright. Seen from the side it is a straight, upright column with parallel, gently bowed sides; its cross-section is a softly rounded triangle with bowed sides and no sharp edges. Its back edge is softly scalloped into a short trailing fringe. It ends in a smooth, rounded paw end. No other shaping.\nMatte, flat colours: tan. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no triangular silhouette --no wedge --no taper to a point --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "hind_leg": "A single left hind leg only of a stylised English Toy Spaniel figurine, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone. Seen from the side it is a squat, rounded triangle, about as tall as it is wide, standing on one corner: a broad, full top edge where it meets the body, two gently bowed sides narrowing downward, and the lower corner softly blunted and flattened into a small base so it stands. Its lower corner sits directly beneath the top. From the front it is narrower, a soft lens with no sharp edges. Its back edge is softly scalloped into a short trailing fringe. It ends in a smooth, rounded paw end. No other shaping. Seen with the front of the animal to the left.\nMatte, flat colours: tan. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no tube --no cylinder --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "hind_leg_sitting": "A single left hind leg only of a stylised English Toy Spaniel figurine, for a seated pose, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone, lying on one face: seen from the side it is a low rounded triangle with gently bowed sides, its broad, full rear side where it meets the body and one softly blunted corner pointing forward along the ground. From above it is a soft lens with no sharp edges. Its upper edge is softly scalloped into a short fringe. Its forward corner is a smooth, rounded paw end. No other shaping. Seen with the front of the animal to the left.\nMatte, flat colours: tan. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no tube --no cylinder --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "tail": "The tail only of a stylised English Toy Spaniel figurine, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone: medium-length and tapering, its underside softly scalloped into a feathered fringe, carried low and straight back, its root ending in a smooth rounded dome where it joins the body. Seen with the front of the animal to the left.\nMatte, flat colours: black. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no body --no legs --no fur --no realistic anatomy --no extra forms"
+   },
+   "preset": {
+    "body": {
+     "size": "tiny",
+     "build": "standard",
+     "leg_length": "short",
+     "pose": "sitting"
+    },
+    "head": {
+     "muzzle_length": "short",
+     "muzzle_width": "wide",
+     "brachycephalic": true
+    },
+    "ears": {
+     "shape": "drop",
+     "size": "large",
+     "tip": "rounded"
+    },
+    "tail": {
+     "type": "plume",
+     "length": "medium",
+     "curl": "none"
+    },
+    "coat": {
+     "length": "long",
+     "texture": "silky",
+     "fluffiness": 0.6
+    },
+    "colour": {
+     "base": {
+      "name": "black",
+      "hex": "#1E1B1A"
+     },
+     "pattern": "bicolour",
+     "markings": [
+      "points"
+     ],
+     "secondary": {
+      "name": "tan",
+      "hex": "#B5793E"
+     }
+    },
+    "eyes": {
+     "colour": "brown",
+     "hex": "#3B2412",
+     "heterochromia": false
+    },
+    "nose": {
+     "colour": "black"
+    }
+   },
+   "surface": {
+    "coat": "tufted",
+    "pattern": "tufted_lobes",
+    "tile_mm": 6.0,
+    "normal_scale": 0.5,
+    "sheen": 0.4,
+    "print_relief_mm": 0.4,
+    "projection": "triplanar",
+    "flow": {
+     "torso": "back and down",
+     "fore_leg": "down",
+     "hind_leg": "down",
+     "tail": "along the tail, root to tip",
+     "head": "back from the face"
+    },
+    "parts": {
+     "head": 0.5,
+     "torso": 1.0,
+     "fore_leg": 0.7,
+     "hind_leg": 0.7,
+     "tail": 1.0
+    },
+    "masks": {
+     "joint_fade_mm": 3.0,
+     "paw_end": {
+      "fade_start": 0.75,
+      "fade_end": 0.95,
+      "axis": "leg height, 0 at the top, 1 at the base"
+     },
+     "tail_root_fade_mm": 4.0,
+     "head_face_clear": "pattern only on crown, ears and cheeks; zero on the muzzle and around the eye sockets",
+     "torso_zones": [
+      "chest",
+      "back"
+     ]
+    }
+   }
+  },
+  {
+   "id": "toy_fox_terrier",
+   "species": "dog",
+   "label": "Toy Fox Terrier",
+   "prompt_hint": "Tiny, smooth, tricolour terrier with a slightly domed skull, a fine muzzle and tall, pointed ears.",
+   "pebble_counts": {
+    "head": 3,
+    "torso": 1,
+    "fore_leg": 1,
+    "hind_leg": 1,
+    "tail": 1
+   },
+   "part_types": {
+    "torso": "standard",
+    "fore_leg": "peg",
+    "hind_leg": "bean",
+    "hind_leg_sitting": "sitting_fold",
+    "tail": "bob",
+    "finish": "smooth",
+    "dynamic_pose": "alert"
+   },
+   "prompts": {
+    "head": "The head only of a stylised Toy Fox Terrier figurine, made of exactly three smooth, slightly rotund triangular pebble forms, like polished river stones, fused together with soft, visible seams. Each pebble is gently bent, rounded, elongated or tapered to shape the breed; there are no other forms:\n1. one large pebble forming the head and snout as a single form: slightly domed at the crown, tapering into a fine, wedge-shaped snout, its tip softly rounded and painted black as the nose, the underside gently bent up toward the chin;\n2–3. two tall ear pebbles, each elongated upward and tapered to a firm point, set wide apart on the crown.\nTwo shallow, smooth, perfectly round, circular eye sockets set into the head pebble, one on each side above the snout, left empty for eye inserts, with no eyeballs. No sculpted mouth.\nMatte, flat colours: black, with tan cheeks and a white blaze. Soft, convex, minimal designer-toy style. Looking straight ahead, symmetric. Plain white background. --no body --no neck --no eyeballs --no open mouth --no fur --no realistic anatomy --no extra forms",
+    "torso": "The torso only of a stylised Toy Fox Terrier figurine, made of exactly one smooth pebble form, like a polished river stone: a single horizontal lozenge, about as long as it is tall and slender and narrow from side to side, with a softly domed front end and a rounded rear end. Along the top runs a short back sloping very slightly to the rear; underneath, a belly line tucking up toward the rear; in mass, it is square and taut. Seen from the side these are simple, gently bowed lines; its cross-section is a softly rounded triangle with bowed sides and no sharp edges, one face resting downward. A clean, smooth outline. No other shaping. The surface is otherwise completely featureless: no sockets, bosses, holes or attachment marks anywhere.\nMatte, flat colours: white, with a black patch over the back. Soft, convex, minimal designer-toy style. Lying level, three-quarter view from the front left, symmetric about its long axis. Plain white background. --no ribs --no muscles --no visible shoulders or hips --no anatomical detail --no triangular silhouette --no head --no neck --no legs --no tail --no sockets --no holes --no bosses --no pegs --no fur --no realistic anatomy --no extra forms",
+    "fore_leg": "A single left front leg only of a stylised Toy Fox Terrier figurine, made of exactly one smooth pebble form, like a polished river stone: a fine tube, about twice as tall as it is wide, slightly swollen at the middle, with a gently domed top and a softly flattened base so it stands upright. Seen from the side it is a straight, upright column with parallel, gently bowed sides; its cross-section is a softly rounded triangle with bowed sides and no sharp edges. It ends in a smooth, rounded paw end. No other shaping.\nMatte, flat colours: white. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no triangular silhouette --no wedge --no taper to a point --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "hind_leg": "A single left hind leg only of a stylised Toy Fox Terrier figurine, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone. Seen from the side it is a rounded triangle, about one and a half times as tall as it is wide, standing on one corner: a broad, full top edge where it meets the body, two gently bowed sides narrowing downward, and the lower corner softly blunted and flattened into a small base so it stands. Its lower corner sits directly beneath the top. From the front it is narrower, a soft lens with no sharp edges. It ends in a smooth, rounded paw end. No other shaping. Seen with the front of the animal to the left.\nMatte, flat colours: white. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no tube --no cylinder --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "hind_leg_sitting": "A single left hind leg only of a stylised Toy Fox Terrier figurine, for a seated pose, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone, lying on one face: seen from the side it is a low rounded triangle with gently bowed sides, its broad, full rear side where it meets the body and one softly blunted corner pointing forward along the ground. From above it is a soft lens with no sharp edges. Its forward corner is a smooth, rounded paw end. No other shaping. Seen with the front of the animal to the left.\nMatte, flat colours: white. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no tube --no cylinder --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "tail": "The tail only of a stylised Toy Fox Terrier figurine, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone: a short, rounded bobbed stub, its root ending in a smooth rounded dome where it joins the body. Seen with the front of the animal to the left.\nMatte, flat colours: white, with a black patch at the root. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no body --no legs --no fur --no realistic anatomy --no extra forms"
+   },
+   "preset": {
+    "body": {
+     "size": "tiny",
+     "build": "slim",
+     "leg_length": "medium",
+     "pose": "sitting"
+    },
+    "head": {
+     "muzzle_length": "medium",
+     "muzzle_width": "narrow",
+     "brachycephalic": false
+    },
+    "ears": {
+     "shape": "erect",
+     "size": "large",
+     "tip": "pointed"
+    },
+    "tail": {
+     "type": "bob",
+     "length": "short",
+     "curl": "none"
+    },
+    "coat": {
+     "length": "short",
+     "texture": "smooth",
+     "fluffiness": 0.0
+    },
+    "colour": {
+     "base": {
+      "name": "white",
+      "hex": "#F4EFE6"
+     },
+     "pattern": "tricolour",
+     "markings": [
+      "white_blaze"
+     ],
+     "secondary": {
+      "name": "black",
+      "hex": "#1E1B1A"
+     }
+    },
+    "eyes": {
+     "colour": "brown",
+     "hex": "#3B2412",
+     "heterochromia": false
+    },
+    "nose": {
+     "colour": "black"
+    }
+   },
+   "surface": {
+    "coat": "smooth",
+    "pattern": null,
+    "sheen": 0.1,
+    "print_relief_mm": 0.0,
+    "parts": {
+     "head": 0.0,
+     "torso": 0.0,
+     "fore_leg": 0.0,
+     "hind_leg": 0.0,
+     "tail": 0.0
+    }
+   }
+  },
+  {
+   "id": "hairless_dog",
+   "species": "dog",
+   "label": "Hairless Dog",
+   "prompt_hint": "Lean, elegant, hairless sighthound type (Peruvian or Mexican) with smooth skin and large pricked ears.",
+   "pebble_counts": {
+    "head": 3,
+    "torso": 1,
+    "fore_leg": 1,
+    "hind_leg": 1,
+    "tail": 1
+   },
+   "part_types": {
+    "torso": "deep_lean",
+    "fore_leg": "peg",
+    "hind_leg": "hock",
+    "hind_leg_sitting": "sitting_fold",
+    "tail": "long_thin",
+    "finish": "smooth",
+    "dynamic_pose": "alert"
+   },
+   "prompts": {
+    "head": "The head only of a stylised Hairless Dog figurine, made of exactly three smooth, slightly rotund triangular pebble forms, like polished river stones, fused together with soft, visible seams. Each pebble is gently bent, rounded, elongated or tapered to shape the breed; there are no other forms:\n1. one large pebble forming the head and snout as a single form: lean and wedge-shaped, flat at the crown, tapering into a long snout, its tip softly rounded and painted black as the nose, the underside gently bent up toward the chin;\n2–3. two tall ear pebbles, each elongated upward and tapered to a firm point, set wide apart on the crown.\nTwo shallow, smooth, perfectly round, circular eye sockets set into the head pebble, one on each side above the snout, left empty for eye inserts, with no eyeballs. No sculpted mouth.\nMatte, flat colours: slate grey skin. Soft, convex, minimal designer-toy style. Looking straight ahead, symmetric. Plain white background. --no body --no neck --no eyeballs --no open mouth --no fur --no realistic anatomy --no extra forms",
+    "torso": "The torso only of a stylised Hairless Dog figurine, made of exactly one smooth pebble form, like a polished river stone: a single horizontal lozenge, about 1.25 times as long as it is tall and slender and narrow from side to side, with a softly domed front end and a small, sloping rear end. Along the top runs a back that arches gently over the loin; underneath, a very deep front that sweeps up sharply into a narrow, tucked waist; in mass, it is deepest at the front. Seen from the side these are simple, gently bowed lines; its cross-section is a softly rounded triangle with bowed sides and no sharp edges, one face resting downward. A clean, smooth outline. No other shaping. The surface is otherwise completely featureless: no sockets, bosses, holes or attachment marks anywhere.\nMatte, flat colours: slate grey skin. Soft, convex, minimal designer-toy style. Lying level, three-quarter view from the front left, symmetric about its long axis. Plain white background. --no ribs --no muscles --no visible shoulders or hips --no anatomical detail --no triangular silhouette --no head --no neck --no legs --no tail --no sockets --no holes --no bosses --no pegs --no fur --no realistic anatomy --no extra forms",
+    "fore_leg": "A single left front leg only of a stylised Hairless Dog figurine, made of exactly one smooth pebble form, like a polished river stone: a slender tube, about three times as tall as it is wide, slightly swollen at the middle, with a gently domed top and a softly flattened base so it stands upright. Seen from the side it is a straight, upright column with parallel, gently bowed sides; its cross-section is a softly rounded triangle with bowed sides and no sharp edges. It ends in a smooth, rounded paw end. No other shaping.\nMatte, flat colours: slate grey skin. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no triangular silhouette --no wedge --no taper to a point --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "hind_leg": "A single left hind leg only of a stylised Hairless Dog figurine, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone. Seen from the side it is a tall, narrow rounded triangle, about two and a half times as tall as it is wide, standing on one corner: a broad, full top edge where it meets the body, two gently bowed sides narrowing downward, and the lower corner softly blunted and flattened into a small base so it stands. Its lower corner sits slightly behind the top, giving the leg a gentle backward lean. From the front it is narrower, a soft lens with no sharp edges. It ends in a smooth, rounded paw end. No other shaping. Seen with the front of the animal to the left.\nMatte, flat colours: slate grey skin. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no tube --no cylinder --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "hind_leg_sitting": "A single left hind leg only of a stylised Hairless Dog figurine, for a seated pose, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone, lying on one face: seen from the side it is a low rounded triangle with gently bowed sides, its broad, full rear side where it meets the body and one softly blunted corner pointing forward along the ground. From above it is a soft lens with no sharp edges. Its forward corner is a smooth, rounded paw end. No other shaping. Seen with the front of the animal to the left.\nMatte, flat colours: slate grey skin. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no tube --no cylinder --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no extra forms",
+    "tail": "The tail only of a stylised Hairless Dog figurine, made of exactly one smooth, slightly rotund triangular pebble form, like a polished river stone: long and thin, tapering to a fine tip and bent into a gentle low curve, its root ending in a smooth rounded dome where it joins the body. Seen with the front of the animal to the left.\nMatte, flat colours: slate grey skin. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no body --no legs --no fur --no realistic anatomy --no extra forms"
+   },
+   "preset": {
+    "body": {
+     "size": "small",
+     "build": "slim",
+     "leg_length": "long",
+     "pose": "sitting"
+    },
+    "head": {
+     "muzzle_length": "long",
+     "muzzle_width": "narrow",
+     "brachycephalic": false
+    },
+    "ears": {
+     "shape": "erect",
+     "size": "large",
+     "tip": "pointed"
+    },
+    "tail": {
+     "type": "long_thin",
+     "length": "long",
+     "curl": "none"
+    },
+    "coat": {
+     "length": "short",
+     "texture": "smooth",
+     "fluffiness": 0.0
+    },
+    "colour": {
+     "base": {
+      "name": "grey",
+      "hex": "#8A8580"
+     },
+     "pattern": "solid",
+     "markings": []
+    },
+    "eyes": {
+     "colour": "brown",
+     "hex": "#3B2412",
+     "heterochromia": false
+    },
+    "nose": {
+     "colour": "black"
+    }
+   },
+   "surface": {
+    "coat": "smooth",
+    "pattern": null,
+    "sheen": 0.1,
+    "print_relief_mm": 0.0,
+    "parts": {
+     "head": 0.0,
+     "torso": 0.0,
+     "fore_leg": 0.0,
+     "hind_leg": 0.0,
+     "tail": 0.0
+    }
+   }
+  },
+  {
    "id": "mixed",
    "species": "dog",
    "label": "Mixed / not sure",

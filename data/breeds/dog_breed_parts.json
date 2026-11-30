@@ -6882,6 +6882,1401 @@
     "pattern": "bicolour",
     "markings": []
    }
+  },
+  "affenpinscher": {
+   "label": "Affenpinscher",
+   "parts": {
+    "head": {
+     "default": "default",
+     "offer": {}
+    },
+    "torso": {
+     "default": "compact",
+     "offer": {
+      "compact": {
+       "presets": [
+        {
+         "preset_id": "default",
+         "label": "Standard",
+         "stretch": null,
+         "sockets": {}
+        }
+       ]
+      }
+     }
+    },
+    "front_leg": {
+     "default": "peg",
+     "offer": {
+      "peg": {
+       "stretch": null
+      }
+     }
+    },
+    "hind_leg": {
+     "default": "bean",
+     "offer": {
+      "bean": {
+       "stretch": null
+      },
+      "sitting_fold": {
+       "stretch": null
+      }
+     }
+    },
+    "tail": {
+     "default": "bob",
+     "offer": {
+      "bob": {
+       "stretch": null
+      }
+     }
+    }
+   },
+   "sitting": "sitting_fold",
+   "texture": {
+    "base": {
+     "name": "black",
+     "hex": "#1E1B1A"
+    },
+    "secondary": null,
+    "pattern": "solid",
+    "markings": []
+   }
+  },
+  "australian_terrier": {
+   "label": "Australian Terrier",
+   "parts": {
+    "head": {
+     "default": "default",
+     "offer": {}
+    },
+    "torso": {
+     "default": "compact",
+     "offer": {
+      "compact": {
+       "presets": [
+        {
+         "preset_id": "default",
+         "label": "Standard",
+         "stretch": null,
+         "sockets": {}
+        }
+       ]
+      }
+     }
+    },
+    "front_leg": {
+     "default": "boot",
+     "offer": {
+      "boot": {
+       "stretch": null
+      }
+     }
+    },
+    "hind_leg": {
+     "default": "bean",
+     "offer": {
+      "bean": {
+       "stretch": null
+      },
+      "sitting_fold": {
+       "stretch": null
+      }
+     }
+    },
+    "tail": {
+     "default": "straight",
+     "offer": {
+      "straight": {
+       "stretch": null
+      }
+     }
+    }
+   },
+   "sitting": "sitting_fold",
+   "texture": {
+    "base": {
+     "name": "blue_grey",
+     "hex": "#6F7F8F"
+    },
+    "secondary": {
+     "name": "tan",
+     "hex": "#B5793E"
+    },
+    "pattern": "bicolour",
+    "markings": [
+     "points"
+    ]
+   }
+  },
+  "bolognese": {
+   "label": "Bolognese",
+   "parts": {
+    "head": {
+     "default": "default",
+     "offer": {}
+    },
+    "torso": {
+     "default": "fluffy_round",
+     "offer": {
+      "fluffy_round": {
+       "presets": [
+        {
+         "preset_id": "default",
+         "label": "Standard",
+         "stretch": null,
+         "sockets": {}
+        }
+       ]
+      }
+     }
+    },
+    "front_leg": {
+     "default": "boot",
+     "offer": {
+      "boot": {
+       "stretch": null
+      }
+     }
+    },
+    "hind_leg": {
+     "default": "bean",
+     "offer": {
+      "bean": {
+       "stretch": null
+      },
+      "sitting_fold": {
+       "stretch": null
+      }
+     }
+    },
+    "tail": {
+     "default": "brush",
+     "offer": {
+      "brush": {
+       "stretch": null
+      }
+     }
+    }
+   },
+   "sitting": "sitting_fold",
+   "texture": {
+    "base": {
+     "name": "white",
+     "hex": "#F4EFE6"
+    },
+    "secondary": null,
+    "pattern": "solid",
+    "markings": []
+   }
+  },
+  "cesky_terrier": {
+   "label": "Cesky Terrier",
+   "parts": {
+    "head": {
+     "default": "default",
+     "offer": {}
+    },
+    "torso": {
+     "default": "long_low",
+     "offer": {
+      "long_low": {
+       "presets": [
+        {
+         "preset_id": "default",
+         "label": "Standard",
+         "stretch": null,
+         "sockets": {}
+        }
+       ]
+      }
+     }
+    },
+    "front_leg": {
+     "default": "boot",
+     "offer": {
+      "boot": {
+       "stretch": null
+      }
+     }
+    },
+    "hind_leg": {
+     "default": "bean",
+     "offer": {
+      "bean": {
+       "stretch": null
+      },
+      "sitting_fold": {
+       "stretch": null
+      }
+     }
+    },
+    "tail": {
+     "default": "straight",
+     "offer": {
+      "straight": {
+       "stretch": null
+      }
+     }
+    }
+   },
+   "sitting": "sitting_fold",
+   "texture": {
+    "base": {
+     "name": "grey",
+     "hex": "#8A8580"
+    },
+    "secondary": null,
+    "pattern": "solid",
+    "markings": []
+   }
+  },
+  "chinese_temple_dog": {
+   "label": "Chinese Temple Dog",
+   "parts": {
+    "head": {
+     "default": "default",
+     "offer": {}
+    },
+    "torso": {
+     "default": "fluffy_round",
+     "offer": {
+      "fluffy_round": {
+       "presets": [
+        {
+         "preset_id": "default",
+         "label": "Standard",
+         "stretch": null,
+         "sockets": {}
+        }
+       ]
+      }
+     }
+    },
+    "front_leg": {
+     "default": "boot",
+     "offer": {
+      "boot": {
+       "stretch": null
+      }
+     }
+    },
+    "hind_leg": {
+     "default": "bean",
+     "offer": {
+      "bean": {
+       "stretch": null
+      },
+      "sitting_fold": {
+       "stretch": null
+      }
+     }
+    },
+    "tail": {
+     "default": "brush",
+     "offer": {
+      "brush": {
+       "stretch": null
+      }
+     }
+    }
+   },
+   "sitting": "sitting_fold",
+   "texture": {
+    "base": {
+     "name": "red",
+     "hex": "#B4532A"
+    },
+    "secondary": null,
+    "pattern": "solid",
+    "markings": []
+   }
+  },
+  "dandie_dinmont": {
+   "label": "Dandie Dinmont Terrier",
+   "parts": {
+    "head": {
+     "default": "default",
+     "offer": {}
+    },
+    "torso": {
+     "default": "long_low",
+     "offer": {
+      "long_low": {
+       "presets": [
+        {
+         "preset_id": "default",
+         "label": "Standard",
+         "stretch": null,
+         "sockets": {}
+        }
+       ]
+      }
+     }
+    },
+    "front_leg": {
+     "default": "boot",
+     "offer": {
+      "boot": {
+       "stretch": null
+      }
+     }
+    },
+    "hind_leg": {
+     "default": "bean",
+     "offer": {
+      "bean": {
+       "stretch": null
+      },
+      "sitting_fold": {
+       "stretch": null
+      }
+     }
+    },
+    "tail": {
+     "default": "straight",
+     "offer": {
+      "straight": {
+       "stretch": null
+      }
+     }
+    }
+   },
+   "sitting": "sitting_fold",
+   "texture": {
+    "base": {
+     "name": "grey",
+     "hex": "#8A8580"
+    },
+    "secondary": null,
+    "pattern": "solid",
+    "markings": []
+   }
+  },
+  "german_hunting_terrier": {
+   "label": "German Hunting Terrier",
+   "parts": {
+    "head": {
+     "default": "default",
+     "offer": {}
+    },
+    "torso": {
+     "default": "standard",
+     "offer": {
+      "standard": {
+       "presets": [
+        {
+         "preset_id": "default",
+         "label": "Standard",
+         "stretch": null,
+         "sockets": {}
+        }
+       ]
+      }
+     }
+    },
+    "front_leg": {
+     "default": "paw",
+     "offer": {
+      "paw": {
+       "stretch": null
+      }
+     }
+    },
+    "hind_leg": {
+     "default": "bean",
+     "offer": {
+      "bean": {
+       "stretch": null
+      },
+      "sitting_fold": {
+       "stretch": null
+      }
+     }
+    },
+    "tail": {
+     "default": "straight",
+     "offer": {
+      "straight": {
+       "stretch": null
+      }
+     }
+    }
+   },
+   "sitting": "sitting_fold",
+   "texture": {
+    "base": {
+     "name": "black",
+     "hex": "#1E1B1A"
+    },
+    "secondary": {
+     "name": "tan",
+     "hex": "#B5793E"
+    },
+    "pattern": "bicolour",
+    "markings": [
+     "points"
+    ]
+   }
+  },
+  "lakeland_terrier": {
+   "label": "Lakeland Terrier",
+   "parts": {
+    "head": {
+     "default": "default",
+     "offer": {}
+    },
+    "torso": {
+     "default": "standard",
+     "offer": {
+      "standard": {
+       "presets": [
+        {
+         "preset_id": "default",
+         "label": "Standard",
+         "stretch": null,
+         "sockets": {}
+        }
+       ]
+      }
+     }
+    },
+    "front_leg": {
+     "default": "boot",
+     "offer": {
+      "boot": {
+       "stretch": null
+      }
+     }
+    },
+    "hind_leg": {
+     "default": "bean",
+     "offer": {
+      "bean": {
+       "stretch": null
+      },
+      "sitting_fold": {
+       "stretch": null
+      }
+     }
+    },
+    "tail": {
+     "default": "straight",
+     "offer": {
+      "straight": {
+       "stretch": null
+      }
+     }
+    }
+   },
+   "sitting": "sitting_fold",
+   "texture": {
+    "base": {
+     "name": "tan",
+     "hex": "#B5793E"
+    },
+    "secondary": {
+     "name": "black",
+     "hex": "#1E1B1A"
+    },
+    "pattern": "bicolour",
+    "markings": []
+   }
+  },
+  "lowchen": {
+   "label": "L\u00f6wchen",
+   "parts": {
+    "head": {
+     "default": "default",
+     "offer": {}
+    },
+    "torso": {
+     "default": "fluffy_round",
+     "offer": {
+      "fluffy_round": {
+       "presets": [
+        {
+         "preset_id": "default",
+         "label": "Standard",
+         "stretch": null,
+         "sockets": {}
+        }
+       ]
+      }
+     }
+    },
+    "front_leg": {
+     "default": "boot",
+     "offer": {
+      "boot": {
+       "stretch": null
+      }
+     }
+    },
+    "hind_leg": {
+     "default": "bean",
+     "offer": {
+      "bean": {
+       "stretch": null
+      },
+      "sitting_fold": {
+       "stretch": null
+      }
+     }
+    },
+    "tail": {
+     "default": "brush",
+     "offer": {
+      "brush": {
+       "stretch": null
+      }
+     }
+    }
+   },
+   "sitting": "sitting_fold",
+   "texture": {
+    "base": {
+     "name": "cream",
+     "hex": "#EFE3C8"
+    },
+    "secondary": null,
+    "pattern": "solid",
+    "markings": []
+   }
+  },
+  "manchester_terrier": {
+   "label": "Manchester Terrier",
+   "parts": {
+    "head": {
+     "default": "default",
+     "offer": {}
+    },
+    "torso": {
+     "default": "standard",
+     "offer": {
+      "standard": {
+       "presets": [
+        {
+         "preset_id": "default",
+         "label": "Standard",
+         "stretch": null,
+         "sockets": {}
+        }
+       ]
+      }
+     }
+    },
+    "front_leg": {
+     "default": "peg",
+     "offer": {
+      "peg": {
+       "stretch": null
+      }
+     }
+    },
+    "hind_leg": {
+     "default": "bean",
+     "offer": {
+      "bean": {
+       "stretch": null
+      },
+      "sitting_fold": {
+       "stretch": null
+      }
+     }
+    },
+    "tail": {
+     "default": "long_thin",
+     "offer": {
+      "long_thin": {
+       "stretch": null
+      }
+     }
+    }
+   },
+   "sitting": "sitting_fold",
+   "texture": {
+    "base": {
+     "name": "black",
+     "hex": "#1E1B1A"
+    },
+    "secondary": {
+     "name": "tan",
+     "hex": "#B5793E"
+    },
+    "pattern": "bicolour",
+    "markings": [
+     "points"
+    ]
+   }
+  },
+  "norwegian_lundehund": {
+   "label": "Norwegian Lundehund",
+   "parts": {
+    "head": {
+     "default": "default",
+     "offer": {}
+    },
+    "torso": {
+     "default": "standard",
+     "offer": {
+      "standard": {
+       "presets": [
+        {
+         "preset_id": "default",
+         "label": "Standard",
+         "stretch": null,
+         "sockets": {}
+        }
+       ]
+      }
+     }
+    },
+    "front_leg": {
+     "default": "paw",
+     "offer": {
+      "paw": {
+       "stretch": null
+      }
+     }
+    },
+    "hind_leg": {
+     "default": "bean",
+     "offer": {
+      "bean": {
+       "stretch": null
+      },
+      "sitting_fold": {
+       "stretch": null
+      }
+     }
+    },
+    "tail": {
+     "default": "curl_tight",
+     "offer": {
+      "curl_tight": {
+       "stretch": null
+      }
+     }
+    }
+   },
+   "sitting": "sitting_fold",
+   "texture": {
+    "base": {
+     "name": "fawn",
+     "hex": "#D2B48C"
+    },
+    "secondary": {
+     "name": "white",
+     "hex": "#F4EFE6"
+    },
+    "pattern": "bicolour",
+    "markings": [
+     "white_chest"
+    ]
+   }
+  },
+  "sealyham_terrier": {
+   "label": "Sealyham Terrier",
+   "parts": {
+    "head": {
+     "default": "default",
+     "offer": {}
+    },
+    "torso": {
+     "default": "compact",
+     "offer": {
+      "compact": {
+       "presets": [
+        {
+         "preset_id": "default",
+         "label": "Standard",
+         "stretch": null,
+         "sockets": {}
+        }
+       ]
+      }
+     }
+    },
+    "front_leg": {
+     "default": "boot",
+     "offer": {
+      "boot": {
+       "stretch": null
+      }
+     }
+    },
+    "hind_leg": {
+     "default": "bean",
+     "offer": {
+      "bean": {
+       "stretch": null
+      },
+      "sitting_fold": {
+       "stretch": null
+      }
+     }
+    },
+    "tail": {
+     "default": "straight",
+     "offer": {
+      "straight": {
+       "stretch": null
+      }
+     }
+    }
+   },
+   "sitting": "sitting_fold",
+   "texture": {
+    "base": {
+     "name": "white",
+     "hex": "#F4EFE6"
+    },
+    "secondary": null,
+    "pattern": "solid",
+    "markings": []
+   }
+  },
+  "english_toy_terrier": {
+   "label": "English Toy Terrier",
+   "parts": {
+    "head": {
+     "default": "default",
+     "offer": {}
+    },
+    "torso": {
+     "default": "deep_lean",
+     "offer": {
+      "deep_lean": {
+       "presets": [
+        {
+         "preset_id": "default",
+         "label": "Standard",
+         "stretch": null,
+         "sockets": {}
+        }
+       ]
+      }
+     }
+    },
+    "front_leg": {
+     "default": "peg",
+     "offer": {
+      "peg": {
+       "stretch": null
+      }
+     }
+    },
+    "hind_leg": {
+     "default": "hock",
+     "offer": {
+      "hock": {
+       "stretch": null
+      },
+      "sitting_fold": {
+       "stretch": null
+      }
+     }
+    },
+    "tail": {
+     "default": "long_thin",
+     "offer": {
+      "long_thin": {
+       "stretch": null
+      }
+     }
+    }
+   },
+   "sitting": "sitting_fold",
+   "texture": {
+    "base": {
+     "name": "black",
+     "hex": "#1E1B1A"
+    },
+    "secondary": {
+     "name": "tan",
+     "hex": "#B5793E"
+    },
+    "pattern": "bicolour",
+    "markings": [
+     "points"
+    ]
+   }
+  },
+  "russian_toy": {
+   "label": "Russian Toy",
+   "parts": {
+    "head": {
+     "default": "default",
+     "offer": {}
+    },
+    "torso": {
+     "default": "standard",
+     "offer": {
+      "standard": {
+       "presets": [
+        {
+         "preset_id": "default",
+         "label": "Standard",
+         "stretch": null,
+         "sockets": {}
+        }
+       ]
+      }
+     }
+    },
+    "front_leg": {
+     "default": "peg",
+     "offer": {
+      "peg": {
+       "stretch": null
+      }
+     }
+    },
+    "hind_leg": {
+     "default": "bean",
+     "offer": {
+      "bean": {
+       "stretch": null
+      },
+      "sitting_fold": {
+       "stretch": null
+      }
+     }
+    },
+    "tail": {
+     "default": "sickle",
+     "offer": {
+      "sickle": {
+       "stretch": null
+      }
+     }
+    }
+   },
+   "sitting": "sitting_fold",
+   "texture": {
+    "base": {
+     "name": "black",
+     "hex": "#1E1B1A"
+    },
+    "secondary": {
+     "name": "tan",
+     "hex": "#B5793E"
+    },
+    "pattern": "bicolour",
+    "markings": [
+     "points"
+    ]
+   }
+  },
+  "phalene": {
+   "label": "Phal\u00e8ne",
+   "parts": {
+    "head": {
+     "default": "default",
+     "offer": {}
+    },
+    "torso": {
+     "default": "standard",
+     "offer": {
+      "standard": {
+       "presets": [
+        {
+         "preset_id": "default",
+         "label": "Standard",
+         "stretch": null,
+         "sockets": {}
+        }
+       ]
+      }
+     }
+    },
+    "front_leg": {
+     "default": "feathered",
+     "offer": {
+      "feathered": {
+       "stretch": null
+      }
+     }
+    },
+    "hind_leg": {
+     "default": "feathered_haunch",
+     "offer": {
+      "feathered_haunch": {
+       "stretch": null
+      },
+      "sitting_fold": {
+       "stretch": null
+      }
+     }
+    },
+    "tail": {
+     "default": "plume",
+     "offer": {
+      "plume": {
+       "stretch": null
+      }
+     }
+    }
+   },
+   "sitting": "sitting_fold",
+   "texture": {
+    "base": {
+     "name": "white",
+     "hex": "#F4EFE6"
+    },
+    "secondary": {
+     "name": "red",
+     "hex": "#C8763A"
+    },
+    "pattern": "bicolour",
+    "markings": [
+     "white_blaze"
+    ]
+   }
+  },
+  "griffon_belge": {
+   "label": "Griffon Belge",
+   "parts": {
+    "head": {
+     "default": "default",
+     "offer": {}
+    },
+    "torso": {
+     "default": "compact",
+     "offer": {
+      "compact": {
+       "presets": [
+        {
+         "preset_id": "default",
+         "label": "Standard",
+         "stretch": null,
+         "sockets": {}
+        }
+       ]
+      }
+     }
+    },
+    "front_leg": {
+     "default": "peg",
+     "offer": {
+      "peg": {
+       "stretch": null
+      }
+     }
+    },
+    "hind_leg": {
+     "default": "bean",
+     "offer": {
+      "bean": {
+       "stretch": null
+      },
+      "sitting_fold": {
+       "stretch": null
+      }
+     }
+    },
+    "tail": {
+     "default": "bob",
+     "offer": {
+      "bob": {
+       "stretch": null
+      }
+     }
+    }
+   },
+   "sitting": "sitting_fold",
+   "texture": {
+    "base": {
+     "name": "black",
+     "hex": "#1E1B1A"
+    },
+    "secondary": null,
+    "pattern": "solid",
+    "markings": []
+   }
+  },
+  "petit_brabancon": {
+   "label": "Petit Braban\u00e7on",
+   "parts": {
+    "head": {
+     "default": "default",
+     "offer": {}
+    },
+    "torso": {
+     "default": "compact",
+     "offer": {
+      "compact": {
+       "presets": [
+        {
+         "preset_id": "default",
+         "label": "Standard",
+         "stretch": null,
+         "sockets": {}
+        }
+       ]
+      }
+     }
+    },
+    "front_leg": {
+     "default": "peg",
+     "offer": {
+      "peg": {
+       "stretch": null
+      }
+     }
+    },
+    "hind_leg": {
+     "default": "bean",
+     "offer": {
+      "bean": {
+       "stretch": null
+      },
+      "sitting_fold": {
+       "stretch": null
+      }
+     }
+    },
+    "tail": {
+     "default": "bob",
+     "offer": {
+      "bob": {
+       "stretch": null
+      }
+     }
+    }
+   },
+   "sitting": "sitting_fold",
+   "texture": {
+    "base": {
+     "name": "red",
+     "hex": "#B4532A"
+    },
+    "secondary": null,
+    "pattern": "solid",
+    "markings": [
+     "dark_mask"
+    ]
+   }
+  },
+  "smooth_fox_terrier": {
+   "label": "Smooth Fox Terrier",
+   "parts": {
+    "head": {
+     "default": "default",
+     "offer": {}
+    },
+    "torso": {
+     "default": "standard",
+     "offer": {
+      "standard": {
+       "presets": [
+        {
+         "preset_id": "default",
+         "label": "Standard",
+         "stretch": null,
+         "sockets": {}
+        }
+       ]
+      }
+     }
+    },
+    "front_leg": {
+     "default": "boot",
+     "offer": {
+      "boot": {
+       "stretch": null
+      }
+     }
+    },
+    "hind_leg": {
+     "default": "bean",
+     "offer": {
+      "bean": {
+       "stretch": null
+      },
+      "sitting_fold": {
+       "stretch": null
+      }
+     }
+    },
+    "tail": {
+     "default": "straight",
+     "offer": {
+      "straight": {
+       "stretch": null
+      }
+     }
+    }
+   },
+   "sitting": "sitting_fold",
+   "texture": {
+    "base": {
+     "name": "white",
+     "hex": "#F4EFE6"
+    },
+    "secondary": {
+     "name": "tan",
+     "hex": "#B5793E"
+    },
+    "pattern": "tricolour",
+    "markings": []
+   }
+  },
+  "norwich_terrier": {
+   "label": "Norwich Terrier",
+   "parts": {
+    "head": {
+     "default": "default",
+     "offer": {}
+    },
+    "torso": {
+     "default": "compact",
+     "offer": {
+      "compact": {
+       "presets": [
+        {
+         "preset_id": "default",
+         "label": "Standard",
+         "stretch": null,
+         "sockets": {}
+        }
+       ]
+      }
+     }
+    },
+    "front_leg": {
+     "default": "boot",
+     "offer": {
+      "boot": {
+       "stretch": null
+      }
+     }
+    },
+    "hind_leg": {
+     "default": "bean",
+     "offer": {
+      "bean": {
+       "stretch": null
+      },
+      "sitting_fold": {
+       "stretch": null
+      }
+     }
+    },
+    "tail": {
+     "default": "straight",
+     "offer": {
+      "straight": {
+       "stretch": null
+      }
+     }
+    }
+   },
+   "sitting": "sitting_fold",
+   "texture": {
+    "base": {
+     "name": "red",
+     "hex": "#C8763A"
+    },
+    "secondary": null,
+    "pattern": "solid",
+    "markings": []
+   }
+  },
+  "english_toy_spaniel": {
+   "label": "English Toy Spaniel",
+   "parts": {
+    "head": {
+     "default": "default",
+     "offer": {}
+    },
+    "torso": {
+     "default": "standard",
+     "offer": {
+      "standard": {
+       "presets": [
+        {
+         "preset_id": "default",
+         "label": "Standard",
+         "stretch": null,
+         "sockets": {}
+        }
+       ]
+      }
+     }
+    },
+    "front_leg": {
+     "default": "feathered",
+     "offer": {
+      "feathered": {
+       "stretch": null
+      }
+     }
+    },
+    "hind_leg": {
+     "default": "feathered_haunch",
+     "offer": {
+      "feathered_haunch": {
+       "stretch": null
+      },
+      "sitting_fold": {
+       "stretch": null
+      }
+     }
+    },
+    "tail": {
+     "default": "plume",
+     "offer": {
+      "plume": {
+       "stretch": null
+      }
+     }
+    }
+   },
+   "sitting": "sitting_fold",
+   "texture": {
+    "base": {
+     "name": "black",
+     "hex": "#1E1B1A"
+    },
+    "secondary": {
+     "name": "tan",
+     "hex": "#B5793E"
+    },
+    "pattern": "bicolour",
+    "markings": [
+     "points"
+    ]
+   }
+  },
+  "toy_fox_terrier": {
+   "label": "Toy Fox Terrier",
+   "parts": {
+    "head": {
+     "default": "default",
+     "offer": {}
+    },
+    "torso": {
+     "default": "standard",
+     "offer": {
+      "standard": {
+       "presets": [
+        {
+         "preset_id": "default",
+         "label": "Standard",
+         "stretch": null,
+         "sockets": {}
+        }
+       ]
+      }
+     }
+    },
+    "front_leg": {
+     "default": "peg",
+     "offer": {
+      "peg": {
+       "stretch": null
+      }
+     }
+    },
+    "hind_leg": {
+     "default": "bean",
+     "offer": {
+      "bean": {
+       "stretch": null
+      },
+      "sitting_fold": {
+       "stretch": null
+      }
+     }
+    },
+    "tail": {
+     "default": "bob",
+     "offer": {
+      "bob": {
+       "stretch": null
+      }
+     }
+    }
+   },
+   "sitting": "sitting_fold",
+   "texture": {
+    "base": {
+     "name": "white",
+     "hex": "#F4EFE6"
+    },
+    "secondary": {
+     "name": "black",
+     "hex": "#1E1B1A"
+    },
+    "pattern": "tricolour",
+    "markings": [
+     "white_blaze"
+    ]
+   }
+  },
+  "hairless_dog": {
+   "label": "Hairless Dog",
+   "parts": {
+    "head": {
+     "default": "default",
+     "offer": {}
+    },
+    "torso": {
+     "default": "deep_lean",
+     "offer": {
+      "deep_lean": {
+       "presets": [
+        {
+         "preset_id": "default",
+         "label": "Standard",
+         "stretch": null,
+         "sockets": {}
+        }
+       ]
+      }
+     }
+    },
+    "front_leg": {
+     "default": "peg",
+     "offer": {
+      "peg": {
+       "stretch": null
+      }
+     }
+    },
+    "hind_leg": {
+     "default": "hock",
+     "offer": {
+      "hock": {
+       "stretch": null
+      },
+      "sitting_fold": {
+       "stretch": null
+      }
+     }
+    },
+    "tail": {
+     "default": "long_thin",
+     "offer": {
+      "long_thin": {
+       "stretch": null
+      }
+     }
+    }
+   },
+   "sitting": "sitting_fold",
+   "texture": {
+    "base": {
+     "name": "grey",
+     "hex": "#8A8580"
+    },
+    "secondary": null,
+    "pattern": "solid",
+    "markings": []
+   }
   }
  },
  "note": "Which parts each breed uses (decision 131, docs/PARTS.md). Per kind: 'offer' (variants customers may choose; the shared library's or the breed's own), 'default'. Per offered variant: 'stretch' [x, y, z] (null: the size guess). Per torso variant: 'presets', the shape choices, the first 'default'; each a 'stretch' (null: the variant's) and 'sockets': per slot {'translate': [x, y, z] mm, 'rotate': [x, y, z] degrees}. 'sitting': the hind leg variant the sitting pose swaps in. Studio seeds a breed's kit from its entry; scripts/make_breed_parts.py only adds breeds."

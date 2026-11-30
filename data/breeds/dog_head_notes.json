@@ -108,7 +108,29 @@
   "irish_setter": "A long, lean, refined head.",
   "bullmastiff": "A large, broad, square head with a short muzzle.",
   "mixed": "A balanced head of medium width with a moderate muzzle.",
-  "english_pointer": "A broad skull with a pronounced stop, falling into a long, slightly dished muzzle that tilts gently upward."
+  "english_pointer": "A broad skull with a pronounced stop, falling into a long, slightly dished muzzle that tilts gently upward.",
+  "affenpinscher": "A small, round, domed head with a short, blunt muzzle and a prominent chin, set in a monkey-like halo of rough coat.",
+  "australian_terrier": "A long, flat skull with a strong muzzle, under a soft topknot, with a ruff of coat round the neck.",
+  "bolognese": "A round head with a short, square muzzle, set in a full, round cloud of fluffy white coat.",
+  "cesky_terrier": "A long, blunt-wedged head, its long brows and beard sweeping down over a deep muzzle.",
+  "chinese_temple_dog": "A broad, lion-like head with a short muzzle, framed by a full mane of coat.",
+  "dandie_dinmont": "A large, domed head under a big, soft topknot, with a deep, strong muzzle.",
+  "german_hunting_terrier": "A long, flat, wedge-shaped head with strong jaws and a pronounced chin.",
+  "lakeland_terrier": "A flat, rectangular, brick-shaped head, the muzzle as long as the skull.",
+  "lowchen": "A short, broad head with a short muzzle, framed by a lion's mane of coat.",
+  "manchester_terrier": "A long, flat, narrow wedge-shaped head, tapering to a clean muzzle.",
+  "norwegian_lundehund": "A clean, wedge-shaped head with a slightly domed skull and a pronounced stop.",
+  "sealyham_terrier": "A long, broad, rectangular head with a powerful, square muzzle.",
+  "english_toy_terrier": "A long, narrow, wedge-shaped head with a slightly domed skull.",
+  "russian_toy": "A small, slightly rounded head with a fine, pointed muzzle under very large ears.",
+  "phalene": "A small, slightly rounded head with a fine, pointed muzzle between large, drooping, fringed ears.",
+  "griffon_belge": "A large, round head with a very short, bearded, upturned face.",
+  "petit_brabancon": "A large, round head with a very short, upturned face, smooth and beardless.",
+  "smooth_fox_terrier": "A long, flat, narrow head, the muzzle nearly as long as the skull, sleek and clean.",
+  "norwich_terrier": "A broad, slightly rounded skull with a short, wedge-shaped muzzle and pricked ears.",
+  "english_toy_spaniel": "A large, domed skull with a very short, upturned face and a deep stop.",
+  "toy_fox_terrier": "A slightly domed skull with a fine, wedge-shaped muzzle and tall, pointed ears.",
+  "hairless_dog": "A lean, wedge-shaped head with a flat skull and a smooth, hairless face."
  },
  "forms": {
   "japanese_chin": {
@@ -332,6 +354,88 @@
     "a soft, rounded beard and moustache beneath the short muzzle"
    ],
    "ears": "soft rounded triangular drop ears, each covered by a long, swept-down fall of coat merging into the cloud"
+  },
+  "affenpinscher": {
+   "extras": [
+    "a full, rounded halo of rough coat framing the whole face, like a little monkey's",
+    "a short, rounded beard and moustache beneath the short muzzle"
+   ]
+  },
+  "australian_terrier": {
+   "extras": [
+    "a soft, rounded topknot crowning the skull",
+    "a broad, softly scalloped ruff framing the neck and face"
+   ]
+  },
+  "bolognese": {
+   "extras": [
+    "a full, round cloud of fluffy coat standing out around the whole head"
+   ],
+   "ears": "soft rounded triangular drop ears, each covered by a long, rounded fall of coat merging into the cloud"
+  },
+  "cesky_terrier": {
+   "extras": [
+    "a long, swept-down fall of brow over each eye",
+    "a long, swept-down beard and moustache beneath the muzzle"
+   ]
+  },
+  "dandie_dinmont": {
+   "extras": [
+    "a large, soft, rounded topknot covering the whole crown"
+   ],
+   "ears": "long rounded triangular ears hanging close to the cheeks, each ending in a soft, rounded tassel of feathering"
+  },
+  "german_hunting_terrier": {
+   "extras": [
+    "a short, squared beard at the end of the muzzle"
+   ],
+   "ears": "small V-shaped rounded triangular ears folded forward, their tips dropping toward the eyes"
+  },
+  "lakeland_terrier": {
+   "extras": [
+    "a jutting, squared brow over the eyes",
+    "a full, squared beard and moustache, blocking off the end of the muzzle"
+   ],
+   "ears": "small V-shaped rounded triangular ears folded forward, their tips dropping toward the eyes"
+  },
+  "lowchen": {
+   "extras": [
+    "a full, rounded mane of coat framing the face and neck, like a little lion's"
+   ],
+   "ears": "long rounded triangular drop ears, each trailing a long, swept-down fall of feathering into the mane"
+  },
+  "manchester_terrier": {
+   "ears": "small V-shaped rounded triangular ears folded forward, their tips dropping toward the eyes"
+  },
+  "sealyham_terrier": {
+   "extras": [
+    "a jutting, squared brow over the eyes",
+    "a full, squared beard and moustache, blocking off the end of the muzzle"
+   ]
+  },
+  "english_toy_terrier": {
+   "ears": "tall, narrow, candle-flame-shaped ears standing upright, set fairly close together"
+  },
+  "russian_toy": {
+   "ears": "very large, pointed triangular ears standing upright, angled slightly outward"
+  },
+  "phalene": {
+   "ears": "large rounded triangular drop ears, each trailing a long, swept-down fringe of feathering"
+  },
+  "griffon_belge": {
+   "extras": [
+    "a jutting, squared brow over the eyes",
+    "a full, rounded beard framing the lower face"
+   ]
+  },
+  "smooth_fox_terrier": {
+   "ears": "small V-shaped rounded triangular ears folded forward, their tips dropping toward the eyes"
+  },
+  "english_toy_spaniel": {
+   "ears": "long rounded triangular ears hanging close to the cheeks, each trailing a long, swept-down fall of feathering"
+  },
+  "hairless_dog": {
+   "ears": "large, pointed triangular ears standing upright and angled outward"
   }
  }
 }

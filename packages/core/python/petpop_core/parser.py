@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import re
 import time
+import unicodedata
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -23,7 +24,8 @@ shorthair longhair cat american standard miniature bull toy king charles pit ita
 white great saint russian blue turkish british exotic forest norwegian cornish devon orange alaskan rough
 siberian staffordshire jack frise inu coon tabby
 long longhaired shorthaired wirehaired coat coated soft silky wire giant old special water fox duck bay cattle chin
-crested chinese japanese irish belgian portuguese rhodesian nova scotia tolling poo wheaten pointer""".split())
+crested chinese japanese irish belgian portuguese rhodesian nova scotia tolling poo wheaten pointer
+smooth hunting hairless petit temple""".split())
 # (the second half: words in the later breed names that also describe any pet, "a long tail", "a fox-like face",
 # "a white chin", "a wheaten coat", or a nation shared by several breeds; the full names still match)
 
@@ -39,7 +41,14 @@ NICKNAMES = {
             "long coat chihuahua": "chihuahua_longcoat", "longcoat chihuahua": "chihuahua_longcoat",
             "long haired chihuahua": "chihuahua_longcoat", "long-haired chihuahua": "chihuahua_longcoat",
             "pointer": "english_pointer", "gsp": "german_shorthaired_pointer", "toller": "nova_scotia_toller", "wheatie": "soft_coated_wheaten",
-            "oes": "old_english_sheepdog", "mini schnauzer": "schnauzer_mini", "mini poodle": "poodle_miniature"},
+            "oes": "old_english_sheepdog", "mini schnauzer": "schnauzer_mini", "mini poodle": "poodle_miniature",
+            # the HDB list's names for breeds the breed list names otherwise
+            "bohemian terrier": "cesky_terrier", "czech terrier": "cesky_terrier", "little lion dog": "lowchen",
+            "small english terrier": "english_toy_terrier", "toy terrier": "russian_toy", "russian toy terrier": "russian_toy",
+            "griffon brabancon": "petit_brabancon", "small continental spaniel": "papillon", "chinese temple": "chinese_temple_dog",
+            "jagdterrier": "german_hunting_terrier", "dandie": "dandie_dinmont", "king charles spaniel": "english_toy_spaniel",
+            "xolo": "hairless_dog", "peruvian hairless": "hairless_dog", "mexican hairless": "hairless_dog",
+            "japanese spaniel": "japanese_chin", "australian silky terrier": "silky_terrier", "bichon havanese": "havanese"},
     "cat": {"moggy": "domestic_shorthair", "tortie": "tortoiseshell", "coon": "maine_coon", "wegie": "norwegian_forest"},
 }
 
@@ -54,14 +63,21 @@ class ParseResult:
     ms: int = 0
 
 
+def _fold(text: str) -> str:
+    """Lower case, accents folded (Löwchen, Phalène, Brabançon match lowchen, phalene, brabancon), hyphens and other
+    punctuation as single spaces, so a name reads the same however it is typed or written in the breed list."""
+    plain = "".join(c for c in unicodedata.normalize("NFKD", text) if not unicodedata.combining(c))
+    return re.sub(r" +", " ", re.sub(r"[^a-z0-9' ]+", " ", plain.lower().replace("-", " "))).strip()
+
+
 class _Text:
     def __init__(self, text: str) -> None:
         self.raw = text
-        self.s = " " + re.sub(r"[^a-z0-9' -]+", " ", text.lower().replace("-", " ")) + " "
+        self.s = " " + _fold(text) + " "
         self.used = [False] * len(self.s)
 
     def find(self, phrase: str) -> list[tuple[int, int]]:
-        p = phrase.lower().replace("-", " ")
+        p = _fold(phrase)
         hits = []
         for m in re.finditer(r"(?<![a-z0-9])" + re.escape(p) + r"(?![a-z0-9])", self.s):
             if not any(self.used[m.start():m.end()]):
@@ -87,8 +103,8 @@ def _breed_aliases(species: str) -> list[tuple[str, dict[str, Any]]]:
     for b in all_breeds(species):
         if b["id"] == "mixed":
             continue
-        names = {b["label"].lower(), b["id"].replace("_", " ")}
-        for w in re.findall(r"[a-z]+", b["label"].lower()):
+        names = {_fold(b["label"]), b["id"].replace("_", " ")}
+        for w in re.findall(r"[a-z]+", _fold(b["label"])):
             if len(w) >= 3 and w not in BREED_GENERIC:
                 names.add(w)
                 seen[w] = seen.get(w, 0) + 1

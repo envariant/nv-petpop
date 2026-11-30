@@ -477,3 +477,19 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    now generic, as "english" or "toy" already were, and the variants written "Breed (Variant)" have nicknames
    ("long-haired dachshund", "long coat chihuahua"); "pointer" alone is the English Pointer, as breed registries name
    it. The English Pointer's liver is the palette's "chocolate", as the German Shorthaired Pointer's is.
+146. **Singapore's HDB-approved breeds (2026-11-30).** The breed list now covers 58 of the 62 HDB-approved breeds
+   (`data/breeds/sg_hdb_approved_dogs.json`, `scripts/hdb_coverage.py`), up from 35, and all of Project ADORE.
+   - **New breeds with no close match (14):** Affenpinscher, Australian Terrier, Bolognese, Cesky Terrier (the list's
+     Bohemian and Czech Terrier), Chinese Temple Dog, Dandie Dinmont, German Hunting Terrier, Lakeland Terrier,
+     Löwchen, Manchester Terrier, Norwegian Lundehund, Sealyham Terrier, English Toy Terrier (the "Small English
+     Terrier") and Russian Toy (the "Toy Terrier"), taking the FCI breeds where the list's names are ambiguous.
+   - **Close relatives that differ in more than size (8):** Phalène, Griffon Belge, Petit Brabançon, Smooth Fox
+     Terrier, Norwich Terrier, English Toy Spaniel, Toy Fox Terrier, and the Hairless Dog (the small Peruvian or
+     Mexican type; the Chinese Crested is listed apart).
+   - **Left as a resized existing breed, per Nishant:** the Welsh Terrier (Airedale), Small Spitz (Pomeranian),
+     Volpino Italiano (Japanese Spitz) and Chinese Imperial Chin (Pekingese).
+
+   Each new breed's body parts are an existing breed's shared variants, relabelled and recoloured; its head is written
+   in the pebble template with its own forms (decision 144). The parser folds accents ("Löwchen") and knows the HDB
+   list's names for these breeds.
+
