@@ -452,3 +452,14 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    the muzzle, and V-shaped ears folded forward. Hair is always one smooth form with a shape and a direction, like the
    Chinese Crested's "long, swept-back crest flowing from the top of the skull", which keeps the pebble look. A first
    wording in strands, whiskers and tufts made the Chin faithful but too intricate (Nishant).
+   The same treatment then went to 37 more breeds whose pebble-derived heads missed what typifies them:
+   - long-coated toys get falls of coat and moustaches (Shih Tzu, Maltese, Lhasa Apso, Yorkshire Terrier, Havanese,
+     Pekingese, Tibetan Spaniel, Long-coat Chihuahua);
+   - poodles get ears covered by a fall of coat, doodles a rounded halo of coat framing the face, the Bichon a
+     powder-puff halo;
+   - spaniels and setters get ears trailing a swept-down fall of feathering;
+   - wire coats get the Wire Fox Terrier's squared brow and beard (Schnauzers, Scottish Terrier, Airedale, Wire-haired
+     Dachshund, German Wire-haired Pointer, Brussels Griffon);
+   - the Jack Russell and Airedale get V-shaped ears folded forward;
+   - skin-defined breeds get their identifying folds and jowls back as single forms (Shar Pei, Bloodhound, Basset,
+     Bulldog), the one exception to leaving skin out.
