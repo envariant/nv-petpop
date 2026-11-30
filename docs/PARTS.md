@@ -84,11 +84,13 @@ For both:
   triangulated, textured GLB made from it; Blender composes from the original (section 3), so the quads reach your
   `--modify` edits and the final mesh. Same frame (+Y up, facing +Z, or the draft's `--front`).
 
-**Generating parts in Tripo Studio by hand**: `make head-prompts` (or `python scripts/head_prompts.py --part torso`,
-any part) writes `var/head-prompts.html`, one page from the breed database's prompts: the breeds as an index in a
-sidebar, each one's prompt to copy (also split into the prompt and its `--no` list), the file name to save the model
-as, and a check for the ones you are happy with, plus notes. Checks stay in the browser that opened the page (Export and
-Import move them); re-run it after editing the database.
+**Generating parts in Tripo Studio by hand**: `make part-prompts` (`scripts/part_prompts.py`) writes
+`var/part-prompts.html`, one page from every prompt in the breed database. Pick the part from a dropdown. The breeds
+are an index in a sidebar, with a column per part ticked when done. Each breed shows its prompt to copy (also split
+into the prompt and its `--no` list) and the file name to save the model as. A head is the breed's own
+(`<breed>__head`); a torso, leg or tail is the shared library's variant (`shared__torso__long_low`), with the breeds
+that share it. A check marks the ones you are happy with, with notes. Checks stay in the browser that opened the page
+(Export and Import move them); re-run it after editing the database.
 
 ## 1b. Marking and pattern masks (decision 133)
 

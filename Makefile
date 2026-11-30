@@ -8,7 +8,7 @@ STUDIO := apps/studio
 export PYTHONPATH := $(CURDIR):$(CURDIR)/mock-server:$(CURDIR)/packages/core/python:$(CURDIR)/packages/library/python
 
 .PHONY: help setup dev stop mock api worker kiosk studio test test-py test-web openapi client proxies fixtures tiles \
-        regress up down smoke-stack workflows models compose-parts draft-parts part-sizes breed-parts head-prompts gate-0 gate-1 gate-2 gate-3 gate-4 gate-5 gate-6 gate-7 gate-8 gate-9 clean
+        regress up down smoke-stack workflows models compose-parts draft-parts part-sizes breed-parts part-prompts gate-0 gate-1 gate-2 gate-3 gate-4 gate-5 gate-6 gate-7 gate-8 gate-9 clean
 
 help:
 	@grep -E '^[a-z0-9-]+:.*?## ' $(MAKEFILE_LIST) | sed 's/:.*## /\t/'
@@ -95,8 +95,8 @@ draft-parts: ## draft a breed from parts exported one at a time: FILES=dir OUT=d
 part-sizes: ## regenerate the guessed part sizes from the breed database (data/breeds/dog_part_sizes.json)
 	$(PY) scripts/guess_part_sizes.py
 
-head-prompts: ## a page of each breed's prompt for one part, to copy into Tripo Studio and check off: [PART=head] -> var/<part>-prompts.html
-	$(PY) scripts/head_prompts.py --part $(or $(PART),head)
+part-prompts: ## a page of every breed's part prompts, to copy into Tripo Studio and check off -> var/part-prompts.html [PART=head: the part it opens on]
+	$(PY) scripts/part_prompts.py --part $(or $(PART),head)
 
 breed-parts: ## add new breeds to the per-breed parts file (data/breeds/dog_breed_parts.json); existing entries are kept
 	$(PY) scripts/make_breed_parts.py
