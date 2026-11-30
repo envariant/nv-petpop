@@ -21,13 +21,25 @@ one little bit loves love likes like about named called s""".split())
 BREED_GENERIC = set("""terrier retriever shepherd spaniel hound welsh english german dog mountain domestic
 shorthair longhair cat american standard miniature bull toy king charles pit italian scottish west highland
 white great saint russian blue turkish british exotic forest norwegian cornish devon orange alaskan rough
-siberian staffordshire jack frise inu coon tabby""".split())
+siberian staffordshire jack frise inu coon tabby
+long longhaired shorthaired wirehaired coat coated soft silky wire giant old special water fox duck bay cattle chin
+crested chinese japanese irish belgian portuguese rhodesian nova scotia tolling poo wheaten pointer""".split())
+# (the second half: words in the later breed names that also describe any pet, "a long tail", "a fox-like face",
+# "a white chin", "a wheaten coat", or a nation shared by several breeds; the full names still match)
 
 NICKNAMES = {
     "dog": {"lab": "labrador", "gsd": "german_shepherd", "alsatian": "german_shepherd", "frenchie": "french_bulldog",
             "staffie": "staffy", "westie": "west_highland", "yorkie": "yorkshire_terrier",
             "sausage dog": "dachshund", "doxie": "dachshund", "pom": "pomeranian", "berner": "bernese",
-            "doodle": "labradoodle", "pittie": "pitbull", "cav": "cavalier", "sheltie": "sheltie"},
+            "doodle": "labradoodle", "pittie": "pitbull", "cav": "cavalier", "sheltie": "sheltie",
+            # the variants whose names are written "Breed (Variant)", as people say them
+            "longhaired dachshund": "dachshund_longhaired", "long haired dachshund": "dachshund_longhaired",
+            "long-haired dachshund": "dachshund_longhaired", "wirehaired dachshund": "dachshund_wirehaired",
+            "wire haired dachshund": "dachshund_wirehaired", "wire-haired dachshund": "dachshund_wirehaired",
+            "long coat chihuahua": "chihuahua_longcoat", "longcoat chihuahua": "chihuahua_longcoat",
+            "long haired chihuahua": "chihuahua_longcoat", "long-haired chihuahua": "chihuahua_longcoat",
+            "pointer": "english_pointer", "gsp": "german_shorthaired_pointer", "toller": "nova_scotia_toller", "wheatie": "soft_coated_wheaten",
+            "oes": "old_english_sheepdog", "mini schnauzer": "schnauzer_mini", "mini poodle": "poodle_miniature"},
     "cat": {"moggy": "domestic_shorthair", "tortie": "tortoiseshell", "coon": "maine_coon", "wegie": "norwegian_forest"},
 }
 

@@ -463,3 +463,11 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    - the Jack Russell and Airedale get V-shaped ears folded forward;
    - skin-defined breeds get their identifying folds and jowls back as single forms (Shar Pei, Bloodhound, Basset,
      Bulldog), the one exception to leaving skin out.
+145. **One breed list (2026-11-30).** The app's breed list (`data/breeds/dog.json`) had the original 62 dog breeds; the parts
+   pipeline's database (`dog_pebbles_simple.json`) has 108, the English Pointer added today. The app now lists all 108,
+   each entry the database's own id, label, hint and preset, in its order, so customers can pick any breed a kit can be
+   made for. The free-text parser makes every word of a breed's name an alias, so the later names' descriptive words
+   ("long", "coat", "soft", "silky", "wire", "old", "water", "fox", "chin", "wheaten", ...) and shared nations are
+   now generic, as "english" or "toy" already were, and the variants written "Breed (Variant)" have nicknames
+   ("long-haired dachshund", "long coat chihuahua"); "pointer" alone is the English Pointer, as breed registries name
+   it. The English Pointer's liver is the palette's "chocolate", as the German Shorthaired Pointer's is.
