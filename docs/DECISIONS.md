@@ -444,3 +444,9 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
 
    Shapes, colours, views and file names are unchanged. `dog_pebbles_simple.json` stays as it is: it is the source of
    both derived databases.
+144. **A breed's own head forms (2026-11-30).** The anatomical head forms come from the pebble prompts, which miss what
+   typifies some breeds: the Japanese Chin's strandy, whiskery feathering (Nishant). `dog_head_notes.json` now takes
+   per-breed `forms`: `ears` replaces the breed's ear form, `extras` its coat-feature forms. The Japanese Chin has
+   whisker-like strands sweeping from the cheeks, a mane of long, silky strands framing the face, and wide-set drop
+   ears trailing long, strand-like feathering. Its sentence says the strands are sculpted as smooth, tapering pebble
+   strands, so they stay in the designer-toy finish rather than becoming fur.

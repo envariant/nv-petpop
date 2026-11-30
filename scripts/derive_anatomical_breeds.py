@@ -84,9 +84,10 @@ def cap(s: str) -> str:
     return s[0].upper() + s[1:]
 
 
-def head(b: dict, prompt: str, notes: dict[str, str]) -> str:
+def head(b: dict, prompt: str, notes: dict) -> str:
     """As Nishant's Cane Corso: skull, muzzle, coat features and ears as rounded triangular forms; the breed's note; a
-    small nose; eye sockets for the inserts (decision 141)."""
+    small nose; eye sockets for the inserts (decision 141). A breed's entry under `forms` in the notes file replaces
+    its ear form (`ears`) or its coat-feature forms (`extras`), for what the pebble prompts miss (decision 144)."""
     label, breed, pre = b["label"], b["id"], b["preset"]["head"]
     brachy = pre.get("brachycephalic")
     skull = "domed " if brachy else {"wide": "broad ", "narrow": "narrow "}.get(pre.get("muzzle_width"), "")
@@ -107,16 +108,21 @@ def head(b: dict, prompt: str, notes: dict[str, str]) -> str:
             raise SystemExit(f"{breed}: no form for the head feature {item!r}; add it to HEAD_EXTRAS, HEAD_EARS or SKIN")
     if len(ears) != 1:
         raise SystemExit(f"{breed}: expected one ear description, found {len(ears)}")
-    if breed not in notes:
+    if breed not in notes["notes"]:
         raise SystemExit(f"{breed}: no head note in {NOTES.relative_to(ROOT)}")
-    forms = [f"a {skull}rounded triangular skull", f"a {muzzle} rounded triangular muzzle", *extras, ears[0]]
-    return (f"The head only of a stylised {label} figurine, {FORMS}: {listed(forms)}. {notes[breed]} {STYLE} A small "
+    own = (notes.get("forms") or {}).get(breed) or {}
+    if set(own) - {"ears", "extras"}:
+        raise SystemExit(f"{breed}: forms in {NOTES.relative_to(ROOT)} may set only ears and extras")
+    ear = own.get("ears", ears[0])
+    extras = own.get("extras", extras)
+    forms = [f"a {skull}rounded triangular skull", f"a {muzzle} rounded triangular muzzle", *extras, ear]
+    return (f"The head only of a stylised {label} figurine, {FORMS}: {listed(forms)}. {notes['notes'][breed]} {STYLE} A small "
             "rounded triangular nose. Smooth face with two shallow, round eye sockets, one on each side above the muzzle, "
             "left empty for eye inserts, and no sculpted mouth. Looking straight ahead, symmetric. Plain white background. "
             "--no body --no neck --no eyeballs")
 
 
-def torso(b: dict, prompt: str, notes: dict[str, str]) -> str:
+def torso(b: dict, prompt: str, notes: dict) -> str:
     m = need(re.search(r"a single horizontal lozenge, (.+? from side to side), with .+?\. Along the top runs (.+?); "
                        r"underneath, (.+?); in mass, (.+?)\. Seen from the side", prompt), "torso", b["id"])
     size, top, under, mass = m.groups()
@@ -127,7 +133,7 @@ def torso(b: dict, prompt: str, notes: dict[str, str]) -> str:
             "white background. --no head --no neck --no legs --no tail")
 
 
-def fore_leg(b: dict, prompt: str, notes: dict[str, str]) -> str:
+def fore_leg(b: dict, prompt: str, notes: dict) -> str:
     m = need(re.search(r"river stone: an? (.+?) tube, (.+?), slightly swollen at the middle, .+?no sharp edges\.( .+?)? "
                        r"It ends in a smooth, rounded paw end\.", prompt), "front leg", b["id"])
     build, size, extra = m.group(1), m.group(2), (m.group(3) or "")
@@ -138,7 +144,7 @@ def fore_leg(b: dict, prompt: str, notes: dict[str, str]) -> str:
             "legs --no toes --no claws")
 
 
-def hind_leg(b: dict, prompt: str, notes: dict[str, str]) -> str:
+def hind_leg(b: dict, prompt: str, notes: dict) -> str:
     m = need(re.search(r"Seen from the side it is an? (.*?)rounded triangle, (about .+?), standing on one corner: .+? so it "
                        r"stands\. Its lower corner sits (.+?) the top(?:, giving the leg (.+?))?\. From the front .+?no sharp "
                        r"edges\.( .+?)? It ends in a smooth, rounded paw end\.", prompt), "hind leg", b["id"])
@@ -153,7 +159,7 @@ def hind_leg(b: dict, prompt: str, notes: dict[str, str]) -> str:
             "--no toes --no claws")
 
 
-def hind_leg_sitting(b: dict, prompt: str, notes: dict[str, str]) -> str:
+def hind_leg_sitting(b: dict, prompt: str, notes: dict) -> str:
     need(re.search(r"for a seated pose, made of exactly one .+?lying on one face", prompt), "sitting leg", b["id"])
     return (f"A single left hind leg only of a stylised {b['label']} figurine, folded for a seated pose, {FORMS}: a full "
             "rounded triangular thigh resting on the ground, a rounded triangular lower leg tucked beneath it, and a small "
@@ -162,7 +168,7 @@ def hind_leg_sitting(b: dict, prompt: str, notes: dict[str, str]) -> str:
             "background. --no body --no other legs --no toes --no claws")
 
 
-def tail(b: dict, prompt: str, notes: dict[str, str]) -> str:
+def tail(b: dict, prompt: str, notes: dict) -> str:
     desc = need(re.search(r"river stone: (.+?), its root ending in a smooth rounded dome where it joins the body\.", prompt),
                 "tail", b["id"]).group(1)
     return (f"The tail only of a stylised {b['label']} figurine, built from one or two smooth, slightly rotund triangular "
@@ -174,7 +180,7 @@ def tail(b: dict, prompt: str, notes: dict[str, str]) -> str:
 CONVERT = {"head": head, "torso": torso, "fore_leg": fore_leg, "hind_leg": hind_leg, "hind_leg_sitting": hind_leg_sitting, "tail": tail}
 
 
-def derive(src: dict, notes: dict[str, str]) -> dict:
+def derive(src: dict, notes: dict) -> dict:
     breeds = []
     for b in src["breeds"]:
         nb = {k: v for k, v in b.items() if k not in ("pebble_counts", "prompts")}
@@ -197,7 +203,7 @@ def main() -> None:
     ap.add_argument("--src", type=Path, default=ROOT / "data/breeds/dog_pebbles_simple.json")
     ap.add_argument("--out", type=Path, default=ROOT / "data/breeds/dog_breeds_anatomical.json")
     a = ap.parse_args()
-    out = derive(json.loads(a.src.read_text()), json.loads(NOTES.read_text())["notes"])
+    out = derive(json.loads(a.src.read_text()), json.loads(NOTES.read_text()))
     a.out.write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
     n = sum(len(b["prompts"]) for b in out["breeds"])
     print(f"{a.out}: {len(out['breeds'])} breeds, {n} prompts rewritten")
