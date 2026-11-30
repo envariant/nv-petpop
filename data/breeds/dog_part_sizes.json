@@ -5035,6 +5035,87 @@
    },
    "notes": []
   },
+  "english_pointer": {
+   "breed_id": "english_pointer",
+   "label": "English Pointer",
+   "mm_per_torso_height": 44.22,
+   "figure_mm": {
+    "height": 90.0,
+    "length": 100.8
+   },
+   "inputs": {
+    "size": "large",
+    "build": "slim",
+    "leg_length": "long",
+    "torso": "deep_lean",
+    "fore_leg": "peg",
+    "hind_leg": "hock",
+    "tail": "straight",
+    "torso_length_to_height": 1.25,
+    "torso_width_to_height": 0.7,
+    "ears": "medium drop",
+    "muzzle": "long"
+   },
+   "defaults": {
+    "head": "default",
+    "torso": "deep_lean",
+    "front_leg": "peg",
+    "hind_leg": "hock",
+    "tail": "straight"
+   },
+   "sitting": "sitting_fold",
+   "parts": {
+    "torso/deep_lean": {
+     "size_mm": [
+      31.0,
+      44.2,
+      55.3
+     ],
+     "longest_mm": 55.3
+    },
+    "front_leg/peg": {
+     "size_mm": [
+      11.3,
+      33.8,
+      11.3
+     ],
+     "longest_mm": 33.8
+    },
+    "hind_leg/hock": {
+     "size_mm": [
+      11.3,
+      54.7,
+      21.9
+     ],
+     "longest_mm": 54.7
+    },
+    "hind_leg/sitting_fold": {
+     "size_mm": [
+      12.4,
+      27.4,
+      52.0
+     ],
+     "longest_mm": 52.0
+    },
+    "head/default": {
+     "size_mm": [
+      38.3,
+      31.1,
+      47.8
+     ],
+     "longest_mm": 47.8
+    },
+    "tail/straight": {
+     "size_mm": [
+      8.0,
+      8.8,
+      31.0
+     ],
+     "longest_mm": 31.0
+    }
+   },
+   "notes": []
+  },
   "miniature_american_shepherd": {
    "breed_id": "miniature_american_shepherd",
    "label": "Miniature American Shepherd",

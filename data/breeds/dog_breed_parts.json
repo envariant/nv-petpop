@@ -6818,6 +6818,70 @@
     "pattern": "solid",
     "markings": []
    }
+  },
+  "english_pointer": {
+   "label": "English Pointer",
+   "parts": {
+    "head": {
+     "default": "default",
+     "offer": {}
+    },
+    "torso": {
+     "default": "deep_lean",
+     "offer": {
+      "deep_lean": {
+       "presets": [
+        {
+         "preset_id": "default",
+         "label": "Standard",
+         "stretch": null,
+         "sockets": {}
+        }
+       ]
+      }
+     }
+    },
+    "front_leg": {
+     "default": "peg",
+     "offer": {
+      "peg": {
+       "stretch": null
+      }
+     }
+    },
+    "hind_leg": {
+     "default": "hock",
+     "offer": {
+      "hock": {
+       "stretch": null
+      },
+      "sitting_fold": {
+       "stretch": null
+      }
+     }
+    },
+    "tail": {
+     "default": "straight",
+     "offer": {
+      "straight": {
+       "stretch": null
+      }
+     }
+    }
+   },
+   "sitting": "sitting_fold",
+   "texture": {
+    "base": {
+     "name": "white",
+     "hex": "#F4EFE6"
+    },
+    "secondary": {
+     "name": "liver",
+     "hex": "#5C3A21"
+    },
+    "pattern": "bicolour",
+    "markings": []
+   }
   }
  },
  "note": "Which parts each breed uses (decision 131, docs/PARTS.md). Per kind: 'offer' (variants customers may choose; the shared library's or the breed's own), 'default'. Per offered variant: 'stretch' [x, y, z] (null: the size guess). Per torso variant: 'presets', the shape choices, the first 'default'; each a 'stretch' (null: the variant's) and 'sockets': per slot {'translate': [x, y, z] mm, 'rotate': [x, y, z] degrees}. 'sitting': the hind leg variant the sitting pose swaps in. Studio seeds a breed's kit from its entry; scripts/make_breed_parts.py only adds breeds."

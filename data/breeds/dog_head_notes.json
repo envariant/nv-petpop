@@ -107,7 +107,8 @@
   "nova_scotia_toller": "A clean, slightly wedge-shaped head with a broad skull.",
   "irish_setter": "A long, lean, refined head.",
   "bullmastiff": "A large, broad, square head with a short muzzle.",
-  "mixed": "A balanced head of medium width with a moderate muzzle."
+  "mixed": "A balanced head of medium width with a moderate muzzle.",
+  "english_pointer": "A broad skull with a pronounced stop, falling into a long, slightly dished muzzle that tilts gently upward."
  },
  "forms": {
   "japanese_chin": {
@@ -312,6 +313,9 @@
     "heavy jowls hanging either side of the muzzle",
     "a rounded fold of skin over the nose"
    ]
+  },
+  "english_pointer": {
+   "ears": "thin, high-set rounded triangular drop ears lying close to the cheeks, slightly pointed at the tips"
   }
  }
 }

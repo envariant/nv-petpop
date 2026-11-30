@@ -6413,6 +6413,97 @@
    }
   },
   {
+   "id": "english_pointer",
+   "species": "dog",
+   "label": "English Pointer",
+   "prompt_hint": "Lean, elegant gun dog with a dish-faced head, a pronounced stop, thin high-set drop ears and a tapering tail carried level. White with liver patches.",
+   "pebble_counts": {
+    "head": 3,
+    "torso": 1,
+    "fore_leg": 1,
+    "hind_leg": 1,
+    "tail": 1
+   },
+   "part_types": {
+    "torso": "deep_lean",
+    "fore_leg": "peg",
+    "hind_leg": "hock",
+    "hind_leg_sitting": "sitting_fold",
+    "tail": "straight",
+    "finish": "smooth",
+    "dynamic_pose": "point"
+   },
+   "prompts": {
+    "head": "The head only of a stylised English Pointer figurine, sculpted as a single smooth, slightly rotund triangular pebble form, like a polished river stone, gently bent, rounded, elongated and tapered to shape the breed. Its features flow out of the one form, with softly scalloped joins where folds would normally be, and no seams: the head and snout, broad and rounded at the crown, dropping at a pronounced stop into a long, slightly dished snout that tilts gently upward toward its tip, its tip softly rounded and painted liver as the nose, the underside gently bent up toward the chin; two softly rounded ears hanging close to the cheeks, each meeting the skull in a softly scalloped fold.\nTwo shallow, smooth, perfectly round, circular eye sockets set into the head, one on each side above the snout, left empty for eye inserts, with no eyeballs. No sculpted mouth.\nMatte, flat colours: liver, with a narrow white blaze up the centre of the face. Soft, convex, minimal designer-toy style. Looking straight ahead, symmetric. Plain white background. --no body --no neck --no eyeballs --no open mouth --no fur --no realistic anatomy --no seams --no separate pieces",
+    "torso": "The torso only of a stylised English Pointer figurine, sculpted as a single smooth pebble form, like a polished river stone: a single horizontal lozenge, about 1.25 times as long as it is tall and fairly narrow from side to side, with a softly domed front end and a small, neat rear end. Along the top runs a firm back sloping slightly toward the rear; underneath, a deep front that sweeps up into a well tucked-up waist; in mass, it is deepest at the front. Seen from the side these are simple, gently bowed lines; its cross-section is a softly rounded triangle with bowed sides and no sharp edges, one face resting downward. A clean, smooth outline. No other shaping. The surface is otherwise completely featureless: no sockets, bosses, holes or attachment marks anywhere.\nMatte, flat colours: white with large liver patches, lightly ticked with liver. Soft, convex, minimal designer-toy style. Lying level, three-quarter view from the front left, symmetric about its long axis. Plain white background. --no ribs --no muscles --no visible shoulders or hips --no anatomical detail --no triangular silhouette --no head --no neck --no legs --no tail --no sockets --no holes --no bosses --no pegs --no fur --no realistic anatomy --no seams --no separate pieces",
+    "fore_leg": "A single left front leg only of a stylised English Pointer figurine, sculpted as a single smooth pebble form, like a polished river stone: a slender tube, about three times as tall as it is wide, slightly swollen at the middle, with a gently domed top and a softly flattened base so it stands upright. Seen from the side it is a straight, upright column with parallel, gently bowed sides; its cross-section is a softly rounded triangle with bowed sides and no sharp edges. It ends in a smooth, rounded paw end, set off by a softly scalloped fold at the wrist. No other shaping.\nMatte, flat colours: white, lightly ticked with liver. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no triangular silhouette --no wedge --no taper to a point --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no seams --no separate pieces",
+    "hind_leg": "A single left hind leg only of a stylised English Pointer figurine, sculpted as a single smooth, slightly rotund triangular pebble form, like a polished river stone. Seen from the side it is a tall, narrow rounded triangle, about two and a half times as tall as it is wide, standing on one corner: a broad, full top edge where it meets the body, two gently bowed sides narrowing downward, and the lower corner softly blunted and flattened into a small base so it stands. Its lower corner sits slightly behind the top, giving the leg a gentle backward lean. From the front it is narrower, a soft lens with no sharp edges. A softly scalloped fold marks the hock, above a smooth, rounded paw end. No other shaping. Seen with the front of the animal to the left.\nMatte, flat colours: white, lightly ticked with liver. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no tube --no cylinder --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no seams --no separate pieces",
+    "hind_leg_sitting": "A single left hind leg only of a stylised English Pointer figurine, for a seated pose, sculpted as a single smooth, slightly rotund triangular pebble form, like a polished river stone, lying on one face: seen from the side it is a low rounded triangle with gently bowed sides, its broad, full rear side where it meets the body and one softly blunted corner pointing forward along the ground. From above it is a soft lens with no sharp edges. Its forward corner is a smooth, rounded paw end, with a softly scalloped fold where the thigh folds over the lower leg. No other shaping. Seen with the front of the animal to the left.\nMatte, flat colours: white, lightly ticked with liver. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no tube --no cylinder --no body --no other legs --no toes --no claws --no paw pads --no joints --no bends --no fur --no realistic anatomy --no seams --no separate pieces",
+    "tail": "The tail only of a stylised English Pointer figurine, sculpted as a single smooth, slightly rotund triangular pebble form, like a polished river stone: medium-length, thick at the root and tapering to a fine, rounded tip, carried straight back level with the topline, its root ending in a smooth rounded dome where it meets the body. Seen with the front of the animal to the left.\nMatte, flat colours: white, with a liver patch at the root. Soft, convex, minimal designer-toy style. Three-quarter view from the front left. Plain white background. --no body --no legs --no fur --no realistic anatomy --no seams --no separate pieces"
+   },
+   "preset": {
+    "body": {
+     "size": "large",
+     "build": "slim",
+     "leg_length": "long",
+     "pose": "sitting"
+    },
+    "head": {
+     "muzzle_length": "long",
+     "muzzle_width": "medium",
+     "brachycephalic": false
+    },
+    "ears": {
+     "shape": "drop",
+     "size": "medium",
+     "tip": "pointed"
+    },
+    "tail": {
+     "type": "straight",
+     "length": "medium",
+     "curl": "none"
+    },
+    "coat": {
+     "length": "short",
+     "texture": "smooth",
+     "fluffiness": 0.1
+    },
+    "colour": {
+     "base": {
+      "name": "white",
+      "hex": "#F4EFE6"
+     },
+     "pattern": "bicolour",
+     "markings": [],
+     "secondary": {
+      "name": "liver",
+      "hex": "#5C3A21"
+     }
+    },
+    "eyes": {
+     "colour": "brown",
+     "hex": "#3B2412",
+     "heterochromia": false
+    },
+    "nose": {
+     "colour": "liver"
+    }
+   },
+   "surface": {
+    "coat": "smooth",
+    "pattern": null,
+    "sheen": 0.1,
+    "print_relief_mm": 0.0,
+    "parts": {
+     "head": 0.0,
+     "torso": 0.0,
+     "fore_leg": 0.0,
+     "hind_leg": 0.0,
+     "tail": 0.0
+    }
+   }
+  },
+  {
    "id": "miniature_american_shepherd",
    "species": "dog",
    "label": "Miniature American Shepherd",

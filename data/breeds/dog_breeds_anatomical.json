@@ -5979,6 +5979,90 @@
    }
   },
   {
+   "id": "english_pointer",
+   "species": "dog",
+   "label": "English Pointer",
+   "prompt_hint": "Lean, elegant gun dog with a dish-faced head, a pronounced stop, thin high-set drop ears and a tapering tail carried level. White with liver patches.",
+   "part_types": {
+    "torso": "deep_lean",
+    "fore_leg": "peg",
+    "hind_leg": "hock",
+    "hind_leg_sitting": "sitting_fold",
+    "tail": "straight",
+    "finish": "smooth",
+    "dynamic_pose": "point"
+   },
+   "prompts": {
+    "head": "The head only of a stylised English Pointer figurine, built from a few smooth, slightly rotund triangular pebble forms fused together with soft joins: a rounded triangular skull, a long rounded triangular muzzle, and thin, high-set rounded triangular drop ears lying close to the cheeks, slightly pointed at the tips. A broad skull with a pronounced stop, falling into a long, slightly dished muzzle that tilts gently upward. Soft, convex, minimal designer-toy style. A small rounded triangular nose. Smooth face with two shallow, round eye sockets, one on each side above the muzzle, left empty for eye inserts, and no sculpted mouth. Looking straight ahead, symmetric. Plain white background. --no body --no neck --no eyeballs",
+    "torso": "The torso only of a stylised English Pointer figurine, built from a few smooth, slightly rotund triangular pebble forms fused together with soft joins: a deep rounded triangular chest, a rounded triangular middle, and full rounded triangular hindquarters. About 1.25 times as long as it is tall and fairly narrow from side to side, with a firm back sloping slightly toward the rear along the top and a deep front that sweeps up into a well tucked-up waist underneath; in mass, it is deepest at the front. Soft, convex, minimal designer-toy style. A smooth surface where the neck, legs and tail will join, with no sockets or holes. Held level, three-quarter view from the front left, symmetric about its long axis. Plain white background. --no head --no neck --no legs --no tail",
+    "fore_leg": "A single left front leg only of a stylised English Pointer figurine, built from a few smooth, slightly rotund triangular pebble forms fused together with soft joins: a slender rounded triangular upper leg, a straight rounded triangular lower leg, and a small rounded triangular paw. About three times as tall as it is wide, standing straight and upright. Soft, convex, minimal designer-toy style. A smooth, rounded top where it joins the body; the paw softly flattened underneath so it stands. Three-quarter view from the front left. Plain white background. --no body --no other legs --no toes --no claws",
+    "hind_leg": "A single left hind leg only of a stylised English Pointer figurine, built from a few smooth, slightly rotund triangular pebble forms fused together with soft joins: a full rounded triangular thigh, a rounded triangular lower leg angled at the hock, and a small rounded triangular paw. Tall, narrow, about two and a half times as tall as it is wide; the paw sits slightly behind the hip, giving the leg a gentle backward lean. Soft, convex, minimal designer-toy style. A broad, full top where it meets the body; the paw softly flattened underneath so it stands. Seen with the front of the animal to the left, three-quarter view from the front left. Plain white background. --no body --no other legs --no toes --no claws",
+    "hind_leg_sitting": "A single left hind leg only of a stylised English Pointer figurine, folded for a seated pose, built from a few smooth, slightly rotund triangular pebble forms fused together with soft joins: a full rounded triangular thigh resting on the ground, a rounded triangular lower leg tucked beneath it, and a small rounded triangular paw lying forward along the ground. Its broad, full rear side is where it meets the body. Soft, convex, minimal designer-toy style. Seen with the front of the animal to the left, three-quarter view from the front left. Plain white background. --no body --no other legs --no toes --no claws",
+    "tail": "The tail only of a stylised English Pointer figurine, built from one or two smooth, slightly rotund triangular pebble forms fused together with soft joins: medium-length, thick at the root and tapering to a fine, rounded tip, carried straight back level with the topline. Its root is a smooth, rounded end where it joins the body. Soft, convex, minimal designer-toy style. Seen with the front of the animal to the left, three-quarter view from the front left. Plain white background. --no body --no legs"
+   },
+   "preset": {
+    "body": {
+     "size": "large",
+     "build": "slim",
+     "leg_length": "long",
+     "pose": "sitting"
+    },
+    "head": {
+     "muzzle_length": "long",
+     "muzzle_width": "medium",
+     "brachycephalic": false
+    },
+    "ears": {
+     "shape": "drop",
+     "size": "medium",
+     "tip": "pointed"
+    },
+    "tail": {
+     "type": "straight",
+     "length": "medium",
+     "curl": "none"
+    },
+    "coat": {
+     "length": "short",
+     "texture": "smooth",
+     "fluffiness": 0.1
+    },
+    "colour": {
+     "base": {
+      "name": "white",
+      "hex": "#F4EFE6"
+     },
+     "pattern": "bicolour",
+     "markings": [],
+     "secondary": {
+      "name": "liver",
+      "hex": "#5C3A21"
+     }
+    },
+    "eyes": {
+     "colour": "brown",
+     "hex": "#3B2412",
+     "heterochromia": false
+    },
+    "nose": {
+     "colour": "liver"
+    }
+   },
+   "surface": {
+    "coat": "smooth",
+    "pattern": null,
+    "sheen": 0.1,
+    "print_relief_mm": 0.0,
+    "parts": {
+     "head": 0.0,
+     "torso": 0.0,
+     "fore_leg": 0.0,
+     "hind_leg": 0.0,
+     "tail": 0.0
+    }
+   }
+  },
+  {
    "id": "miniature_american_shepherd",
    "species": "dog",
    "label": "Miniature American Shepherd",
