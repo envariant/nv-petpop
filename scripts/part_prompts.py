@@ -14,13 +14,24 @@ variants, decision 130, so the page names the variant and the breeds that share 
 notes per breed and part. Checks and notes stay in the browser that opened the page; Export and Import move them to a
 file and back, and are kept per database, so ticks on one set of prompts never show as done on another. Re-run the
 script after editing the database: the prompts are read fresh, the checks are kept.
+
+    python scripts/part_prompts.py --serve             # http://127.0.0.1:8765, progress saved to a file (make part-prompts-serve)
+
+`--serve` serves the same page from a small local server that keeps the checks and notes in a JSON file beside the
+database (data/breeds/<database>.progress.json; --progress to put it elsewhere): saved as you tick and type, there
+after a refresh, in any browser on this computer, and committable. Each refresh reads the database afresh. The server
+listens on this computer only (127.0.0.1).
 """
 from __future__ import annotations
 
 import argparse
 import html
 import json
+import os
 import re
+import tempfile
+from datetime import UTC, datetime
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -102,6 +113,9 @@ nav .r.cur .c.here { outline: 2px solid var(--accent); outline-offset: -3px; }
 .dot.on { background: var(--done); border-color: var(--done); color: #fff; }
 .dot.none { border: 0; color: var(--muted); }
 .tools { padding: 10px 14px; border-top: 1px solid var(--line); display: flex; gap: 6px; }
+.saved { padding: 8px 14px 0; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+.saved.ok::before { content: '\25CF  '; color: var(--done); }
+.saved.warn::before { content: '\25CF  '; color: var(--accent); }
 main { overflow-y: auto; padding: 24px 28px 40px; min-width: 0; }
 .wrap { max-width: 860px; margin: 0 auto; }
 .bar2 { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
@@ -166,6 +180,7 @@ code { font: 14px ui-monospace, Menlo, monospace; background: var(--code); paddi
     </div>
     <div class="grid head" id="cols"></div>
     <nav id="list"></nav>
+    <div class="saved" id="saved"></div>
     <div class="tools"><button id="export">Export checks</button><button id="import">Import</button>
       <input type="file" id="file" accept="application/json" hidden></div>
   </aside>
@@ -193,7 +208,55 @@ try { // checks from the heads-only page that came before this one (pebble promp
   }
 } catch (e) {}
 if (!PART_IDS.includes(S.part)) S.part = PART_IDS[0];
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+// Progress: the browser keeps a copy; served by `part_prompts.py --serve`, the server's progress file is the record.
+const SERVED = location.protocol.startsWith('http');
+let remote = false, pushing = null, dirty = false;
+const progress = () => ({ done: Object.keys(S.done).filter((x) => S.done[x]).sort(), notes: S.notes });
+function status(cls, text) { const el = $('saved'); el.className = `saved ${cls}`; el.textContent = text; }
+async function push() {
+  pushing = null;
+  try {
+    const r = await fetch('progress', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(progress()) });
+    if (!r.ok) throw new Error(String(r.status));
+    dirty = false;
+    status('ok', `Saved to ${(await r.json()).file}`);
+  } catch (e) { status('warn', 'Not saved to the file: is the server still running? Kept in this browser for now.'); }
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+  if (!remote) return;
+  dirty = true;
+  clearTimeout(pushing);
+  pushing = setTimeout(push, 300);
+}
+// back on this tab: take the file's progress (another tab may have saved since), unless this one has unsaved changes
+document.addEventListener('visibilitychange', async () => {
+  if (document.visibilityState !== 'visible' || !remote || dirty) return;
+  try {
+    const p = await (await fetch('progress')).json();
+    S.done = Object.fromEntries((p.done || []).map((x) => [x, true]));
+    S.notes = p.notes || {};
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+    renderList(); if (!document.activeElement || document.activeElement.id !== 'notes') renderMain();
+  } catch (e) {}
+});
+addEventListener('pagehide', () => { if (remote && dirty) navigator.sendBeacon('progress', new Blob([JSON.stringify(progress())], { type: 'application/json' })); });
+async function loadRemote() {
+  if (!SERVED) { status('warn', 'Saved in this browser only. Run make part-prompts-serve to save to a file.'); return; }
+  try {
+    const r = await fetch('progress');
+    if (!r.ok) throw new Error(String(r.status));
+    const p = await r.json();
+    remote = true;
+    if ((p.done || []).length || Object.keys(p.notes || {}).length) {
+      S.done = Object.fromEntries(p.done.map((x) => [x, true]));
+      S.notes = p.notes || {};
+      status('ok', `Saved to ${p.file}`);
+    } else if (Object.keys(S.done).length || Object.keys(S.notes).length) {
+      await push(); // the first run with a server: this browser's checks become the file's
+    } else status('ok', `Saved to ${p.file}`);
+  } catch (e) { status('warn', 'No progress file: saved in this browser only.'); }
+}
 let filter = 'all';
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -360,12 +423,81 @@ document.addEventListener('keydown', (e) => {
   else if (e.key === 'h') toggle();
   else if (e.key === 'n') nextTodo();
 });
-const [hb, hp] = decodeURIComponent(location.hash.slice(1)).split('/');
-const fromHash = D.breeds.findIndex((b) => b.id === hb);
-go(fromHash >= 0 ? fromHash : bi(), PART_IDS.includes(hp) ? hp : S.part);
+loadRemote().then(() => {
+  const [hb, hp] = decodeURIComponent(location.hash.slice(1)).split('/');
+  const fromHash = D.breeds.findIndex((b) => b.id === hb);
+  go(fromHash >= 0 ? fromHash : bi(), PART_IDS.includes(hp) ? hp : S.part);
+});
 </script>
 </body></html>
 """
+
+
+def read_progress(path: Path) -> dict:
+    if not path.exists():
+        return {"done": [], "notes": {}}
+    p = json.loads(path.read_text())
+    return {"done": list(p.get("done") or []), "notes": dict(p.get("notes") or {})}
+
+
+def write_progress(path: Path, db: str, body: dict) -> None:
+    """The checks and notes, sorted for readable diffs, written whole (a temporary file renamed over the old one)."""
+    done = body.get("done")
+    notes = body.get("notes")
+    if not isinstance(done, list) or not all(isinstance(x, str) and "|" in x for x in done) or not isinstance(notes, dict) \
+            or not all(isinstance(k, str) and isinstance(v, str) for k, v in notes.items()):
+        raise ValueError("expected {done: ['breed|part', ...], notes: {'breed|part': text}}")
+    out = {"database": db, "updated_at": datetime.now(UTC).isoformat(timespec="seconds"), "done": sorted(set(done)),
+           "notes": {k: notes[k] for k in sorted(notes) if notes[k].strip()}}
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=path.name, suffix=".tmp")
+    with os.fdopen(fd, "w") as f:
+        f.write(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
+    os.replace(tmp, path)
+
+
+def serve(db_path: Path, part: str, progress: Path, port: int) -> None:
+    """The page at /, read afresh from the database on each load; the progress file at /progress (GET, POST)."""
+    shown = progress.relative_to(ROOT) if progress.is_relative_to(ROOT) else progress
+
+    class Handler(BaseHTTPRequestHandler):
+        def send(self, code: int, body: bytes, kind: str) -> None:
+            self.send_response(code)
+            self.send_header("Content-Type", kind)
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_GET(self) -> None:  # noqa: N802
+            path = self.path.split("?")[0]
+            if path in ("/", "/index.html"):
+                d = data(json.loads(db_path.read_text()))
+                self.send(200, page(d, part, db_path.stem).encode(), "text/html; charset=utf-8")
+            elif path == "/progress":
+                self.send(200, json.dumps({**read_progress(progress), "file": str(shown)}).encode(), "application/json")
+            else:
+                self.send(404, b"not found", "text/plain")
+
+        def do_POST(self) -> None:  # noqa: N802
+            if self.path.split("?")[0] != "/progress":
+                return self.send(404, b"not found", "text/plain")
+            try:
+                body = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
+                write_progress(progress, db_path.stem, body)
+            except (ValueError, json.JSONDecodeError) as exc:
+                return self.send(400, str(exc).encode(), "text/plain")
+            self.send(200, json.dumps({"file": str(shown)}).encode(), "application/json")
+
+        def log_message(self, fmt: str, *args) -> None:  # quiet: one line per save is noise
+            pass
+
+    httpd = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    print(f"part prompts for {db_path.name}: http://127.0.0.1:{port}/  (progress in {shown}; Ctrl-C to stop)")
+    try:
+        httpd.serve_forever()
+    except KeyboardInterrupt:
+        pass
 
 
 def main() -> None:
@@ -373,10 +505,16 @@ def main() -> None:
     ap.add_argument("--db", type=Path, default=ROOT / "data/breeds/dog_breeds_anatomical.json")
     ap.add_argument("--part", default="head", help="the part the page opens on (it remembers the last one picked)")
     ap.add_argument("--out", type=Path, default=ROOT / "var" / "part-prompts.html")
+    ap.add_argument("--serve", action="store_true", help="serve the page and save progress to a file")
+    ap.add_argument("--port", type=int, default=8765)
+    ap.add_argument("--progress", type=Path, help="the progress file (default: beside the database)")
     a = ap.parse_args()
+    a.db = a.db.resolve()
     d = data(json.loads(a.db.read_text()))
     if a.part not in [p["id"] for p in d["parts"]]:
         raise SystemExit(f"no {a.part} prompts in {a.db} (parts: {', '.join(p['id'] for p in d['parts'])})")
+    if a.serve:
+        return serve(a.db, a.part, (a.progress or a.db.with_name(f"{a.db.stem}.progress.json")).resolve(), a.port)
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text(page(d, a.part, a.db.stem))
     counts = ", ".join(f"{p['id']} {sum(p['id'] in b['prompts'] for b in d['breeds'])}" for p in d["parts"])

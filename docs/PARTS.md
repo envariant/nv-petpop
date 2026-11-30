@@ -90,8 +90,10 @@ For both:
 are an index in a sidebar, with a column per part ticked when done. Each breed shows its prompt to copy (also split
 into the prompt and its `--no` list) and the file name to save the model as. A head is the breed's own
 (`<breed>__head`); a torso, leg or tail is the shared library's variant (`shared__torso__long_low`), with the breeds
-that share it. A check marks the ones you are happy with, with notes. Checks stay in the browser that opened the page
-(Export and Import move them); re-run it after editing the database.
+that share it. A check marks the ones you are happy with, with notes. `make part-prompts-serve` serves the page at
+http://127.0.0.1:8765 and saves checks and notes as you go to `data/breeds/<database>.progress.json` (commit it to
+keep it); opened as a file instead, the page keeps them in that browser only (Export and Import move them). Re-run or
+refresh after editing the database.
 
 ## 1b. Marking and pattern masks (decision 133)
 
