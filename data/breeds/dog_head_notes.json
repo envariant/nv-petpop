@@ -1,5 +1,5 @@
 {
- "about": "One sentence per breed on what makes its head recognisable, in shape only (no colours, eyes or mouth): the line after the forms in each anatomical head prompt, as in 'A broad, square skull.' (decision 141). `forms` gives a breed head forms of its own where the pebble prompts miss what typifies it (decision 144): `ears` replaces its ear form, `extras` its coat-feature forms (topknot, ruff, beard...). scripts/derive_anatomical_breeds.py reads it; edit here, then re-run it.",
+ "about": "One sentence per breed on what makes its head recognisable, in shape only (no colours, eyes or mouth): the line after the forms in each anatomical head prompt, as in 'A broad, square skull.' (decision 141). `forms` gives a breed head forms of its own where the pebble prompts miss what typifies it (decision 144): `ears` replaces its ear form, `extras` its coat-feature forms (topknot, ruff, beard...). Hair is one smooth form with a shape and a direction, as the Chinese Crested's crest is ('a long, swept-back crest flowing from the top of the skull'): never strands, whiskers, tufts or fine detail, which break the pebble look. scripts/derive_anatomical_breeds.py reads it; edit here, then re-run it.",
  "notes": {
   "corgi_pembroke": "A fox-like head, wide between the ears and tapering to the muzzle.",
   "corgi_cardigan": "A fox-like head, slightly broader and heavier than the Pembroke's.",
@@ -89,8 +89,8 @@
   "japanese_spitz": "A fox-like head with a pointed muzzle, set in a ruff.",
   "poodle_miniature": "A long, refined head under a rounded topknot.",
   "silky_terrier": "A wedge-shaped head with a flat skull, framed by long coat.",
-  "wire_fox_terrier": "A long, flat, brick-shaped head, the muzzle nearly as long and as wide as the skull, its wiry furnishings sculpted as short, crisp, tapering pebble strands.",
-  "japanese_chin": "A large, broad, round head with a very short face, framed by long, silky, strand-like feathering, sculpted as smooth, tapering pebble strands.",
+  "wire_fox_terrier": "A long, flat, brick-shaped head, the muzzle nearly as long and as wide as the skull.",
+  "japanese_chin": "A large, broad, round head with a very short face, framed by long, flowing feathering.",
   "tibetan_spaniel": "A small, slightly domed head with a short, blunt muzzle.",
   "norfolk_terrier": "A broad, slightly rounded skull with a wedge-shaped muzzle.",
   "schipperke": "A fox-like, wedge-shaped head set in a ruff.",
@@ -112,15 +112,14 @@
  "forms": {
   "japanese_chin": {
    "extras": [
-    "fine, whisker-like strands sweeping out from the cheeks",
-    "a soft mane of long, silky strands framing the face"
+    "a full, swept-back mane framing the face from the cheeks"
    ],
-   "ears": "small rounded triangular drop ears set wide apart, trailing long, fine, strand-like feathering"
+   "ears": "small rounded triangular drop ears set wide apart, each trailing a long, swept-down fall of feathering"
   },
   "wire_fox_terrier": {
    "extras": [
-    "a jutting brow of short, wiry, whisker-like tufts over each eye",
-    "a full, bristly beard and moustache of coarse, whisker-like strands, squaring off the end of the muzzle"
+    "a jutting, squared brow over the eyes",
+    "a full, squared beard and moustache, blocking off the end of the muzzle"
    ],
    "ears": "small V-shaped rounded triangular ears folded forward, their tips dropping toward the eyes"
   }

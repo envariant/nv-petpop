@@ -445,8 +445,10 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    Shapes, colours, views and file names are unchanged. `dog_pebbles_simple.json` stays as it is: it is the source of
    both derived databases.
 144. **A breed's own head forms (2026-11-30).** The anatomical head forms come from the pebble prompts, which miss what
-   typifies some breeds: the Japanese Chin's strandy, whiskery feathering (Nishant). `dog_head_notes.json` now takes
-   per-breed `forms`: `ears` replaces the breed's ear form, `extras` its coat-feature forms. The Japanese Chin has
-   whisker-like strands sweeping from the cheeks, a mane of long, silky strands framing the face, and wide-set drop
-   ears trailing long, strand-like feathering. Its sentence says the strands are sculpted as smooth, tapering pebble
-   strands, so they stay in the designer-toy finish rather than becoming fur.
+   typifies some breeds: the Japanese Chin's feathering, the Wire Fox Terrier's furnishings (Nishant).
+   `dog_head_notes.json` now takes per-breed `forms`: `ears` replaces the breed's ear form, `extras` its coat-feature
+   forms. The Japanese Chin has a swept-back mane framing the face from the cheeks and wide-set drop
+   ears trailing long feathering; the Wire Fox Terrier a jutting, squared brow, a full beard and moustache blocking off
+   the muzzle, and V-shaped ears folded forward. Hair is always one smooth form with a shape and a direction, like the
+   Chinese Crested's "long, swept-back crest flowing from the top of the skull", which keeps the pebble look. A first
+   wording in strands, whiskers and tufts made the Chin faithful but too intricate (Nishant).
