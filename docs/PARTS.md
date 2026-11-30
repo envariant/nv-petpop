@@ -85,7 +85,8 @@ For both:
   `--modify` edits and the final mesh. Same frame (+Y up, facing +Z, or the draft's `--front`).
 
 **Generating parts in Tripo Studio by hand**: `make part-prompts` (`scripts/part_prompts.py`) writes
-`var/part-prompts.html`, one page from every prompt in the breed database. Pick the part from a dropdown. The breeds
+`var/part-prompts.html`, one page from every prompt in the breed database: `data/breeds/dog_breeds_anatomical.json`
+(decision 141; `DB=data/breeds/dog_pebbles_simple.json` for the pebble prompts). Pick the part from a dropdown. The breeds
 are an index in a sidebar, with a column per part ticked when done. Each breed shows its prompt to copy (also split
 into the prompt and its `--no` list) and the file name to save the model as. A head is the breed's own
 (`<breed>__head`); a torso, leg or tail is the shared library's variant (`shared__torso__long_low`), with the breeds

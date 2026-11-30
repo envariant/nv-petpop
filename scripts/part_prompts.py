@@ -3,15 +3,17 @@
 
     python scripts/part_prompts.py                     # -> var/part-prompts.html, opening on the heads
     python scripts/part_prompts.py --part torso        # opening on another part
-    python scripts/part_prompts.py --db data/breeds/dog_pebbles_simple.json --out somewhere.html
+    python scripts/part_prompts.py --db data/breeds/dog_pebbles_simple.json --out var/part-prompts-pebbles.html
 
-Reads every prompt in the breed database (`breeds[].prompts.<part>`) and writes one self-contained page: a part
+Reads every prompt in the breed database (`breeds[].prompts.<part>`; by default the anatomy-first one, decision 141)
+and writes one self-contained page: a part
 picker; the breeds as an index in a sidebar with a column per part, ticked when done; each breed's prompt for the
 chosen part with a copy button (also split into the prompt and its `--no` list, for a separate negative-prompt box);
 the file name to save the model as (a head is the breed's own; torsos, legs and tails are the shared library's
 variants, decision 130, so the page names the variant and the breeds that share it); and a "happy with it" check and
 notes per breed and part. Checks and notes stay in the browser that opened the page; Export and Import move them to a
-file and back. Re-run the script after editing the database: the prompts are read fresh, the checks are kept.
+file and back, and are kept per database, so ticks on one set of prompts never show as done on another. Re-run the
+script after editing the database: the prompts are read fresh, the checks are kept.
 """
 from __future__ import annotations
 
@@ -58,8 +60,8 @@ def data(db: dict) -> dict:
             "breeds": breeds}
 
 
-def page(d: dict, part: str) -> str:
-    blob = json.dumps({**d, "start": part}).replace("</", "<\\/")
+def page(d: dict, part: str, db: str) -> str:
+    blob = json.dumps({**d, "start": part, "db": db}).replace("</", "<\\/")
     title = f"{d['species'].capitalize()} part prompts"
     return TEMPLATE.replace("__TITLE__", html.escape(title)).replace("__DATA__", blob)
 
@@ -173,13 +175,17 @@ code { font: 14px ui-monospace, Menlo, monospace; background: var(--code); paddi
 <script id="data" type="application/json">__DATA__</script>
 <script>
 const D = JSON.parse(document.getElementById('data').textContent);
-const KEY = `petpop-part-prompts:${D.species}`;
+const KEY = `petpop-part-prompts:${D.species}:${D.db}`;
 const PART_IDS = D.parts.map((p) => p.id);
 document.documentElement.style.setProperty('--n', D.parts.length);
 let S = { done: {}, notes: {}, breed: D.breeds[0] && D.breeds[0].id, part: D.start };
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
-try { // checks from the heads-only page that came before this one
-  const old = JSON.parse(localStorage.getItem(`petpop-prompts:${D.species}:head`) || 'null');
+try { // checks made on the pebble prompts, before the page kept them per database
+  const old = D.db === 'dog_pebbles_simple' && JSON.parse(localStorage.getItem(`petpop-part-prompts:${D.species}`) || 'null');
+  if (old) { Object.assign(S.done, old.done || {}); Object.assign(S.notes, old.notes || {}); localStorage.removeItem(`petpop-part-prompts:${D.species}`); }
+} catch (e) {}
+try { // checks from the heads-only page that came before this one (pebble prompts too)
+  const old = D.db === 'dog_pebbles_simple' && JSON.parse(localStorage.getItem(`petpop-prompts:${D.species}:head`) || 'null');
   if (old) {
     for (const id of Object.keys(old.done || {})) S.done[`${id}|head`] = true;
     for (const [id, n] of Object.entries(old.notes || {})) if (n && !S.notes[`${id}|head`]) S.notes[`${id}|head`] = n;
@@ -329,8 +335,8 @@ document.querySelectorAll('[data-f]').forEach((b) => b.addEventListener('click',
 }));
 $('export').onclick = () => {
   const done = Object.keys(S.done).filter((x) => S.done[x]);
-  const blob = new Blob([JSON.stringify({ species: D.species, done, notes: S.notes }, null, 1)], { type: 'application/json' });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${D.species}-part-checks.json`; a.click();
+  const blob = new Blob([JSON.stringify({ species: D.species, db: D.db, done, notes: S.notes }, null, 1)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${D.db}-checks.json`; a.click();
 };
 $('import').onclick = () => $('file').click();
 $('file').onchange = async (e) => {
@@ -364,7 +370,7 @@ go(fromHash >= 0 ? fromHash : bi(), PART_IDS.includes(hp) ? hp : S.part);
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--db", type=Path, default=ROOT / "data/breeds/dog_pebbles_simple.json")
+    ap.add_argument("--db", type=Path, default=ROOT / "data/breeds/dog_breeds_anatomical.json")
     ap.add_argument("--part", default="head", help="the part the page opens on (it remembers the last one picked)")
     ap.add_argument("--out", type=Path, default=ROOT / "var" / "part-prompts.html")
     a = ap.parse_args()
@@ -372,7 +378,7 @@ def main() -> None:
     if a.part not in [p["id"] for p in d["parts"]]:
         raise SystemExit(f"no {a.part} prompts in {a.db} (parts: {', '.join(p['id'] for p in d['parts'])})")
     a.out.parent.mkdir(parents=True, exist_ok=True)
-    a.out.write_text(page(d, a.part))
+    a.out.write_text(page(d, a.part, a.db.stem))
     counts = ", ".join(f"{p['id']} {sum(p['id'] in b['prompts'] for b in d['breeds'])}" for p in d["parts"])
     print(f"{a.out}: {len(d['breeds'])} breeds; prompts per part: {counts}")
 

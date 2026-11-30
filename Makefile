@@ -96,7 +96,7 @@ part-sizes: ## regenerate the guessed part sizes from the breed database (data/b
 	$(PY) scripts/guess_part_sizes.py
 
 part-prompts: ## a page of every breed's part prompts, to copy into Tripo Studio and check off -> var/part-prompts.html [PART=head: the part it opens on]
-	$(PY) scripts/part_prompts.py --part $(or $(PART),head)
+	$(PY) scripts/part_prompts.py --part $(or $(PART),head) $(if $(DB),--db $(DB))
 
 breed-parts: ## add new breeds to the per-breed parts file (data/breeds/dog_breed_parts.json); existing entries are kept
 	$(PY) scripts/make_breed_parts.py

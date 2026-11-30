@@ -405,3 +405,14 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
 
    Coverage and recognisability print SKIPPED until the seeded library and a recorded result exist, as the GenAI
    gates do on the mock profile.
+141. **Anatomy-first part prompts (2026-11-30).** The pebble prompts (`dog_pebbles_simple.json`) built every part
+   from an exact count of numbered pebbles ("made of exactly five ... pebble forms ... 2-3. two ear pebbles ..."),
+   with `--no realistic anatomy`. The image generators followed the pebble scheme at the expense of breed
+   recognisability and anatomical correctness (Nishant). `data/breeds/dog_breeds_anatomical.json`, derived by
+   `scripts/derive_anatomical_breeds.py`, keeps everything breed-specific those prompts carry and rewrites each one
+   around the breed's real anatomy. Kept: proportions, topline and underline, ear set and carriage, coat features such
+   as ruffs, beards and topknots, tail carriage, and colours. The finish stays smooth, matte and simplified (designer
+   toy). The pipeline's needs stay too: one part per image, left legs, the front to the left, a base to stand on, a
+   tail root, empty eye sockets for the inserts, a plain white background. `pebble_counts` is dropped; `part_types`,
+   `preset` and `surface` are unchanged, so the size guesses and the per-breed parts file read either file alike. The
+   prompts page uses the new file and keeps ticks per database.
