@@ -104,7 +104,8 @@ def head(prompt: str, breed: str, own: dict | None = None) -> str:
     need(bool(m), "head's opening", breed)
     first = re.match(r"^1\. one large pebble forming the head and snout as a single form: (.+);$", lines[1])
     need(bool(first), "head pebble", breed)
-    features = [f"the head and snout, {first.group(1)}"]
+    snout = re.sub(r"\b(short|long), snout", r"\1 snout", first.group(1))  # a stray comma in a few pebble prompts
+    features = [f"the head and snout, {snout}"]
     ears, others, rest = [], [], []
     for line in lines[2:]:
         f = re.match(r"^\d+(?:–\d+)?\. (.+?)[;.]$", line)
@@ -118,7 +119,7 @@ def head(prompt: str, breed: str, own: dict | None = None) -> str:
     if own:
         ear = [fold(own["ears"], "meeting the skull in softly scalloped folds")] if "ears" in own else ears
         extras = [fold(e, "set off by a softly scalloped fold") for e in own["extras"]] if "extras" in own else others
-        features = features[:1] + ear + extras
+        features = features[:1] + extras + ear  # coat features first, as in the anatomical style
     need(len(rest) == 2 and "set into the head pebble" in rest[0] and NEGATIVE[0] in rest[1], "head's closing", breed)
     return (f"The head only of a stylised {m.group(1)} figurine, sculpted as a single smooth, slightly rotund triangular pebble "
             "form, like a polished river stone, gently bent, rounded, elongated and tapered to shape the breed. Its features "
