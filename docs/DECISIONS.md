@@ -416,6 +416,15 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    tail root, empty eye sockets for the inserts, a plain white background. `pebble_counts` is dropped; `part_types`,
    `preset` and `surface` are unchanged, so the size guesses and the per-breed parts file read either file alike. The
    prompts page uses the new file and keeps ticks per database.
+   Revised the same day to the schema of Nishant's Cane Corso head, the aesthetic he wants: a few smooth, slightly
+   rotund triangular pebble forms fused with soft joins, named for the anatomy they make (a broad rounded triangular
+   skull, a short, broad rounded triangular muzzle, small rounded triangular drop ears), one sentence on what makes the
+   breed recognisable ("A broad, square skull."), the designer-toy style, a small rounded triangular nose, no counts,
+   no numbered lists and no colours (the breed's texture paints it). Heads keep the eye sockets for the eye inserts.
+   Skull and muzzle come from the breed's preset; ears and coat features (topknot, ruff, beard, brows, mane, crest)
+   from the pebble prompts, which also give the other parts' proportions; skin details (cheeks, jowls, brow folds,
+   muzzle pads) are left out, as in his example. The head sentences are written per breed in
+   `data/breeds/dog_head_notes.json`, the place to edit them.
 142. **Both styles for every breed (2026-11-30).** Nishant generates each breed's parts in both styles, anatomical
    (decision 141) and pebbles, so the prompts page treats style as a dimension beside the part: one page, one
    progress file (`data/breeds/dog_part_prompts.progress.json`, keys `breed|part|style`). The anatomical part is the

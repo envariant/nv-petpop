@@ -86,7 +86,9 @@ For both:
 
 **Generating parts in Tripo Studio by hand**: `make part-prompts-serve` serves a page at http://127.0.0.1:8765 built
 from the breed databases' prompts (`scripts/part_prompts.py`). Every breed and part is generated in two styles:
-anatomical (`data/breeds/dog_breeds_anatomical.json`, decision 141) and pebbles (`data/breeds/dog_pebbles_simple.json`).
+anatomical (`data/breeds/dog_breeds_anatomical.json`, decision 141: a few rounded triangular pebble forms shaped to the
+breed; regenerate it with `scripts/derive_anatomical_breeds.py` after editing the head sentences in
+`data/breeds/dog_head_notes.json`) and pebbles (`data/breeds/dog_pebbles_simple.json`).
 Pick the part from a dropdown and the style from a switch (or press S). The breeds are an index in a sidebar, with a
 column per part and a tick per style in each cell (left anatomical, right pebbles). Each breed shows its prompt to copy
 (also split into the prompt and its `--no` list) and the file name to save the model as:

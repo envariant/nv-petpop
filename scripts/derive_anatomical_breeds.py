@@ -1,17 +1,27 @@
 #!/usr/bin/env python3
-"""The breed database with anatomy-first part prompts (decision 141), derived from the pebble one.
+"""The breed database with the anatomical part prompts (decisions 141, 142), derived from the pebble one.
 
     python scripts/derive_anatomical_breeds.py [--src data/breeds/dog_pebbles_simple.json] [--out data/breeds/dog_breeds_anatomical.json]
 
 The pebble prompts told the image generators to build each part from an exact count of numbered pebbles ("made of
 exactly five ... pebble forms ... 2-3. two ear pebbles ..."), which let the pebble scheme dictate the form at the
-expense of breed recognisability and anatomy. This keeps everything breed-specific those prompts carry (proportions,
-topline, ear set, coat features, tail carriage, colours) and rewrites each prompt around the breed's real anatomy, in
-the same smooth, matte, simplified designer-toy finish. What the pipeline needs stays: one part per image, the left
-legs, the front to the left, a base to stand on, a root where the tail joins, empty eye sockets for the eye inserts,
-a plain white background. `pebble_counts` is dropped; `part_types` (the shared library's variants, decision 130),
-`preset` and `surface` are kept as they are. Every prompt must match the pebble templates; anything else stops the
-script rather than slipping through unconverted.
+expense of breed recognisability. The anatomical prompts follow the schema of Nishant's Cane Corso head (2026-11-30):
+
+    The head only of a stylised Cane Corso figurine, built from a few smooth, slightly rotund triangular pebble forms
+    fused together with soft joins: a broad rounded triangular skull, a short, broad rounded triangular muzzle, and small
+    rounded triangular drop ears folded close to the skull. A broad, square skull. Soft, convex, minimal designer-toy
+    style. A small rounded triangular nose. Smooth face with no sculpted eyes or mouth. Looking straight ahead,
+    symmetric. Plain white background. --no body --no neck
+
+that is: a few rounded triangular forms named for the anatomy they make (no counts, no numbered list), one sentence on
+what makes the breed recognisable, the style, the view, a short negative list, and no colours (the breed's texture
+paints it). Heads keep the eye sockets for the eye inserts. The forms come from the breed's preset (skull, muzzle)
+and the pebble prompts (ears, coat features such as topknots, ruffs and beards; skin details such as jowls and brow
+folds are left out); the head sentence is data/breeds/dog_head_notes.json, written per breed; the other parts' come
+from the pebble prompts' proportions, topline and carriage. What the pipeline needs stays: one part per image, the left
+legs, the front to the left, a base to stand on, a root where the tail joins. `pebble_counts` is dropped; `part_types`
+(the shared library's variants, decision 130), `preset` and `surface` are kept as they are. Every prompt must match the
+pebble templates; anything else stops the script rather than slipping through unconverted.
 """
 from __future__ import annotations
 
@@ -21,38 +31,43 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-STYLE = "Smooth, matte, simplified designer-toy style: softly stylised, but true to the breed's real anatomy and proportions."
-STYLE_NOTE = ("anatomy first: each part shaped as the breed's real anatomy, simplified into smooth, softly rounded forms "
-              "with matte flat colours (designer-toy finish); no pebble counts")
+STYLE = "Soft, convex, minimal designer-toy style."
+FORMS = "built from a few smooth, slightly rotund triangular pebble forms fused together with soft joins"
+STYLE_NOTE = ("anatomical: each part built from a few smooth, slightly rotund triangular pebble forms fused with soft joins, "
+              "shaped to the breed's anatomy, one sentence on what makes the breed recognisable; no counts, no colours")
 
-# The pebble prompts' head features (every phrasing the database uses), as the anatomy they stand for.
-HEAD_FEATURES = {
-    "two ear pebbles hanging close to the cheeks, softly rounded": "drop ears hanging close to the cheeks, soft and rounded at the tips",
-    "one rounded topknot pebble crowning the skull": "a rounded topknot of coat crowning the skull",
-    "one broad ruff pebble, softly scalloped, framing the face behind the cheeks": "a full ruff of coat framing the face behind the cheeks, its edge softly scalloped",
-    "two plump cheek pebbles pressed against the sides of the face": "full, rounded cheeks",
-    "two small ear pebbles folded forward and down close to the skull": "small ears folded forward and down close to the skull",
-    "one wide, gently bent brow pebble across the forehead, forming the brow fold": "a soft fold of skin across the forehead, above the eyes",
-    "two small ear pebbles, each a short upright triangle with a firm point": "small, pricked triangular ears with firm points",
-    "one brow pebble bent across both eyes like bushy eyebrows": "bushy eyebrows over both eyes",
-    "two heavy jowl pebbles hanging on either side of the snout": "heavy jowls hanging on either side of the muzzle",
-    "one squared muzzle-pad pebble fused to the front of the snout": "a squared, well-padded front to the muzzle",
-    "one squared beard pebble hanging beneath the snout": "a squared beard beneath the muzzle",
-    "two ear pebbles standing upright, each bent forward near the tip so the point folds over": "semi-erect ears whose tips fold forward",
-    "two long ear pebbles, each elongated and gently bent to hang close to the cheeks, rounded at the tips, slightly flared and softly scalloped along their lower edges":
-        "long ears hanging close to the cheeks, rounded at the tips, slightly flared, with softly scalloped feathering along their lower edges",
-    "two tall ear pebbles, each elongated upward and tapered to a firm point, set wide apart on the crown": "tall, erect ears tapering to firm points, set wide apart on the crown",
-    "two small ear pebbles bent back and folded against the skull": "small rose ears folded back against the skull",
-    "two long ear pebbles, each elongated and gently bent to hang close to the cheeks, rounded at the tips": "long ears hanging close to the cheeks, rounded at the tips",
+# Coat features that shape a breed's head, as forms of their own. Skin details (cheeks, jowls, brow folds, muzzle pads)
+# are left out: few forms read better (Nishant's Cane Corso, 2026-11-30).
+HEAD_EXTRAS = {
+    "one rounded topknot pebble crowning the skull": "a rounded triangular topknot crowning the skull",
+    "one broad ruff pebble, softly scalloped, framing the face behind the cheeks": "a broad, softly scalloped ruff framing the face",
+    "one squared beard pebble hanging beneath the snout": "a squared rounded triangular beard beneath the muzzle",
+    "one brow pebble bent across both eyes like bushy eyebrows": "a brow bent across both eyes like bushy eyebrows",
     "one soft fall pebble hanging over the brow": "a soft fall of coat hanging over the brow",
-    "two tall ear pebbles, each elongated upward and tapered to a softly rounded tip, set wide apart on the crown": "tall, erect ears with softly rounded tips, set wide apart on the crown",
-    "two upright ear pebbles, each tapered to a firm point": "upright, pointed ears",
-    "two small ear pebbles, each a short upright triangle with a softly rounded tip": "small, pricked triangular ears with softly rounded tips",
-    "two very large ear pebbles flaring outward like butterfly wings, their edges softly scalloped": "very large, upright ears flaring outward like butterfly wings, fringed along their edges",
-    "two large, broad bat-ear pebbles standing upright, rounded at the tips and wide at the base": "large, upright bat ears, wide at the base and rounded at the tips",
-    "one long, swept-back crest pebble flowing from the top of the skull": "a long, swept-back crest of hair flowing from the top of the skull",
     "one broad mane pebble framing the whole face": "a broad mane framing the whole face",
+    "one long, swept-back crest pebble flowing from the top of the skull": "a long, swept-back crest flowing from the top of the skull",
 }
+SKIN = ("two plump cheek pebbles pressed against the sides of the face", "two heavy jowl pebbles hanging on either side of the snout",
+        "one wide, gently bent brow pebble across the forehead, forming the brow fold", "one squared muzzle-pad pebble fused to the front of the snout")
+# Every ear the pebble prompts describe, as rounded triangular ears.
+HEAD_EARS = {
+    "two ear pebbles hanging close to the cheeks, softly rounded": "soft rounded triangular drop ears hanging close to the cheeks",
+    "two small ear pebbles folded forward and down close to the skull": "small rounded triangular drop ears folded close to the skull",
+    "two small ear pebbles, each a short upright triangle with a firm point": "small, pointed triangular ears standing upright",
+    "two ear pebbles standing upright, each bent forward near the tip so the point folds over": "rounded triangular ears standing upright, their tips folding forward",
+    "two long ear pebbles, each elongated and gently bent to hang close to the cheeks, rounded at the tips, slightly flared and softly scalloped along their lower edges":
+        "long rounded triangular ears hanging close to the cheeks, softly scalloped along their lower edges",
+    "two tall ear pebbles, each elongated upward and tapered to a firm point, set wide apart on the crown": "tall, pointed triangular ears standing upright, set wide apart",
+    "two small ear pebbles bent back and folded against the skull": "small rounded triangular rose ears folded back against the skull",
+    "two long ear pebbles, each elongated and gently bent to hang close to the cheeks, rounded at the tips": "long rounded triangular ears hanging close to the cheeks",
+    "two tall ear pebbles, each elongated upward and tapered to a softly rounded tip, set wide apart on the crown": "tall rounded triangular ears standing upright, set wide apart",
+    "two upright ear pebbles, each tapered to a firm point": "pointed triangular ears standing upright",
+    "two small ear pebbles, each a short upright triangle with a softly rounded tip": "small rounded triangular ears standing upright",
+    "two very large ear pebbles flaring outward like butterfly wings, their edges softly scalloped":
+        "very large rounded triangular ears flaring outward like butterfly wings, their edges softly scalloped",
+    "two large, broad bat-ear pebbles standing upright, rounded at the tips and wide at the base": "large, broad rounded triangular bat ears standing upright",
+}
+NOTES = ROOT / "data/breeds/dog_head_notes.json"
 
 
 def need(m: re.Match | None, what: str, breed: str) -> re.Match:
@@ -61,95 +76,105 @@ def need(m: re.Match | None, what: str, breed: str) -> re.Match:
     return m
 
 
-def colours(prompt: str, breed: str) -> str:
-    return need(re.search(r"Matte, flat colours: .+?\.(?= )", prompt), "colour sentence", breed).group(0)
+def listed(forms: list[str]) -> str:
+    return forms[0] if len(forms) == 1 else ", ".join(forms[:-1]) + ", and " + forms[-1]
 
 
-def head(label: str, prompt: str, breed: str) -> str:
-    lines = prompt.split("\n")
-    skull = need(re.match(r"^1\. one large pebble forming the head and snout as a single form: (.+);$", lines[1]), "head pebble", breed).group(1)
-    skull = re.sub(r"its tip softly rounded and painted (.+?) as the nose", r"ending in a \1 nose", skull)
-    skull = skull.replace("the underside gently bent up toward the chin", "with a neat, rounded chin beneath").replace("snout", "muzzle")
-    skull = re.sub(r"\b(short|long), muzzle", r"\1 muzzle", skull)  # a stray comma in a few pebble prompts
-    features = []
-    for line in lines[2:]:
+def cap(s: str) -> str:
+    return s[0].upper() + s[1:]
+
+
+def head(b: dict, prompt: str, notes: dict[str, str]) -> str:
+    """As Nishant's Cane Corso: skull, muzzle, coat features and ears as rounded triangular forms; the breed's note; a
+    small nose; eye sockets for the inserts (decision 141)."""
+    label, breed, pre = b["label"], b["id"], b["preset"]["head"]
+    brachy = pre.get("brachycephalic")
+    skull = "domed " if brachy else {"wide": "broad ", "narrow": "narrow "}.get(pre.get("muzzle_width"), "")
+    muzzle = "very short, flat, broad" if brachy else ", ".join(x for x in (
+        {"short": "short", "medium": "medium-length", "long": "long"}[pre["muzzle_length"]],
+        {"wide": "broad", "narrow": "narrow"}.get(pre.get("muzzle_width"))) if x)
+    extras, ears = [], []
+    for line in prompt.split("\n")[2:]:
         m = re.match(r"^\d+(?:–\d+)?\. (.+?)[;.]$", line)
         if not m:
             continue
-        if m.group(1) not in HEAD_FEATURES:
-            raise SystemExit(f"{breed}: no anatomy for the head feature {m.group(1)!r}; add it to HEAD_FEATURES")
-        features.append(HEAD_FEATURES[m.group(1)])
-    parts = "; ".join(features)
-    parts = f"{parts[0].upper()}{parts[1:]}. " if parts else ""
-    return (f"The head only of a stylised {label} figurine, recognisable at a glance as a {label}: true to the breed's real "
-            f"skull shape, muzzle, ears and proportions, simplified into smooth, softly rounded forms. The skull and muzzle: "
-            f"{skull}. {parts}Two shallow, smooth, round eye sockets, one on each side above the muzzle, left empty for eye "
-            f"inserts, with no eyeballs. Mouth closed, with no sculpted mouth.\n{colours(prompt, breed)} {STYLE} Looking "
-            "straight ahead, symmetric. Plain white background. --no body --no neck --no eyeballs --no open mouth --no fur "
-            "texture --no cartoon proportions")
+        item = m.group(1)
+        if item in HEAD_EARS:
+            ears.append(HEAD_EARS[item])
+        elif item in HEAD_EXTRAS:
+            extras.append(HEAD_EXTRAS[item])
+        elif item not in SKIN:
+            raise SystemExit(f"{breed}: no form for the head feature {item!r}; add it to HEAD_EXTRAS, HEAD_EARS or SKIN")
+    if len(ears) != 1:
+        raise SystemExit(f"{breed}: expected one ear description, found {len(ears)}")
+    if breed not in notes:
+        raise SystemExit(f"{breed}: no head note in {NOTES.relative_to(ROOT)}")
+    forms = [f"a {skull}rounded triangular skull", f"a {muzzle} rounded triangular muzzle", *extras, ears[0]]
+    return (f"The head only of a stylised {label} figurine, {FORMS}: {listed(forms)}. {notes[breed]} {STYLE} A small "
+            "rounded triangular nose. Smooth face with two shallow, round eye sockets, one on each side above the muzzle, "
+            "left empty for eye inserts, and no sculpted mouth. Looking straight ahead, symmetric. Plain white background. "
+            "--no body --no neck --no eyeballs")
 
 
-def torso(label: str, prompt: str, breed: str) -> str:
+def torso(b: dict, prompt: str, notes: dict[str, str]) -> str:
     m = need(re.search(r"a single horizontal lozenge, (.+? from side to side), with .+?\. Along the top runs (.+?); "
-                       r"underneath, (.+?); in mass, (.+?)\. Seen from the side", prompt), "torso", breed)
+                       r"underneath, (.+?); in mass, (.+?)\. Seen from the side", prompt), "torso", b["id"])
     size, top, under, mass = m.groups()
-    return (f"The torso only of a stylised {label} figurine, shaped as a real {label}'s body: {size}. Along the top runs "
-            f"{top}; underneath, {under}; in mass, {mass}. A believable chest, shoulders and hindquarters, simplified into "
-            "smooth, softly rounded forms with no surface detail. Where the neck, legs and tail will join, the surface "
-            f"continues smoothly: no sockets, holes or stumps.\n{colours(prompt, breed)} {STYLE} Held level, three-quarter "
-            "view from the front left, symmetric about its long axis. Plain white background. --no head --no neck --no legs "
-            "--no tail --no sockets --no holes --no pegs --no fur texture --no visible ribs or muscles")
+    return (f"The torso only of a stylised {b['label']} figurine, {FORMS}: a deep rounded triangular chest, a rounded "
+            f"triangular middle, and full rounded triangular hindquarters. {cap(size)}, with {top} along the top and "
+            f"{under} underneath; in mass, {mass}. {STYLE} A smooth surface where the neck, legs and tail will join, with no "
+            "sockets or holes. Held level, three-quarter view from the front left, symmetric about its long axis. Plain "
+            "white background. --no head --no neck --no legs --no tail")
 
 
-def fore_leg(label: str, prompt: str, breed: str) -> str:
+def fore_leg(b: dict, prompt: str, notes: dict[str, str]) -> str:
     m = need(re.search(r"river stone: an? (.+?) tube, (.+?), slightly swollen at the middle, .+?no sharp edges\.( .+?)? "
-                       r"It ends in a smooth, rounded paw end\.", prompt), "front leg", breed)
+                       r"It ends in a smooth, rounded paw end\.", prompt), "front leg", b["id"])
     build, size, extra = m.group(1), m.group(2), (m.group(3) or "")
-    return (f"A single left front leg only of a stylised {label} figurine, shaped like a real {label}'s front leg: {build}, "
-            f"{size}, straight and upright from the elbow down through a gently sloping pastern to a compact, rounded paw."
-            f"{extra} Its top is a smooth, rounded end where it joins the body; the paw is softly flattened underneath so it "
-            f"stands. Simplified into smooth forms.\n{colours(prompt, breed)} {STYLE} Three-quarter view from the front "
-            "left. Plain white background. --no body --no other legs --no toes --no claws --no paw pads --no fur texture")
+    return (f"A single left front leg only of a stylised {b['label']} figurine, {FORMS}: a {build} rounded triangular "
+            f"upper leg, a straight rounded triangular lower leg, and a small rounded triangular paw. {cap(size)}, standing "
+            f"straight and upright.{extra} {STYLE} A smooth, rounded top where it joins the body; the paw softly flattened "
+            "underneath so it stands. Three-quarter view from the front left. Plain white background. --no body --no other "
+            "legs --no toes --no claws")
 
 
-def hind_leg(label: str, prompt: str, breed: str) -> str:
+def hind_leg(b: dict, prompt: str, notes: dict[str, str]) -> str:
     m = need(re.search(r"Seen from the side it is an? (.*?)rounded triangle, (about .+?), standing on one corner: .+? so it "
                        r"stands\. Its lower corner sits (.+?) the top(?:, giving the leg (.+?))?\. From the front .+?no sharp "
-                       r"edges\.( .+?)? It ends in a smooth, rounded paw end\.", prompt), "hind leg", breed)
+                       r"edges\.( .+?)? It ends in a smooth, rounded paw end\.", prompt), "hind leg", b["id"])
     shape, size, where, lean, extra = m.group(1).strip(" ,"), m.group(2), m.group(3), m.group(4), m.group(5) or ""
-    build = f", {shape.replace(', ', ' and ')}" if shape else ""
     extra = extra.replace("Its lower corner is", "Its paw end is")
     angle = f", giving the leg {lean}" if lean else ""
-    return (f"A single left hind leg only of a stylised {label} figurine, shaped like a real {label}'s hind leg{build}: a "
-            f"full, rounded thigh narrowing through the hock to a compact, rounded paw, {size}; the paw sits {where} the "
-            f"hip{angle}.{extra} Its top is a broad, full end where it meets the body; the paw is softly flattened underneath "
-            f"so it stands. Simplified into smooth forms. Seen with the front of the animal to the left.\n"
-            f"{colours(prompt, breed)} {STYLE} Three-quarter view from the front left. Plain white background. --no body "
-            "--no other legs --no toes --no claws --no paw pads --no fur texture")
+    return (f"A single left hind leg only of a stylised {b['label']} figurine, {FORMS}: a full rounded triangular thigh, a "
+            f"rounded triangular lower leg angled at the hock, and a small rounded triangular paw. "
+            f"{cap(f'{shape}, {size}' if shape else size)}; the paw sits {where} the hip{angle}.{extra} {STYLE} A broad, "
+            "full top where it meets the body; the paw softly flattened underneath so it stands. Seen with the front of the "
+            "animal to the left, three-quarter view from the front left. Plain white background. --no body --no other legs "
+            "--no toes --no claws")
 
 
-def hind_leg_sitting(label: str, prompt: str, breed: str) -> str:
-    need(re.search(r"for a seated pose, made of exactly one .+?lying on one face", prompt), "sitting leg", breed)
-    return (f"A single left hind leg only of a stylised {label} figurine, folded for a seated pose as a real {label}'s hind "
-            "leg folds: the full, rounded thigh resting on the ground, the hock tucked beneath it and the hind paw lying "
-            "forward along the ground. Its broad, full rear side is where it meets the body. Simplified into smooth forms. "
-            f"Seen with the front of the animal to the left.\n{colours(prompt, breed)} {STYLE} Three-quarter view from the "
-            "front left. Plain white background. --no body --no other legs --no toes --no claws --no paw pads --no fur texture")
+def hind_leg_sitting(b: dict, prompt: str, notes: dict[str, str]) -> str:
+    need(re.search(r"for a seated pose, made of exactly one .+?lying on one face", prompt), "sitting leg", b["id"])
+    return (f"A single left hind leg only of a stylised {b['label']} figurine, folded for a seated pose, {FORMS}: a full "
+            "rounded triangular thigh resting on the ground, a rounded triangular lower leg tucked beneath it, and a small "
+            f"rounded triangular paw lying forward along the ground. Its broad, full rear side is where it meets the body. "
+            f"{STYLE} Seen with the front of the animal to the left, three-quarter view from the front left. Plain white "
+            "background. --no body --no other legs --no toes --no claws")
 
 
-def tail(label: str, prompt: str, breed: str) -> str:
+def tail(b: dict, prompt: str, notes: dict[str, str]) -> str:
     desc = need(re.search(r"river stone: (.+?), its root ending in a smooth rounded dome where it joins the body\.", prompt),
-                "tail", breed).group(1)
-    return (f"The tail only of a stylised {label} figurine, the breed's own tail as a real {label} carries it: {desc}, its "
-            "root ending in a smooth, rounded end where it joins the body. Seen with the front of the animal to the left.\n"
-            f"{colours(prompt, breed)} {STYLE} Three-quarter view from the front left. Plain white background. --no body "
-            "--no legs --no fur texture")
+                "tail", b["id"]).group(1)
+    return (f"The tail only of a stylised {b['label']} figurine, built from one or two smooth, slightly rotund triangular "
+            f"pebble forms fused together with soft joins: {desc}. Its root is a smooth, rounded end where it joins the body. "
+            f"{STYLE} Seen with the front of the animal to the left, three-quarter view from the front left. Plain white "
+            "background. --no body --no legs")
 
 
 CONVERT = {"head": head, "torso": torso, "fore_leg": fore_leg, "hind_leg": hind_leg, "hind_leg_sitting": hind_leg_sitting, "tail": tail}
 
 
-def derive(src: dict) -> dict:
+def derive(src: dict, notes: dict[str, str]) -> dict:
     breeds = []
     for b in src["breeds"]:
         nb = {k: v for k, v in b.items() if k not in ("pebble_counts", "prompts")}
@@ -157,7 +182,7 @@ def derive(src: dict) -> dict:
         for part, prompt in (b.get("prompts") or {}).items():
             if part not in CONVERT:
                 raise SystemExit(f"{b['id']}: no anatomy template for the {part} prompt")
-            nb["prompts"][part] = CONVERT[part](b["label"], prompt, b["id"])
+            nb["prompts"][part] = CONVERT[part](b, prompt, notes)
         # keep the original key order: prompts where it was
         breeds.append({k: nb[k] for k in [*[k for k in b if k != "pebble_counts"]] if k in nb})
     out = {k: v for k, v in src.items() if k != "breeds"}
@@ -172,7 +197,7 @@ def main() -> None:
     ap.add_argument("--src", type=Path, default=ROOT / "data/breeds/dog_pebbles_simple.json")
     ap.add_argument("--out", type=Path, default=ROOT / "data/breeds/dog_breeds_anatomical.json")
     a = ap.parse_args()
-    out = derive(json.loads(a.src.read_text()))
+    out = derive(json.loads(a.src.read_text()), json.loads(NOTES.read_text())["notes"])
     a.out.write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
     n = sum(len(b["prompts"]) for b in out["breeds"])
     print(f"{a.out}: {len(out['breeds'])} breeds, {n} prompts rewritten")
