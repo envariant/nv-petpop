@@ -77,7 +77,7 @@
   "chinese_crested": "A slightly rounded, elongated head under a long crest.",
   "shar_pei": "A large head with a broad, full, hippopotamus-like muzzle.",
   "chow_chow": "A broad, flat skull with a short, broad muzzle, framed by a mane.",
-  "coton_de_tulear": "A short, rounded head with a short muzzle.",
+  "coton_de_tulear": "A short, rounded head set in a full, soft cloud of cotton-like coat that falls loosely around the face.",
   "brussels_griffon": "A large, round head with a very short, bearded, upturned face.",
   "keeshond": "A wedge-shaped, fox-like head set in a thick ruff.",
   "old_english_sheepdog": "A large, square head with hair falling over the eyes.",
@@ -325,6 +325,13 @@
   },
   "english_pointer": {
    "ears": "thin, high-set rounded triangular drop ears lying close to the cheeks, slightly pointed at the tips"
+  },
+  "coton_de_tulear": {
+   "extras": [
+    "a soft, rounded cloud of coat framing the whole face",
+    "a soft, rounded beard and moustache beneath the short muzzle"
+   ],
+   "ears": "soft rounded triangular drop ears, each covered by a long, swept-down fall of coat merging into the cloud"
   }
  }
 }

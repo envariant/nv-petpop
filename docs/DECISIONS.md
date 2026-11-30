@@ -467,6 +467,8 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    under it, the contrast that makes a poodle's coat read. The pebbles style (decision 143) takes the same per-breed
    forms in place of its pebble prompt's ears and coat features, each set off by a softly scalloped fold, so both
    styles carry them; the anatomical-only head sentences stay out of the pebbles prompts.
+   The Coton de Tulear's topknot (not the breed's look) gave way to its own: a soft, rounded cloud of coat framing the
+   face, a soft beard and moustache, and ears covered by a fall of coat merging into the cloud.
 145. **One breed list (2026-11-30).** The app's breed list (`data/breeds/dog.json`) had the original 62 dog breeds; the parts
    pipeline's database (`dog_pebbles_simple.json`) has 108, the English Pointer added today. The app now lists all 108,
    each entry the database's own id, label, hint and preset, in its order, so customers can pick any breed a kit can be
