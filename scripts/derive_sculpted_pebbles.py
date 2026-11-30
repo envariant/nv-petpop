@@ -11,7 +11,10 @@ prompt's breed-specific shapes, colours, view and style, and rewrites:
   by a softly scalloped fold where the animal would have one; no counts, no numbered pebbles, no seams;
 - the torso, legs and tail (already one pebble each) as "sculpted as a single ... pebble form", the legs with a softly
   scalloped fold at the wrist, the hock or the seated fold;
-- `--no extra forms` as `--no seams --no separate pieces`.
+- `--no extra forms` as `--no seams --no separate pieces`;
+- a breed with head forms of its own in data/breeds/dog_head_notes.json (decision 144: the Japanese Chin's feathering,
+  the Wire Fox Terrier's brows and beard, the poodles' topknot and coated ears...) gets those forms instead of the
+  pebble prompt's ears and coat features, each set off by a softly scalloped fold, as in the anatomical style.
 Everything else in the database stays as it is (part_types, preset, surface, pebble_counts for the record). Every prompt
 must match the pebble templates; anything else stops the script rather than slipping through unconverted.
 """
@@ -23,6 +26,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+NOTES = ROOT / "data/breeds/dog_head_notes.json"  # a breed's own head forms (decision 144), shared with the anatomical style
 
 # Every head feature the pebble prompts use, as a feature of one sculpted pebble with its fold.
 FEATURES = {
@@ -85,7 +89,14 @@ def need(ok: bool, what: str, breed: str) -> None:
         raise SystemExit(f"{breed}: the {what} does not match the pebble template; convert it by hand")
 
 
-def head(prompt: str, breed: str) -> str:
+def fold(form: str, how: str) -> str:
+    """A breed's own head form as a feature of the one pebble: set off by a softly scalloped fold."""
+    return form if "scalloped" in form else f"{form}, {how}"
+
+
+def head(prompt: str, breed: str, own: dict | None = None) -> str:
+    """`own`: the breed's head forms from dog_head_notes.json (`ears`, `extras`), replacing the pebble prompt's ear and
+    coat features as they do in the anatomical style (decision 144)."""
     lines = prompt.split("\n")
     m = re.match(r"^The head only of a stylised (.+?) figurine, made of exactly \w+ smooth, slightly rotund triangular pebble "
                  r"forms, like polished river stones, fused together with soft, visible seams\. Each pebble is gently bent, "
@@ -94,15 +105,20 @@ def head(prompt: str, breed: str) -> str:
     first = re.match(r"^1\. one large pebble forming the head and snout as a single form: (.+);$", lines[1])
     need(bool(first), "head pebble", breed)
     features = [f"the head and snout, {first.group(1)}"]
-    rest = []
+    ears, others, rest = [], [], []
     for line in lines[2:]:
         f = re.match(r"^\d+(?:–\d+)?\. (.+?)[;.]$", line)
         if f:
             if f.group(1) not in FEATURES:
                 raise SystemExit(f"{breed}: no sculpted wording for the head feature {f.group(1)!r}; add it to FEATURES")
             features.append(FEATURES[f.group(1)])
+            (ears if ("ear pebble" in f.group(1) or "bat-ear" in f.group(1)) else others).append(FEATURES[f.group(1)])
         else:
             rest.append(line)
+    if own:
+        ear = [fold(own["ears"], "meeting the skull in softly scalloped folds")] if "ears" in own else ears
+        extras = [fold(e, "set off by a softly scalloped fold") for e in own["extras"]] if "extras" in own else others
+        features = features[:1] + ear + extras
     need(len(rest) == 2 and "set into the head pebble" in rest[0] and NEGATIVE[0] in rest[1], "head's closing", breed)
     return (f"The head only of a stylised {m.group(1)} figurine, sculpted as a single smooth, slightly rotund triangular pebble "
             "form, like a polished river stone, gently bent, rounded, elongated and tapered to shape the breed. Its features "
@@ -136,14 +152,15 @@ CONVERT = {
 LEFT = re.compile(r"seam(?!s --no separate)|fused|exactly|pebbles|other forms|extra forms|joins the body", re.I)
 
 
-def derive(src: dict) -> dict:
+def derive(src: dict, forms: dict | None = None) -> dict:
+    forms = forms or {}
     breeds = []
     for b in src["breeds"]:
         prompts = {}
         for part, prompt in (b.get("prompts") or {}).items():
             if part not in CONVERT:
                 raise SystemExit(f"{b['id']}: no sculpted template for the {part} prompt")
-            prompts[part] = CONVERT[part](prompt, b["id"])
+            prompts[part] = head(prompt, b["id"], forms.get(b["id"])) if part == "head" else CONVERT[part](prompt, b["id"])
             left = LEFT.search(prompts[part].replace("--no seams --no separate pieces", "").replace("and no seams:", ""))
             if left:
                 raise SystemExit(f"{b['id']} {part}: {left.group(0)!r} is still in the prompt")
@@ -161,7 +178,7 @@ def main() -> None:
     ap.add_argument("--src", type=Path, default=ROOT / "data/breeds/dog_pebbles_simple.json")
     ap.add_argument("--out", type=Path, default=ROOT / "data/breeds/dog_pebbles_sculpted.json")
     a = ap.parse_args()
-    out = derive(json.loads(a.src.read_text()))
+    out = derive(json.loads(a.src.read_text()), json.loads(NOTES.read_text()).get("forms") or {})
     a.out.write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
     print(f"{a.out}: {len(out['breeds'])} breeds, {sum(len(b['prompts']) for b in out['breeds'])} prompts rewritten")
 

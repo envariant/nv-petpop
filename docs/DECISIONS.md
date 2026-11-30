@@ -463,6 +463,10 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    - the Jack Russell and Airedale get V-shaped ears folded forward;
    - skin-defined breeds get their identifying folds and jowls back as single forms (Shar Pei, Bloodhound, Basset,
      Bulldog), the one exception to leaving skin out.
+   The poodles' topknot became "a tall, rounded topknot of coat", and their sentence names the clean-shaven muzzle
+   under it, the contrast that makes a poodle's coat read. The pebbles style (decision 143) takes the same per-breed
+   forms in place of its pebble prompt's ears and coat features, each set off by a softly scalloped fold, so both
+   styles carry them; the anatomical-only head sentences stay out of the pebbles prompts.
 145. **One breed list (2026-11-30).** The app's breed list (`data/breeds/dog.json`) had the original 62 dog breeds; the parts
    pipeline's database (`dog_pebbles_simple.json`) has 108, the English Pointer added today. The app now lists all 108,
    each entry the database's own id, label, hint and preset, in its order, so customers can pick any breed a kit can be

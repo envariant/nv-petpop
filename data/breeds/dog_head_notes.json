@@ -8,8 +8,8 @@
   "german_shepherd": "A long, wedge-shaped head with a gently sloping forehead.",
   "french_bulldog": "A square, flat-faced head, broad between the ears.",
   "bulldog": "A massive, wide head with a flat face and a pushed-in nose.",
-  "poodle_standard": "A long, refined head under a rounded topknot.",
-  "poodle_toy": "A small, refined head under a rounded topknot.",
+  "poodle_standard": "A long, refined head with a clean-shaven muzzle, under a tall, rounded topknot and framed by coated ears.",
+  "poodle_toy": "A small, refined head with a clean-shaven muzzle, under a tall, rounded topknot and framed by coated ears.",
   "beagle": "A gently domed skull with a square-cut muzzle.",
   "dachshund": "A long, narrow head tapering evenly to the nose.",
   "pug": "A round, domed head with a flat face.",
@@ -87,7 +87,7 @@
   "great_pyrenees": "A wedge-shaped head with a slightly rounded crown.",
   "basenji": "A finely chiselled, flat skull with a wrinkled forehead.",
   "japanese_spitz": "A fox-like head with a pointed muzzle, set in a ruff.",
-  "poodle_miniature": "A long, refined head under a rounded topknot.",
+  "poodle_miniature": "A long, refined head with a clean-shaven muzzle, under a tall, rounded topknot and framed by coated ears.",
   "silky_terrier": "A wedge-shaped head with a flat skull, framed by long coat.",
   "wire_fox_terrier": "A long, flat, brick-shaped head, the muzzle nearly as long and as wide as the skull.",
   "japanese_chin": "A large, broad, round head with a very short face, framed by long, flowing feathering.",
@@ -170,13 +170,22 @@
    "ears": "very large rounded triangular ears standing upright, each edged with a long, swept-back fringe of feathering"
   },
   "poodle_standard": {
-   "ears": "long rounded triangular drop ears, each covered by a long, rounded fall of coat"
+   "ears": "long rounded triangular drop ears, each covered by a long, rounded fall of coat",
+   "extras": [
+    "a tall, rounded topknot of coat crowning the skull"
+   ]
   },
   "poodle_toy": {
-   "ears": "long rounded triangular drop ears, each covered by a long, rounded fall of coat"
+   "ears": "long rounded triangular drop ears, each covered by a long, rounded fall of coat",
+   "extras": [
+    "a tall, rounded topknot of coat crowning the skull"
+   ]
   },
   "poodle_miniature": {
-   "ears": "long rounded triangular drop ears, each covered by a long, rounded fall of coat"
+   "ears": "long rounded triangular drop ears, each covered by a long, rounded fall of coat",
+   "extras": [
+    "a tall, rounded topknot of coat crowning the skull"
+   ]
   },
   "bernedoodle": {
    "extras": [
