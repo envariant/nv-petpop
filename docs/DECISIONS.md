@@ -416,3 +416,9 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    tail root, empty eye sockets for the inserts, a plain white background. `pebble_counts` is dropped; `part_types`,
    `preset` and `surface` are unchanged, so the size guesses and the per-breed parts file read either file alike. The
    prompts page uses the new file and keeps ticks per database.
+142. **Both styles for every breed (2026-11-30).** Nishant generates each breed's parts in both styles, anatomical
+   (decision 141) and pebbles, so the prompts page treats style as a dimension beside the part: one page, one
+   progress file (`data/breeds/dog_part_prompts.progress.json`, keys `breed|part|style`). The anatomical part is the
+   default variant. The pebbles one is a variant of its own in Studio, so both upload side by side: a head
+   `<breed>__head__pebbles` (a breed head variant, decision 131), a shared part `shared__<part>__<variant>_pebbles`.
+   Whether customers choose a style, or one style wins per breed, is left for when both are generated.

@@ -95,11 +95,11 @@ draft-parts: ## draft a breed from parts exported one at a time: FILES=dir OUT=d
 part-sizes: ## regenerate the guessed part sizes from the breed database (data/breeds/dog_part_sizes.json)
 	$(PY) scripts/guess_part_sizes.py
 
-part-prompts: ## a page of every breed's part prompts, to copy into Tripo Studio and check off -> var/part-prompts.html [PART=head: the part it opens on]
-	$(PY) scripts/part_prompts.py --part $(or $(PART),head) $(if $(DB),--db $(DB))
+part-prompts: ## a page of every breed's part prompts in both styles (anatomical, pebbles), to copy into Tripo Studio and check off -> var/part-prompts.html [PART=head]
+	$(PY) scripts/part_prompts.py --part $(or $(PART),head)
 
-part-prompts-serve: ## the same page at http://127.0.0.1:8765, ticks and notes saved to data/breeds/<database>.progress.json [DB=... PORT=...]
-	$(PY) scripts/part_prompts.py --serve --part $(or $(PART),head) $(if $(DB),--db $(DB)) $(if $(PORT),--port $(PORT))
+part-prompts-serve: ## the same page at http://127.0.0.1:8765, ticks and notes saved to data/breeds/dog_part_prompts.progress.json [PORT=...]
+	$(PY) scripts/part_prompts.py --serve --part $(or $(PART),head) $(if $(PORT),--port $(PORT))
 
 breed-parts: ## add new breeds to the per-breed parts file (data/breeds/dog_breed_parts.json); existing entries are kept
 	$(PY) scripts/make_breed_parts.py

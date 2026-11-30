@@ -84,16 +84,20 @@ For both:
   triangulated, textured GLB made from it; Blender composes from the original (section 3), so the quads reach your
   `--modify` edits and the final mesh. Same frame (+Y up, facing +Z, or the draft's `--front`).
 
-**Generating parts in Tripo Studio by hand**: `make part-prompts` (`scripts/part_prompts.py`) writes
-`var/part-prompts.html`, one page from every prompt in the breed database: `data/breeds/dog_breeds_anatomical.json`
-(decision 141; `DB=data/breeds/dog_pebbles_simple.json` for the pebble prompts). Pick the part from a dropdown. The breeds
-are an index in a sidebar, with a column per part ticked when done. Each breed shows its prompt to copy (also split
-into the prompt and its `--no` list) and the file name to save the model as. A head is the breed's own
-(`<breed>__head`); a torso, leg or tail is the shared library's variant (`shared__torso__long_low`), with the breeds
-that share it. A check marks the ones you are happy with, with notes. `make part-prompts-serve` serves the page at
-http://127.0.0.1:8765 and saves checks and notes as you go to `data/breeds/<database>.progress.json` (commit it to
-keep it); opened as a file instead, the page keeps them in that browser only (Export and Import move them). Re-run or
-refresh after editing the database.
+**Generating parts in Tripo Studio by hand**: `make part-prompts-serve` serves a page at http://127.0.0.1:8765 built
+from the breed databases' prompts (`scripts/part_prompts.py`). Every breed and part is generated in two styles:
+anatomical (`data/breeds/dog_breeds_anatomical.json`, decision 141) and pebbles (`data/breeds/dog_pebbles_simple.json`).
+Pick the part from a dropdown and the style from a switch (or press S). The breeds are an index in a sidebar, with a
+column per part and a tick per style in each cell (left anatomical, right pebbles). Each breed shows its prompt to copy
+(also split into the prompt and its `--no` list) and the file name to save the model as:
+- a head is the breed's own: `<breed>__head`, the pebbles one `<breed>__head__pebbles`, a head variant (decision 131);
+- a torso, leg or tail is the shared library's variant: `shared__torso__long_low`, the pebbles one
+  `shared__torso__long_low_pebbles`, with the breeds that share it.
+
+A check marks the ones you are happy with, with notes, saved as you go to
+`data/breeds/dog_part_prompts.progress.json` (commit it to keep it). The first run folds in any earlier per-database
+progress files. `make part-prompts` writes the same page as a file, `var/part-prompts.html`, which keeps its checks in
+that browser only (Export and Import move them). Refresh after editing a database.
 
 ## 1b. Marking and pattern masks (decision 133)
 
