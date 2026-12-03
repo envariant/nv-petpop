@@ -178,6 +178,22 @@ def test_studio_import_stores_obj_quads_and_triangulated_glb(tmp_path: Path):
     assert doc["scope"] == "head" and doc["problems"] == []  # a head alone commits as a head-only kit (decision 150)
 
 
+def test_commit_commits_new_and_changed_head_kits_once(tmp_path: Path, monkeypatch):
+    """`commit` (H5): a dry run commits nothing; --apply commits each clean kit; a second run leaves them unchanged."""
+    lib = PartLibrary(session_factory(f"sqlite:///{tmp_path / 'parts.db'}"), LocalStore(tmp_path / "store"), "test")
+    monkeypatch.setattr(I, "_library", lambda: (type("S", (), {"database_url": "sqlite:///x"})(), lib))
+    for breed in ("corgi_pembroke", "beagle"):
+        row = I.normalise_archive(archive(tmp_path / f"{breed}__head.zip", breed=breed))
+        lib.upload("dog", row["files"], "test", breed_id=breed, scale=True)
+    dry = I.commit_kits({"corgi_pembroke", "beagle"}, apply=False)["summary"]
+    assert (dry["would_commit"], dry["committed"]) == (2, 0)
+    with lib.db() as db:
+        assert db.get(KitRow, ("dog", "beagle")).committed_key is None
+    done = I.commit_kits({"corgi_pembroke", "beagle"}, apply=True)
+    assert done["summary"]["committed"] == 2 and {r["scope"] for r in done["rows"]} == {"head"}
+    assert I.commit_kits({"corgi_pembroke", "beagle"}, apply=True)["summary"]["unchanged"] == 2
+
+
 def test_corrupt_texture_is_rejected(tmp_path: Path):
     path = archive(tmp_path / "corgi_pembroke__head.zip")
     with zipfile.ZipFile(path) as z:

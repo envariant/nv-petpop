@@ -8,11 +8,14 @@ The derived GLB is for the apps; the normalised OBJ, MTL and textures are kept t
     python scripts/import_dog_heads.py audit
     python scripts/import_dog_heads.py blender-audit
     python scripts/import_dog_heads.py import --apply [--breed corgi_pembroke ...]
+    python scripts/import_dog_heads.py commit --apply [--breed corgi_pembroke ...]
     python scripts/import_dog_heads.py package --apply
 
-Without --apply, import and package are dry runs. Imports refuse to replace an edited part or a breed with a committed
-kit. Packaging includes every committed dog kit, but refuses to publish until every non-mixed breed has a complete,
-clean kit: a head alone is not a kit. Normalisation and import reports live under var/imports/dog-heads/.
+Without --apply, import, commit and package are dry runs. Imports refuse to replace an edited part or a breed with a
+committed kit. Commit commits every breed's kit that is new or changed since its last commit and has no problems (after
+the curator's pass over its colour regions, decision 151). Packaging includes every committed dog kit, but refuses to
+publish until every non-mixed breed has a complete, clean, committed kit; a head alone is a head-only kit, sold as a
+bust (decision 150). Normalisation and import reports live under var/imports/dog-heads/.
 """
 from __future__ import annotations
 
@@ -398,6 +401,33 @@ def import_heads(source: Path, selected: set[str], apply: bool, commit: bool) ->
     return report
 
 
+def commit_kits(selected: set[str], apply: bool) -> dict[str, Any]:
+    """Commit each breed's kit that is uncommitted or changed and has no problems; report the rest."""
+    from backend.api.db import KitRow
+
+    s, lib = _library()
+    rows = []
+    for breed in sorted(selected or expected_breeds()):
+        doc = lib.document("dog", breed)
+        with lib.db() as db:
+            kit = db.get(KitRow, ("dog", breed))
+            state = "uncommitted" if not kit or not kit.committed_key else ("changed" if kit.dirty else "committed")
+        row = {"breed_id": breed, "scope": doc.get("scope"), "was": state}
+        if doc["problems"]:
+            row.update(action="not committed", problems=doc["problems"])
+        elif state == "committed":
+            row["action"] = "unchanged"
+        elif apply:
+            row.update(action="committed", version=lib.commit("dog", breed, "head-library-import").version)
+        else:
+            row["action"] = "would commit"
+        rows.append(row)
+    count = lambda a: sum(r["action"] == a for r in rows)  # noqa: E731
+    summary = {"applied": apply, "breeds": len(rows), "committed": count("committed"), "would_commit": count("would commit"),
+               "unchanged": count("unchanged"), "with_problems": sorted(r["breed_id"] for r in rows if r.get("problems"))}
+    return {"summary": summary, "rows": rows, "database_backend": s.database_url.split(":", 1)[0]}
+
+
 def _readonly_package_state() -> tuple[list[dict], list[dict], list[str]]:
     """Read committed kits from the default/local SQLite + file store without initialising or changing either."""
     import sqlite3
@@ -544,10 +574,10 @@ def blender_audit(source: Path, work: Path, selected: set[str], temp: Path, no_r
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("command", choices=("audit", "blender-audit", "import", "package"))
+    ap.add_argument("command", choices=("audit", "blender-audit", "import", "commit", "package"))
     ap.add_argument("--source", type=Path, default=SOURCE)
     ap.add_argument("--work", type=Path, default=WORK)
-    ap.add_argument("--breed", action="append", default=[], help="breed id; repeatable (audit/blender-audit/import)")
+    ap.add_argument("--breed", action="append", default=[], help="breed id; repeatable (audit/blender-audit/import/commit)")
     ap.add_argument("--temp", type=Path, default=WORK / "extracted", help="empty-parent workspace for Blender's per-ZIP extraction")
     ap.add_argument("--no-render", action="store_true", help="with blender-audit, skip front/side/top renders")
     ap.add_argument("--apply", action="store_true", help="write to the configured database/store or publish a release")
@@ -563,6 +593,9 @@ def main() -> None:
     elif args.command == "import":
         result = import_heads(args.source, selected, args.apply, args.commit)
         name = "import.json" if args.apply else "import-dry-run.json"
+    elif args.command == "commit":
+        result = commit_kits(selected, args.apply)
+        name = "commit.json" if args.apply else "commit-dry-run.json"
     else:
         result = package(args.apply)
         name = "release.json" if args.apply else "release-dry-run.json"

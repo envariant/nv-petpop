@@ -262,6 +262,8 @@ Nishant (2026-12-03): v1 sells a breed's head alone on the base disc (a bust), r
 - [x] H4 the customer app designs a bust: colours only (coat, markings, eyes, nose) on the head; story and Playwright
   (`DesignBust`, e2e 4c; the proxy release's `shiba_inu` bust)
 - [ ] H5 the first head-only release: the 129 head kits committed, packaged, installed on a kiosk, one bust printed end
-  to end
+  to end (rehearsed on a clone of the local studio: committed, `release-dog-2` signed, a clean kiosk exported a beagle
+  bust, watertight, 61.4 mm; `import_dog_heads.py commit` added; waits on the curator pass, then the real commit and a
+  print on the printer)
 - [ ] Nishant: the bust's price (placeholder: the figurine's), and a curator pass over the detected regions
 

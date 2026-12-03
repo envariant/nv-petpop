@@ -145,6 +145,7 @@ python scripts/import_dog_heads.py blender-audit         # native quads, welded 
 python scripts/import_dog_heads.py import                # complete dry run, including the actual OBJ-to-GLB conversion
 python scripts/import_dog_heads.py import --apply        # import into the configured Studio database/artefact store
 python scripts/import_dog_heads.py import --apply --commit  # also commit only complete, valid kits
+python scripts/import_dog_heads.py commit [--apply]     # commit every new or changed kit with no problems
 python scripts/import_dog_heads.py package               # release preflight
 python scripts/import_dog_heads.py package --apply       # sign and publish when every non-mixed breed is complete
 ```
@@ -199,6 +200,14 @@ enclosed, front-facing regions above it. A head whose texture shows no nose or e
 customer is offered no colour for them until a curator uploads one (`dog-<breed>-head-1__eye.png`, `__nose.png`).
 Review `var/imports/dog-heads/regions/review.html` (each head painted with its defaults, front view, beside its
 texture). `--apply` replaces the region masks a breed no longer has and leaves committed kits alone.
+
+The first release (Track H) follows the curator's pass: fix any head's regions in Studio (or rerun with `--breed`),
+then `import_dog_heads.py commit --apply` (each head-only kit as its next version), `package --apply` (the signed
+release into `PETPOP_RELEASE_INBOX`), and copy the tar to the kiosk's inbox. A rehearsal on a clone of the local
+studio (2026-12-03): 129 kits committed with no problems, `release-dog-2` signed (release 3.1, 129 kit-4 head kits,
+227 masks, 424 MB), loaded by a clean kiosk, a beagle bust recoloured, quoted (Bust, S$39.00) and exported by the
+kiosk worker in 37 s on the CPU path: one watertight body 61.4 mm tall on the disc. A bust is as wide as its head
+with the ears (76 mm for the beagle), so it overhangs the 48 mm disc as a standing figure's body does.
 
 ## 2. Rigging in Studio (the workbench)
 
