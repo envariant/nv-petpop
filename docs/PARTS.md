@@ -172,11 +172,33 @@ runtime. The Blender report distinguishes raw OBJ seam splits from topology afte
 gives only the current run's three views for visual orientation review. Neither source files nor in-memory audit welds
 modify the authoring masters.
 
-**A head is not a releasable kit.** Packaging refuses to run until every non-mixed breed has a clean, committed kit with
-its shared torso, legs and tail, and no pending edits. It never fills missing bodies with proxy parts. A release created
+**A head alone is a head-only kit (decision 150).** While a breed has no torso, leg or tail parts (its own or shared),
+its kit's scope is `head`: it is checked for its head alone, commits as kit-4 with `scope: "head"`, and a release
+(3.1) carries it, the customer's bust. Once body parts exist the same breed commits as a full kit (`scope: "figure"`)
+and is checked for every kind as before; nothing is filled with proxy parts. Packaging refuses to run until every
+non-mixed breed has a clean, committed kit with no pending edits. A release created
 by `package --apply` goes through Studio's normal packer and into `PETPOP_RELEASE_INBOX`, with the configured release
 signing key. Read-only package preflight supports the local SQLite/file store without initialising it; a remote configured
 database or artefact store requires the explicit apply path rather than an unexpected bucket or schema write.
+
+## 1d. Colour regions from a head's own texture (decision 151)
+
+The kit painter ignores a part's own texture, so the generated heads' colours become masks in their templates:
+
+```bash
+python scripts/derive_head_regions.py                 # every head: masks, regions.json and review.html
+python scripts/derive_head_regions.py --breed beagle  # one or more (updates them in the full report)
+python scripts/derive_head_regions.py --apply         # also upload the masks and set the kits' default textures
+```
+
+`petpop_library/head_regions.py` clusters each head's surface colours: the largest is the coat (colour A); up to two
+more, each at least 4 % of the surface and clearly distinct, become `markings` (colour B) and `markings_c` (colour C);
+the kit's default texture takes the detected colours with the pattern `markings`, so a head's default design looks
+like its artwork. The nose is the small compact region at the muzzle tip; the eyes a mirrored pair of small, compact,
+enclosed, front-facing regions above it. A head whose texture shows no nose or eyes gets no mask for them, and the
+customer is offered no colour for them until a curator uploads one (`dog-<breed>-head-1__eye.png`, `__nose.png`).
+Review `var/imports/dog-heads/regions/review.html` (each head painted with its defaults, front view, beside its
+texture). `--apply` replaces the region masks a breed no longer has and leaves committed kits alone.
 
 ## 2. Rigging in Studio (the workbench)
 

@@ -57,7 +57,7 @@ def test_a_breed_of_its_own_parts(tmp_path):
     assert r["breed_id"] == "corgi_pembroke" and not r["problems"]
     assert sum("scaled" in n for n in r["notes"]) == 6
     kit = json.loads(Path(r["kit"]).read_text())
-    assert kit["version"] == 0 and kit["kit_version"] == "kit-3" and kit["default_pose"] == "sitting"
+    assert kit["version"] == 0 and kit["kit_version"] == "kit-4" and kit["default_pose"] == "sitting"
     assert [p["pose_id"] for p in kit["poses"]] == ["standing", "sitting"] and kit["poses"][1]["variants"] == {"hind_leg": "sitting_fold"}
     assert kit["texture"]["base"]["hex"] == "#C8763A"  # the breed's default texture, from the breed database
     by = {(p["kind"], p["variant"]): p for p in kit["parts"]}

@@ -2725,6 +2725,13 @@ export interface components {
              */
             problems: string[];
             /**
+             * Scope
+             * @description How the kit commits (decision 150): 'head' while the breed has only head parts (its head alone, a bust), 'figure' once it has body parts too.
+             * @default figure
+             * @enum {string}
+             */
+            scope: "figure" | "head";
+            /**
              * Species
              * @enum {string}
              */
@@ -3204,7 +3211,7 @@ export interface components {
             kits?: {
                 breed_id: string;
                 /** @enum {unknown} */
-                kit_version: "kit-3";
+                kit_version: "kit-3" | "kit-4";
                 label: string;
             }[];
             /** @description Marking and pattern masks on texture templates: greyscale PNGs in the template's UVs, white where the marking is. */
@@ -3247,10 +3254,10 @@ export interface components {
                 version: number;
             }[];
             /**
-             * @description 3.0 (decision 133) adds kits and masks.
+             * @description 3.0 (decision 133) adds kits and masks; 3.1 (decision 150) carries kit-4 kits, a head-only kit among them.
              * @enum {unknown}
              */
-            release_schema: "2.0" | "3.0";
+            release_schema: "2.0" | "3.0" | "3.1";
             release_version: string;
             /** @description The segmentation schema (data/segmentation/) every mesh is labelled to; a kiosk refuses a release for another schema. */
             segmentation_version: string;

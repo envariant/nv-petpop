@@ -342,8 +342,10 @@ class PartLibrary:
             if r.kind == "head":
                 p["limits"] = rig.get("limits") or P.DEFAULT_HEAD_LIMITS
             parts.append(p)
-        return {"kit_version": "kit-3", "species": kit.species, "breed_id": kit.breed_id, "version": kit.version + 1,
-                "parts": parts, "defaults": self._defaults(kit, avail), "allowed": {k: v for k, v in allowed.items() if v},
+        # decision 150: a breed with only head parts (its own or shared) is a head-only kit, its head alone a bust
+        scope = "head" if avail and all(r.kind == "head" for r in avail) else "figure"
+        return {"kit_version": "kit-4", "scope": scope, "species": kit.species, "breed_id": kit.breed_id,
+                "version": kit.version + 1, "parts": parts, "defaults": self._defaults(kit, avail), "allowed": {k: v for k, v in allowed.items() if v},
                 "texture": kit.texture, "poses": kit.poses or [DEFAULT_POSE], "default_pose": kit.default_pose}
 
     def _all_dirty(self, db, species: str) -> None:
@@ -367,7 +369,8 @@ class PartLibrary:
                              texture=kit.texture, version=kit.version, committed_at=_aware(kit.committed_at),
                              committed_by=kit.committed_by, dirty=kit.dirty and not shared,
                              problems=[] if shared else P.kit_problems(doc), notes=([SHARED_NOTE] if shared else []) + (notes or []),
-                             masks=self._masks(db, species, {P.uv_layout(species, breed_id, r.kind) for r in avail}))
+                             masks=self._masks(db, species, {P.uv_layout(species, breed_id, r.kind) for r in avail}),
+                             scope=doc["scope"])
 
     def kits(self, species: str) -> m.PartKitList:
         with self.db() as db:

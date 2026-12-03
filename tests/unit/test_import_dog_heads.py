@@ -175,7 +175,7 @@ def test_studio_import_stores_obj_quads_and_triangulated_glb(tmp_path: Path):
         assert "corgi_pembroke__head_roughness.jpg" in source.namelist()
         text = source.read("corgi_pembroke__head.obj").decode()
     assert text.count("\nf ") + text.startswith("f ") == 6
-    assert doc["problems"]  # a head is not a complete, releasable kit
+    assert doc["scope"] == "head" and doc["problems"] == []  # a head alone commits as a head-only kit (decision 150)
 
 
 def test_corrupt_texture_is_rejected(tmp_path: Path):

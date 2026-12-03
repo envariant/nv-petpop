@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://petpop.local/schema/part_kit.schema.json",
   "title": "PetPop part kit (decisions 127, 130, 131)",
-  "description": "One breed's committed parts and their rigs: what a release carries and what the Blender composition script consumes. Frame: glTF, millimetres, +Y up, +Z the pet's front, +X the pet's own left. Legs are authored as the pet's left; the right legs are their mirror in X. kit-2 (decision 130): the torso, legs and tail come from the species' shared library, stretched per axis to the breed's proportions; the head is the breed's own; the breed allows some shared variants per kind and has a default texture configuration. kit-3 (decision 131): each torso variant carries its presets on this breed, the customers' shape choices: the first 'default', each a stretch and socket offsets (per slot a translation in mm and a turn of the socket's frame, Euler degrees about x, then y, then z).",
+  "description": "One breed's committed parts and their rigs: what a release carries and what the Blender composition script consumes. Frame: glTF, millimetres, +Y up, +Z the pet's front, +X the pet's own left. Legs are authored as the pet's left; the right legs are their mirror in X. kit-2 (decision 130): the torso, legs and tail come from the species' shared library, stretched per axis to the breed's proportions; the head is the breed's own; the breed allows some shared variants per kind and has a default texture configuration. kit-3 (decision 131): each torso variant carries its presets on this breed, the customers' shape choices: the first 'default', each a stretch and socket offsets (per slot a translation in mm and a turn of the socket's frame, Euler degrees about x, then y, then z). kit-4 (decision 150): a kit's scope, 'figure' (every kind, as before) or 'head' (a breed with no torso, leg or tail parts yet: its head alone, the customer's bust).",
   "type": "object",
   "required": [
     "kit_version",
@@ -113,8 +113,16 @@
       "enum": [
         "kit-1",
         "kit-2",
-        "kit-3"
+        "kit-3",
+        "kit-4"
       ]
+    },
+    "scope": {
+      "enum": [
+        "figure",
+        "head"
+      ],
+      "description": "kit-4 (decision 150): 'head' when the breed has only head parts, so the kit is checked and composed as its head alone (a bust); 'figure' (the default) when it has every kind."
     },
     "species": {
       "enum": [

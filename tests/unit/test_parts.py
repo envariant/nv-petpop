@@ -135,6 +135,30 @@ def test_what_stops_a_kit_from_being_committed():
     assert "the default pose is not in the allowed list" in problems
 
 
+def test_a_head_only_kit_is_checked_and_composed_as_its_head():
+    """Decision 150: a breed with only a head commits as a head-only kit (kit-4) and composes as the head alone."""
+    j = {"pivot": [0, -20, -5], "axis": [0, 1, 0], "twist": 0}
+    head = {"kind": "head", "variant": "default", "joint": j, "limits": P.DEFAULT_HEAD_LIMITS, "stretch": [1.0, 1.1, 1.0],
+            "mesh": {"file": "parts/h.glb"}, "source": {"file": "parts/h.obj.zip", "format": "obj", "matrix": np.eye(4).tolist()}}
+    kit = {"kit_version": "kit-4", "scope": "head", "species": "dog", "breed_id": "beagle", "version": 2,
+           "defaults": {"head": "default", "torso": "", "front_leg": "", "hind_leg": "", "tail": ""}, "parts": [head],
+           "poses": [{"pose_id": "standing", "legs": {s: 0 for s in P.LEG_SLOTS}, "head": {"yaw": 0, "pitch": 0, "roll": 0}}],
+           "default_pose": "standing"}
+    assert P.kit_scope(kit) == "head" and P.kit_problems(kit) == []
+    assert "no torso part" in P.kit_problems({**kit, "scope": "figure"})
+    assert "no torso part" in P.kit_problems({k: v for k, v in kit.items() if k != "scope"})  # kit-3 and earlier: figures
+    extra = {**kit, "parts": [head, {"kind": "tail", "variant": "default", "joint": j, "mesh": {"file": "t"}}]}
+    assert "a head-only kit has tail parts" in P.kit_problems(extra)
+    assert "no head part" in P.kit_problems({**kit, "parts": []})
+    assert P.kit_problems({**kit, "scope": "torso"})[0] == "unknown scope torso"
+    plan = P.compose_plan(kit)
+    assert [e["slot"] for e in plan["parts"]] == ["head"] and plan["variants"] == {"head": "default"}
+    assert np.allclose(plan["parts"][0]["matrix"], np.diag([1.0, 1.1, 1.0, 1.0]))
+    assert plan["parts"][0]["source"]["file"] == "parts/h.obj.zip" and plan["kit_version"] == 2
+    with pytest.raises(ValueError, match="no head long"):
+        P.compose_plan(kit, {"head": "long"})
+
+
 def test_heads_have_their_breeds_own_texture_template():
     """Decision 129: a head's layout (and masks) is its breed's; other kinds share one layout across breeds."""
     import jsonschema  # noqa: PLC0415

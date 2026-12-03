@@ -17,6 +17,9 @@ its frame onto the attachment's frame; the pose then turns it about the attachme
     tail   fixed
 Legs are authored as the pet's LEFT legs; the right ones are their mirror image in X, pivot and axis mirrored, and their
 pose twist mirrored too, so a symmetric pose has the same index on both sides.
+
+Scope (decision 150, kit-4): a kit is a 'figure' (every kind) or, for a breed with only head parts, a 'head' kit: checked
+for its head alone and composed as the head in its own frame, the customer's bust.
 """
 from __future__ import annotations
 
@@ -28,6 +31,7 @@ from typing import Any
 import numpy as np
 
 KINDS = ("head", "torso", "front_leg", "hind_leg", "tail")
+SCOPES = ("figure", "head")
 SLOTS = ("head", "front_left", "front_right", "hind_left", "hind_right", "tail")
 SLOT_KIND = {"head": "head", "front_left": "front_leg", "front_right": "front_leg", "hind_left": "hind_leg",
              "hind_right": "hind_leg", "tail": "tail"}
@@ -425,14 +429,26 @@ def auto_rig(parts: dict[str, tuple[np.ndarray, np.ndarray]], torso: tuple[np.nd
     return out
 
 
+def kit_scope(kit: dict[str, Any]) -> str:
+    """'figure' or 'head' (decision 150); kits before kit-4 are figures."""
+    return kit.get("scope") or "figure"
+
+
 def kit_problems(kit: dict[str, Any]) -> list[str]:
-    """What stops a kit from being committed: every kind present with a default, every part jointed, every torso slot
-    attached, axes non-zero, stretches positive, poses valid (their variants in the kit) and within the head's limits,
-    and at least one pose allowed."""
+    """What stops a kit from being committed: every kind present with a default (a head-only kit: its head, and no
+    other kind), every part jointed, every torso slot attached, axes non-zero, stretches positive, poses valid (their
+    variants in the kit) and within the head's limits, and at least one pose allowed."""
     problems: list[str] = []
     parts = kit.get("parts", [])
     have = {(p["kind"], p["variant"]) for p in parts}
-    for kind in KINDS:
+    scope = kit_scope(kit)
+    if scope not in SCOPES:
+        problems.append(f"unknown scope {scope}")
+    elif scope == "head":
+        others = sorted({p["kind"] for p in parts if p["kind"] != "head"}, key=KINDS.index)
+        if others:
+            problems.append(f"a head-only kit has {', '.join(k.replace('_', ' ') for k in others)} parts")
+    for kind in (("head",) if scope == "head" else KINDS):
         mine = [p for p in parts if p["kind"] == kind]
         if not mine:
             problems.append(f"no {kind.replace('_', ' ')} part")
@@ -497,8 +513,19 @@ def compose_plan(kit: dict[str, Any], variants: dict[str, str] | None = None, po
     pose = next((p for p in kit["poses"] if p["pose_id"] == pid), None)
     if pose is None:
         raise ValueError(f"pose {pid} is not in the kit's allowed list")
-    variants = {**kit["defaults"], **(pose.get("variants") or {}), **(variants or {})}
     by = {(p["kind"], p["variant"]): p for p in kit["parts"]}
+    if kit_scope(kit) == "head":  # a bust (decision 150): the head alone, in its own frame, stretched
+        v = (variants or {}).get("head") or kit["defaults"].get("head")
+        head = by.get(("head", v))
+        if head is None:
+            raise ValueError(f"the kit has no head {v}")
+        s = head.get("stretch") or [1.0, 1.0, 1.0]
+        entry = {"slot": "head", "kind": "head", "variant": v, "file": head["mesh"]["file"],
+                 "matrix": np.diag([*s, 1.0]).tolist(), "mirrored": False,
+                 **({"source": head["source"]} if head.get("source") else {})}
+        return {"species": kit["species"], "breed_id": kit["breed_id"], "kit_version": kit["version"],
+                "variants": {"head": v}, "preset_id": "default", "pose_id": pid, "pose": pose, "parts": [entry]}
+    variants = {**kit["defaults"], **(pose.get("variants") or {}), **(variants or {})}
     missing = [f"{k} {v}" for k, v in variants.items() if (k, v) not in by]
     if missing:
         raise ValueError(f"the kit has no {', '.join(missing)}")

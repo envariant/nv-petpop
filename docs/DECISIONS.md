@@ -518,4 +518,25 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    roughness textures; base colour is sufficient for the final library. The constant 0.9 metal/rough factors remain.
    Normal and other supplied maps are still fully validated and retained in the Studio-side `.obj.zip` authoring masters.
    This supersedes decision 148's normal-map retention without changing the source artwork or mesh geometry.
+150. **The first release is a bust: a breed's head, recoloured (Nishant, 2026-12-03).** No torso, leg or tail exists
+   yet, so v1 prints a breed's head alone on the base disc and the customer changes only its colours; bodies, poses,
+   painted spots and extras follow. A kit's **scope** is derived, never typed: a breed with no torso, leg or tail parts
+   (its own or shared) commits as a head-only kit (kit-4, `scope: "head"`), checked for its head alone; once body parts
+   exist the same breed commits as a full kit (`scope: "figure"`) as before, so nothing incomplete is released by
+   accident and no proxy body is substituted (decision 147 stands). A customer's design of a head-only kit is a
+   composition 3.1 with `form: "bust"`: the head variant and its texture, no torso shape or pose. The print stands the
+   head upright (the kit frame's +Y up, facing front) on the base disc, centred over it, scaled to `bust_height_mm`
+   (`config/mandrel.json`, 60 mm to start) and sunk 2 mm into the disc so the voxel fuse joins them. A bust is priced
+   by its own line (`config/pricing.json` `bust`, the figurine's price until Nishant sets one).
+151. **Colour regions from each head's own texture (Nishant, 2026-12-03).** The generated heads' base-colour textures
+   are two or three flat colour areas, but the kit painter ignores a part's own texture (decision 135), so each head's
+   regions become masks in its template (decision 133): its surface colours are clustered in Lab; the largest is the
+   coat (colour A); up to two further colours at least 4 % of the surface and clearly distinct (delta E >= 26) become
+   the masks `markings` (colour B) and `markings_c` (colour C), named by the kit's default texture's pattern
+   (`markings`), whose colours are the detected ones, so a head's default design looks like its generated artwork. The
+   nose is the small compact region at the muzzle tip, the eyes a mirrored pair of small, compact, enclosed,
+   front-facing regions above it; where the texture does not show them (a black nose on a black coat, eyes never
+   painted) no mask is made and the customer is not offered that colour, until a curator adds one in Studio.
+   `scripts/derive_head_regions.py` writes the masks, a review page and a report; applying uploads the masks, removes region masks
+   a breed no longer has and sets the default texture, leaving committed kits alone.
 

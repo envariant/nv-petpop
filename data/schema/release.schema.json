@@ -24,9 +24,10 @@
     "release_schema": {
       "enum": [
         "2.0",
-        "3.0"
+        "3.0",
+        "3.1"
       ],
-      "description": "3.0 (decision 133) adds kits and masks."
+      "description": "3.0 (decision 133) adds kits and masks; 3.1 (decision 150) carries kit-4 kits, a head-only kit among them."
     },
     "release_version": {
       "type": "string",
@@ -380,7 +381,8 @@
           },
           "kit_version": {
             "enum": [
-              "kit-3"
+              "kit-3",
+              "kit-4"
             ]
           }
         }

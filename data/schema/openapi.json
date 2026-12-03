@@ -4233,6 +4233,16 @@
       "title": "Problems",
       "type": "array"
      },
+     "scope": {
+      "default": "figure",
+      "description": "How the kit commits (decision 150): 'head' while the breed has only head parts (its head alone, a bust), 'figure' once it has body parts too.",
+      "enum": [
+       "figure",
+       "head"
+      ],
+      "title": "Scope",
+      "type": "string"
+     },
      "species": {
       "enum": [
        "dog",
@@ -5727,7 +5737,8 @@
         },
         "kit_version": {
          "enum": [
-          "kit-3"
+          "kit-3",
+          "kit-4"
          ]
         },
         "label": {
@@ -5928,10 +5939,11 @@
       "type": "array"
      },
      "release_schema": {
-      "description": "3.0 (decision 133) adds kits and masks.",
+      "description": "3.0 (decision 133) adds kits and masks; 3.1 (decision 150) carries kit-4 kits, a head-only kit among them.",
       "enum": [
        "2.0",
-       "3.0"
+       "3.0",
+       "3.1"
       ]
      },
      "release_version": {
@@ -6890,7 +6902,7 @@
  "info": {
   "description": "PetPop API (BRIEF Sections 9 and 17): /kiosk for the customer kiosk, /studio for staff. Source of truth: data/schema/openapi.json.",
   "title": "PetPop API",
-  "version": "3.20.0"
+  "version": "3.21.0"
  },
  "openapi": "3.1.0",
  "paths": {

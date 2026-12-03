@@ -247,3 +247,20 @@ Parked since decision 108 (Nishant moved generation to Tripo); kept so the Mac c
   report is `var/imports/dog-heads/review.html`) and review the Manchester Terrier's much fuller proportions against its
   size guess
 
+## Track H: the first release, a breed's head recoloured (decisions 150, 151)
+
+Nishant (2026-12-03): v1 sells a breed's head alone on the base disc (a bust), recoloured by region; bodies follow.
+
+- [x] H1 colour regions per head, derived from its own base-colour texture (decision 151): coat (colour A), up to two
+  marking colours (masks `markings`, `markings_c`), and `eye` / `nose` masks where the texture shows them; the kit's
+  default texture set to the detected colours; a review page for the curator (129 heads: 70 with markings, 10 with
+  a third colour, 56 with eyes, 91 with a nose; `scripts/derive_head_regions.py`)
+- [x] H2 head-only kits (kit-4, `scope: "head"`): commit and release a kit that is just a head; full kits unchanged
+  (API 3.21.0, release 3.1)
+- [ ] H3 composition 3.1, `form: "bust"`: checked, priced (a bust line), exported as the head on the base disc (API
+  bump with mock server and client)
+- [ ] H4 the customer app designs a bust: colours only (coat, markings, eyes, nose) on the head; story and Playwright
+- [ ] H5 the first head-only release: the 129 head kits committed, packaged, installed on a kiosk, one bust printed end
+  to end
+- [ ] Nishant: the bust's price (placeholder: the figurine's), and a curator pass over the detected regions
+

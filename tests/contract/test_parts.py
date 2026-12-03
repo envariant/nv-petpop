@@ -264,7 +264,7 @@ def test_a_breeds_default_texture_is_edited(client):
     bad = {**texture, "markings": ["White Blaze"]}
     assert client.put(f"{S}/parts/dog/basenji/setup", json={"texture": bad}, headers=cur).status_code == 422
     r = client.post(f"{S}/parts/dog/basenji/commit", headers=cur)
-    assert r.status_code == 200, r.text  # the committed kit-3 document carries it (schema-checked)
+    assert r.status_code == 200, r.text  # the committed kit-4 document carries it (schema-checked)
 
 
 def test_masks_and_a_release_with_kits(client):
@@ -306,9 +306,9 @@ def test_masks_and_a_release_with_kits(client):
     info = r.json()
     assert info["counts"]["kits"] >= 1 and info["counts"]["masks"] >= 3
     manifest, files = release.read(client.get(info["url"]).content)
-    assert manifest["release_schema"] == "3.0" and release.release_errors(manifest) == []
+    assert manifest["release_schema"] == "3.1" and release.release_errors(manifest) == []
     k = next(x for x in manifest["kits"] if x["breed_id"] == "whippet")
-    assert k["label"] == "Whippet" and k["kit_version"] == "kit-3" and k["version"] == 1
+    assert k["label"] == "Whippet" and k["kit_version"] == "kit-4" and k["scope"] == "figure" and k["version"] == 1
     assert all(p["mesh"]["file"].startswith("parts/") and p["mesh"]["file"] in files for p in k["parts"])
     assert {(mk["uv_layout"], mk["name"]) for mk in manifest["masks"]} >= {("dog-whippet-head-1", "white_blaze"), ("dog-torso-1", "white_chest")}
     chest = next(mk for mk in manifest["masks"] if mk["name"] == "white_chest")
@@ -339,6 +339,37 @@ def test_masks_and_a_release_with_kits(client):
     bad = {**comp, "shells": [{"part_id": "shell_cape", "colour": "#DD3333"}]}
     r = client.post(f"{K}/compositions", json={"session_id": sid, "composition": bad})
     assert r.status_code == 422 and "shells: unknown shell_cape" in r.text, r.text
+
+
+def test_a_head_only_breed_commits_and_ships_as_a_head_kit(client):
+    """Decision 150: a breed with only a head (no shared bodies yet) commits as a head-only kit (kit-4, scope head),
+    with its masks, and a release carries it."""
+    import io  # noqa: PLC0415
+
+    import numpy as np  # noqa: PLC0415
+    from PIL import Image  # noqa: PLC0415
+
+    from petpop_library import release  # noqa: PLC0415
+
+    cur, adm = staff(client, "curator"), staff(client, "admin")
+    buf = io.BytesIO()
+    Image.new("L", (128, 128), 255).save(buf, format="PNG")
+    head = trimesh.creation.icosphere(subdivisions=2).apply_scale(np.array([1.0, 0.9, 1.2]) * 20).export(file_type="glb")
+    up = client.post(f"{S}/parts/dog/upload", headers=cur, files=[
+        ("files", ("basenji__head.glb", head, "model/gltf-binary")),
+        ("files", ("dog-basenji-head-1__markings.png", buf.getvalue(), "image/png"))])
+    assert up.status_code == 201, up.text
+    kit = check(f"{S}/parts/{{species}}/{{breed_id}}", "get", client.get(f"{S}/parts/dog/basenji", headers=cur))
+    if kit["scope"] == "figure":
+        pytest.skip("this server's library already has shared bodies, so no breed is head-only")
+    assert kit["problems"] == [] and kit["masks"] == {"dog-basenji-head-1": ["markings"]}
+    assert client.post(f"{S}/parts/dog/basenji/commit", headers=cur).json()["version"] == 1
+    info = client.post(f"{S}/releases", headers=adm, json={"species": "dog"}).json()
+    manifest, files = release.read(client.get(info["url"]).content)
+    assert manifest["release_schema"] == "3.1" and release.release_errors(manifest) == []
+    k = next(x for x in manifest["kits"] if x["breed_id"] == "basenji")
+    assert k["kit_version"] == "kit-4" and k["scope"] == "head" and [p["kind"] for p in k["parts"]] == ["head"]
+    assert ("dog-basenji-head-1", "markings") in {(m["uv_layout"], m["name"]) for m in manifest["masks"]}
 
 
 def test_an_obj_part_with_its_mtl_and_texture(client):
