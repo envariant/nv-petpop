@@ -163,13 +163,14 @@ def test_studio_import_stores_obj_quads_and_triangulated_glb(tmp_path: Path):
     assert head["mesh"]["tris"] == 12
     document = glb_json(store.get(head["mesh"]["file"]))
     material = document["materials"][0]
-    assert "normalTexture" in material
+    assert "normalTexture" not in material
     pbr = material["pbrMetallicRoughness"]
     assert "baseColorTexture" in pbr
     assert "metallicRoughnessTexture" not in pbr
     assert pbr["metallicFactor"] == pbr["roughnessFactor"] == 0.9
-    assert len(document["images"]) == len(document["textures"]) == 2  # base colour + normal only
+    assert len(document["images"]) == len(document["textures"]) == 1  # base colour only
     with zipfile.ZipFile(io.BytesIO(store.get(head["source"]["file"]))) as source:
+        assert "corgi_pembroke__head_normal.png" in source.namelist()
         assert "corgi_pembroke__head_metallic.jpg" in source.namelist()
         assert "corgi_pembroke__head_roughness.jpg" in source.namelist()
         text = source.read("corgi_pembroke__head.obj").decode()

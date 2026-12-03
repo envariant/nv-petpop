@@ -514,4 +514,8 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    maps still remain in the Studio-side `.obj.zip` authoring masters, so this presentation decision does not destroy
    source artwork; release bundles contain only the derived GLBs. This supersedes decision 147's short-lived packed
    metallic/roughness-texture export. The constants live with Studio's OBJ conversion in `backend/api/part_library.py`.
+149. **Base-colour-only library GLBs (Nishant, 2026-12-03).** Derived GLBs omit normal textures as well as metallic and
+   roughness textures; base colour is sufficient for the final library. The constant 0.9 metal/rough factors remain.
+   Normal and other supplied maps are still fully validated and retained in the Studio-side `.obj.zip` authoring masters.
+   This supersedes decision 148's normal-map retention without changing the source artwork or mesh geometry.
 

@@ -113,63 +113,38 @@ def obj_groups(files: list[tuple[str, bytes]]) -> tuple[dict[str, dict[str, Any]
     return groups, used
 
 
-def _obj_pbr_images(group: dict[str, Any]) -> tuple[dict[str, dict[str, str]], dict[str, Any]]:
-    """Decode every supplied image and map each MTL material to its normal/metal/roughness image names."""
+def _validate_obj_images(group: dict[str, Any]) -> None:
+    """Fully decode every supplied image, including source-only maps omitted from the derived GLB."""
     import posixpath
-    import re
 
     from PIL import Image
 
-    images = {}
-    materials: dict[str, dict[str, str]] = {}
-    roles = {"map_kn": "normal", "norm": "normal", "map_bump": "normal", "bump": "normal",
-             "map_pm": "metallic", "map_pr": "roughness"}
-    map_line = re.compile(r"^\s*(map_\w+|bump|disp|norm)\s+(.+?)\s*$", re.I)
     for name, data in group["extra"].items():
         base = posixpath.basename(name)
         if base.lower().endswith((".png", ".jpg", ".jpeg")):
             try:
                 with Image.open(io.BytesIO(data)) as im:
                     im.load()
-                    images[base.casefold()] = im.copy()
             except Exception as exc:
                 raise ApiError(422, f"not a readable texture {base}: {exc}") from exc
-        elif base.lower().endswith(".mtl"):
-            current = None
-            for line in data.decode("utf-8", "replace").splitlines():
-                if line.lower().startswith("newmtl "):
-                    current = line.split(None, 1)[1].strip()
-                    materials[current] = {}
-                    continue
-                match = map_line.match(line)
-                role = roles.get(match.group(1).lower()) if match and current else None
-                if role:
-                    _, ref = _split_map_value(match.group(2))
-                    materials[current][role] = posixpath.basename(ref.replace("\\", "/")).casefold()
-    return materials, images
 
 
 def _preserve_obj_pbr(scene, group: dict[str, Any]) -> list[str]:
-    """Keep base colour and the normal map; the final library uses constant metal/rough values, never their textures."""
+    """Keep base colour only; use constant metal/rough values and no normal or metal/rough textures (decision 149)."""
     import copy
 
     import trimesh
 
-    materials, images = _obj_pbr_images(group)
+    _validate_obj_images(group)
     kept = set()
     for mesh in scene.geometry.values():
         old = getattr(mesh.visual, "material", None)
         if old is None:
             continue  # an OBJ without an MTL keeps trimesh's existing colour visuals
         material = old.to_pbr() if hasattr(old, "to_pbr") else copy.copy(old)
-        name = getattr(old, "name", "") or ""
-        maps = materials.get(name) or materials.get(name.casefold(), {})
-        if not maps:  # tolerate a case-only material-name difference
-            maps = next((v for k, v in materials.items() if k.casefold() == name.casefold()), {})
-        normal = images.get(maps.get("normal", ""))
-        if normal:
-            material.normalTexture = normal
-            kept.add("normal texture")
+        if material.baseColorTexture is not None:
+            kept.add("base colour texture")
+        material.normalTexture = None
         material.metallicRoughnessTexture = None
         material.metallicFactor = LIBRARY_METALLIC
         material.roughnessFactor = LIBRARY_ROUGHNESS
@@ -180,9 +155,9 @@ def _preserve_obj_pbr(scene, group: dict[str, Any]) -> list[str]:
 
 def obj_to_glb(name: str, data: bytes, group: dict[str, Any]) -> tuple[bytes, bytes, list[str]]:
     """An OBJ (with its MTL and textures) as a GLB, triangulated and textured, for Studio, the app and the print; and
-    the original zipped, quads and all, for Blender (decision 138). Base colour and normal textures are explicit glTF
-    slots; metallic and roughness are the library's constant 0.9 factors, with no metallicRoughnessTexture (decision
-    148). Returns (glb, source zip, notes)."""
+    the original zipped, quads and all, for Blender (decision 138). Base colour is the GLB's only texture; normal maps
+    stay in the source, and metallic and roughness are constant 0.9 factors with no texture (decisions 148, 149).
+    Returns (glb, source zip, notes)."""
     import zipfile  # noqa: PLC0415
 
     import trimesh  # noqa: PLC0415

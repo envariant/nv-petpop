@@ -238,7 +238,7 @@ Parked since decision 108 (Nishant moved generation to Tripo); kept so the Mac c
   composition 3.0, print = screen byte for byte in gate 7 (API 3.20.0, decision 139)
 - [x] 129 breed-specific dog heads supplied as quad OBJ ZIPs, correlated to every non-mixed database breed, audited,
   orientation-checked in Blender and imported through Studio with their quad sources and source matrices retained
-  (decision 147); derived GLBs keep base colour and normal maps with constant 0.9 metal/rough values (decision 148)
+  (decision 147); derived GLBs keep only base colour with constant 0.9 metal/rough values (decisions 148, 149)
 - [x] Correct the source-Y yaw of `doberman` (-13.75 degrees) and `english_toy_terrier` (+8.25 degrees), measured against
   three zero-yaw controls, confirmed in front/side/top Blender renders, reimported and independently verified in the GLBs
 - [ ] Nishant: the shared library (`shared__<kind>__<variant>.glb` per part type), the shared layouts of the torso, legs

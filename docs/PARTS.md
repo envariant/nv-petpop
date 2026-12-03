@@ -163,8 +163,9 @@ bilateral symmetry against three zero-yaw controls and confirmed in front/side/t
 in the part's source matrix.
 
 An import stores the normalised OBJ, MTL and textures in the `.obj.zip`, quads and n-gons intact, beside the triangulated
-GLB used by Studio and the apps. The GLB carries explicit base-colour and normal textures, but no metallic or roughness
-texture: both are the constant 0.9 (decision 148). Original supplied maps remain only in the Studio-side OBJ masters.
+GLB used by Studio and the apps. The GLB carries only its base-colour texture: no normal, metallic or roughness texture,
+with metallic and roughness both the constant 0.9 (decisions 148, 149). All original supplied maps remain only in the
+Studio-side OBJ masters.
 Every supplied image is fully decoded before import. The importer refuses to replace an edited part or a breed whose kit
 is already committed, with the check and replacement locked in one transaction. Dry runs do not open or initialise the
 runtime. The Blender report distinguishes raw OBJ seam splits from topology after a 1e-6 in-memory weld, and `review.html`
