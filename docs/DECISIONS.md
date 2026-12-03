@@ -493,4 +493,25 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    in the pebble template with its own forms (decision 144). The parser folds accents ("Löwchen") and knows the HDB
    list's names for these breeds. The Chinese Temple Dog is listed as the Fu Quan (`fu_quan`, Nishant); "Chinese
    Temple Dog", "foo dog" and "fu dog" still find it.
+147. **Bulk intake of the breed-specific dog-head OBJs (2026-12-03).** `scripts/import_dog_heads.py` audits the supplied
+   `<breed>__head.zip` files against the complete dog database and imports them through Studio's existing OBJ path
+   (decision 138), never by copying them into `assets/` or replacing the proxy fixtures. The supplied ZIPs remain
+   untouched. An in-memory normalised copy flattens folders and repairs unresolved Tripo texture aliases by semantic
+   map role; absent optional metal/roughness maps are reported, not synthesized. The size guess remains decision 128's
+   per-breed table, applied once, and source-frame orientation exceptions are explicit in
+   `data/breeds/dog_head_import.json`: the Toy Fox Terrier needs -90 degrees about +Y, while symmetry measurement and
+   render review give the Doberman -13.75 degrees and the English Toy Terrier +8.25 degrees.
+   The stored `.obj.zip`
+   retains quads and n-gons, with the upload/orientation transform in its source matrix; GLBs for Studio and the apps
+   remain triangulated and now carry explicit base-colour, normal and packed metallic/roughness PBR textures rather than
+   losing the latter maps in trimesh metadata. Every texture is fully decoded before import. Native Blender audits render
+   front/side/top views and measure topology after an in-memory weld
+   so UV/normal splits are not mistaken for holes. Imports are dry-run by default and cannot replace edited or committed
+   parts. Release packaging is deliberately strict: every non-mixed breed needs a clean, complete committed kit, so the
+   head library alone cannot publish a release and missing shared bodies are never filled silently with proxies.
+148. **Constant library metal/rough values (Nishant, 2026-12-03).** The final library's derived GLBs have no metallic or
+   roughness texture: both factors are 0.9 to start. Base colour and the normal map remain textures. Supplied metal/rough
+   maps still remain in the Studio-side `.obj.zip` authoring masters, so this presentation decision does not destroy
+   source artwork; release bundles contain only the derived GLBs. This supersedes decision 147's short-lived packed
+   metallic/roughness-texture export. The constants live with Studio's OBJ conversion in `backend/api/part_library.py`.
 

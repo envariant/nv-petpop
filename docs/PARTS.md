@@ -133,6 +133,50 @@ figure scaled to the mandrel's 90 mm height, or 120 mm nose to tail for long, lo
 authoring starts from the draft. Upload the same exports to Studio (Parts), rig, commit, then compose with your own
 edits (section 3).
 
+## 1c. Bulk intake of the generated dog heads (decision 147)
+
+`scripts/import_dog_heads.py` is the repeatable intake for the breed-specific Tripo OBJ ZIPs. Its default source is
+`var/artefacts/parts/dogs/heads/`; reports and review images go to `var/imports/dog-heads/`. The source archives are
+never edited. The generic `mixed` entry is not a breed and is not expected to have a head.
+
+```bash
+python scripts/import_dog_heads.py audit                 # all 129 breed heads; no database or store writes
+python scripts/import_dog_heads.py blender-audit         # native quads, welded topology, front/side/top renders
+python scripts/import_dog_heads.py import                # complete dry run, including the actual OBJ-to-GLB conversion
+python scripts/import_dog_heads.py import --apply        # import into the configured Studio database/artefact store
+python scripts/import_dog_heads.py import --apply --commit  # also commit only complete, valid kits
+python scripts/import_dog_heads.py package               # release preflight
+python scripts/import_dog_heads.py package --apply       # sign and publish when every non-mixed breed is complete
+```
+
+`--breed <id>` is repeatable on audit, Blender audit and import. `--source`, `--work` and the Blender audit's `--temp`
+change the folders. `PETPOP_BLENDER` names the Blender executable when it is not on PATH; on a Mac the wrapper resolves
+the app bundle and its bundled Python explicitly. `--no-render` runs only the Blender geometry checks.
+
+The intake checks canonical breed ids against `data/breeds/dog.json`, archive paths and collisions, exactly one labelled
+head OBJ and MTL, texture dependencies and image readability, complete face UV indices, quad/n-gon counts, and the
+existing per-breed size guesses. It flattens nested archives and repairs unresolved Tripo map aliases by their semantic
+role (`map_Kd` to the breed's basecolour, for example); it does not invent missing metal or roughness maps. Orientation
+exceptions live in `data/breeds/dog_head_import.json`, not in mesh rewrites. The Toy Fox Terrier faces source +X and has
+a -90 degree source-Y yaw. The Doberman and English Toy Terrier use -13.75 and +8.25 degrees respectively, measured by
+bilateral symmetry against three zero-yaw controls and confirmed in front/side/top renders. Studio records each rotation
+in the part's source matrix.
+
+An import stores the normalised OBJ, MTL and textures in the `.obj.zip`, quads and n-gons intact, beside the triangulated
+GLB used by Studio and the apps. The GLB carries explicit base-colour and normal textures, but no metallic or roughness
+texture: both are the constant 0.9 (decision 148). Original supplied maps remain only in the Studio-side OBJ masters.
+Every supplied image is fully decoded before import. The importer refuses to replace an edited part or a breed whose kit
+is already committed, with the check and replacement locked in one transaction. Dry runs do not open or initialise the
+runtime. The Blender report distinguishes raw OBJ seam splits from topology after a 1e-6 in-memory weld, and `review.html`
+gives only the current run's three views for visual orientation review. Neither source files nor in-memory audit welds
+modify the authoring masters.
+
+**A head is not a releasable kit.** Packaging refuses to run until every non-mixed breed has a clean, committed kit with
+its shared torso, legs and tail, and no pending edits. It never fills missing bodies with proxy parts. A release created
+by `package --apply` goes through Studio's normal packer and into `PETPOP_RELEASE_INBOX`, with the configured release
+signing key. Read-only package preflight supports the local SQLite/file store without initialising it; a remote configured
+database or artefact store requires the explicit apply path rather than an unexpected bucket or schema write.
+
 ## 2. Rigging in Studio (the workbench)
 
 1. **Parts**, upload the breed's GLBs (several at once). Studio reads the names, fits each part to the breed's size

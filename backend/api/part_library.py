@@ -27,7 +27,7 @@ from datetime import UTC
 from typing import Any
 
 import numpy as np
-from sqlalchemy import select, update
+from sqlalchemy import select, text, update
 
 from petpop_core.breeds import all_breeds
 from petpop_core.schemas import load_schema
@@ -40,6 +40,8 @@ from .contract import ApiError, signed_file_url
 from .db import KitRow, MaskRow, PartRow, utcnow
 
 ZERO_HEAD = {"yaw": 0, "pitch": 0, "roll": 0}
+LIBRARY_METALLIC = 0.9
+LIBRARY_ROUGHNESS = 0.9
 DEFAULT_POSE = {"pose_id": "standing", "label": "Standing", "legs": {s: 0 for s in P.LEG_SLOTS}, "head": ZERO_HEAD}
 LABELS = {"default": "Standard"}
 SHARED_NOTE = ("The shared library: torsos, legs and tails every breed draws on. Rig them here or from any breed's "
@@ -54,6 +56,13 @@ def sitting_pose(variant: str) -> dict[str, Any]:
 
 def _aware(d):
     return d.replace(tzinfo=UTC) if d and d.tzinfo is None else d
+
+
+def _split_map_value(value: str) -> tuple[str, str]:
+    """MTL map options and the final filename token (options may have one to three values)."""
+    value = value.strip()
+    parts = value.split()
+    return ("", "") if not parts else (value[:-len(parts[-1])], parts[-1])
 
 
 def obj_groups(files: list[tuple[str, bytes]]) -> tuple[dict[str, dict[str, Any]], set[str]]:
@@ -72,10 +81,13 @@ def obj_groups(files: list[tuple[str, bytes]]) -> tuple[dict[str, dict[str, Any]
         return (key, by[key]) if key else (None, None)
 
     def flat(m: re.Match) -> str:  # the upload is one folder: every reference by its file name alone
+        if m.re is texmap:
+            options, ref = _split_map_value(m.group(2))
+            return m.group(1) + options + posixpath.basename(ref.replace("\\", "/"))
         return m.group(1) + posixpath.basename(m.group(2).replace("\\", "/"))
 
     mtllib = re.compile(r"^(\s*mtllib\s+)(.+?)\s*$", re.M)
-    texmap = re.compile(r"^(\s*(?:map_\w+|bump|disp|norm)\s+(?:-\S+\s+\S+\s+)*)(\S+)\s*$", re.M)
+    texmap = re.compile(r"^(\s*(?:map_\w+|bump|disp|norm)\s+)(.+?)\s*$", re.M)
     for low, (_, data) in by.items():
         if not low.endswith(".obj"):
             continue
@@ -90,19 +102,87 @@ def obj_groups(files: list[tuple[str, bytes]]) -> tuple[dict[str, dict[str, Any]
             mtl = found[1].decode("utf-8", "replace")
             g["extra"][posixpath.basename(found[0])] = texmap.sub(flat, mtl).encode()
             for t in texmap.finditer(mtl):
-                tkey, tfound = find(t.group(2))
+                _, ref = _split_map_value(t.group(2))
+                tkey, tfound = find(ref)
                 if tfound:
                     used.add(tkey)
                     g["extra"][posixpath.basename(tfound[0])] = tfound[1]
                 else:
-                    g["missing"].append(t.group(2))
+                    g["missing"].append(ref)
         groups[low] = g
     return groups, used
 
 
+def _obj_pbr_images(group: dict[str, Any]) -> tuple[dict[str, dict[str, str]], dict[str, Any]]:
+    """Decode every supplied image and map each MTL material to its normal/metal/roughness image names."""
+    import posixpath
+    import re
+
+    from PIL import Image
+
+    images = {}
+    materials: dict[str, dict[str, str]] = {}
+    roles = {"map_kn": "normal", "norm": "normal", "map_bump": "normal", "bump": "normal",
+             "map_pm": "metallic", "map_pr": "roughness"}
+    map_line = re.compile(r"^\s*(map_\w+|bump|disp|norm)\s+(.+?)\s*$", re.I)
+    for name, data in group["extra"].items():
+        base = posixpath.basename(name)
+        if base.lower().endswith((".png", ".jpg", ".jpeg")):
+            try:
+                with Image.open(io.BytesIO(data)) as im:
+                    im.load()
+                    images[base.casefold()] = im.copy()
+            except Exception as exc:
+                raise ApiError(422, f"not a readable texture {base}: {exc}") from exc
+        elif base.lower().endswith(".mtl"):
+            current = None
+            for line in data.decode("utf-8", "replace").splitlines():
+                if line.lower().startswith("newmtl "):
+                    current = line.split(None, 1)[1].strip()
+                    materials[current] = {}
+                    continue
+                match = map_line.match(line)
+                role = roles.get(match.group(1).lower()) if match and current else None
+                if role:
+                    _, ref = _split_map_value(match.group(2))
+                    materials[current][role] = posixpath.basename(ref.replace("\\", "/")).casefold()
+    return materials, images
+
+
+def _preserve_obj_pbr(scene, group: dict[str, Any]) -> list[str]:
+    """Keep base colour and the normal map; the final library uses constant metal/rough values, never their textures."""
+    import copy
+
+    import trimesh
+
+    materials, images = _obj_pbr_images(group)
+    kept = set()
+    for mesh in scene.geometry.values():
+        old = getattr(mesh.visual, "material", None)
+        if old is None:
+            continue  # an OBJ without an MTL keeps trimesh's existing colour visuals
+        material = old.to_pbr() if hasattr(old, "to_pbr") else copy.copy(old)
+        name = getattr(old, "name", "") or ""
+        maps = materials.get(name) or materials.get(name.casefold(), {})
+        if not maps:  # tolerate a case-only material-name difference
+            maps = next((v for k, v in materials.items() if k.casefold() == name.casefold()), {})
+        normal = images.get(maps.get("normal", ""))
+        if normal:
+            material.normalTexture = normal
+            kept.add("normal texture")
+        material.metallicRoughnessTexture = None
+        material.metallicFactor = LIBRARY_METALLIC
+        material.roughnessFactor = LIBRARY_ROUGHNESS
+        mesh.visual = trimesh.visual.TextureVisuals(uv=mesh.visual.uv, material=material)
+    kept.add(f"constant metallic/roughness {LIBRARY_METALLIC}")
+    return sorted(kept)
+
+
 def obj_to_glb(name: str, data: bytes, group: dict[str, Any]) -> tuple[bytes, bytes, list[str]]:
     """An OBJ (with its MTL and textures) as a GLB, triangulated and textured, for Studio, the app and the print; and
-    the original zipped, quads and all, for Blender (decision 138). Returns (glb, source zip, notes)."""
+    the original zipped, quads and all, for Blender (decision 138). Base colour and normal textures are explicit glTF
+    slots; metallic and roughness are the library's constant 0.9 factors, with no metallicRoughnessTexture (decision
+    148). Returns (glb, source zip, notes)."""
     import zipfile  # noqa: PLC0415
 
     import trimesh  # noqa: PLC0415
@@ -118,12 +198,14 @@ def obj_to_glb(name: str, data: bytes, group: dict[str, Any]) -> tuple[bytes, by
     scene = loaded if isinstance(loaded, trimesh.Scene) else trimesh.Scene([loaded])
     if not scene.geometry:
         raise ApiError(422, "the OBJ has no mesh")
+    kept = _preserve_obj_pbr(scene, group)
     glb = scene.export(file_type="glb")
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
         for n, d in [(name.rsplit("/", 1)[-1], data), *group["extra"].items()]:
             z.writestr(zipfile.ZipInfo(n, date_time=(1980, 1, 1, 0, 0, 0)), d)
     notes = [f"an OBJ: {quads} quads (and n-gons) kept for Blender, triangulated for Studio" if quads else "an OBJ, all triangles"]
+    notes += [f"kept in the GLB: {', '.join(kept)}"] if kept else []
     notes += [f"{m} is named but not in this upload: left out" for m in group["missing"]]
     return glb, buf.getvalue(), notes
 
@@ -331,17 +413,21 @@ class PartLibrary:
 
     # ------------------------------------------------------------------ upload and the first guess
     def upload(self, species: str, files: list[tuple[str, bytes]], user: str, breed_id: str | None = None,
-               scale: bool = True, pre: np.ndarray | None = None) -> m.PartUploadResult:
+               scale: bool = True, pre: np.ndarray | None = None, protect_existing: bool = False) -> m.PartUploadResult:
         """`scale` (the default) fits each part to its size guess (decision 128: the breed's, or for the shared library
         the median of the breeds using that variant); off for parts already in proportion (split from one figure).
         Parts come as GLBs or as OBJs with the MTL and textures they name, in the same upload (decision 138). `pre` is
-        a 4x4 applied to every part first (the draft script turns exports that face another way)."""
+        a 4x4 applied to every part first (the draft script turns exports that face another way). `protect_existing`
+        locks and refuses edited parts or committed kits inside this transaction, for unattended bulk imports."""
         taken: list[PartRow] = []
         skipped: list[str] = []
         done: list[str] = []
         breeds: set[str] = set()
         groups, used = obj_groups(files)
         with self.db() as db:
+            if protect_existing and db.bind.dialect.name == "sqlite":
+                # SQLite ignores FOR UPDATE: a write transaction serialises the check and replacement.
+                db.execute(text("BEGIN IMMEDIATE"))
             for name, data in files:
                 low = name.lower()
                 if low in used:  # an OBJ's material or texture, taken with it
@@ -386,10 +472,19 @@ class PartLibrary:
                     v, f = read_glb(glb)
                 sha = hashlib.sha256(glb).hexdigest()
                 key = f"parts/{species}/{breed}/{kind}__{variant}__{sha[:12]}.glb"
+                part_query = select(PartRow).where(PartRow.species == species, PartRow.breed_id == breed,
+                                                   PartRow.kind == kind, PartRow.variant == variant)
+                kit_query = select(KitRow).where(KitRow.species == species, KitRow.breed_id == breed)
+                if protect_existing:
+                    part_query, kit_query = part_query.with_for_update(), kit_query.with_for_update()
+                row = db.scalar(part_query)
+                existing_kit = db.scalar(kit_query)
+                if protect_existing and row and row.edited:
+                    raise ApiError(409, f"{breed}: the curated {kind}/{variant} has been edited; refusing to replace it")
+                if protect_existing and existing_kit and existing_kit.committed_key:
+                    raise ApiError(409, f"{breed}: kit version {existing_kit.version} is committed; refusing to replace its parts")
                 self.store.put(key, glb)
                 self._mesh_cache[sha] = (v, f)
-                row = db.scalar(select(PartRow).where(PartRow.species == species, PartRow.breed_id == breed,
-                                                      PartRow.kind == kind, PartRow.variant == variant))
                 if not row:
                     row = PartRow(id="pt_" + uuid.uuid4().hex[:12], species=species, breed_id=breed, kind=kind, variant=variant,
                                   label=LABELS.get(variant, variant.replace("_", " ").title()), rig={}, auto={}, edited=False,

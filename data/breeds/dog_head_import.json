@@ -1,0 +1,22 @@
+{
+ "version": "dog-head-import-1",
+ "frame": {
+  "up": "+Y",
+  "front": "+Z",
+  "left": "+X"
+ },
+ "overrides": {
+  "doberman": {
+   "yaw_degrees": -13.75,
+   "reason": "The source head is yawed; this source-Y rotation aligns its bilateral symmetry with the library's +Z front."
+  },
+  "english_toy_terrier": {
+   "yaw_degrees": 8.25,
+   "reason": "The source head is yawed; this source-Y rotation aligns its bilateral symmetry with the library's +Z front."
+  },
+  "toy_fox_terrier": {
+   "yaw_degrees": -90.0,
+   "reason": "This Tripo OBJ faces +X; rotate about source +Y so its face points along the library's +Z front."
+  }
+ }
+}

@@ -236,6 +236,14 @@ Parked since decision 108 (Nishant moved generation to Tripo); kept so the Mac c
 - [x] P5e parts as OBJs with their MTL and textures, quads kept for Blender's composition (API 3.19.0, decision 138)
 - [x] P6e figures of parts painted, dressed and made bespoke: spots per part, extras on sockets, bespoke from a
   composition 3.0, print = screen byte for byte in gate 7 (API 3.20.0, decision 139)
-- [ ] Nishant: the shared library (`shared__<kind>__<variant>.glb` per part type) and the breeds' heads (GLBs per
-  docs/PARTS.md), each breed's head texture template and masks, and the shared layouts of the torso, legs and tail
+- [x] 129 breed-specific dog heads supplied as quad OBJ ZIPs, correlated to every non-mixed database breed, audited,
+  orientation-checked in Blender and imported through Studio with their quad sources and source matrices retained
+  (decision 147); derived GLBs keep base colour and normal maps with constant 0.9 metal/rough values (decision 148)
+- [x] Correct the source-Y yaw of `doberman` (-13.75 degrees) and `english_toy_terrier` (+8.25 degrees), measured against
+  three zero-yaw controls, confirmed in front/side/top Blender renders, reimported and independently verified in the GLBs
+- [ ] Nishant: the shared library (`shared__<kind>__<variant>.glb` per part type), the shared layouts of the torso, legs
+  and tail, and the breed heads' marking masks; only then can the head imports become complete committed kits/releases
+- [ ] Curate the 15 heads whose Blender audit still has boundary/non-manifold edges after an exact-position weld (the
+  report is `var/imports/dog-heads/review.html`) and review the Manchester Terrier's much fuller proportions against its
+  size guess
 
