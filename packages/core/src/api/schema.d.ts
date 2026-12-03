@@ -1505,7 +1505,7 @@ export interface components {
         };
         /**
          * Composition
-         * @description The order record: 2.0 on a whole-figure mesh, 3.0 of part kits.
+         * @description The order record: 2.0 on a whole-figure mesh, 3.0 of part kits, 3.1 a figure or a head-only kit's bust.
          */
         Composition: components["schemas"]["Composition2"] | components["schemas"]["Composition3"];
         /**
@@ -1556,21 +1556,26 @@ export interface components {
         };
         Composition2_hex: string;
         /**
-         * PetPop composition 3.0: a figure of part kits (decision 134)
-         * @description The kiosk's order record for a breed with a part kit in the release (release 3.0): the breed's kit, a variant per kind, the torso's shape (preset), a pose and a texture, with extras on the figure and spots painted on its parts (decision 139). The only input to its print export. Variants a pose swaps in (sitting folds the hind legs) override the composition's for those kinds.
+         * PetPop composition 3.0 and 3.1: a figure of part kits, or a breed's head as a bust (decisions 134, 150)
+         * @description The kiosk's order record for a breed with a part kit in the release (release 3.0): the breed's kit, a variant per kind, the torso's shape (preset), a pose and a texture, with extras on the figure and spots painted on its parts (decision 139). The only input to its print export. Variants a pose swaps in (sitting folds the hind legs) override the composition's for those kinds. Composition 3.1 (decision 150) names its form: 'figure' (as 3.0) or 'bust', a head-only kit's head alone on the base disc: its head variant and texture, eyes and nose, with no torso shape, pose, extras or spots.
          */
         Composition3: {
             breed_id: string;
-            /** @constant */
-            composition_version: "3.0";
+            /** @enum {unknown} */
+            composition_version: "3.0" | "3.1";
             eye_colour?: components["schemas"]["Composition3_hex"];
+            /**
+             * @description 3.1: what is printed (decision 150). A bust is a head-only kit's head on the base disc.
+             * @enum {unknown}
+             */
+            form?: "figure" | "bust";
             /** @description The breed's kit version in that release. */
             kit_version: number;
             nose_colour?: components["schemas"]["Composition3_hex"];
             pet_name?: string;
-            pose_id: string;
+            pose_id?: string;
             /** @description The torso variant's shape. */
-            preset_id: string;
+            preset_id?: string;
             /** @description The library release the kit is in. */
             release_version: string;
             /** @description Extras (collar, bandana, hat, ...) on the figure's sockets, as on a whole-figure composition: one per socket. */
@@ -1596,13 +1601,13 @@ export interface components {
                 tertiary?: components["schemas"]["Composition3_colour"] | null;
             };
             variants: {
-                front_leg: string;
+                front_leg?: string;
                 head: string;
-                hind_leg: string;
-                tail: string;
-                torso: string;
+                hind_leg?: string;
+                tail?: string;
+                torso?: string;
             };
-        };
+        } & (unknown & unknown & unknown);
         Composition3_colour: {
             hex: components["schemas"]["Composition3_hex"];
             name?: string | null;

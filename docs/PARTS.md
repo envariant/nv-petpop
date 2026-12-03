@@ -272,6 +272,13 @@ one albedo atlas (a gutter of repeated edge pixels around it),
 and joined into one figure mesh grouped by slot. The print half of Stage F takes it like any figure: Blender's voxel
 remesh fuses the parts with the base disc; the CPU fallback closes and fuses each part on its own.
 
+A head-only kit (decision 150) is ordered as a bust, a composition 3.1 with `form: "bust"`: the head variant, the
+texture and the eye and nose colours, and nothing else (no shape, pose, spots or extras; the schema refuses them, and
+`check_kit` refuses a bust of a full kit or a figure of a head-only one). It is priced by `config/pricing.json`'s
+`bust` line, with no shape or pose lines. `kit_figure.build` stands the head upright, centres it over the disc, scales
+it to `config/mandrel.json`'s `bust_height_mm` and sinks it `bust_sink_mm` into the disc so the fuse joins them; the
+painting and the print half are a figure's. A composition 3.1 may also be `form: "figure"`, the same as a 3.0.
+
 ## The maths
 
 `packages/library/python/petpop_library/parts.py` (Python) and `packages/scene/src/parts.ts` (the apps) are twins.

@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://petpop.local/schema/composition3.schema.json",
-  "title": "PetPop composition 3.0: a figure of part kits (decision 134)",
-  "description": "The kiosk's order record for a breed with a part kit in the release (release 3.0): the breed's kit, a variant per kind, the torso's shape (preset), a pose and a texture, with extras on the figure and spots painted on its parts (decision 139). The only input to its print export. Variants a pose swaps in (sitting folds the hind legs) override the composition's for those kinds.",
+  "title": "PetPop composition 3.0 and 3.1: a figure of part kits, or a breed's head as a bust (decisions 134, 150)",
+  "description": "The kiosk's order record for a breed with a part kit in the release (release 3.0): the breed's kit, a variant per kind, the torso's shape (preset), a pose and a texture, with extras on the figure and spots painted on its parts (decision 139). The only input to its print export. Variants a pose swaps in (sitting folds the hind legs) override the composition's for those kinds. Composition 3.1 (decision 150) names its form: 'figure' (as 3.0) or 'bust', a head-only kit's head alone on the base disc: its head variant and texture, eyes and nose, with no torso shape, pose, extras or spots.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -12,8 +12,6 @@
     "breed_id",
     "kit_version",
     "variants",
-    "preset_id",
-    "pose_id",
     "texture"
   ],
   "$defs": {
@@ -43,7 +41,17 @@
   },
   "properties": {
     "composition_version": {
-      "const": "3.0"
+      "enum": [
+        "3.0",
+        "3.1"
+      ]
+    },
+    "form": {
+      "enum": [
+        "figure",
+        "bust"
+      ],
+      "description": "3.1: what is printed (decision 150). A bust is a head-only kit's head on the base disc."
     },
     "species": {
       "enum": [
@@ -69,11 +77,7 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "head",
-        "torso",
-        "front_leg",
-        "hind_leg",
-        "tail"
+        "head"
       ],
       "properties": {
         "head": {
@@ -232,5 +236,93 @@
         }
       }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "composition_version": {
+            "const": "3.0"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "form"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "composition_version": {
+            "const": "3.1"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "form"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "form"
+        ],
+        "properties": {
+          "form": {
+            "const": "bust"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "variants": {
+            "maxProperties": 1
+          },
+          "shells": {
+            "maxItems": 0
+          },
+          "stamps": {
+            "maxItems": 0
+          }
+        },
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "preset_id"
+              ]
+            },
+            {
+              "required": [
+                "pose_id"
+              ]
+            }
+          ]
+        }
+      },
+      "else": {
+        "required": [
+          "preset_id",
+          "pose_id"
+        ],
+        "properties": {
+          "variants": {
+            "required": [
+              "head",
+              "torso",
+              "front_leg",
+              "hind_leg",
+              "tail"
+            ]
+          }
+        }
+      }
+    }
+  ]
 }

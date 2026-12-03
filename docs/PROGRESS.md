@@ -257,8 +257,8 @@ Nishant (2026-12-03): v1 sells a breed's head alone on the base disc (a bust), r
   a third colour, 56 with eyes, 91 with a nose; `scripts/derive_head_regions.py`)
 - [x] H2 head-only kits (kit-4, `scope: "head"`): commit and release a kit that is just a head; full kits unchanged
   (API 3.21.0, release 3.1)
-- [ ] H3 composition 3.1, `form: "bust"`: checked, priced (a bust line), exported as the head on the base disc (API
-  bump with mock server and client)
+- [x] H3 composition 3.1, `form: "bust"`: checked, priced (a bust line), exported as the head on the base disc (API
+  3.22.0 with mock server and client; 60 mm tall, sunk 2 mm into the disc)
 - [ ] H4 the customer app designs a bust: colours only (coat, markings, eyes, nose) on the head; story and Playwright
 - [ ] H5 the first head-only release: the 129 head kits committed, packaged, installed on a kiosk, one bust printed end
   to end

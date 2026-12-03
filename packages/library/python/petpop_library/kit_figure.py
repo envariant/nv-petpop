@@ -38,7 +38,7 @@ def hex_rgb(h: str) -> np.ndarray:
 
 def variants_for(kit: dict[str, Any], comp: dict[str, Any]) -> dict[str, str]:
     """The composition's variants, less those its pose swaps in (the pose's win, decision 134)."""
-    pose = next(p for p in kit["poses"] if p["pose_id"] == comp["pose_id"])
+    pose = next(p for p in kit["poses"] if p["pose_id"] == (comp.get("pose_id") or kit["default_pose"]))
     swapped = pose.get("variants") or {}
     return {k: v for k, v in comp["variants"].items() if k not in swapped}
 
@@ -218,10 +218,13 @@ def slot_tiles(species: str, kit: dict[str, Any], comp: dict[str, Any], plan: di
 
 
 def build(species: str, kit: dict[str, Any], comp: dict[str, Any], read: Callable[[str], bytes],
-          mask_file: Callable[[str, str], str | None], tile: int = 512, schema_version: str | None = None):
+          mask_file: Callable[[str, str], str | None], tile: int = 512, schema_version: str | None = None,
+          bust_height_mm: float = 60.0, bust_sink_mm: float = 2.0):
     """(figure mesh in the print frame (mm, +Z up, the pet facing -Y), its coordinates, albedo atlas (h, w, 3) uint8)
-    for a composition 3.0. `read(path)` gives a release file; `mask_file(uv_layout, name)` the path of a mask or None."""
-    plan = P.compose_plan(kit, variants_for(kit, comp), comp["pose_id"], comp["preset_id"])
+    for a composition 3.x. `read(path)` gives a release file; `mask_file(uv_layout, name)` the path of a mask or None.
+    A bust (decision 150) is the head alone, upright, scaled to `bust_height_mm`, centred over the disc and sunk
+    `bust_sink_mm` into it so the fuse joins them."""
+    plan = P.compose_plan(kit, variants_for(kit, comp), comp.get("pose_id"), comp.get("preset_id"))
     inner = tile - 2 * GUTTER
     tiles = slot_tiles(species, kit, comp, plan, read, mask_file, inner)
     keys = list(dict.fromkeys(k for k, _ in tiles.values()))
@@ -250,7 +253,12 @@ def build(species: str, kit: dict[str, Any], comp: dict[str, Any], read: Callabl
         slot_of.append(np.full(len(v), list(SLOT_GROUP).index(e["slot"])))
         n += len(v)
     co_y = np.concatenate(vs)
-    co_y[:, 1] -= co_y[:, 1].min()  # on the floor
+    if comp.get("form") == "bust":
+        lo, hi = co_y.min(0), co_y.max(0)
+        co_y = (co_y - [(lo[0] + hi[0]) / 2, lo[1], (lo[2] + hi[2]) / 2]) * (bust_height_mm / max(hi[1] - lo[1], 1e-9))
+        co_y[:, 1] -= bust_sink_mm  # into the disc
+    else:
+        co_y[:, 1] -= co_y[:, 1].min()  # on the floor
     slots = np.concatenate(slot_of)
     co = np.stack([co_y[:, 0], -co_y[:, 2], co_y[:, 1]], axis=1)  # glTF (Y up, +Z front) -> print frame (Z up, -Y front)
     groups = np.zeros((len(GROUPS), len(co)), np.float32)

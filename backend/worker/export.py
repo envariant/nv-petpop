@@ -84,7 +84,7 @@ def run_export(ctx: StageContext, job_id: str, composition: dict[str, Any], comp
     t0 = time.perf_counter()
     store = release_store(ctx.settings)
     rel = find_release(store, composition)
-    if composition.get("composition_version") == "3.0":
+    if composition.get("composition_version") in ("3.0", "3.1"):
         return run_kit_export(ctx, job_id, composition, composition_id, rel, t0)
     spec_like = {"species": composition["species"], "seed": 0, "pet_name": composition.get("pet_name", ""),
                  "accessories": [{"type": rel.item("shell_parts", s["part_id"])["kind"], "colour_hex": s["colour"]}
@@ -116,8 +116,10 @@ def run_export(ctx: StageContext, job_id: str, composition: dict[str, Any], comp
 
 def run_kit_export(ctx: StageContext, job_id: str, composition: dict[str, Any], composition_id: str, rel: Release,
                    t0: float) -> ManifestBuilder:
-    """Stage F for a composition 3.0 (decision 135): the breed's kit from the release, its parts placed, painted per
-    part and joined (petpop_library.kit_figure), then the same print half as any figure."""
+    """Stage F for a composition 3.x (decision 135): the breed's kit from the release, its parts placed, painted per
+    part and joined (petpop_library.kit_figure), then the same print half as any figure. A bust (decision 150) is the
+    head alone, scaled to config/mandrel.json's bust height, centred on the disc and sunk into it."""
+    from backend.core.lowfi import mandrel
     from petpop_library import kit_figure
 
     kit = rel.kit(composition["breed_id"])
@@ -132,8 +134,11 @@ def run_kit_export(ctx: StageContext, job_id: str, composition: dict[str, Any], 
                          "breed_id": composition["breed_id"], "kit_version": composition["kit_version"]}
     ctx.progress("F", 10, "Putting your figurine together")
     tile = max(256, int(ctx.quality["albedo_px"]) // 2)
+    cfg = mandrel()
     mesh, coords, atlas = kit_figure.build(composition["species"], kit, composition, rel.file, rel.mask_file, tile=tile,
-                                           schema_version=rel.manifest["segmentation_version"])
+                                           schema_version=rel.manifest["segmentation_version"],
+                                           bust_height_mm=float(cfg.get("bust_height_mm", 60.0)),
+                                           bust_sink_mm=float(cfg.get("bust_sink_mm", 2.0)))
     ctx.progress("F", 25, "Painting it")
     from PIL import Image
 

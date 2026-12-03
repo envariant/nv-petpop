@@ -24,3 +24,14 @@ def test_rules(tmp_path, monkeypatch):
     assert q.total.amount == "52.50"
     monkeypatch.setenv("PETPOP_PRICE_SGD", "45")
     assert pricing.quote({"species": "dog", "pose_id": "sitting", "composition_version": "3.0"}).total.amount == "45.00"
+
+
+def test_a_bust_is_priced_as_a_bust_without_shape_or_pose(monkeypatch):
+    """Decision 150: a bust's own line, and no shape or pose lines (it has neither)."""
+    monkeypatch.delenv("PETPOP_PRICING", raising=False)
+    monkeypatch.delenv("PETPOP_PRICE_SGD", raising=False)
+    bust = {"composition_version": "3.1", "form": "bust", "species": "dog", "variants": {"head": "basenji"},
+            "texture": {"base": {"hex": "#000000"}, "pattern": "markings", "markings": []}}
+    q = pricing.quote(bust)
+    assert [i.label for i in q.items] == ["Bust"]
+    assert q.total.amount == pricing.price_list()["bust"]["price"]

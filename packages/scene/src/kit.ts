@@ -1,5 +1,5 @@
-// Figures of part kits in the customer app (decisions 133 to 135): the kits a release carries, the composition 3.0
-// a customer builds from one, where each part goes, and which masks paint it. The twin of
+// Figures of part kits in the customer app (decisions 133 to 135): the kits a release carries, the composition 3.x
+// a customer builds from one (a bust of a head-only kit, decision 150), where each part goes, and which masks paint it. The twin of
 // petpop_library/composition.py (check_kit, sample_kit) and petpop_library/kit_figure.py (variants_for, mask_layers);
 // the painting itself is kitPaint.ts.
 import * as THREE from 'three';
@@ -13,9 +13,10 @@ export interface KitPart {
   shared?: boolean; stretch?: Vec3; joint?: JointData; attachments?: Record<Slot, AttachmentData>; presets?: KitPreset[];
 }
 export interface KitPose extends PoseData { pose_id: string; label: string; variants?: Partial<Record<Kind, string>> }
-/** A kit as a release 3.0 carries it (data/schema/part_kit.schema.json, kit-3, plus its breed's label). */
+/** A kit as a release 3.x carries it (data/schema/part_kit.schema.json, kit-3 or kit-4, plus its breed's label);
+ *  scope `head` is a head-only kit, ordered as a bust (decision 150). */
 export interface Kit {
-  kit_version: string; species: 'dog' | 'cat'; breed_id: string; label: string; version: number; parts: KitPart[];
+  kit_version: string; scope?: 'figure' | 'head'; species: 'dog' | 'cat'; breed_id: string; label: string; version: number; parts: KitPart[];
   defaults: Record<Kind, string>; allowed?: Partial<Record<Kind, string[]>>; poses: KitPose[]; default_pose: string; texture?: KitTexture | null;
 }
 export interface KitMask { uv_layout: string; name: string; file: string }
@@ -23,27 +24,33 @@ export interface KitShellItem { id: string; name: string; socket: string; kind: 
 export interface KitManifest { release_version: string; species: 'dog' | 'cat'; kits?: Kit[]; masks?: KitMask[]; shell_parts?: KitShellItem[] }
 /** A spot or brush dab on one part, in that part's own frame (mm, before it is stretched and placed), decision 139. */
 export interface KitCompositionStamp { slot: Slot | 'torso'; p: [number, number, number]; r: number; colour: string }
-/** Composition 3.0 (data/schema/composition3.schema.json). */
+/** Composition 3.0 or 3.1 (data/schema/composition3.schema.json): 3.1 names its form; a bust has its head variant
+ *  alone and no shape, pose, extras or spots. */
 export interface KitComposition {
-  composition_version: '3.0'; species: 'dog' | 'cat'; release_version: string; breed_id: string; kit_version: number;
-  variants: Record<Kind, string>; preset_id: string; pose_id: string; texture: KitTexture; pet_name?: string; eye_colour?: string; nose_colour?: string;
+  composition_version: '3.0' | '3.1'; form?: 'figure' | 'bust'; species: 'dog' | 'cat'; release_version: string; breed_id: string; kit_version: number;
+  variants: Partial<Record<Kind, string>> & { head: string }; preset_id?: string; pose_id?: string; texture: KitTexture; pet_name?: string; eye_colour?: string; nose_colour?: string;
   shells?: { part_id: string; colour: string }[]; stamps?: KitCompositionStamp[];
 }
 
 export const kitFor = (m: KitManifest, breedId: string): Kit | null => m.kits?.find((k) => k.breed_id === breedId) ?? null;
+/** A head-only kit (decision 150): its figures are busts. */
+export const isHeadOnly = (kit: Kit): boolean => kit.scope === 'head';
+export const isBust = (c: KitComposition): boolean => c.form === 'bust';
 export const EYE = 'eye';
 export const NOSE = 'nose';
 
-/** The composition a customer starts from: the kit's defaults, the standard shape, the default pose, the breed's texture. */
+/** The composition a customer starts from: the kit's defaults, the standard shape, the default pose, the breed's
+ *  texture; for a head-only kit, a bust of its default head (sample_kit). */
 export function startingKitComposition(m: KitManifest, kit: Kit): KitComposition {
   const t = kit.texture ?? { base: { name: null, hex: '#C8763A' }, markings: [] };
-  return {
-    composition_version: '3.0', species: kit.species, release_version: m.release_version, breed_id: kit.breed_id, kit_version: kit.version,
-    variants: { ...kit.defaults }, preset_id: 'default', pose_id: kit.default_pose,
+  const common = {
+    species: kit.species, release_version: m.release_version, breed_id: kit.breed_id, kit_version: kit.version,
     texture: { base: { ...t.base }, secondary: t.secondary ? { ...t.secondary } : null, tertiary: t.tertiary ? { ...t.tertiary } : null,
       pattern: t.pattern ?? null, markings: [...(t.markings ?? [])] },
-    eye_colour: '#3B2412', nose_colour: '#1E1B1A', shells: [], stamps: [],
+    eye_colour: '#3B2412', nose_colour: '#1E1B1A',
   };
+  if (isHeadOnly(kit)) return { composition_version: '3.1', form: 'bust', ...common, variants: { head: kit.defaults.head } };
+  return { composition_version: '3.0', ...common, variants: { ...kit.defaults }, preset_id: 'default', pose_id: kit.default_pose, shells: [], stamps: [] };
 }
 
 /** The variants a customer may pick per kind on this breed (the defaults included). */
@@ -64,6 +71,11 @@ export interface PlacedPart { slot: Slot | 'torso'; part: KitPart; matrix: THREE
 /** Where every part goes (petpop_library.parts.compose_plan): the torso stretched by its shape, every other part on
  *  its slot, stretched, the right legs mirrored, posed. */
 export function kitPlan(kit: Kit, c: KitComposition): PlacedPart[] {
+  if (isHeadOnly(kit)) { // a bust: the head alone, upright, in its own frame (compose_plan's head-only branch)
+    const head = partOf(kit, 'head', c.variants.head) ?? partOf(kit, 'head', kit.defaults.head);
+    const s = head?.stretch ?? [1, 1, 1];
+    return head ? [{ slot: 'head', part: head, matrix: new THREE.Matrix4().makeScale(s[0], s[1], s[2]) }] : [];
+  }
   const v = effectiveVariants(kit, c);
   const pose = kit.poses.find((p) => p.pose_id === c.pose_id) ?? kit.poses[0];
   const torso = partOf(kit, 'torso', v.torso)!;

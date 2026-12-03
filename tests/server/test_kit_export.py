@@ -134,3 +134,71 @@ def test_a_figure_of_part_kits_is_ordered_and_printed(backend):
         px = atlas[np.clip(((1 - uv[:, 1]) * h).astype(int), 0, h - 1), np.clip((uv[:, 0] * w).astype(int), 0, w - 1)]
         assert (np.abs(px.astype(int) - rgb(want)).max(axis=1) <= 2).mean() > 0.98, group
     assert co[:, 2].min() == pytest.approx(0.0) and np.ptp(co[:, 2]) > np.ptp(co[:, 0])  # Z up, on the floor, taller than wide
+
+
+def half_png() -> bytes:
+    """A mask white on the UV map's left half."""
+    a = np.zeros((128, 128), np.uint8)
+    a[:, :64] = 255
+    buf = io.BytesIO()
+    Image.fromarray(a).save(buf, format="PNG")
+    return buf.getvalue()
+
+
+def test_a_bust_of_a_head_only_kit_is_ordered_and_printed(backend):
+    """Decision 150: a breed with only a head commits as a head-only kit; a composition 3.1 bust of it is quoted as a
+    bust (no shape or pose lines), exported as the head alone, its markings in colour B, scaled to the bust height and
+    sunk into the disc."""
+    c, worker = backend
+    cur, adm = login(c, "curator"), login(c, "admin")
+    up = c.post(f"{S}/parts/dog/upload", headers=cur, files=[
+        ("files", ("basenji__head.glb", uv_part((1, 1.2, 1)), "model/gltf-binary")),
+        ("files", ("dog-basenji-head-1__markings.png", half_png(), "image/png"))])
+    assert up.status_code == 201, up.text
+    kit = c.get(f"{S}/parts/dog/basenji", headers=cur).json()
+    assert kit["scope"] == "head" and kit["problems"] == [], kit
+    texture = {"base": {"name": "red", "hex": A}, "secondary": {"name": "blue", "hex": B}, "tertiary": None,
+               "pattern": "markings", "markings": []}
+    assert c.put(f"{S}/parts/dog/basenji/setup", json={"texture": texture}, headers=cur).status_code == 200
+    assert c.post(f"{S}/parts/dog/basenji/commit", headers=cur).status_code == 200
+    r = c.post(f"{S}/releases", json={"species": "dog"}, headers=adm)
+    assert r.status_code == 201, r.text
+
+    rel = c.get(f"{K}/library/dog").json()
+    from petpop_library.composition import errors, sample_kit
+
+    comp = sample_kit(rel["manifest"], "basenji", pet_name="Bust")
+    assert comp["composition_version"] == "3.1" and comp["form"] == "bust" and list(comp["variants"]) == ["head"]
+    assert "pose_id" not in comp and errors(rel["manifest"], comp) == []
+    figure = {**comp, "form": "figure", "preset_id": "default", "pose_id": "standing"}
+    assert errors(rel["manifest"], figure)  # a head-only kit is only ever a bust
+    q = c.post(f"{K}/quote", json={"composition": comp}).json()
+    assert [i["label"] for i in q["items"]] == ["Bust"], q
+    sid = c.post(f"{K}/sessions", json={"kiosk_id": "kit-test"}).json()["session_id"]
+    st = c.post(f"{K}/compositions", json={"session_id": sid, "composition": comp})
+    assert st.status_code == 201, st.text
+    cid = st.json()["composition_id"]
+    acc = c.post(f"{K}/compositions/{cid}/export", json={"contact": {"email": "kit@example.com"}})
+    assert acc.status_code in (200, 201, 202), acc.text
+    job_id = acc.json()["job_id"]
+    assert worker.run_job(job_id) == "done"
+    assert c.get(f"{K}/compositions/{cid}").json()["status"] == "ready"
+
+    from backend.api.store import LocalStore
+    from backend.core.config import settings
+    from backend.worker.export import find_release, release_store
+    from petpop_library import kit_figure
+
+    store = LocalStore(settings().var / "artefacts")
+    manifest = json.loads(store.get(f"jobs/{job_id}/manifest.json"))
+    assert manifest["source"]["breed_id"] == "basenji" and manifest["metrics"]["print_watertight"]
+    rel_obj = find_release(release_store(settings()), comp)
+    mesh, co, atlas = kit_figure.build("dog", rel_obj.kit("basenji"), comp, rel_obj.file, rel_obj.mask_file, tile=64,
+                                       bust_height_mm=60.0, bust_sink_mm=2.0)
+    assert co[:, 2].min() == pytest.approx(-2.0) and co[:, 2].max() == pytest.approx(58.0)  # 60 mm, 2 mm in the disc
+    assert abs(co[:, 0].min() + co[:, 0].max()) < 1e-6 and abs(co[:, 1].min() + co[:, 1].max()) < 1e-6  # centred
+    rgb = lambda h: tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))  # noqa: E731
+    colours = {tuple(int(x) for x in px) for px in atlas.reshape(-1, 3)[:: 7]}
+    assert rgb(A) in colours and rgb(B) in colours  # the coat, and the markings where the mask is
+    stl = trimesh.load(io.BytesIO(store.get(f"jobs/{job_id}/figure.stl")), file_type="stl")
+    assert 55 < stl.extents[2] < 70  # the bust on its disc

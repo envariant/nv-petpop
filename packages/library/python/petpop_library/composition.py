@@ -2,13 +2,24 @@
 
 A composition names one release; every id in it must exist there, in the right region. Shared by the backend and
 the mock server so both refuse the same compositions. Composition 3.0 (decision 134) is a figure of part kits: the
-breed's kit in the release, a variant per kind it allows, the torso's shape, a pose and a texture.
+breed's kit in the release, a variant per kind it allows, the torso's shape, a pose and a texture. Composition 3.1
+(decision 150) names its form: a figure, or a bust, a head-only kit's head and texture alone.
 """
 from __future__ import annotations
 
 from typing import Any
 
 from petpop_core.schemas import composition_errors
+
+KIT_VERSIONS = ("3.0", "3.1")  # compositions of part kits (decisions 134, 150)
+
+
+def is_kit(body: dict[str, Any]) -> bool:
+    return body.get("composition_version") in KIT_VERSIONS
+
+
+def is_bust(body: dict[str, Any]) -> bool:
+    return body.get("form") == "bust"
 
 
 def errors(manifest: dict[str, Any], body: dict[str, Any]) -> list[str]:
@@ -22,7 +33,7 @@ def check_ids(manifest: dict[str, Any], body: dict[str, Any]) -> list[str]:
     errs = []
     if body["release_version"] != manifest["release_version"]:
         errs.append(f"release_version: this kiosk serves {manifest['release_version']}")
-    if body.get("composition_version") == "3.0":
+    if is_kit(body):
         return errs + check_kit(manifest, body)
     mesh_id = body["mesh_id"]
     if mesh_id not in {m["id"] for m in manifest["meshes"]}:
@@ -50,8 +61,10 @@ def kit_of(manifest: dict[str, Any], breed_id: str) -> dict[str, Any] | None:
 
 
 def check_kit(manifest: dict[str, Any], body: dict[str, Any]) -> list[str]:
-    """A composition 3.0 against the breed's kit in the release: its version, an allowed variant per kind, a shape of
-    the chosen torso, a pose the breed allows."""
+    """A composition 3.x against the breed's kit in the release: its version, an allowed variant per kind, a shape of
+    the chosen torso, a pose the breed allows; a bust (3.1) is of a head-only kit, a figure of a full one."""
+    from petpop_library.parts import kit_scope
+
     kit = kit_of(manifest, body["breed_id"])
     if not kit:
         return [f"breed_id: no part kit for {body['breed_id']} in {manifest['release_version']}"]
@@ -59,6 +72,16 @@ def check_kit(manifest: dict[str, Any], body: dict[str, Any]) -> list[str]:
     if body["kit_version"] != kit["version"]:
         errs.append(f"kit_version: {manifest['release_version']} has kit version {kit['version']} for {body['breed_id']}")
     allowed = kit.get("allowed") or {k: [p["variant"] for p in kit["parts"] if p["kind"] == k] for k in kit["defaults"]}
+    head_only = kit_scope(kit) == "head"
+    if head_only != is_bust(body):
+        errs.append(f"form: {body['breed_id']} has a head-only kit: order it as a bust (composition 3.1, form bust)"
+                    if head_only else f"form: {body['breed_id']}'s kit is a figure; a bust is of a head-only kit")
+        return errs
+    if head_only:
+        heads = allowed.get("head") or [p["variant"] for p in kit["parts"] if p["kind"] == "head"]
+        if body["variants"]["head"] not in heads:
+            errs.append(f"variants.head: {body['variants']['head']} is not offered on {body['breed_id']}")
+        return errs
     pose = next((p for p in kit["poses"] if p["pose_id"] == body["pose_id"]), None)
     if pose is None:
         errs.append(f"pose_id: {body['breed_id']} has no pose {body['pose_id']}")
@@ -75,18 +98,24 @@ def check_kit(manifest: dict[str, Any], body: dict[str, Any]) -> list[str]:
 
 
 def sample_kit(manifest: dict[str, Any], breed_id: str | None = None, pet_name: str = "Biscuit") -> dict[str, Any]:
-    """A valid composition 3.0 for tests and gates: the breed's (or the first) kit with its defaults, default shape and
-    pose, its default texture."""
+    """A valid composition for tests and gates: the breed's (or the first) kit with its defaults, default shape and
+    pose, its default texture; a bust (3.1) for a head-only kit."""
+    from petpop_library.parts import kit_scope
+
     kit = kit_of(manifest, breed_id) if breed_id else (manifest.get("kits") or [None])[0]
     if not kit:
         raise ValueError("the release has no part kit")
     texture = kit.get("texture") or {"base": {"name": None, "hex": "#C8763A"}, "markings": []}
-    return {"composition_version": "3.0", "species": manifest["species"], "release_version": manifest["release_version"],
+    body = {"composition_version": "3.0", "species": manifest["species"], "release_version": manifest["release_version"],
             "breed_id": kit["breed_id"], "kit_version": kit["version"], "variants": dict(kit["defaults"]),
             "preset_id": "default", "pose_id": kit["default_pose"], "pet_name": pet_name,
             "texture": {"base": texture["base"], "secondary": texture.get("secondary"), "tertiary": texture.get("tertiary"),
                         "pattern": texture.get("pattern"), "markings": list(texture.get("markings") or [])},
             "eye_colour": "#3B2412", "nose_colour": "#1E1B1A"}
+    if kit_scope(kit) == "head":
+        body.update(composition_version="3.1", form="bust", variants={"head": kit["defaults"]["head"]})
+        del body["preset_id"], body["pose_id"]
+    return body
 
 
 def sample(manifest: dict[str, Any], *, layers: int = 3, stamps: int = 0, pet_name: str = "Biscuit", seed: int = 0,
@@ -142,7 +171,7 @@ def to_spec(manifest: dict[str, Any], body: dict[str, Any], seed: int) -> dict[s
     species = body["species"]
     breed = body.get("breed_id") if body.get("breed_id") in {b["id"] for b in all_breeds(species)} else "mixed"
     spec = default_spec(species, breed, seed=seed, pet_name=body.get("pet_name") or None)
-    if body.get("composition_version") == "3.0":  # a figure of parts (decision 139): its texture's colours and markings
+    if is_kit(body):  # a figure of parts or a bust (decisions 139, 150): its texture's colours and markings
         texture = body["texture"]
         spec["colour"]["base"] = {"name": "custom", "hex": texture["base"]["hex"].upper()}
         if texture.get("secondary"):

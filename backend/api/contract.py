@@ -663,7 +663,7 @@ def contract_openapi(app: FastAPI) -> dict[str, Any]:
     comps.update(_petspec_components())
     comps.update(_schema_components("Composition2", "composition.schema.json"))
     comps.update(_schema_components("Composition3", "composition3.schema.json"))  # a figure of part kits (decision 134)
-    comps["Composition"] = {"title": "Composition", "description": "The order record: 2.0 on a whole-figure mesh, 3.0 of part kits.",
+    comps["Composition"] = {"title": "Composition", "description": "The order record: 2.0 on a whole-figure mesh, 3.0 of part kits, 3.1 a figure or a head-only kit's bust.",
                             "oneOf": [{"$ref": "#/components/schemas/Composition2"}, {"$ref": "#/components/schemas/Composition3"}]}
     comps.update(_schema_components("ReleaseManifest", "release.schema.json"))
     comps["ProgressEvent"] = swap(m.ProgressEvent.model_json_schema(ref_template="#/components/schemas/{model}"))

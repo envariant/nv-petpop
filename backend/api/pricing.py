@@ -38,6 +38,14 @@ def base_price() -> Decimal:
     return _money(env) if env else _money(price_list()["figurine"]["price"])
 
 
+def product_line(composition: dict[str, Any]) -> tuple[str, Decimal]:
+    """The product's line: a bust (decision 150) by its own price when the list has one, else the figurine."""
+    pl = price_list()
+    if composition.get("form") == "bust" and pl.get("bust"):
+        return pl["bust"].get("label") or "Bust", _money(pl["bust"]["price"])
+    return pl["figurine"].get("label") or "Figurine", base_price()
+
+
 def _words(x: str) -> str:
     return x.replace("_", " ").strip().capitalize()
 
@@ -48,9 +56,9 @@ def _shell_kinds(manifest: dict[str, Any] | None) -> dict[str, tuple[str, str]]:
 
 
 def lines(composition: dict[str, Any], manifest: dict[str, Any] | None = None) -> list[tuple[str, Decimal]]:
-    """(label, amount) per line: the figurine first, then extras and options with a price."""
+    """(label, amount) per line: the product first (the figurine, or a bust), then extras and options with a price."""
     pl = price_list()
-    out: list[tuple[str, Decimal]] = [(pl["figurine"].get("label") or "Figurine", base_price())]
+    out: list[tuple[str, Decimal]] = [product_line(composition)]
     kinds = _shell_kinds(manifest)
     extras = pl.get("extras") or {}
     for s in composition.get("shells") or []:
@@ -58,7 +66,8 @@ def lines(composition: dict[str, Any], manifest: dict[str, Any] | None = None) -
         rule = extras.get(kind) or extras.get("*")
         if rule:
             out.append((rule.get("label") or name, _money(rule["price"])))
-    kit = composition.get("composition_version") == "3.0"
+    kit = composition.get("composition_version") in ("3.0", "3.1")
+    figure = kit and composition.get("form") != "bust"  # a bust has no shape or pose
     for opt in pl.get("options") or []:
         oid = opt["id"]
         if oid == "stamps" and composition.get("stamps"):
@@ -68,11 +77,11 @@ def lines(composition: dict[str, Any], manifest: dict[str, Any] | None = None) -
             extra = max(0, n - int(opt.get("free", 0)))
             if extra:
                 out.append((f"{opt['label']} ({extra})", _money(opt["each"]) * extra))
-        elif oid == "shape" and kit and composition.get("preset_id", "default") != "default":
+        elif oid == "shape" and figure and composition.get("preset_id", "default") != "default":
             sid = composition["preset_id"]
             prices = opt.get("prices") or {}
             out.append((opt["label"].format(name=_words(sid)), _money(prices.get(sid, prices.get("*", 0)))))
-        elif oid == "pose" and kit and composition.get("pose_id") not in (opt.get("free") or []):
+        elif oid == "pose" and figure and composition.get("pose_id") not in (opt.get("free") or []):
             pid = composition["pose_id"]
             prices = opt.get("prices") or {}
             out.append((opt["label"].format(name=_words(pid)), _money(prices.get(pid, prices.get("*", 0)))))
