@@ -27,7 +27,7 @@ def rel():
 
 
 def comp_of(rel, **extra):
-    return {**sample_kit(rel.manifest), **extra}
+    return {**sample_kit(rel.manifest, "labrador"), **extra}  # the fixture's figure kit (shiba_inu's is a bust)
 
 
 def test_masks_are_sampled_at_texel_centres():
@@ -39,7 +39,7 @@ def test_masks_are_sampled_at_texel_centres():
 
 
 def test_a_stamp_paints_its_slot_and_only_its_slot(rel):
-    kit = rel.kit(sample_kit(rel.manifest)["breed_id"])
+    kit = rel.kit("labrador")
     plain = KF.slot_tiles("dog", kit, comp_of(rel), None, rel.file, rel.mask_file, 64)
     assert plain["front_left"][0] == plain["front_right"][0]  # a mirrored leg shares its left leg's tile
     head_file = plain["head"][0]

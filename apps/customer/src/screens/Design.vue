@@ -2,7 +2,7 @@
 // Design (BRIEF Section 16): the customer assembles the figurine from the library and paints it. Portrait: the
 // preview on top, the tools below; landscape: the preview on the left, the tools in a column on the right. A breed with
 // a part kit in the release is a figure of parts (decision 136): its own Shape and Markings tabs, and Paint and Extras
-// as for any figure (decision 139).
+// as for any figure (decision 139). A bust of a head-only kit (decision 150) has its colours alone: one Colours tab.
 import { computed, ref, watch } from 'vue';
 import { FigureView, KitFigureView, PButton, PTitle, cx } from '@petpop/ui-vue';
 import { useDesign, type Tab } from '../stores/design';
@@ -21,7 +21,8 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'paint', label: 'Paint' },
   { id: 'extras', label: 'Extras' },
 ];
-const tabs = computed(() => TABS);
+const BUST_TABS: { id: Tab; label: string }[] = [{ id: 'patterns', label: 'Colours' }];
+const tabs = computed(() => (d.bust ? BUST_TABS : TABS));
 const panels = computed(() => (d.kitMode ? { shape: KitShapePanel, patterns: KitMarkingsPanel, paint: PaintPanel, extras: ExtrasPanel }
   : { shape: ShapePanel, patterns: PatternsPanel, paint: PaintPanel, extras: ExtrasPanel }));
 watch(() => s.breed, (b) => {

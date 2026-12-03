@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Markings for a figure of part kits (decision 136): the coat (colour A), the markings' colour (B) and a third (C) for
 // tricolour patterns, which markings are on (those the breed's parts have masks for), and the eyes and nose when
-// the head has masks for them. Painted on screen as in print.
+// the head has masks for them. Painted on screen as in print. A bust (decision 150) is designed here alone.
 import { computed } from 'vue';
 import { label } from '@petpop/core';
 import { EYE, NOSE, markingsOf } from '@petpop/scene';
@@ -12,7 +12,8 @@ import { EYES, FUR, NOSES } from './palettes';
 const d = useDesign();
 const c = computed(() => d.kitComposition!);
 const masks = computed(() => (d.kitManifest().masks ?? []).filter((m) => d.kit!.parts.some((p) => p.uv_layout === m.uv_layout)).map((m) => m.name));
-const markings = computed(() => [...new Set([...markingsOf(d.kitManifest(), d.kit!), ...c.value.texture.markings])]);
+// the pattern's mask (a bust's detected `markings` region, decision 151) is always on: its colour is the choice
+const markings = computed(() => [...new Set([...markingsOf(d.kitManifest(), d.kit!), ...c.value.texture.markings])].filter((m) => m !== c.value.texture.pattern));
 const nameOf = (hex: string) => FUR.find((f) => f.hex.toUpperCase() === hex.toUpperCase())?.name ?? null;
 </script>
 

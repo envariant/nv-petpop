@@ -30,7 +30,7 @@ test('3 breed search (on-screen keyboard on a kiosk) and the Mixed tile', async 
     await typeOnKeyboard(page, 'cor');
   } else await page.getByTestId('breed-search-input').fill('cor');
   await expect(page.getByTestId('breed-corgi_pembroke')).toBeVisible();
-  await expect(page.getByTestId('breed-beagle')).toHaveCount(0);
+  await expect(page.getByTestId('breed-shiba_inu')).toHaveCount(0);
   await page.getByTestId('breed-corgi_pembroke').tap();
   await expect(page.getByText('Design your Pembroke Welsh Corgi')).toBeVisible();
 });
@@ -111,6 +111,43 @@ test('4b design: a breed with a part kit is a figure of parts: shape, markings, 
   await expect(page.getByTestId('order-ticket')).toContainText('PP-');
   await expect(page.getByTestId('order-qr')).toBeVisible({ timeout: 90_000 });
   await expect(page.getByText('Goldie is on the way!')).toBeVisible();
+});
+
+test('4c design: a head-only kit is a bust: its colours alone (coat, markings, eyes, nose), priced as a bust, ordered', async ({ page }) => {
+  await page.goto('/');
+  await page.getByTestId('attract').tap();
+  await page.getByTestId('species-dog').tap();
+  if (kiosk()) {
+    await page.getByTestId('breed-search').tap();
+    await typeOnKeyboard(page, 'shiba');
+  } else await page.getByTestId('breed-search-input').fill('shiba');
+  await page.getByTestId('breed-shiba_inu').tap();
+  const view = page.getByTestId('design-preview');
+  await expect(view).toHaveAttribute('data-ready', 'true', { timeout: 30_000 });
+  // decision 150: one Colours tab, no shape, paint or extras
+  await expect(page.getByRole('tab')).toHaveCount(1);
+  await expect(page.getByTestId('tab-patterns')).toHaveText('Colours');
+  for (const t of ['shape', 'paint', 'extras']) await expect(page.getByTestId(`tab-${t}`)).toHaveCount(0);
+  // the head's regions (decision 151): coat, markings and a third colour, eyes, nose; the markings are always on
+  for (const id of ['kit-coat', 'kit-secondary', 'kit-tertiary', 'kit-eyes', 'kit-nose']) await expect(page.getByTestId(id).first()).toBeVisible();
+  await expect(page.getByTestId('kit-markings')).toHaveCount(0);
+  await page.locator('[data-testid^="kit-coat-"]').nth(2).tap();
+  await page.locator('[data-testid^="kit-secondary-"]').nth(4).tap();
+  await page.locator('[data-testid^="kit-eyes-"]').nth(1).tap();
+  await expect(page.locator('[data-testid^="kit-coat-"]').nth(2)).toHaveAttribute('aria-pressed', 'true');
+  await page.getByTestId('design-price').tap();
+  await expect(page.getByTestId('design-quote')).toContainText('Bust');
+  await expect(page.getByTestId('design-quote')).not.toContainText('Pose');
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: `test-results/bust-design-${test.info().project.name}.png` });
+  await page.getByTestId('to-name').tap();
+  await enter(page, 'pet-name', 'Snoopy');
+  await page.getByTestId('key-done').tap();
+  await checkout(page, 'snoopy@example.com');
+  await page.getByTestId('pay-paynow').tap();
+  await page.getByTestId('pay-simulate').tap();
+  await expect(page.getByTestId('order-ticket')).toContainText('PP-');
+  await expect(page.getByTestId('order-qr')).toBeVisible({ timeout: 90_000 });
 });
 
 test('layout: the design preview and its tools share the screen without scrolling the page', async ({ page }) => {

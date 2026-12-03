@@ -13,7 +13,8 @@ difference because both arrive as signed release bundles.
 The dog release also carries a part kit (release 3.0, decision 133) for one breed (KIT_BREED), built by Studio's own
 part library from the proxy parts (fixtures/parts/dog), each given side-projection UVs, with masks drawn in those UVs
 (white socks, chest and blaze), a texture, and a second torso shape; so the customer app and its tests have a figure
-of parts to design.
+of parts to design. It also carries a head-only kit (decision 150) for BUST_BREED, the proxy head alone with colour
+region masks as scripts/derive_head_regions.py makes them (markings, markings_c, eye, nose): a bust to design.
 
     python scripts/make_proxy_library.py [dog|cat ...]
 """
@@ -42,6 +43,9 @@ CREATED_AT = "2026-10-29T00:00:00Z"  # fixed, so rebuilding gives byte-identical
 KIT_BREED = "labrador"
 KIT_TEXTURE = {"base": {"name": "yellow", "hex": "#E2B76E"}, "secondary": {"name": "white", "hex": "#F4EFE6"}, "tertiary": None,
                "pattern": "solid", "markings": ["white_chest"]}
+BUST_BREED = "shiba_inu"
+BUST_TEXTURE = {"base": {"name": "tan", "hex": "#B8763A"}, "secondary": {"name": "white", "hex": "#F4EFE6"},
+                "tertiary": {"name": "black", "hex": "#1E1B1A"}, "pattern": "markings", "markings": []}
 SHELLS = [("collar", "Collar", "neck", "#DD3333"), ("bandana", "Bandana", "neck", "#3366CC"), ("bow", "Bow", "head", "#E04A8A"),
           ("hat", "Party hat", "head", "#F2C230"), ("glasses", "Glasses", "face", "#1E1B1A")]
 REGION_SLOTS = {"ears": ["ears.shape", "ears.size"], "tail": ["tail.type", "tail.length"], "muzzle": ["head.muzzle_length", "head.brachycephalic"],
@@ -157,7 +161,11 @@ def build(species: str) -> Path:
         from petpop_library.packer import kit_files  # noqa: PLC0415
 
         store, kit_doc, mask_rows = proxy_kit()
-        kits, kit_masks, kfiles = kit_files([{"label": "Labrador Retriever", "doc": kit_doc}], mask_rows, store.get)
+        bust_store, bust_doc, bust_masks = proxy_bust_kit()
+        stores = {**{m["key"]: store for m in mask_rows}, **{m["key"]: bust_store for m in bust_masks},
+                  **{p["mesh"]["file"]: store for p in kit_doc["parts"]}, **{p["mesh"]["file"]: bust_store for p in bust_doc["parts"]}}
+        kits, kit_masks, kfiles = kit_files([{"label": "Labrador Retriever", "doc": kit_doc}, {"label": "Shiba Inu", "doc": bust_doc}],
+                                            mask_rows + bust_masks, lambda key: stores[key].get(key))
         files.update(kfiles)
     m = content.manifest(species, 1, mesh.schema_version, "make_proxy_library.py", CREATED_AT, [entry], families,
                          region_deltas, shell_parts, pattern_layers,
@@ -227,6 +235,51 @@ def proxy_kit():
     lib.commit("dog", KIT_BREED, "make_proxy_library.py")
     doc = lib.committed("dog", KIT_BREED)
     doc["committed_at"] = CREATED_AT  # fixed, so rebuilding gives byte-identical bundles
+    for p in doc["parts"]:
+        p["part_id"] = f"{p['kind']}_{p['variant']}"
+    _, masks = lib.release_items("dog")
+    return lib.store, json.loads(json.dumps(doc)), masks
+
+
+def proxy_bust_kit():
+    """The head-only fixture kit (decision 150): the proxy head alone, in a part library of its own (so no shared body
+    makes it a full kit), with region masks in its side-projection UVs and the regions' texture, committed. Returns
+    (store, committed kit document, mask rows)."""
+    import json  # noqa: PLC0415
+    import tempfile  # noqa: PLC0415
+
+    import trimesh  # noqa: PLC0415
+
+    from backend.api import models as m  # noqa: PLC0415
+    from backend.api.db import session_factory  # noqa: PLC0415
+    from backend.api.part_library import PartLibrary  # noqa: PLC0415
+    from backend.api.store import LocalStore  # noqa: PLC0415
+
+    tmp = Path(tempfile.mkdtemp(prefix="pp-bust-"))
+    lib = PartLibrary(session_factory(f"sqlite:///{tmp / 'kit.db'}"), LocalStore(tmp / "store"), "fixture")
+    mesh = trimesh.load(ROOT / "fixtures" / "parts" / "dog" / "mixed__head.glb", force="mesh", process=False)
+    uv = side_uv(np.asarray(mesh.vertices))
+    # the eyes (two small spheres) get an island of their own in an unused corner, so their mask paints them alone
+    label = trimesh.graph.connected_component_labels(mesh.face_adjacency, node_count=len(mesh.faces))
+    for c in np.unique(label):
+        vi = np.unique(mesh.faces[label == c])
+        cu, cv = uv[vi].mean(0)
+        if 0.68 < cu < 0.86 and 0.4 < cv < 0.56:
+            lo, hi = uv[vi].min(0), uv[vi].max(0)
+            uv[vi] = [0.7, 0.88] + (uv[vi] - lo) / np.maximum(hi - lo, 1e-6) * [0.2, 0.1]
+    mesh.visual = trimesh.visual.TextureVisuals(uv=uv)
+    head = f"dog-{BUST_BREED}-head-1"
+    files = [(f"{BUST_BREED}__head.glb", mesh.export(file_type="glb")),
+             (f"{head}__markings.png", mask_png(lambda u, v: (u > 0.55) & (v < 0.38))),  # the muzzle and chin
+             (f"{head}__markings_c.png", mask_png(lambda u, v: (u < 0.3) & (v > 0.6))),  # the back of the head
+             (f"{head}__eye.png", mask_png(lambda u, v: (u > 0.69) & (u < 0.91) & (v > 0.87))),  # the eyes' island
+             (f"{head}__nose.png", mask_png(lambda u, v: (u > 0.9) & (v > 0.28) & (v < 0.4)))]
+    lib.upload("dog", files, "fixture", scale=False)
+    lib.setup("dog", BUST_BREED, m.PartKitSetup(texture=m.BreedTexture(**BUST_TEXTURE)))
+    lib.commit("dog", BUST_BREED, "make_proxy_library.py")
+    doc = lib.committed("dog", BUST_BREED)
+    assert doc["scope"] == "head", doc["scope"]
+    doc["committed_at"] = CREATED_AT
     for p in doc["parts"]:
         p["part_id"] = f"{p['kind']}_{p['variant']}"
     _, masks = lib.release_items("dog")

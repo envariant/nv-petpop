@@ -259,7 +259,8 @@ Nishant (2026-12-03): v1 sells a breed's head alone on the base disc (a bust), r
   (API 3.21.0, release 3.1)
 - [x] H3 composition 3.1, `form: "bust"`: checked, priced (a bust line), exported as the head on the base disc (API
   3.22.0 with mock server and client; 60 mm tall, sunk 2 mm into the disc)
-- [ ] H4 the customer app designs a bust: colours only (coat, markings, eyes, nose) on the head; story and Playwright
+- [x] H4 the customer app designs a bust: colours only (coat, markings, eyes, nose) on the head; story and Playwright
+  (`DesignBust`, e2e 4c; the proxy release's `shiba_inu` bust)
 - [ ] H5 the first head-only release: the 129 head kits committed, packaged, installed on a kiosk, one bust printed end
   to end
 - [ ] Nishant: the bust's price (placeholder: the figurine's), and a curator pass over the detected regions

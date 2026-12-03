@@ -7,7 +7,7 @@ import { defineStore } from 'pinia';
 import { computed, markRaw, ref, shallowRef, watch } from 'vue';
 import { ApiFailure, KioskApi, apiUrl } from '@petpop/core';
 import type { Breed, CompositionBody, CompositionStatus, OrderContact, PaymentMethod, Species } from '@petpop/core';
-import { kitFor, loadLibrary, mirrorStamp, partFor, startingComposition, startingKitComposition, syncStamps, uploadStamps, type Composition, type Kind, type Kit,
+import { isBust, isHeadOnly, kitFor, loadLibrary, mirrorStamp, partFor, startingComposition, startingKitComposition, syncStamps, uploadStamps, type Composition, type Kind, type Kit,
   type KitComposition, type KitHit, type KitManifest, type KitStamp, type LoadedLibrary, type PaintHit, type Region, type ReleaseManifest } from '@petpop/scene';
 
 export type Tab = 'shape' | 'patterns' | 'paint' | 'extras';
@@ -51,6 +51,8 @@ export const useDesign = defineStore('design', () => {
   const kitComposition = ref<KitComposition | null>(null);
   const active = computed<Composition | KitComposition | null>(() => kitComposition.value ?? composition.value);
   const kitMode = computed(() => !!kitComposition.value);
+  /** A bust of a head-only kit (decision 150): its colours are all a customer changes. */
+  const bust = computed(() => !!kitComposition.value && isBust(kitComposition.value));
   // the price as the design stands (decision 137), fetched a moment after each change
   const quote = ref<Awaited<ReturnType<typeof KioskApi.quote>> | null>(null);
   let quoting: ReturnType<typeof setTimeout> | null = null;
@@ -107,7 +109,7 @@ export const useDesign = defineStore('design', () => {
       composition.value = null;
       breedPreset = breed.preset;
       strokes.value = [];
-      tab.value = 'shape';
+      tab.value = isHeadOnly(k) ? 'patterns' : 'shape';
       order.value = null;
       orderError.value = null;
       return;
@@ -323,6 +325,6 @@ export const useDesign = defineStore('design', () => {
     lib, loading, libError, composition, strokes, tab, region, tool, spot, paintColour, symmetry, turning, order, orderError,
     manifest, load, begin, setFamily, setPart, setBase, toggleLayer, setCoverage, setLayerColour, toggleShell, setShellColour, setEyes, setNose, setName,
     paint, undo, placeOrder, refreshOrder, reset, payError, pay, simulatePay,
-    kit, kitComposition, active, kitMode, quote, setKitVariant, setTorso, setPose, setKitColour, toggleMarking, fileUrl, kitManifest,
+    kit, kitComposition, active, kitMode, bust, quote, setKitVariant, setTorso, setPose, setKitColour, toggleMarking, fileUrl, kitManifest,
   };
 });

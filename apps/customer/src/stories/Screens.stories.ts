@@ -19,7 +19,7 @@ import StillThere from '../screens/StillThere.vue';
 import Offline from '../screens/Offline.vue';
 import StaffPanel from '../screens/StaffPanel.vue';
 import PhoneResult from '../screens/PhoneResult.vue';
-import { ACCOUNT, CORGI, ORDER_PAYING, ORDER_READY, PAY_OFFER, SPEC } from './fixtures';
+import { ACCOUNT, CORGI, ORDER_PAYING, ORDER_READY, PAY_OFFER, SHIBA, SPEC } from './fixtures';
 
 const SCREENS: Record<Screen, Component> = { attract: AttractScreen, species: SpeciesScreen, breed: BreedScreen, design: DesignScreen, name: NameScreen, order: OrderScreen, bespoke: BespokeScreen, contact: ContactScreen, account: AccountScreen };
 
@@ -29,6 +29,7 @@ const STATES = {
   none: {},
   dog: { species: 'dog' as const },
   chosen,
+  bust: { ...chosen, breed: SHIBA },
   bespoke: { ...chosen, bespokeEnabled: true },
   paying: { ...chosen, payment: PAY_OFFER },
   accepted: { ...chosen, bespokeEnabled: true, bespoke: { request_id: 'j_story', ticket: 'PP-4821', message: "We'll message you when your one-off figurine is ready." } },
@@ -58,7 +59,7 @@ const ScreenStory = defineComponent({
       if (s.breed) {
         await d.begin(s.breed);
         d.setName('Biscuit');
-        d.tab = props.tab;
+        if (!d.bust) d.tab = props.tab; // a bust has its Colours tab alone
         if (props.ordered) d.order = props.paying ? ORDER_PAYING : ORDER_READY;
       }
       s.screen = props.screen;
@@ -90,6 +91,7 @@ export const Breed: Story = { args: { screen: 'breed', state: 'dog' } };
 export const Design: Story = { args: { screen: 'design', state: 'chosen' } };
 export const DesignMarkings: Story = { args: { screen: 'design', state: 'chosen', tab: 'patterns' } };
 export const DesignPaint: Story = { args: { screen: 'design', state: 'chosen', tab: 'paint' } };
+export const DesignBust: Story = { args: { screen: 'design', state: 'bust' } };
 export const DesignExtras: Story = { args: { screen: 'design', state: 'chosen', tab: 'extras' } };
 export const Name: Story = { args: { screen: 'name', state: 'chosen' } };
 export const Order: Story = { args: { screen: 'order', state: 'chosen', ordered: true } };

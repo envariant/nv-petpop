@@ -5,6 +5,8 @@ import dogs from '@data/breeds/dog.json';
 
 export const SPEC = biscuit as unknown as PetSpec;
 export const CORGI = (dogs.breeds as unknown as Breed[]).find((b) => b.id === 'corgi_pembroke')!;
+/** The fixture release's head-only kit (decision 150): designed as a bust. */
+export const SHIBA = (dogs.breeds as unknown as Breed[]).find((b) => b.id === 'shiba_inu')!;
 
 /** A finished library order (the Order screen once Stage F is done), with the fixture pack's figurine. */
 export const ORDER_READY = {

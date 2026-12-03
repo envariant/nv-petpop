@@ -17,11 +17,13 @@ def test_sheet_record_and_check(tmp_path, monkeypatch):
     assert rec.sheet([str(ROOT / "fixtures/library/release-dog-1.tar"), "--n", "5"]) == 0
     key = json.loads((tmp_path / "gate9/key.json").read_text())
     page = (tmp_path / "gate9/sheet.html").read_text()
-    assert list(key["items"]) == ["q01"] and key["items"]["q01"]["breed_id"] == "labrador"  # the fixture's one kit
+    # the fixture's two kits: the labrador figure and the shiba inu bust (decision 150)
+    assert sorted(x["breed_id"] for x in key["items"].values()) == ["labrador", "shiba_inu"]
     assert page.count('data-q="q01"') == 4 and "data:image/png;base64," in page
     assert "Labrador Retriever" in page and "breed_id" not in page  # the options, never the key
-    right = {"sheet": key["sheet"], "who": "a", "answers": {"q01": "Labrador Retriever"}}
-    wrong = {"sheet": key["sheet"], "who": "b", "answers": {"q01": "Pug"}}
+    names = {"labrador": "Labrador Retriever", "shiba_inu": "Shiba Inu"}
+    right = {"sheet": key["sheet"], "who": "a", "answers": {q: names[x["breed_id"]] for q, x in key["items"].items()}}
+    wrong = {"sheet": key["sheet"], "who": "b", "answers": {q: "Pug" for q in key["items"]}}
     files = []
     for i, a in enumerate([right, right, right, wrong]):
         f = tmp_path / f"answers-{i}.json"
@@ -29,6 +31,6 @@ def test_sheet_record_and_check(tmp_path, monkeypatch):
         files.append(str(f))
     assert rec.record(files) == 0
     result = json.loads((tmp_path / "docs/recognisability.json").read_text())
-    assert (result["right"], result["total"], result["pass"]) == (3, 4, True)
+    assert (result["right"], result["total"], result["pass"]) == (6, 8, True)
     assert rec.check() == 0
     assert rec.record(files[3:]) == 0 and rec.check() == 1  # 0 of 1: below 70 %

@@ -22,7 +22,7 @@ def test_a_generated_mesh_shared_by_two_breeds_covers_them():
     fam = dict(manifest["families"][0], id="family_hound", mesh_id=mesh["id"], breeds=["beagle", "dachshund"])
     lines, _ = cov.report({**manifest, "meshes": [*manifest["meshes"], mesh], "families": [*manifest["families"], fam]})
     assert "shared mesh Hound: beagle, dachshund" in "\n".join(lines)
-    assert any(ln.startswith("breeds covered: 3/") and "2 on a generated mesh" in ln for ln in lines)  # and the labrador kit
+    assert any(ln.startswith("breeds covered: 4/") and "2 on a generated mesh" in ln for ln in lines)  # and the two kits
 
 
 def test_a_kit_covers_its_breed_and_its_texture_needs_its_masks():
@@ -30,10 +30,10 @@ def test_a_kit_covers_its_breed_and_its_texture_needs_its_masks():
     on one of its parts."""
     manifest, _ = release.read((ROOT / "fixtures/library/release-dog-1.tar").read_bytes())
     lines, ok, data = cov.summary(manifest)
-    assert data["kits"] == ["labrador"] and "labrador" not in data["proxy_only"] and not data["kit_mask_gaps"]
-    kit = manifest["kits"][0]
+    assert sorted(data["kits"]) == ["labrador", "shiba_inu"] and "labrador" not in data["proxy_only"] and not data["kit_mask_gaps"]
+    kit = next(k for k in manifest["kits"] if k["breed_id"] == "labrador")
     named = {**kit, "texture": {**kit["texture"], "markings": [*kit["texture"]["markings"], "dark_mask"]}}
-    lines, ok, data = cov.summary({**manifest, "kits": [named]})
+    lines, ok, data = cov.summary({**manifest, "kits": [named]})  # the labrador kit alone
     assert not ok and data["kit_mask_gaps"] == {"labrador": ["dark_mask"]}
     assert "  kit labrador: no mask for dark_mask (named by its default texture)" in lines
 

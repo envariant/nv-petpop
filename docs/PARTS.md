@@ -279,6 +279,12 @@ texture and the eye and nose colours, and nothing else (no shape, pose, spots or
 it to `config/mandrel.json`'s `bust_height_mm` and sinks it `bust_sink_mm` into the disc so the fuse joins them; the
 painting and the print half are a figure's. A composition 3.1 may also be `form: "figure"`, the same as a 3.0.
 
+In the customer app a head-only kit opens as a bust: one **Colours** tab (the coat, the markings' colour and a third
+colour where the head has them, the eyes and nose where it has masks for them; the detected `markings` region is the
+texture's pattern, always on, so it has a colour and no switch), no Shape, Paint or Extras, and the quote's "Bust"
+line. The proxy dog release carries one for the app's tests and stories: `shiba_inu`, the proxy head alone with
+region masks (`scripts/make_proxy_library.py`, `proxy_bust_kit`).
+
 ## The maths
 
 `packages/library/python/petpop_library/parts.py` (Python) and `packages/scene/src/parts.ts` (the apps) are twins.
