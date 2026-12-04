@@ -629,3 +629,16 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    "Split by Group" gives one object per region; `regions.json` maps each face back. On the first run every head was
    labelled (2 s a head); the weak cases (hair ears, shaggy coats, two eye sockets under hair or folds) are listed in
    PARTS 1f for review by eye, with per-breed overrides in `data/breeds/dog_head_import.json` (`face_regions`).
+
+158. **A head's face regions corrected by hand in Blender are taken back in, not redrawn by rule (Nishant,
+   2026-12-04).** `group_head_regions.py --take-edit BREED FILE` reads the OBJ exported from Blender with its defaults:
+   one object per region (named for it) to regroup faces, or one mesh to change the shape with the current regions
+   kept. The edit must sit on the conditioned head; most of a hand edit is unchanged, so half its vertices must lie
+   within 1 % of the head's size of the head's own, and when they do not the 24 axis turns and the usual unit scales
+   are tried to say what went wrong. Vertices with the same coordinates are welded (split by group duplicates the
+   border vertices exactly; no distance merge, which would close the midline seam). If every edited face is one of
+   the conditioned head's, only the labels change and the conditioned OBJ is regrouped as a labelling run would;
+   otherwise the edited mesh is written. Edits are kept in `face-region-edits/` and a batch run takes them in again,
+   so relabelling never overwrites a hand correction. The contact sheets (`contact/face-regions-NN.png`) and the
+   review page are rebuilt on every run from each head's `regions.json` and renders, and `--sheets` rebuilds them
+   alone.

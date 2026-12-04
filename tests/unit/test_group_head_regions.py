@@ -141,3 +141,115 @@ def test_sheets_cover_every_head_on_disk_and_a_rerun_keeps_the_others(tmp_path):
     assert [p.name for p in pages] == ["face-regions-01.png", "face-regions-02.png"]
     assert sorted(p.name for p in (tmp_path / "contact").iterdir()) == [p.name for p in pages]
     assert Image.open(pages[1]).size[0] == 40 * 8
+
+
+def obj_text(co, polys, groups=None) -> str:
+    """An OBJ as Blender writes it: with groups, each group's faces after its g line and, as "Split by Group" makes
+    them, each group with its own copy of the vertices it uses."""
+    if groups is None:
+        return ("mtllib h.mtl\no h\n" + "".join(f"v {x:.6f} {y:.6f} {z:.6f}\n" for x, y, z in co)
+                + "usemtl skin\ns 1\n" + "".join("f " + " ".join(str(i + 1) for i in f) + "\n" for f in polys))
+    lines, base = [], 0
+    for name in dict.fromkeys(groups):
+        mine = [f for f, g in zip(polys, groups) if g == name]
+        used = sorted({i for f in mine for i in f})
+        local = {v: base + k for k, v in enumerate(used)}
+        lines += [f"o {name}"] + [f"v {co[v][0]:.6f} {co[v][1]:.6f} {co[v][2]:.6f}" for v in used]
+        lines += [f"g {name}_{name}"] + ["f " + " ".join(str(local[i] + 1) for i in f) for f in mine]
+        base += len(used)
+    return "\n".join(lines) + "\n"
+
+
+@pytest.fixture()
+def grouped(tmp_path, labelled):
+    """The synthetic head as a conditioned OBJ and its face-regions folder, as a labelling run leaves them."""
+    m, lab, _ = labelled
+    source = tmp_path / "source" / "toy"
+    source.mkdir(parents=True)
+    (source / "toy__head.obj").write_text(obj_text(m.co, [f.tolist() for f in m.fv]))
+    (source / "toy__head.mtl").write_text("newmtl skin\n")
+    folder = tmp_path / "out" / "toy"
+    folder.mkdir(parents=True)
+    text, order = B.with_groups((source / "toy__head.obj").read_text(), lab.tolist())
+    (folder / "toy__head.obj").write_text(text)
+    (folder / "regions.json").write_text(json.dumps(
+        {"breed_id": "toy", "status": "labelled", "face_region": lab[order].tolist(), "source_face": order}))
+    return m, lab, source / "toy__head.obj", folder
+
+
+def test_an_edit_that_only_moves_faces_between_regions_regroups_the_conditioned_obj(grouped, tmp_path):
+    m, lab, source, folder = grouped
+    lab = lab.copy()
+    lab[(m.fc[:, 1] > 15) & (lab == G.FACE)] = G.CREST   # a bigger crest, by hand
+    edited = tmp_path / "edited.obj"
+    edited.write_text(obj_text(m.co, [f.tolist() for f in m.fv], [G.REGIONS[k] for k in lab]))
+    regions = B.take_edit("toy", edited, source, folder)
+    assert regions["edited"]["changed"] == "regions" and regions["notes"] == []
+    assert np.array_equal(np.asarray(regions["face_region"]), lab[regions["source_face"]])
+    assert (folder / "toy__head.mtl").is_file()
+    expected, _ = B.with_groups(source.read_text(), lab.tolist())
+    assert (folder / "toy__head.obj").read_text() == expected   # exactly what a labelling run writes
+
+
+def test_a_changed_shape_is_welded_and_regrouped(grouped, tmp_path):
+    m, lab, source, folder = grouped
+    co = m.co.copy()
+    co[co[:, 2] > 21, 2] += 1.0   # the nose pulled forward, both sides alike, every region's copy of a vertex too
+    edited = tmp_path / "edited.obj"
+    edited.write_text(obj_text(co, [f.tolist() for f in m.fv], [G.REGIONS[k] for k in lab]))
+    regions = B.take_edit("toy", edited, source, folder)
+    assert regions["edited"]["changed"] == "shape" and regions["source_face"] is None
+    assert regions["notes"] == []   # welded back into one closed, mirrored surface
+    out = B.read_obj((folder / "toy__head.obj").read_text())
+    assert len(out["v"]) == len(m.co) and len(out["faces"]) == len([f.tolist() for f in m.fv])
+    assert out["mtllib"] == "mtllib h.mtl" and out["usemtl"] == "usemtl skin"
+    assert np.bincount(regions["face_region"], minlength=7).tolist() == np.bincount(lab, minlength=7).tolist()
+
+
+def test_a_shape_edit_on_one_mesh_keeps_the_current_labels(grouped, tmp_path):
+    m, lab, source, folder = grouped
+    grouped_obj = B.read_obj((folder / "toy__head.obj").read_text())
+    co = grouped_obj["v"].copy()
+    co[co[:, 2] > 21, 2] += 1.0
+    edited = tmp_path / "edited.obj"
+    edited.write_text(obj_text(co, [[c[0] for c in f] for f in grouped_obj["faces"]]))
+    before = json.loads((folder / "regions.json").read_text())["face_region"]
+    regions = B.take_edit("toy", edited, source, folder)
+    assert regions["edited"]["changed"] == "shape" and regions["face_region"] == before
+
+
+@pytest.mark.parametrize("change, message", [
+    (lambda co: co[:, [0, 2, 1]] * [1, -1, 1], "axes are turned"),
+    (lambda co: co * 0.001, "Scale 1"),
+    (lambda co: co + [8, 0, 0], "does not sit on the conditioned head"),
+])
+def test_an_edit_in_the_wrong_frame_is_refused_with_the_fix(grouped, tmp_path, change, message):
+    m, lab, source, folder = grouped
+    polys = [f.tolist() for f in m.fv]
+    co = m.co * [0.8, 0.9, 1.4]   # a long head: a sphere turned would still sit on itself
+    source.write_text(obj_text(co, polys))
+    edited = tmp_path / "edited.obj"
+    edited.write_text(obj_text(change(co), polys, [G.REGIONS[k] for k in lab]))
+    with pytest.raises(ValueError, match=message):
+        B.take_edit("toy", edited, source, folder)
+
+
+def test_objects_are_read_by_their_region_name():
+    names = ("ears", "ears_ears", "Ears.001", "crest.002_crest.002")
+    assert [B.region_of(n) for n in names] == [G.EARS] * 3 + [G.CREST]
+    with pytest.raises(ValueError, match="named for its region"):
+        B.region_of("Cube")
+
+
+def test_a_taken_edit_is_kept_and_a_refused_one_is_not(grouped, tmp_path, monkeypatch):
+    m, lab, source, folder = grouped
+    monkeypatch.setattr(B, "EDITS", tmp_path / "edits")
+    bad = tmp_path / "bad.obj"
+    bad.write_text(obj_text(m.co * 0.001, [f.tolist() for f in m.fv], [G.REGIONS[k] for k in lab]))
+    [r] = B.take_edits([("toy", bad)], {"toy": source}, folder.parent, render=False)
+    assert r["status"] == "failed" and not (tmp_path / "edits" / "toy.obj").exists()
+    good = tmp_path / "good.obj"
+    good.write_text(obj_text(m.co, [f.tolist() for f in m.fv], [G.REGIONS[k] for k in lab]))
+    [r] = B.take_edits([("toy", good)], {"toy": source}, folder.parent, render=False)
+    assert r["status"] == "labelled" and (tmp_path / "edits" / "toy.obj").read_text() == good.read_text()
+    assert r["edited"]["file"] == str(tmp_path / "edits" / "toy.obj")

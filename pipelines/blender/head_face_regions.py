@@ -592,9 +592,27 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--head", action="append", default=[], help="BREED=PATH (repeatable)")
     ap.add_argument("--overrides", type=Path, help="JSON {breed: {param: value}}")
     ap.add_argument("--render", action="store_true")
+    ap.add_argument("--given", action="append", default=[],
+                    help="BREED (repeatable): render <work>/BREED/BREED__head.obj with the labels already in its "
+                         "regions.json (a head taken back in after editing by hand) instead of labelling it")
     args = ap.parse_args(argv)
     overrides = json.loads(args.overrides.read_text()) if args.overrides else {}
     failed = 0
+    for breed in args.given:
+        folder = args.work / breed
+        try:
+            regions = json.loads((folder / "regions.json").read_text())
+            obj = import_head(folder / f"{breed}__head.obj")
+            lab = np.asarray(regions["face_region"], int)
+            if len(lab) != len(obj.data.polygons):
+                raise ValueError(f"regions.json labels {len(lab)} faces, the OBJ has {len(obj.data.polygons)}")
+            regions["renders"] = render(obj, lab, folder / breed)
+            (folder / "regions.json").write_text(json.dumps(regions) + "\n")
+            result = {k: v for k, v in regions.items() if k not in ("face_region", "source_face")}
+        except Exception as exc:
+            failed += 1
+            result = {"breed_id": breed, "status": "failed", "error": f"render: {type(exc).__name__}: {exc}"}
+        print("[regions]", json.dumps(result), flush=True)
     for item in args.head:
         breed, _, path = item.partition("=")
         started = time.monotonic()

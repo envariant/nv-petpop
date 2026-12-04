@@ -293,8 +293,36 @@ head; ears on the smooth-coated breeds, upright, folded or hanging. Weak, as the
 - **eyes:** the Dandie Dinmont (under its hair) and the Bloodhound (small, droopy) get almost none.
 
 A breed that needs a nudge gets parameter overrides under `face_regions` in `data/breeds/dog_head_import.json`
-(`{"pekingese": {"crest": false}}`; the parameters are the driver's `PARAMS`), or its groups are corrected by hand in
-Blender on the grouped OBJ.
+(`{"pekingese": {"crest": false}}`; the parameters are the driver's `PARAMS`), or it is corrected by hand in Blender
+and taken back in (decision 158):
+
+```bash
+python scripts/group_head_regions.py --take-edit pug ~/Desktop/pug.obj
+```
+
+In Blender (the frame, scale and place must not change, and the head stays mirrored about X = 0):
+- **Import** `face-regions/<breed>/<breed>__head.obj` with File › Import › Wavefront (.obj), leaving Forward −Z, Up Y
+  and Scale 1 as they are. The objects come in turned 90° about X: that turn is the axis conversion, leave it. A unit
+  is a millimetre (Blender labels it "m"; leave the scene's units alone).
+- **To move faces between regions,** tick "Split by Group": one object per region. In Edit Mode select the faces,
+  P › Selection, then join the new object into its region with Ctrl+J (or name it for the region: `crest`, `ears`,
+  `ears.001` all read as their region). Use X-mirror selection, or do both sides.
+- **To change the shape,** import without "Split by Group": one mesh, so no region border can open. Move or sculpt
+  vertices only (no faces added or removed); the head's current regions are kept. Use X-mirror, or Mesh › Symmetrize.
+  Change the shape first and take it in, then regroup, if a head needs both.
+- Never move, turn or scale an object in Object Mode, or clear its rotation (Ctrl+A to apply is harmless).
+- **Export** everything with File › Export › Wavefront (.obj): Forward −Z, Up Y, Scale 1, and, for split objects,
+  "Object Groups" on.
+
+`--take-edit` checks the edit sits on the conditioned head and refuses it otherwise, naming the fix (axes turned, the
+wrong scale, an object moved). The vertices "Split by Group" duplicated along the borders are welded back. An edit
+that only moved faces between regions is written exactly as a labelling run would write it: the conditioned OBJ,
+regrouped, `source_face` kept. A changed shape is written as edited, welded and regrouped, with the head's material
+(`source_face` null). Notes flag a head whose mesh or regions are no longer mirrored, or whose region borders opened (a
+split object's border moved on one side only). The head is re-rendered and the review page and contact sheets rebuilt.
+The edit is kept in `var/imports/dog-heads/face-region-edits/<breed>.obj`; a later batch run takes it in again
+instead of relabelling the breed. Delete the file to have the breed labelled afresh. (Like everything under `var/`,
+the edits are not in git: back them up.)
 
 ## 2. Rigging in Studio (the workbench)
 
