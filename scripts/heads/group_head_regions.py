@@ -27,7 +27,8 @@ and, over every head in the output folder (a --breed run replaces only its own h
 The review page and the contact sheets are read from each head's regions.json and renders, so after a head's folder
 changes (a rerun with overrides, or an edited head taken back in) --sheets brings them up to date.
 In Blender, import with "Split by Group" for one object per region, or with "Vertex Groups" to keep one mesh (a vertex
-on a boundary is then in both regions' groups).
+on a boundary is then in both regions' groups; Blender 5.1 leaves the groups empty: pipelines/blender/fill_region_groups.py
+fills them).
 
 A head edited by hand in Blender comes back with --take-edit BREED FILE: the OBJ exported from Blender with its
 defaults (Forward -Z, Up Y, Scale 1) and "Object Groups" on: either the grouped OBJ imported with "Split by Group",

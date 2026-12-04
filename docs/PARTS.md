@@ -292,7 +292,9 @@ python scripts/heads/05_face_regions.py --sheets         # rebuild review.html a
 
 Output under `var/imports/dog-heads/05-face-regions/<breed>/`: `<breed>__head.obj` (the conditioned OBJ with its faces
 gathered into one `g <region>` block per region; vertices, UVs, normals and each face's indices unchanged, so in
-Blender "Split by Group" gives one object per region and "Vertex Groups" keeps one mesh), its MTL and textures,
+Blender "Split by Group" gives one object per region and "Vertex Groups" keeps one mesh; Blender 5.1's importer
+leaves those vertex groups empty, so fill them with `pipelines/blender/fill_region_groups.py`, run in Blender's Text
+Editor on the imported head or headless to write a .blend), its MTL and textures,
 `regions.json` (the region of every face, each face's index in the conditioned OBJ, the landmarks: nose tip, both eye
 centres, the stop; each region's share of the surface; notes) and four renders coloured by region. Over every head in
 the folder: `review.html`; contact sheets `contact/face-regions-NN.png` (12 heads a page, numbered alphabetically,
