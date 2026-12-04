@@ -15,7 +15,8 @@ POST /kiosk/quote (decision 137); 3.19.0 takes parts as OBJs with their MTL and 
 Blender, quads and all (decision 138); 3.20.0 lets a composition 3.0 carry extras and spots painted on its parts and
 start a bespoke figure (decision 139); 3.21.0 adds a kit's scope: a breed with only head parts commits as a head-only
 kit (kit-4), which release 3.1 carries (decision 150); 3.22.0 adds composition 3.1: a figure, or a head-only kit's
-head alone as a bust, priced by its own line (decision 150)."""
+head alone as a bust, priced by its own line (decision 150); 3.23.0 gives each part its texture template and a kit
+its masks' URLs, and removes a mask, so Studio shows and curates a bust's colour regions (decision 152)."""
 from __future__ import annotations
 
 from datetime import datetime
@@ -23,7 +24,7 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, WithJsonSchema
 
-API_VERSION = "3.22.0"
+API_VERSION = "3.23.0"
 
 # Placeholders swapped for $refs to the JSON-Schema-derived components in contract.contract_openapi().
 PetSpec = Annotated[dict[str, Any], WithJsonSchema({"type": "object", "x-petpop-ref": "PetSpec"})]
@@ -850,6 +851,7 @@ class Part(_M):
     presets: list[TorsoPreset] = Field([], description="A torso's presets on this breed, the default first, each stretch filled in.")
     source_url: str | None = Field(None, description="Uploaded as an OBJ (decision 138): the original, its MTL and textures, "
                                    "zipped. Blender composes from it, quads as authored; mesh_url is its triangulated GLB.")
+    uv_layout: str | None = Field(None, description="The texture template its UVs follow, which its masks are drawn on (decision 129).")
 
 
 class Pose(_M):
@@ -894,6 +896,7 @@ class PartKit(_M):
     problems: list[str] = Field(description="What stops a commit.")
     notes: list[str] = []
     masks: dict[str, list[str]] = Field({}, description="Per texture template this kit's parts use, the masks uploaded for it.")
+    mask_urls: dict[str, dict[str, str]] = Field({}, description="The same masks' PNGs (signed URLs), per template and name (decision 152).")
     scope: Literal["figure", "head"] = Field("figure", description=(
         "How the kit commits (decision 150): 'head' while the breed has only head parts (its head alone, a bust), "
         "'figure' once it has body parts too."))

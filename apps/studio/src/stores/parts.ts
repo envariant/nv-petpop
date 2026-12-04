@@ -170,6 +170,8 @@ export const useParts = defineStore('parts', () => {
       poseId.value = null;
       presetId.value = 'default';
       target.value = { type: 'slot', slot: 'front_left' };
+      bustOriginal.value = false;
+      await syncBustTexture();
     }
     return !!r;
   }
@@ -220,6 +222,58 @@ export const useParts = defineStore('parts', () => {
     const r = await run(() => StudioApi.partKitSetup(species.value, kit.value!.breed_id, body));
     if (r) kit.value = r;
   }
+  /** A head-only kit (decision 150) is shown as a bust, painted with its colour regions (decision 152). */
+  const bust = computed(() => kit.value?.scope === 'head');
+  const bustOriginal = ref(false); // show the bust in the head's own generated texture instead of its regions
+  const bustEye = ref('#3B2412'); // preview colours for the eyes and nose (the customer picks them)
+  const bustNose = ref('#1E1B1A');
+  const headLayout = computed(() => kit.value?.parts.find((p) => p.kind === 'head')?.uv_layout ?? null);
+  async function reload() {
+    if (!kit.value) return;
+    const r = await run(() => StudioApi.partKit(species.value, kit.value!.breed_id));
+    if (r) kit.value = r;
+  }
+  type Texture = NonNullable<PartKit['texture']>;
+  /** The texture a bust's masks need (as derive_head_regions sets it): the pattern `markings` while that mask exists
+   *  (the painter paints only the masks the texture names), a colour B for it and a colour C for `markings_c`. */
+  function regionTexture(t: Texture | null | undefined): Texture {
+    const names = (headLayout.value && kit.value?.masks?.[headLayout.value]) || [];
+    const next: Texture = { ...(t ?? { base: { name: null, hex: '#C8763A' }, secondary: null, tertiary: null, pattern: null, markings: [] }) };
+    next.pattern = names.includes('markings') ? 'markings' : next.pattern === 'markings' ? 'solid' : next.pattern ?? 'solid';
+    if (names.includes('markings') && !next.secondary) next.secondary = { name: 'white', hex: '#F4EFE6' };
+    if (names.includes('markings_c') && !next.tertiary) next.tertiary = { name: 'black', hex: '#3B2412' };
+    return next;
+  }
+  async function syncBustTexture() {
+    if (!bust.value || !kit.value?.texture) return;
+    const next = regionTexture(kit.value.texture);
+    if (JSON.stringify(next) !== JSON.stringify(kit.value.texture)) await setTexture(next);
+  }
+  /** Add or replace one of the head's region masks: a PNG, white where the region is, on the head's UVs. */
+  async function putMask(name: string, file: File) {
+    const layout = headLayout.value;
+    if (!kit.value || !layout) return;
+    const named = new File([file], `${layout}__${name}.png`, { type: file.type || 'image/png' });
+    const r = await run(() => StudioApi.uploadParts(species.value, [named], undefined, scale.value));
+    if (!r) return;
+    if (r.skipped.length) {
+      error.value = r.skipped.join('; ');
+      return;
+    }
+    await reload();
+    await syncBustTexture();
+    notice.value = `Mask ${name} saved on ${layout}`;
+  }
+  async function removeMask(name: string) {
+    const layout = headLayout.value;
+    if (!kit.value || !layout) return;
+    const r = await run(() => StudioApi.deletePartMask(species.value, kit.value!.breed_id, layout, name));
+    if (r) {
+      kit.value = r;
+      await syncBustTexture();
+      notice.value = `Mask ${name} removed`;
+    }
+  }
   async function commit() {
     if (!kit.value) return;
     const r = await run(() => StudioApi.commitPartKit(species.value, kit.value!.breed_id));
@@ -232,5 +286,6 @@ export const useParts = defineStore('parts', () => {
     species, kits, kit, target, view, gizmo, clay, preview, poseId, scale, busy, error, notice, torso, selectedPart, pose,
     variantOf, partOf, allowed, setAllowed, setStretch, setTexture,
     presetId, presets, preset, torsoStretch, offsetMode, addPreset, removePreset, renamePreset, setPresetStretch, setOffset, saveOffsets, loadKits, upload, open, select, setAttachment, setJoint, save, saveTorso, saveJoint, reguess, setup, commit,
+    bust, bustOriginal, bustEye, bustNose, headLayout, putMask, removeMask, regionTexture,
   };
 });

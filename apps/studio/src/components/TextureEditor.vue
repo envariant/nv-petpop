@@ -2,7 +2,8 @@
 // A breed's default texture configuration (decision 131), edited in the workbench: up to three colours (each a swatch
 // and a name), the pattern, and the markings (names the per-part masks are made for: blaze, socks, ...). Every change
 // is saved as it is made; the kit then has changes to commit. Edits go to a working copy at once and are sent one save
-// at a time, the latest copy each time, so quick edits never undo each other.
+// at a time, the latest copy each time, so quick edits never undo each other. With `regions` (a bust, decision 152) the
+// colours are named for the head's regions and the pattern and markings stay as the region masks set them.
 import { computed, ref, watch } from 'vue';
 import type { PartKit } from '@petpop/core';
 import { Chip, PButton, PRow } from '@petpop/ui-vue';
@@ -12,6 +13,7 @@ import { MARKINGS, PATTERNS, slug, words } from '../texture';
 
 type Texture = NonNullable<PartKit['texture']>;
 type Colour = Texture['base'];
+const props = defineProps<{ regions?: boolean }>();
 const ps = useParts();
 const clone = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
 const t = ref<Texture | null>(clone(ps.kit?.texture ?? null));
@@ -32,8 +34,10 @@ async function flush() {
     saving = false;
   }
 }
-const SLOTS = [['base', 'Colour A'], ['secondary', 'Colour B'], ['tertiary', 'Colour C']] as const;
-type Which = (typeof SLOTS)[number][0];
+const SLOTS = computed(() => (props.regions
+  ? [['base', 'Coat (A)'], ['secondary', 'Markings (B)'], ['tertiary', 'Third (C)']]
+  : [['base', 'Colour A'], ['secondary', 'Colour B'], ['tertiary', 'Colour C']]) as readonly (readonly ['base' | 'secondary' | 'tertiary', string])[]);
+type Which = 'base' | 'secondary' | 'tertiary';
 const newMarking = ref('');
 
 function save(next: Partial<Texture>) {
@@ -74,7 +78,8 @@ const shown = (which: Which) => which === 'base' || !!t.value?.[which];
 
 <template>
   <div data-testid="texture-editor">
-    <PButton v-if="!t" variant="soft" test-id="texture-start" @click="t = { base: { name: null, hex: '#C8763A' }, secondary: null, tertiary: null, pattern: 'solid', markings: [] }; save({})">
+    <PButton v-if="!t" variant="soft" test-id="texture-start"
+      @click="t = regions ? ps.regionTexture(null) : { base: { name: null, hex: '#C8763A' }, secondary: null, tertiary: null, pattern: 'solid', markings: [] }; save({})">
       Give this breed a default texture
     </PButton>
     <template v-else>
@@ -91,7 +96,7 @@ const shown = (which: Which) => which === 'base' || !!t.value?.[which];
       </div>
       <button v-if="!t.secondary" class="mb-1 text-sm underline" data-testid="texture-secondary-add" @click="setColour('secondary', 'hex', '#F4EFE6')">add colour B</button>
       <button v-else-if="!t.tertiary" class="mb-1 text-sm underline" data-testid="texture-tertiary-add" @click="setColour('tertiary', 'hex', '#3B2412')">add colour C</button>
-      <label class="mt-1 flex items-center gap-2 text-sm">
+      <label v-if="!regions" class="mt-1 flex items-center gap-2 text-sm">
         <span class="w-20 text-muted">Pattern</span>
         <select :value="t.pattern ?? ''" class="rounded-lg border-2 border-line bg-paper px-2 py-1" data-testid="texture-pattern"
           @change="save({ pattern: ($event.target as HTMLSelectElement).value || null })">
@@ -99,13 +104,13 @@ const shown = (which: Which) => which === 'base' || !!t.value?.[which];
           <option v-for="p in patterns" :key="p" :value="p">{{ words(p) }}</option>
         </select>
       </label>
-      <div class="mt-2 flex flex-wrap items-center gap-2 text-sm">
+      <div v-if="!regions" class="mt-2 flex flex-wrap items-center gap-2 text-sm">
         <span class="w-20 text-muted">Markings</span>
         <PRow>
           <Chip v-for="mk in t.markings ?? []" :key="mk" :test-id="`marking-${mk}`" @click="dropMarking(mk)">{{ words(mk) }} ×</Chip>
         </PRow>
       </div>
-      <div class="ml-[5.5rem] mt-1 flex flex-wrap items-center gap-2 text-sm">
+      <div v-if="!regions" class="ml-[5.5rem] mt-1 flex flex-wrap items-center gap-2 text-sm">
         <button v-for="mk in unused" :key="mk" class="underline" :data-testid="`marking-add-${mk}`" @click="addMarking(mk)">+ {{ words(mk) }}</button>
         <input v-model="newMarking" placeholder="another marking" class="w-36 rounded-lg border-2 border-line bg-paper px-2 py-1" data-testid="marking-new"
           @keydown.enter="addMarking(newMarking)" />

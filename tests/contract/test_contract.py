@@ -463,7 +463,8 @@ def test_every_documented_path_is_exercised():
                  # the part library (decision 127): tests/contract/test_parts.py
                  f"{S}/parts/{{species}}", f"{S}/parts/{{species}}/upload", f"{S}/parts/{{species}}/{{breed_id}}",
                  f"{S}/parts/{{species}}/{{breed_id}}/parts/{{part_id}}", f"{S}/parts/{{species}}/{{breed_id}}/parts/{{part_id}}/guess",
-                 f"{S}/parts/{{species}}/{{breed_id}}/setup", f"{S}/parts/{{species}}/{{breed_id}}/commit"}
+                 f"{S}/parts/{{species}}/{{breed_id}}/setup", f"{S}/parts/{{species}}/{{breed_id}}/commit",
+                 f"{S}/parts/{{species}}/{{breed_id}}/masks/{{uv_layout}}/{{name}}"}
     assert set(doc()["paths"]) == exercised
 
 

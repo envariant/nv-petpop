@@ -14,7 +14,8 @@ The dog release also carries a part kit (release 3.0, decision 133) for one bree
 part library from the proxy parts (fixtures/parts/dog), each given side-projection UVs, with masks drawn in those UVs
 (white socks, chest and blaze), a texture, and a second torso shape; so the customer app and its tests have a figure
 of parts to design. It also carries a head-only kit (decision 150) for BUST_BREED, the proxy head alone with colour
-region masks as scripts/derive_head_regions.py makes them (markings, markings_c, eye, nose): a bust to design.
+region masks as scripts/derive_head_regions.py makes them (markings, markings_c, eye, nose): a bust to design. Its
+files are also written to fixtures/parts/dog_bust/ for Studio's bust mode (decision 152).
 
     python scripts/make_proxy_library.py [dog|cat ...]
 """
@@ -274,6 +275,10 @@ def proxy_bust_kit():
              (f"{head}__markings_c.png", mask_png(lambda u, v: (u < 0.3) & (v > 0.6))),  # the back of the head
              (f"{head}__eye.png", mask_png(lambda u, v: (u > 0.69) & (u < 0.91) & (v > 0.87))),  # the eyes' island
              (f"{head}__nose.png", mask_png(lambda u, v: (u > 0.9) & (v > 0.28) & (v < 0.4)))]
+    bust_dir = ROOT / "fixtures" / "parts" / "dog_bust"  # the same files for Studio's bust tests and story
+    bust_dir.mkdir(parents=True, exist_ok=True)
+    for name, data in files:
+        (bust_dir / name).write_bytes(data)
     lib.upload("dog", files, "fixture", scale=False)
     lib.setup("dog", BUST_BREED, m.PartKitSetup(texture=m.BreedTexture(**BUST_TEXTURE)))
     lib.commit("dog", BUST_BREED, "make_proxy_library.py")

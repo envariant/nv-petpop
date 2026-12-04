@@ -15,7 +15,7 @@ import { useManual } from '../stores/manual';
 import { useProfiles } from '../stores/profiles';
 import { MANUAL_TASKS } from '../mocks/manual';
 import { PROFILES } from '../mocks/handlers';
-import { BATCH, CORGI, PART_KIT, PART_KITS, PATTERN_ITEM, RELEASES, SPEC, VIEW_PREVIEWS, job } from './fixtures';
+import { BATCH, BUST_KIT, CORGI, PART_KIT, PART_KITS, PATTERN_ITEM, RELEASES, SPEC, VIEW_PREVIEWS, job } from './fixtures';
 import { useParts } from '../stores/parts';
 
 const OPERATOR = { username: 'operator', role: 'operator' as const };
@@ -52,6 +52,7 @@ const FIXTURES: Record<string, () => void> = {
   dog: () => (useSession().species = 'dog'),
   parts: () => (useParts().kits = PART_KITS),
   rigging: () => Object.assign(useParts(), { kit: JSON.parse(JSON.stringify(PART_KIT)), target: { type: 'slot', slot: 'front_left' }, view: 'assembled', poseId: 'curious' }),
+  bust: () => Object.assign(useParts(), { kit: JSON.parse(JSON.stringify(BUST_KIT)), bustOriginal: false }),
   built: () => Object.assign(useSession(), built),
   highlights: () => Object.assign(useSession(), built, { highlights: ['ears.shape', 'body.build', 'colour.markings'] }),
   brief: () => Object.assign(useSession(), built, { briefText: 'Biscuit is a chunky corgi with one ear that flops, loves snacks' }),
@@ -113,6 +114,7 @@ export const Manual: Story = { args: { screen: 'manual', fixture: 'manual' } };
 export const ManualViews: Story = { args: { screen: 'manual', fixture: 'manualViews' } };
 export const Parts: Story = { args: { screen: 'parts', fixture: 'parts' } };
 export const Rigging: Story = { args: { screen: 'rigging', fixture: 'rigging' } };
+export const RiggingBust: Story = { args: { screen: 'rigging', fixture: 'bust' } };
 export const Species: Story = { args: { screen: 'species' } };
 export const Breed: Story = { args: { screen: 'breed', fixture: 'dog' } };
 export const Build: Story = { args: { screen: 'build', fixture: 'built' } };

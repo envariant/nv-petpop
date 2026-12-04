@@ -497,6 +497,12 @@ def make_routers(impl: ApiImpl) -> list[APIRouter]:
         """The default variant per kind, the allowed poses (the default one), and symmetry."""
         return await asyncio.to_thread(PL.setup, species, breed_id, body)
 
+    @studio.delete(KIT + "/masks/{uv_layout}/{name}", response_model=m.PartKit, operation_id="studioDeletePartMask",
+                   responses={**ERR, **AUTH})
+    async def delete_part_mask(species: m.Species, breed_id: str, uv_layout: str, name: str, _: m.StaffUser = curator) -> m.PartKit:
+        """Remove a mask from one of the kit's texture templates (decision 152); replace one by uploading it again."""
+        return await asyncio.to_thread(PL.delete_mask, species, breed_id, uv_layout, name)
+
     @studio.post(KIT + "/commit", response_model=m.PartKit, operation_id="studioCommitPartKit", responses={**ERR, **AUTH})
     async def commit_part_kit(species: m.Species, breed_id: str, user: m.StaffUser = curator) -> m.PartKit:
         """Freeze the kit as its next version; 409 with what stops it."""

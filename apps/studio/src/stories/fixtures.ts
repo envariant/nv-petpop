@@ -73,6 +73,21 @@ export const PART_KIT = {
   ],
   default_pose: 'standing', symmetry: true, version: 1, committed_at: '2026-11-03T09:00:00Z', committed_by: 'curator', dirty: true, problems: [], notes: [],
 } as unknown as PartKit;
+/** A head-only kit (decisions 150, 152): the proxy bust of fixtures/parts/dog_bust, its region masks and texture. */
+const bustFile = (name: string) => assetUrl(`parts/dog_bust/${name}`);
+const BUST_LAYOUT = 'dog-shiba_inu-head-1';
+const BUST_MASKS = ['eye', 'markings', 'markings_c', 'nose'];
+export const BUST_KIT = {
+  species: 'dog', breed_id: 'shiba_inu', breed_label: 'Shiba Inu', defaults: { head: 'default' }, allowed: { head: ['default'] },
+  parts: [{ part_id: 'pt_shiba_head', kind: 'head', variant: 'default', label: 'Standard', mesh_url: bustFile('shiba_inu__head.glb'), tris: 0, sha256: 'bust',
+    uv_layout: BUST_LAYOUT, joint: null, attachments: null, limits: null, guess: {}, edited: false, mirrored: false, shared: false, stretch: [1, 1, 1],
+    stretch_edited: false, presets: [] }],
+  texture: { base: { name: 'tan', hex: '#B8763A' }, secondary: { name: 'white', hex: '#F4EFE6' }, tertiary: { name: 'black', hex: '#1E1B1A' }, pattern: 'markings', markings: [] },
+  masks: { [BUST_LAYOUT]: BUST_MASKS },
+  mask_urls: { [BUST_LAYOUT]: Object.fromEntries(BUST_MASKS.map((n) => [n, `${bustFile(`${BUST_LAYOUT}__${n}.png`)}?v=${n}`])) },
+  poses: [{ pose_id: 'standing', label: 'Standing', legs: {}, head: {} }], default_pose: 'standing', symmetry: true, version: 0, committed_at: null,
+  committed_by: null, dirty: true, problems: [], notes: [], scope: 'head',
+} as unknown as PartKit;
 export const PART_KITS = [
   { breed_id: 'mixed', breed_label: 'Mixed / not sure', kinds: ['head', 'torso', 'front_leg', 'hind_leg', 'tail'], parts: 10, version: 1, dirty: true, problems: 0 },
   { breed_id: 'corgi_pembroke', breed_label: 'Pembroke Welsh Corgi', kinds: ['torso', 'front_leg'], parts: 2, version: 0, dirty: true, problems: 3 },

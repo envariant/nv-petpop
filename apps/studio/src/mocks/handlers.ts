@@ -62,6 +62,7 @@ export const HANDLED_PATHS = [
   '/api/v1/studio/parts/{species}', '/api/v1/studio/parts/{species}/upload', '/api/v1/studio/parts/{species}/{breed_id}',
   '/api/v1/studio/parts/{species}/{breed_id}/parts/{part_id}', '/api/v1/studio/parts/{species}/{breed_id}/parts/{part_id}/guess',
   '/api/v1/studio/parts/{species}/{breed_id}/setup', '/api/v1/studio/parts/{species}/{breed_id}/commit',
+  '/api/v1/studio/parts/{species}/{breed_id}/masks/{uv_layout}/{name}',
 ];
 const ROLES = ['operator', 'curator', 'admin'];
 const MOCK_PASSWORD = 'petpop-dev';

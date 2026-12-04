@@ -372,6 +372,39 @@ def test_a_head_only_breed_commits_and_ships_as_a_head_kit(client):
     assert ("dog-basenji-head-1", "markings") in {(m["uv_layout"], m["name"]) for m in manifest["masks"]}
 
 
+def test_studio_shows_and_removes_a_kits_masks(client):
+    """Decision 152: each part names its texture template and the kit its masks' URLs, so Studio paints a bust with its
+    colour regions; a mask is removed from one of the kit's templates (and is the coat again)."""
+    import io  # noqa: PLC0415
+
+    import numpy as np  # noqa: PLC0415
+    from PIL import Image  # noqa: PLC0415
+
+    cur = staff(client, "curator")
+    buf = io.BytesIO()
+    Image.new("L", (128, 128), 255).save(buf, format="PNG")
+    head = trimesh.creation.icosphere(subdivisions=2).apply_scale(np.array([1.0, 0.9, 1.2]) * 20).export(file_type="glb")
+    up = client.post(f"{S}/parts/dog/upload", headers=cur, files=[
+        ("files", ("saluki__head.glb", head, "model/gltf-binary")),
+        ("files", ("dog-saluki-head-1__nose.png", buf.getvalue(), "image/png")),
+        ("files", ("dog-saluki-head-1__eye.png", buf.getvalue(), "image/png"))])
+    assert up.status_code == 201, up.text
+    kit = check(f"{S}/parts/{{species}}/{{breed_id}}", "get", client.get(f"{S}/parts/dog/saluki", headers=cur))
+    assert [p["uv_layout"] for p in kit["parts"] if p["kind"] == "head"] == ["dog-saluki-head-1"]
+    urls = kit["mask_urls"]["dog-saluki-head-1"]
+    assert sorted(urls) == ["eye", "nose"]
+    png = client.get(urls["nose"])
+    assert png.status_code == 200 and Image.open(io.BytesIO(png.content)).size == (128, 128)
+    gone = client.delete(f"{S}/parts/dog/saluki/masks/dog-saluki-head-1/nose", headers=cur)
+    assert gone.status_code == 200, gone.text
+    kit = check(f"{S}/parts/{{species}}/{{breed_id}}/masks/{{uv_layout}}/{{name}}", "delete", gone)
+    assert kit["masks"]["dog-saluki-head-1"] == ["eye"] and sorted(kit["mask_urls"]["dog-saluki-head-1"]) == ["eye"]
+    assert kit["dirty"]
+    assert client.delete(f"{S}/parts/dog/saluki/masks/dog-saluki-head-1/nose", headers=cur).status_code == 404
+    assert client.delete(f"{S}/parts/dog/saluki/masks/dog-torso-1/white_chest", headers=cur).status_code == 404  # not its template
+    assert client.delete(f"{S}/parts/dog/saluki/masks/dog-saluki-head-1/eye", headers=staff(client, "operator")).status_code == 403
+
+
 def test_an_obj_part_with_its_mtl_and_texture(client):
     """Decision 138: a part as an OBJ, quads and all, with the MTL and texture it names: a textured, triangulated GLB
     for Studio and the app, and the original zipped for Blender. An MTL nothing names is left out."""

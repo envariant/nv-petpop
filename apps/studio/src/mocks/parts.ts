@@ -177,6 +177,19 @@ export const partHandlers = (userOf: (r: Request) => string | null, unauthorised
     if (body.symmetry !== undefined) k.symmetry = body.symmetry;
     return HttpResponse.json(dirty(k));
   }),
+  http.delete('/api/v1/studio/parts/:species/:breed/masks/:layout/:name', ({ params, request }) => {
+    const user = userOf(request);
+    if (!user) return unauthorised();
+    if (user === 'operator') return HttpResponse.json({ detail: 'curator role required' }, { status: 403 });
+    const k = kitOf(params);
+    const layout = String(params.layout);
+    const name = String(params.name);
+    if (!k?.masks?.[layout]?.includes(name)) return notFound(`no mask ${name} on ${layout}`);
+    k.masks[layout] = k.masks[layout].filter((n) => n !== name);
+    if (k.mask_urls?.[layout]) delete k.mask_urls[layout][name];
+    k.notes = [`mask ${name} removed from ${layout}`];
+    return HttpResponse.json(dirty(k));
+  }),
   http.post('/api/v1/studio/parts/:species/:breed/commit', ({ params, request }) => {
     const user = userOf(request);
     if (!user) return unauthorised();

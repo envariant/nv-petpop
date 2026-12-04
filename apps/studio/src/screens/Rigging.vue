@@ -6,7 +6,9 @@
 // library; per variant, whether customers may choose it on this breed and its stretch (first the size guess); each
 // pose may swap variants in (sitting folds the hind legs); the breed's default texture. Decision 131: each torso
 // variant has named presets, the customers' shape choices; the preset previewed sets the torso's stretch and, for a
-// shared torso or any preset but the default, the selected socket's offset (move and turn) on this breed.
+// shared torso or any preset but the default, the selected socket's offset (move and turn) on this breed. Decision
+// 152: a head-only kit is a bust, shown painted with its colour regions; its panel is its colours, its region masks
+// and the commit (no joints, variants or poses: those are for figures).
 import { computed } from 'vue';
 import type { Pose } from '@petpop/core';
 import { LEG_SLOTS, SLOTS, SLOT_KIND, headProblems, type Kind, type Slot } from '@petpop/scene';
@@ -16,6 +18,8 @@ import { useSession } from '../stores/session';
 import Notice from '../components/Notice.vue';
 import RigView from '../components/RigView.vue';
 import TextureEditor from '../components/TextureEditor.vue';
+import BustView from '../components/BustView.vue';
+import BustRegions from '../components/BustRegions.vue';
 import LazyInput from '../components/LazyInput.vue';
 const ps = useParts();
 const s = useSession();
@@ -121,10 +125,17 @@ const conf = (c?: number) => (c == null ? '' : c >= 0.8 ? 'bg-accent/20' : c >= 
 </script>
 
 <template>
-  <div v-if="ps.kit" class="flex h-full flex-col lg:flex-row" data-testid="rigging">
+  <div v-if="ps.kit" class="flex h-full flex-col lg:flex-row" data-testid="rigging" :data-mode="ps.bust ? 'bust' : 'figure'">
     <div class="relative h-[45vh] shrink-0 border-b-2 border-line bg-card/60 lg:h-auto lg:flex-1 lg:border-b-0 lg:border-r-2">
-      <RigView />
-      <div class="absolute left-3 top-3 flex flex-wrap gap-2">
+      <template v-if="ps.bust">
+        <BustView />
+        <div class="absolute left-3 top-3 flex flex-wrap gap-2">
+          <Chip :selected="!ps.bustOriginal" test-id="bust-regions-view" @click="ps.bustOriginal = false">Colour regions</Chip>
+          <Chip :selected="ps.bustOriginal" test-id="bust-original-view" @click="ps.bustOriginal = true">Original texture</Chip>
+        </div>
+      </template>
+      <RigView v-else />
+      <div v-if="!ps.bust" class="absolute left-3 top-3 flex flex-wrap gap-2">
         <Chip :selected="ps.view === 'assembled'" test-id="view-assembled" @click="ps.view = 'assembled'">Assembled</Chip>
         <Chip :selected="ps.view === 'part'" test-id="view-part" @click="ps.view = 'part'">Part</Chip>
         <Chip :selected="ps.gizmo === 'translate'" test-id="gizmo-move" @click="ps.gizmo = 'translate'">Move</Chip>
@@ -137,6 +148,16 @@ const conf = (c?: number) => (c == null ? '' : c >= 0.8 ? 'bg-accent/20' : c >= 
       <PTitle :sub="`${ps.kit.version ? `Kit v${ps.kit.version}` : 'Not committed yet'}${ps.kit.dirty ? ' · changes to commit' : ''}`">{{ ps.kit.breed_label }}</PTitle>
       <Notice :error="ps.error" :notice="ps.notice" prefix="rig" />
 
+      <template v-if="ps.bust">
+        <p class="mb-3 text-sm text-muted" data-testid="bust-note">A head on its own: sold as a bust (the head on the base disc), the customer choosing its colours.</p>
+        <PSection title="Colours" test-id="rig-texture">
+          <TextureEditor regions />
+        </PSection>
+        <PSection title="Colour regions" test-id="bust-regions-section">
+          <BustRegions />
+        </PSection>
+      </template>
+      <template v-else>
       <PSection title="Joints" test-id="rig-joints">
         <label class="mb-2 flex items-center gap-2 text-base">
           <input type="checkbox" :checked="ps.kit.symmetry" data-testid="rig-symmetry" @change="ps.setup({ symmetry: ($event.target as HTMLInputElement).checked })" />
@@ -272,6 +293,8 @@ const conf = (c?: number) => (c == null ? '' : c >= 0.8 ? 'bg-accent/20' : c >= 
         <PButton variant="soft" test-id="pose-add" @click="addPose">Add a pose</PButton>
       </PSection>
 
+      </template>
+
       <PSection title="Commit" test-id="rig-commit">
         <ul v-if="ps.kit.problems.length" class="mb-2 list-disc pl-5 text-sm text-accent2" data-testid="rig-problems">
           <li v-for="p in ps.kit.problems" :key="p">{{ p }}</li>
@@ -280,7 +303,7 @@ const conf = (c?: number) => (c == null ? '' : c >= 0.8 ? 'bg-accent/20' : c >= 
           Commit kit v{{ ps.kit.version + 1 }}
         </PButton>
       </PSection>
-      <p class="text-xs text-muted">Slots: {{ SLOTS.map((x) => `${label(x)} (${label(SLOT_KIND[x])})`).join(', ') }}.</p>
+      <p v-if="!ps.bust" class="text-xs text-muted">Slots: {{ SLOTS.map((x) => `${label(x)} (${label(SLOT_KIND[x])})`).join(', ') }}.</p>
     </div>
   </div>
 </template>

@@ -981,6 +981,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/studio/parts/{species}/{breed_id}/masks/{uv_layout}/{name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Part Mask
+         * @description Remove a mask from one of the kit's texture templates (decision 152); replace one by uploading it again.
+         */
+        delete: operations["studioDeletePartMask"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/studio/parts/{species}/{breed_id}/parts/{part_id}": {
         parameters: {
             query?: never;
@@ -2641,6 +2661,11 @@ export interface components {
             stretch_edited: boolean;
             /** Tris */
             tris: number;
+            /**
+             * Uv Layout
+             * @description The texture template its UVs follow, which its masks are drawn on (decision 129).
+             */
+            uv_layout?: string | null;
             /** Variant */
             variant: string;
         };
@@ -2707,6 +2732,16 @@ export interface components {
              * @description Changed since the last commit.
              */
             dirty: boolean;
+            /**
+             * Mask Urls
+             * @description The same masks' PNGs (signed URLs), per template and name (decision 152).
+             * @default {}
+             */
+            mask_urls: {
+                [key: string]: {
+                    [key: string]: string;
+                };
+            };
             /**
              * Masks
              * @description Per texture template this kit's parts use, the masks uploaded for it.
@@ -6819,6 +6854,78 @@ export interface operations {
             path: {
                 species: "dog" | "cat";
                 breed_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartKit"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    studioDeletePartMask: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                species: "dog" | "cat";
+                breed_id: string;
+                uv_layout: string;
+                name: string;
             };
             cookie?: never;
         };

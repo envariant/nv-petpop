@@ -308,6 +308,49 @@ test('14 rigging: joints, symmetry, a pose, commit', async ({ page }) => {
   await expect(page.getByTestId('rig-commit-button')).toBeDisabled(); // nothing new to commit
 });
 
+test('14b bust: a head-only kit shows its colour regions; masks replaced, removed and added; committed (decision 152)', async ({ page }) => {
+  await signInHome(page, 'curator');
+  await page.getByTestId('nav-parts').tap();
+  // a cat: test 15 gives dogs a shared body, which makes every dog head a figure
+  await page.getByTestId('parts-species-cat').tap();
+  await page.getByTestId('parts-scale').uncheck();
+  const dir = '../../fixtures/parts/dog_bust';
+  const mask = (name: string) => ({ name: `cat-siamese-head-1__${name}.png`, mimeType: 'image/png', buffer: readFileSync(`${dir}/dog-shiba_inu-head-1__${name}.png`) });
+  await page.getByTestId('parts-upload').setInputFiles([
+    { name: 'siamese__head.glb', mimeType: 'model/gltf-binary', buffer: readFileSync(`${dir}/shiba_inu__head.glb`) },
+    ...['markings', 'markings_c', 'eye', 'nose'].map(mask)]);
+  await expect(page.getByTestId('parts-notice')).toContainText('1 part for siamese');
+  await page.getByTestId('open-kit-siamese').tap();
+  await expect(page.getByTestId('rigging')).toHaveAttribute('data-mode', 'bust');
+  await expect(page.getByTestId('rig-joints')).toHaveCount(0); // joints, variants and poses are for figures
+  await expect(page.getByTestId('bust-view')).toHaveAttribute('data-ready', 'true', { timeout: 30_000 });
+  for (const r of ['markings', 'markings_c', 'eye', 'nose']) await expect(page.getByTestId(`region-${r}`)).toHaveAttribute('data-present', 'true');
+  await expect(page.getByTestId('region-markings-mask')).toBeVisible();
+  // colours: a texture, the coat and markings colours
+  if (await page.getByTestId('texture-start').count()) await page.getByTestId('texture-start').tap();
+  if (await page.getByTestId('texture-secondary-add').count()) await page.getByTestId('texture-secondary-add').tap();
+  await expect(page.getByTestId('texture-secondary-hex')).toBeVisible();
+  await page.getByTestId('texture-base-hex').fill('#202020');
+  await expect(page.getByTestId('rig-error')).toHaveCount(0);
+  // the original texture, and back
+  await page.getByTestId('bust-original-view').tap();
+  await expect(page.getByTestId('bust-original')).toBeVisible();
+  await page.getByTestId('bust-regions-view').tap();
+  await expect(page.getByTestId('bust-view')).toHaveAttribute('data-ready', 'true', { timeout: 30_000 });
+  // remove the nose, then add it back
+  await page.getByTestId('region-nose-remove').tap();
+  await expect(page.getByTestId('region-nose')).toHaveAttribute('data-present', 'false');
+  await expect(page.getByTestId('rig-notice')).toContainText('Mask nose removed');
+  await page.getByTestId('region-nose-upload').setInputFiles({ name: 'my-nose.png', mimeType: 'image/png', buffer: readFileSync(`${dir}/dog-shiba_inu-head-1__nose.png`) });
+  await expect(page.getByTestId('region-nose')).toHaveAttribute('data-present', 'true');
+  await expect(page.getByTestId('rig-notice')).toContainText('Mask nose saved on cat-siamese-head-1');
+  await expect(page.getByTestId('bust-view')).toHaveAttribute('data-ready', 'true', { timeout: 30_000 });
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `test-results/studio-bust-${test.info().project.name}.png` });
+  await page.getByTestId('rig-commit-button').tap();
+  await expect(page.getByTestId('rig-notice')).toContainText('Committed Siamese kit');
+});
+
 test('15 shared library: shared torsos, legs and tails, a breed head, stretched to the breed (decision 130)', async ({ page }) => {
   await signInHome(page, 'curator');
   await page.getByTestId('nav-parts').tap();

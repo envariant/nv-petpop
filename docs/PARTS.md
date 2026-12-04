@@ -213,6 +213,16 @@ studio (2026-12-03): 129 kits committed with no problems, `release-dog-2` signed
 kiosk worker in 37 s on the CPU path: one watertight body 61.4 mm tall on the disc. A bust is as wide as its head
 with the ears (76 mm for the beagle), so it overhangs the 48 mm disc as a standing figure's body does.
 
+## 1e. A bust in Studio (decision 152)
+
+Open a head-only kit from **Parts** (its card shows only "head"): the workbench is in bust mode. The view shows the head
+painted with its colour regions as the kiosk paints it (**Colour regions**), or its generated texture (**Original
+texture**). **Colours** sets the coat (A), markings (B) and third (C) colours; **Colour regions** lists the head's masks,
+each with its PNG and the colour it paints, to **Replace**, **Add** (a PNG on the head's UVs, white where the region is;
+any file name, Studio names it `<template>__<region>.png`) or **Remove** (that region becomes the coat). Eye and nose
+colours are a preview only: the customer picks them. This is the curator's pass over `derive_head_regions.py`'s
+detection; commit the kit when it looks right.
+
 ## 2. Rigging in Studio (the workbench)
 
 1. **Parts**, upload the breed's GLBs (several at once). Studio reads the names, fits each part to the breed's size

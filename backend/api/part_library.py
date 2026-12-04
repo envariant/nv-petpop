@@ -318,7 +318,8 @@ class PartLibrary:
                       limits=rig.get("limits"), guess=guess, edited=r.edited, mirrored=r.mirrored,
                       shared=r.breed_id == P.SHARED, stretch=stretch, stretch_edited=set_,
                       presets=self._presets(kit, r) if kit else [],
-                      source_url=signed_file_url(self.secret, r.source_key) if r.source_key else None)
+                      source_url=signed_file_url(self.secret, r.source_key) if r.source_key else None,
+                      uv_layout=P.uv_layout(r.species, kit.breed_id if kit else r.breed_id, r.kind))
 
     def _kit_doc(self, kit: KitRow, avail: list[PartRow]) -> dict[str, Any]:
         """The kit as data/schema/part_kit.schema.json has it (before commit fields): the allowed parts only."""
@@ -369,8 +370,8 @@ class PartLibrary:
                              texture=kit.texture, version=kit.version, committed_at=_aware(kit.committed_at),
                              committed_by=kit.committed_by, dirty=kit.dirty and not shared,
                              problems=[] if shared else P.kit_problems(doc), notes=([SHARED_NOTE] if shared else []) + (notes or []),
-                             masks=self._masks(db, species, {P.uv_layout(species, breed_id, r.kind) for r in avail}),
-                             scope=doc["scope"])
+                             masks=self._masks(db, species, layouts := {P.uv_layout(species, breed_id, r.kind) for r in avail}),
+                             mask_urls=self._mask_urls(db, species, layouts), scope=doc["scope"])
 
     def kits(self, species: str) -> m.PartKitList:
         with self.db() as db:
@@ -529,6 +530,29 @@ class PartLibrary:
         for r in sorted(rows, key=lambda r: (r.uv_layout, r.name)):
             out.setdefault(r.uv_layout, []).append(r.name)
         return out
+
+    def _mask_urls(self, db, species: str, layouts: set[str]) -> dict[str, dict[str, str]]:
+        """Each mask's PNG, signed; `v` (its content hash) changes the URL when the mask is replaced."""
+        rows = db.scalars(select(MaskRow).where(MaskRow.species == species, MaskRow.uv_layout.in_(sorted(layouts)))).all()
+        out: dict[str, dict[str, str]] = {}
+        for r in sorted(rows, key=lambda r: (r.uv_layout, r.name)):
+            out.setdefault(r.uv_layout, {})[r.name] = f"{signed_file_url(self.secret, r.key)}&v={(r.sha256 or '')[:12]}"
+        return out
+
+    def delete_mask(self, species: str, breed_id: str, uv_layout: str, name: str) -> m.PartKit:
+        """Remove a mask from one of this kit's templates (decision 152): its region is painted in the coat colour
+        again. Every kit of the species then has changes to commit, as when a mask is uploaded."""
+        with self.db() as db:
+            avail = self._available(db, species, breed_id)
+            if uv_layout not in {P.uv_layout(species, breed_id, r.kind) for r in avail}:
+                raise ApiError(404, f"{breed_id}'s parts do not use the template {uv_layout}")
+            row = db.get(MaskRow, (species, uv_layout, name))
+            if row is None:
+                raise ApiError(404, f"no mask {name} on {uv_layout}")
+            db.delete(row)
+            db.execute(update(KitRow).where(KitRow.species == species).values(dirty=True))
+            db.commit()
+        return self.kit(species, breed_id, notes=[f"mask {name} removed from {uv_layout}"])
 
     def release_items(self, species: str) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
         """What a release carries (decision 133): every breed's latest committed kit, labelled, its part files as store

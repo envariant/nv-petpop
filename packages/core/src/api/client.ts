@@ -205,6 +205,8 @@ export const StudioApi = {
     unwrap(await api.DELETE('/api/v1/studio/parts/{species}/{breed_id}/parts/{part_id}', { params: { path: { species, breed_id: breedId, part_id: partId } }, ...(auth() as object) })),
   partKitSetup: async (species: Species, breedId: string, body: PartKitSetup): Promise<PartKit> =>
     unwrap(await api.PUT('/api/v1/studio/parts/{species}/{breed_id}/setup', { params: { path: { species, breed_id: breedId } }, body, ...(auth() as object) })),
+  deletePartMask: async (species: Species, breedId: string, uvLayout: string, name: string): Promise<PartKit> =>
+    unwrap(await api.DELETE('/api/v1/studio/parts/{species}/{breed_id}/masks/{uv_layout}/{name}', { params: { path: { species, breed_id: breedId, uv_layout: uvLayout, name } }, ...(auth() as object) })),
   commitPartKit: async (species: Species, breedId: string): Promise<PartKit> =>
     unwrap(await api.POST('/api/v1/studio/parts/{species}/{breed_id}/commit', { params: { path: { species, breed_id: breedId } }, ...(auth() as object) })),
   createRelease: async (species: Species): Promise<ReleaseInfo> =>

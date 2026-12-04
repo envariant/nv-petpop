@@ -541,3 +541,15 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    `scripts/derive_head_regions.py` writes the masks, a review page and a report; applying uploads the masks, removes region masks
    a breed no longer has and sets the default texture, leaving committed kits alone.
 
+152. **Studio shows a bust and its colour regions (Nishant, 2026-12-04).** The rigging workbench assumed a figure: a
+   head-only kit opened on an empty assembled view, and its region masks were visible only on the import's review page.
+   A head-only kit now opens in bust mode: the head painted with its regions exactly as the kiosk paints it (the same
+   `@petpop/scene` KitFigure over the kit's masks), or in its own generated texture; its colours named for the regions
+   (coat, markings, third); each region's mask (markings, markings_c, eye, nose, and any other on the head's template)
+   with its PNG, what it paints, and replace, add or remove; preview eye and nose colours; and the commit. Joints,
+   variants and poses are hidden: they are for figures. The painter paints only the masks the texture names, so in bust
+   mode the texture follows the masks (pattern `markings` while that mask exists, a colour B and C for the masks that
+   need them), as `derive_head_regions.py` sets it. API 3.23.0: each part's `uv_layout`, a kit's `mask_urls` (signed,
+   versioned by content so a replaced mask is fetched again) and `DELETE /studio/parts/{species}/{breed_id}/masks/{uv_layout}/{name}`
+   (curator; every kit of the species then has changes to commit, as when a mask is uploaded). Replacing a mask is an
+   upload under its template's name, which Studio does for the curator.
