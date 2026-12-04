@@ -499,8 +499,9 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    untouched. An in-memory normalised copy flattens folders and repairs unresolved Tripo texture aliases by semantic
    map role; absent optional metal/roughness maps are reported, not synthesized. The size guess remains decision 128's
    per-breed table, applied once, and source-frame orientation exceptions are explicit in
-   `data/breeds/dog_head_import.json`: the Toy Fox Terrier needs -90 degrees about +Y, while symmetry measurement and
-   render review give the Doberman -13.75 degrees and the English Toy Terrier +8.25 degrees.
+   `data/breeds/dog_head_import.json`: a yaw about +Y, then a roll about the front axis +Z, each measured by mirror
+   symmetry and render review (2026-12-04: the Toy Fox Terrier -90.5/-2, the Doberman -12.75/-2.75, the English Toy
+   Terrier +9/+2.5, the Australian Cattle Dog -3/-0.5; Nishant spotted the residual roll).
    The stored `.obj.zip`
    retains quads and n-gons, with the upload/orientation transform in its source matrix; GLBs for Studio and the apps
    remain triangulated and now carry explicit base-colour, normal and packed metallic/roughness PBR textures rather than

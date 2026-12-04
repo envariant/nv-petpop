@@ -86,15 +86,22 @@ def import_config() -> dict:
 
 
 def orientation_pre(breed: str) -> tuple[np.ndarray | None, dict | None]:
-    """Source-frame yaw for a known orientation outlier, shared with the native Blender audit."""
+    """Source-frame rotation for a known orientation outlier: a yaw about +Y (the face to +Z), then a roll about the
+    front axis +Z (the head level, its bilateral symmetry on the YZ plane). Positive angles are counter-clockwise
+    looking down the axis (right-handed)."""
     override = import_config()["overrides"].get(breed)
     if not override:
         return None, None
-    angle = float(override["yaw_degrees"])
-    r = np.deg2rad(angle)
-    c, s = float(np.cos(r)), float(np.sin(r))
-    matrix = np.array([[c, 0, s, 0], [0, 1, 0, 0], [-s, 0, c, 0], [0, 0, 0, 1]])
-    return matrix, {"yaw_degrees": angle, "reason": override["reason"]}
+    yaw, roll = float(override.get("yaw_degrees", 0.0)), float(override.get("roll_degrees", 0.0))
+    y, r = np.deg2rad(yaw), np.deg2rad(roll)
+    ry = np.array([[np.cos(y), 0, np.sin(y)], [0, 1, 0], [-np.sin(y), 0, np.cos(y)]])
+    rz = np.array([[np.cos(r), -np.sin(r), 0], [np.sin(r), np.cos(r), 0], [0, 0, 1]])
+    matrix = np.eye(4)
+    matrix[:3, :3] = rz @ ry
+    info = {"yaw_degrees": yaw, "reason": override["reason"]}
+    if roll:
+        info["roll_degrees"] = roll
+    return matrix, info
 
 
 def _sha(data: bytes) -> str:

@@ -158,10 +158,14 @@ The intake checks canonical breed ids against `data/breeds/dog.json`, archive pa
 head OBJ and MTL, texture dependencies and image readability, complete face UV indices, quad/n-gon counts, and the
 existing per-breed size guesses. It flattens nested archives and repairs unresolved Tripo map aliases by their semantic
 role (`map_Kd` to the breed's basecolour, for example); it does not invent missing metal or roughness maps. Orientation
-exceptions live in `data/breeds/dog_head_import.json`, not in mesh rewrites. The Toy Fox Terrier faces source +X and has
-a -90 degree source-Y yaw. The Doberman and English Toy Terrier use -13.75 and +8.25 degrees respectively, measured by
-bilateral symmetry against three zero-yaw controls and confirmed in front/side/top renders. Studio records each rotation
-in the part's source matrix.
+exceptions live in `data/breeds/dog_head_import.json`, not in mesh rewrites: a yaw about source +Y (`yaw_degrees`), then
+an optional roll about the front axis +Z (`roll_degrees`). The Toy Fox Terrier faces source +X (yaw -90.5, roll -2);
+the Doberman (yaw -12.75, roll -2.75), English Toy Terrier (+9, +2.5) and Australian Cattle Dog (-3, -0.5) are slightly
+turned and tilted. Each angle is the one that makes the head most mirror-symmetric about the YZ plane (a search over
+yaw and roll in 0.25 degree steps of every stored head; the library's median is 0 for both, 90 % within 0.5 degrees),
+confirmed in front/side/top renders; a head whose own shape is asymmetric (the Chinese Crested's hair) is left alone.
+Pitch is not corrected: a nose pointing down is the breed's head shape. Studio records each rotation in the part's
+source matrix.
 
 An import stores the normalised OBJ, MTL and textures in the `.obj.zip`, quads and n-gons intact, beside the triangulated
 GLB used by Studio and the apps. The GLB carries only its base-colour texture: no normal, metallic or roughness texture,

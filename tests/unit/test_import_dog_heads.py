@@ -132,9 +132,22 @@ def test_orientation_override_turns_toy_fox_face_from_x_to_z(tmp_path: Path):
     row = I.normalise_archive(archive(tmp_path / "toy_fox_terrier__head.zip", "toy_fox_terrier",
                                       nested=True, aliases=True))
     pre = np.asarray(row["pre"])
-    assert row["orientation"]["yaw_degrees"] == -90
-    assert np.allclose(pre[:3, :3] @ np.array([1.0, 0, 0]), [0, 0, 1], atol=1e-6)
+    assert row["orientation"]["yaw_degrees"] == pytest.approx(-90, abs=1)
+    face = pre[:3, :3] @ np.array([1.0, 0, 0])
+    assert np.degrees(np.arccos(face @ [0, 0, 1])) < 1  # the face (source +X) now along +Z
     assert row["mesh"]["uniform_scale"] > 0
+
+
+def test_a_roll_override_turns_about_the_front_axis_after_the_yaw(monkeypatch):
+    """Decision 147: a yaw about +Y, then a roll about +Z; the front stays the front, up tilts toward the side."""
+    monkeypatch.setattr(I, "import_config", lambda: {"overrides": {"x": {"yaw_degrees": 90, "roll_degrees": 10, "reason": "r"}}})
+    pre, info = I.orientation_pre("x")
+    R = pre[:3, :3]
+    assert info == {"yaw_degrees": 90, "roll_degrees": 10, "reason": "r"}
+    assert np.allclose(R @ [1, 0, 0], [0, 0, -1], atol=1e-9)  # the yaw: +X to -Z
+    up = R @ [0, 1, 0]
+    assert np.allclose(up, [-np.sin(np.radians(10)), np.cos(np.radians(10)), 0])  # the roll about +Z
+    assert I.orientation_pre("absent") == (None, None)
 
 
 def test_unsafe_archive_path_is_refused(tmp_path: Path):
