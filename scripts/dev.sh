@@ -6,13 +6,8 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 export GENAI_PROFILE="${GENAI_PROFILE:-mock}" PYTHONPATH="$ROOT:$ROOT/mock-server:$ROOT/packages/core/python:$ROOT/packages/library/python"
 PY="${PY:-$ROOT/.venv/bin/python}"
-# Logins and vendor keys from .env (decision 153): only these keys, so the Docker stack's database, storage and GenAI
-# profile in the same file never reach make dev; a value already in the shell wins. DEV_ENV_FILE=/dev/null skips it.
-DEV_ENV_KEYS="${DEV_ENV_KEYS:-PETPOP_STUDIO_PASSWORD PETPOP_STUDIO_USERS PETPOP_STAFF_TOKEN TRIPO_API_KEY TRIPO_API_URL}"
-if [ -f "${DEV_ENV_FILE:-$ROOT/.env}" ]; then
-  # shellcheck disable=SC2086
-  eval "$("$PY" "$ROOT/scripts/env_pick.py" "${DEV_ENV_FILE:-$ROOT/.env}" $DEV_ENV_KEYS)"
-fi
+# Logins and vendor keys from .env, only those (decision 153)
+. "$ROOT/scripts/dev_env.sh"
 "$ROOT/scripts/stop.sh" --quiet   # a previous run's leftovers would hold the ports
 EXITED="$(mktemp -t petpop-dev.XXXXXX)"
 # Stop everything we started, Vite's node processes included (they run below npm, so kill the process group).

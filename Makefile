@@ -27,16 +27,16 @@ stop: ## stop every make dev / make mock process of this checkout, including one
 mock: ## standalone mock server on :8000 (frozen contract)
 	$(PY) -m mock_server --port 8000
 
-api: ## backend API only on :8000
-	$(PY) -m backend.api
+api: ## backend API only on :8000 (reads the logins from .env, as make dev does)
+	scripts/dev_env.sh $(PY) -m backend.api
 
 worker: ## studio worker only (QUEUE=kiosk for the kiosk worker)
-	$(PY) -m backend.worker --queue $${QUEUE:-studio}
+	scripts/dev_env.sh $(PY) -m backend.worker --queue $${QUEUE:-studio}
 
 kiosk: ## customer app dev server on :5173 (?mode=kiosk for kiosk mode) (proxies /api to :8000); VITE_MOCK=1 for no backend at all
 	cd $(KIOSK) && npm run dev
 
-studio: ## studio SPA dev server on :5174/studio/ (proxies /api to :8000)
+studio: ## studio SPA dev server on :5174/studio/ (proxies /api to :8000, which checks the logins)
 	cd $(STUDIO) && npm run dev
 
 test: test-py test-web ## all fast tests

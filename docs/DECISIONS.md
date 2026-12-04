@@ -556,9 +556,9 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
 
 153. **`make dev` reads the logins from `.env`, and the configured staff password wins (Nishant, 2026-12-04).** `.env`
    is the Docker stack's file: its database, storage and GenAI profile must not reach `make dev`, which runs on SQLite,
-   `var/` and the mock profile. So `scripts/dev.sh` loads only named keys from it (`DEV_ENV_KEYS`: the Studio logins,
-   the staff token and the Tripo key and URL), skips empty values, and lets a value already in the shell win
-   (`scripts/env_pick.py`, no new dependency). Staff accounts were created once and never updated, so a password set
+   `var/` and the mock profile. So `make dev`, `make api` and `make worker` load only named keys from it
+   (`scripts/dev_env.sh`; `DEV_ENV_KEYS`: the Studio logins, the staff token and the Tripo key and URL), skip empty
+   values, and let a value already in the shell win (`scripts/env_pick.py`, no new dependency). Staff accounts were created once and never updated, so a password set
    after the first run had no effect; `seed_staff` now also rehashes a configured account whose password no longer
    matches. Config is the only source of staff passwords, so nothing is lost; accounts the config does not name are
    left alone.
