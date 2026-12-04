@@ -642,3 +642,16 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    so relabelling never overwrites a hand correction. The contact sheets (`contact/face-regions-NN.png`) and the
    review page are rebuilt on every run from each head's `regions.json` and renders, and `--sheets` rebuilds them
    alone.
+
+159. **The dog heads are prepared in numbered steps, each in its own numbered folder (Nishant, 2026-12-04).** 01 audit,
+   02 inspect, 03 orient, 04 condition, 05 face-regions (room for 06 UV seams, 07 unwrap). Each is a script
+   `scripts/heads/NN_name.py` that reads the step before it and writes `var/imports/dog-heads/NN-name/`; the scripts
+   behind them moved into `scripts/heads/` under their own names, and `scripts/heads/steps.py` is the one list of
+   steps and folders. `scripts/heads/run.py` runs a step by number or name, a range or all, and reports per head what
+   is done, failed, not run or out of date, from the files alone (a step's output is out of date when its input is
+   newer; step 03 rewrites a head only when its content changed, so rerunning it costs nothing downstream). Step 04
+   now conditions step 03's oriented heads instead of orienting the ZIPs again itself, so a head is oriented in one
+   place. The existing results were moved, not regenerated: `conditioned/oriented/` became `03-oriented/`,
+   `conditioned/` `04-conditioned/`, `face-regions/` `05-face-regions/` (hand edits in its `edits/`); the earlier
+   intake reports at the top of `var/imports/dog-heads/` were left as they were. Importing into the library,
+   committing, packaging and the colour regions (1d) stay outside the steps: they start from the ZIPs.

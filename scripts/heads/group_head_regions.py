@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 """Group every conditioned breed head's faces by the part of the face they belong to.
 
-    python scripts/group_head_regions.py [--breed beagle ...] [--source DIR] [--out DIR] [--jobs 3] [--no-render]
-    python scripts/group_head_regions.py --sheets      # rebuild review.html and the contact sheets only, no Blender
-    python scripts/group_head_regions.py --take-edit pug ~/Desktop/pug.obj   # take a head edited in Blender back in
+    python scripts/heads/group_head_regions.py [--breed beagle ...] [--source DIR] [--out DIR] [--jobs 3] [--no-render]
+    python scripts/heads/group_head_regions.py --sheets      # rebuild review.html and the contact sheets only, no Blender
+    python scripts/heads/group_head_regions.py --take-edit pug ~/Desktop/pug.obj   # take a head edited in Blender back in
 
 The regions are eyes, nose, brows, muzzle, ears, crest (a crest or topknot of hair; most breeds have none) and face
 (everything else). Blender labels each head (pipelines/blender/head_face_regions.py, which describes how) and each
 result is filed and printed the moment it is ready.
 
-Input (default var/imports/dog-heads/conditioned/passed/): <breed>/<breed>__head.obj with its MTL and textures, as
-scripts/condition_dog_heads.py files them (Y up, Z front, mirrored about X = 0).
-Output (default var/imports/dog-heads/face-regions/), per breed:
+Input (default var/imports/dog-heads/04-conditioned/passed/): <breed>/<breed>__head.obj with its MTL and textures, as
+scripts/heads/condition_dog_heads.py files them (Y up, Z front, mirrored about X = 0).
+Output (default var/imports/dog-heads/05-face-regions/), per breed:
     <breed>__head.obj      the conditioned OBJ with its faces gathered into one "g <region>" block per region;
                            vertices, UVs, normals and every face's indices are the input's, only the face order changes
     <breed>__head.mtl and the textures, copied
@@ -38,7 +38,7 @@ conditioned head (same frame, scale and place; meant to stay mirrored), the vert
 duplicated along the regions' borders are welded back, and the head's folder is rewritten and re-rendered:
     regions only changed   the conditioned OBJ regrouped, exactly as a labelling run writes it (source_face kept);
     the shape changed      the edited mesh, welded, regrouped, with the conditioned head's material (source_face null).
-The file is kept in var/imports/dog-heads/face-region-edits/<breed>.obj, and a later batch run takes that edit in
+The file is kept in var/imports/dog-heads/05-face-regions/edits/<breed>.obj, and a later batch run takes that edit in
 again instead of relabelling the breed; delete the file to have the breed labelled afresh.
 
 A breed whose labelling needs a nudge gets parameter overrides under "face_regions" in
@@ -61,17 +61,18 @@ from typing import Any
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(ROOT / "pipelines" / "blender"))
 
 import import_dog_heads as I  # noqa: E402
+import steps  # noqa: E402
 import head_face_regions as G  # noqa: E402  (the driver: its names and parameters; numpy only outside Blender)
 
 DRIVER = ROOT / "pipelines" / "blender" / "head_face_regions.py"
-DEFAULT_SOURCE = I.WORK / "conditioned" / "passed"
-DEFAULT_OUT = I.WORK / "face-regions"
-EDITS = I.WORK / "face-region-edits"
+DEFAULT_SOURCE = steps.CONDITIONED / "passed"
+DEFAULT_OUT = steps.FACE_REGIONS
+EDITS = steps.FACE_REGION_EDITS
 VIEWS = ("front", "side", "top", "three_quarter")
 SHEET_VIEWS = ("front", "three_quarter", "side", "top")
 PER_PAGE = 12

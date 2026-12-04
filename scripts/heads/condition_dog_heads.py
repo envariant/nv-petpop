@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
-"""Condition every breed head for symmetry in its quad topology, and report each failure as it happens.
+"""Step 04, condition: condition every oriented breed head for symmetry in its quad topology, and report each failure
+as it happens.
 
-    python scripts/condition_dog_heads.py [--breed doberman ...] [--out DIR] [--jobs 4] [--force | --retry-failed]
+    python scripts/heads/04_condition.py [--breed doberman ...] [--jobs 4] [--force | --retry-failed]
+    (the same as python scripts/heads/condition_dog_heads.py ...)
 
-For each <breed>__head.zip in the source folder (as scripts/import_dog_heads.py reads it):
- 1. the oriented quad OBJ (import_dog_heads.oriented_obj: the library's placement, symmetry plane X = 0);
- 2. Blender runs scripts/adaptive_symmetry_conditioner.py on it (pipelines/blender/condition_dog_head.py): COMMIT
-    with each attempt in turn (default: keep the negative side, then the positive, with Blend Rings 2, then 4, then
-    6) until one passes the geometric seam checks;
- 3. the result is filed and printed at once.
+For each oriented head step 03 wrote (default var/imports/dog-heads/03-oriented/<breed>/<breed>__head.obj, in the
+library's placement, symmetry plane X = 0):
+ 1. Blender runs adaptive_symmetry_conditioner.py (beside this file) on it (pipelines/blender/condition_dog_head.py):
+    COMMIT with each attempt in turn (default: keep the negative side, then the positive, with Blend Rings 2, then 4,
+    then 6) until one passes the geometric seam checks;
+ 2. the result is filed and printed at once.
 
-Output (default var/imports/dog-heads/conditioned/):
-    oriented/<breed>/   the oriented, untreated quad OBJ with its MTL and textures (every breed)
+Output (default var/imports/dog-heads/04-conditioned/):
     passed/<breed>/     <breed>__head.obj (conditioned, mirrored, welded; quads), its MTL and textures, report.json
     failed/<breed>/     <breed>__head_best.obj and .blend (the best attempt; in the .blend the failing seam vertices
                         are selected: Tab into Edit Mode), <breed>__head_oriented.obj (to start over by hand), the
@@ -39,14 +40,16 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from typing import Any
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import import_dog_heads as I  # noqa: E402
+import steps  # noqa: E402
 
 DRIVER = ROOT / "pipelines" / "blender" / "condition_dog_head.py"
-CONDITIONER = ROOT / "scripts" / "adaptive_symmetry_conditioner.py"
-DEFAULT_OUT = I.WORK / "conditioned"
+CONDITIONER = Path(__file__).resolve().parent / "adaptive_symmetry_conditioner.py"
+DEFAULT_SOURCE = steps.ORIENTED
+DEFAULT_OUT = steps.CONDITIONED
 DEFAULT_ATTEMPTS = "NEGATIVE:2,POSITIVE:2,NEGATIVE:4,POSITIVE:4,NEGATIVE:6,POSITIVE:6"
 
 
@@ -140,20 +143,17 @@ def file_result(breed: str, out: Path, oriented: Path, work: Path, result: dict[
     return folder
 
 
-def condition_breed(zip_path: Path, out: Path, attempts: str, executable: Path, env: dict[str, str],
+def oriented_heads(source: Path) -> dict[str, Path]:
+    """Every oriented head step 03 wrote: breed -> its folder (<breed>/<breed>__head.obj, MTL and textures)."""
+    if not source.is_dir():
+        return {}
+    return {d.name: d for d in sorted(source.iterdir()) if d.is_dir() and (d / f"{stem(d.name)}.obj").is_file()}
+
+
+def condition_breed(breed: str, oriented: Path, out: Path, attempts: str, executable: Path, env: dict[str, str],
                     timeout: float, accepted: dict[str, str] | None = None) -> dict[str, Any]:
-    breed = zip_path.name.split("__", 1)[0]
     started = time.monotonic()
-    oriented = out / "oriented" / breed
     work = out / "work" / breed
-    try:
-        row = I.normalise_archive(zip_path)
-        oriented.mkdir(parents=True, exist_ok=True)
-        for name, data in I.oriented_obj(row).items():
-            (oriented / name).write_bytes(data)
-    except Exception as exc:  # an unreadable archive is this breed's failure, not the run's
-        return {"breed_id": breed, "status": "failed", "stage": "prepare", "error": f"{type(exc).__name__}: {exc}",
-                "seconds": round(time.monotonic() - started, 1)}
     if work.exists():
         shutil.rmtree(work)
     work.mkdir(parents=True)
@@ -215,9 +215,10 @@ def compact(result: dict[str, Any]) -> dict[str, Any]:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--source", type=Path, default=I.SOURCE)
+    ap.add_argument("--source", type=Path, default=DEFAULT_SOURCE,
+                    help="the oriented heads, <breed>/<breed>__head.obj (step 03's output)")
     ap.add_argument("--out", type=Path, default=DEFAULT_OUT)
-    ap.add_argument("--breed", action="append", default=[], help="breed id; repeatable (default: every ZIP)")
+    ap.add_argument("--breed", action="append", default=[], help="breed id; repeatable (default: every head)")
     ap.add_argument("--jobs", type=int, default=max(1, min(4, (os.cpu_count() or 2) // 2)),
                     help="Blender processes at once")
     ap.add_argument("--attempts", default=DEFAULT_ATTEMPTS, help="KEEP:BLEND_RINGS in order, comma-separated")
@@ -229,14 +230,16 @@ def main(argv: list[str] | None = None) -> int:
     parse_attempts(args.attempts)
     by_hand = accepted_by_hand()
     out = args.out.resolve()
-    zips = sorted(args.source.glob("*__head.zip"))
+    heads = oriented_heads(args.source)
     selected = set(args.breed)
-    unknown = selected - {z.name.split("__", 1)[0] for z in zips}
+    unknown = selected - set(heads)
     if unknown:
-        raise SystemExit(f"no head ZIP for {sorted(unknown)} in {args.source}")
+        raise SystemExit(f"no oriented head for {sorted(unknown)} in {args.source}: run step 03 first "
+                         f"(python scripts/heads/03_orient.py --breed {' --breed '.join(sorted(unknown))})")
+    if not heads:
+        raise SystemExit(f"no oriented heads in {args.source}: run step 03 first (python scripts/heads/03_orient.py)")
     todo, skipped = [], []
-    for z in zips:
-        breed = z.name.split("__", 1)[0]
+    for breed in heads:
         if selected and breed not in selected:
             continue
         passed, failed = (out / "passed" / breed / "report.json").is_file(), (out / "failed" / breed / "report.json").is_file()
@@ -245,7 +248,7 @@ def main(argv: list[str] | None = None) -> int:
             continue
         if passed or failed:
             shutil.rmtree(out / ("passed" if passed else "failed") / breed, ignore_errors=True)
-        todo.append(z)
+        todo.append(breed)
     executable, env = blender()
     out.mkdir(parents=True, exist_ok=True)
     print(f"{len(todo)} heads to condition with {args.jobs} Blender process(es); {len(skipped)} already filed "
@@ -255,16 +258,17 @@ def main(argv: list[str] | None = None) -> int:
     started = time.monotonic()
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:
         futures = {}
-        for z in todo:
-            entry = by_hand.get(z.name.split("__", 1)[0])
-            futures[pool.submit(condition_breed, z, out, entry["accept"] if entry else args.attempts, executable, env,
-                                args.timeout, entry)] = z
+        for breed in todo:
+            entry = by_hand.get(breed)
+            futures[pool.submit(condition_breed, breed, heads[breed], out,
+                                entry["accept"] if entry else args.attempts, executable, env, args.timeout,
+                                entry)] = breed
         for n, future in enumerate(as_completed(futures), 1):
-            z = futures[future]
+            breed = futures[future]
             try:
                 result = future.result()
             except Exception as exc:  # a bug in filing one breed must not stop the others
-                result = {"breed_id": z.name.split("__", 1)[0], "status": "failed", "stage": "filing",
+                result = {"breed_id": breed, "status": "failed", "stage": "filing",
                           "error": f"{type(exc).__name__}: {exc}"}
             results.append(result)
             with lock:

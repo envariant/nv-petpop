@@ -1,9 +1,9 @@
-"""Blender driver for scripts/condition_dog_heads.py: condition one oriented quad head OBJ for symmetry.
+"""Blender driver for scripts/heads/condition_dog_heads.py: condition one oriented quad head OBJ for symmetry.
 
     blender -b --factory-startup --python-exit-code 1 --python condition_dog_head.py -- \
         --input <breed>__head.obj --work DIR --attempts NEGATIVE:2,POSITIVE:2,NEGATIVE:4 --conditioner PATH
 
-Runs scripts/adaptive_symmetry_conditioner.py (COMMIT, plane X = 0) with each attempt's kept side and Blend Rings in
+Runs scripts/heads/adaptive_symmetry_conditioner.py (COMMIT, plane X = 0) with each attempt's kept side and Blend Rings in
 turn, from a fresh import each time, and stops at the first that passes its geometric checks. Writes to DIR:
     result.json             status (passed | failed), every attempt's verdict and figures, the chosen or best attempt
     <stem>.obj              the passing mesh (quads; no materials: the caller restores the source MTL)

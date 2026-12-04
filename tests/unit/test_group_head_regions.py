@@ -1,4 +1,4 @@
-"""Face regions of a conditioned head (scripts/group_head_regions.py and its Blender driver): the labelling runs on a
+"""Face regions of a conditioned head (scripts/heads/group_head_regions.py and its Blender driver): the labelling runs on a
 synthetic head without Blender (scipy and trimesh stand in for mathutils), and the grouped OBJ keeps the input."""
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ import pytest
 import trimesh
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / "scripts" / "heads"))
 sys.path.insert(0, str(ROOT / "pipelines" / "blender"))
 
 import group_head_regions as B  # noqa: E402

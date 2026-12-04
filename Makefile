@@ -8,7 +8,7 @@ STUDIO := apps/studio
 export PYTHONPATH := $(CURDIR):$(CURDIR)/mock-server:$(CURDIR)/packages/core/python:$(CURDIR)/packages/library/python
 
 .PHONY: help setup dev stop mock api worker kiosk studio test test-py test-web openapi client proxies fixtures tiles \
-        regress up down smoke-stack workflows models compose-parts draft-parts part-sizes breed-parts part-prompts part-prompts-serve gate-0 gate-1 gate-2 gate-3 gate-4 gate-5 gate-6 gate-7 gate-8 gate-9 clean
+        regress up down smoke-stack workflows models compose-parts draft-parts part-sizes breed-parts part-prompts part-prompts-serve heads heads-status gate-0 gate-1 gate-2 gate-3 gate-4 gate-5 gate-6 gate-7 gate-8 gate-9 clean
 
 help:
 	@grep -E '^[a-z0-9-]+:.*?## ' $(MAKEFILE_LIST) | sed 's/:.*## /\t/'
@@ -103,6 +103,15 @@ part-prompts-serve: ## the same page at http://127.0.0.1:8765, ticks and notes s
 
 breed-parts: ## add new breeds to the per-breed parts file (data/breeds/dog_breed_parts.json); existing entries are kept
 	$(PY) scripts/make_breed_parts.py
+
+heads: ## dog-head preparation (scripts/heads/): list the steps, or run them: STEP=4, STEP=condition or STEP=3-5 [ARGS="--breed pug"]; also make heads-04, heads-condition, heads-3-5
+	$(PY) scripts/heads/run.py $(STEP) $(ARGS)
+
+heads-status: ## where every head stands in each preparation step: done, failed, not run, out of date [ARGS="--breed pug"]
+	$(PY) scripts/heads/run.py status $(ARGS)
+
+heads-%:
+	$(PY) scripts/heads/run.py $* $(ARGS)
 
 gate-0 gate-1 gate-2 gate-3 gate-4 gate-5 gate-6 gate-7 gate-8 gate-9: ## run acceptance gate N
 	scripts/gates/$@

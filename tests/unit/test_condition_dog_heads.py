@@ -1,4 +1,4 @@
-"""Batch symmetry conditioning of the breed heads (scripts/condition_dog_heads.py): the parts that run without Blender."""
+"""Batch symmetry conditioning of the breed heads (scripts/heads/condition_dog_heads.py): the parts that run without Blender."""
 from __future__ import annotations
 
 import json
@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / "scripts" / "heads"))
 
 import condition_dog_heads as C  # noqa: E402
 

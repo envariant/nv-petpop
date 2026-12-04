@@ -1,10 +1,10 @@
-"""Group a conditioned dog head's faces by the part of the face they belong to (scripts/group_head_regions.py).
+"""Group a conditioned dog head's faces by the part of the face they belong to (scripts/heads/group_head_regions.py).
 
     blender -b --factory-startup --python-exit-code 1 --python head_face_regions.py -- \
         --work DIR --head beagle=path/to/beagle__head.obj [--head ...] [--overrides overrides.json] [--render]
 
 The regions are eyes, nose, brows, muzzle, ears, crest and face (the rest). The head is a conditioned head
-(scripts/condition_dog_heads.py): Y up, Z front, mirrored about X = 0, so everything is found on the half x < 0 and
+(scripts/heads/condition_dog_heads.py): Y up, Z front, mirrored about X = 0, so everything is found on the half x < 0 and
 mirrored. Every boundary that the sculpt draws as a crease is followed; where it draws none, a rule in the head's own
 landmarks places it. Per face (all sizes relative to S, the head's largest extent):
 

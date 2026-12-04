@@ -127,6 +127,7 @@ def test_apply_uploads_masks_sets_the_texture_and_spares_committed_kits(tmp_path
 
     from PIL import Image
 
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts" / "heads"))
     sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
     import derive_head_regions as D
     import import_dog_heads as I

@@ -5,14 +5,16 @@ The source ZIPs are never changed or extracted by this script. Each archive is r
 ambiguous paths, flattened to the part library's one-folder convention, and passed through Studio's own OBJ importer.
 The derived GLB is for the apps; the normalised OBJ, MTL and textures are kept together in the .obj.zip for Blender.
 
-    python scripts/import_dog_heads.py audit
-    python scripts/import_dog_heads.py blender-audit
-    python scripts/import_dog_heads.py import --apply [--breed corgi_pembroke ...]
-    python scripts/import_dog_heads.py commit --apply [--breed corgi_pembroke ...]
-    python scripts/import_dog_heads.py package --apply
-    python scripts/import_dog_heads.py oriented-obj --breed doberman [--out DIR]   # quads, placed as in the library
+    python scripts/heads/import_dog_heads.py audit
+    python scripts/heads/import_dog_heads.py blender-audit
+    python scripts/heads/import_dog_heads.py import --apply [--breed corgi_pembroke ...]
+    python scripts/heads/import_dog_heads.py commit --apply [--breed corgi_pembroke ...]
+    python scripts/heads/import_dog_heads.py package --apply
+    python scripts/heads/import_dog_heads.py oriented-obj --breed doberman [--out DIR]   # quads, placed as in the library
 
-Without --apply, import, commit and package are dry runs. Imports refuse to replace an edited part or a breed with a
+audit, blender-audit and oriented-obj are also preparation steps 01 to 03 (scripts/heads/01_audit.py, 02_inspect.py,
+03_orient.py), which write their reports to the steps' numbered folders. Without --apply, import, commit and package
+are dry runs. Imports refuse to replace an edited part or a breed with a
 committed kit. Commit commits every breed's kit that is new or changed since its last commit and has no problems (after
 the curator's pass over its colour regions, decision 151). Packaging includes every committed dog kit, but refuses to
 publish until every non-mixed breed has a complete, clean, committed kit; a head alone is a head-only kit, sold as a
@@ -39,8 +41,9 @@ from typing import Any
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import backend  # noqa: E402,F401  (puts packages/*/python on sys.path)
 
 from backend.api.part_library import obj_groups, obj_to_glb, read_glb  # noqa: E402
@@ -49,8 +52,7 @@ from backend.core.config import settings  # noqa: E402
 from petpop_library import part_sizes as S  # noqa: E402
 from petpop_library.parts import kit_problems  # noqa: E402
 
-SOURCE = ROOT / "var" / "artefacts" / "parts" / "dogs" / "heads"
-WORK = ROOT / "var" / "imports" / "dog-heads"
+from steps import ORIENTED, SOURCE, WORK  # noqa: E402,F401
 IMPORT_CONFIG = ROOT / "data" / "breeds" / "dog_head_import.json"
 ROLES = ("basecolor", "normal", "metallic", "roughness")
 REQUIRED_ROLES = {"basecolor", "normal"}
@@ -335,7 +337,7 @@ def oriented_obj(row: dict[str, Any]) -> dict[str, bytes]:
     """The canonical OBJ in the library's placement (the orientation override, then the fit to the breed's size, in
     mm: `row["transform"]`), as quads: only its `v` and `vn` lines change, so faces, UVs, groups, materials and
     textures are the source's. For editing a head in its quad topology (the GLB the library stores is triangulated),
-    e.g. with scripts/adaptive_symmetry_conditioner.py, whose plane X = 0 is then the head's symmetry plane."""
+    e.g. with scripts/heads/adaptive_symmetry_conditioner.py, whose plane X = 0 is then the head's symmetry plane."""
     files = dict(row["files"])
     transform = np.asarray(row["transform"], dtype=float)
     linear, offset = transform[:3, :3], transform[:3, 3]
@@ -376,7 +378,9 @@ def write_oriented_objs(source: Path, selected: set[str], out: Path) -> dict[str
         folder = out / breed
         folder.mkdir(parents=True, exist_ok=True)
         for name, data in oriented_obj(row).items():
-            (folder / name).write_bytes(data)
+            target = folder / name
+            if not target.is_file() or target.read_bytes() != data:   # an unchanged head keeps its time, so the
+                target.write_bytes(data)                                # steps after it are not shown out of date
         rows.append({"breed_id": breed, "folder": str(folder), "quads": row["mesh"]["quads"],
                      "faces": row["mesh"]["faces"], "dimensions_mm": row["mesh"]["normalised_dimensions_mm"],
                      "orientation": row["orientation"]})
@@ -647,7 +651,7 @@ def main() -> None:
     ap.add_argument("--no-render", action="store_true", help="with blender-audit, skip front/side/top renders")
     ap.add_argument("--apply", action="store_true", help="write to the configured database/store or publish a release")
     ap.add_argument("--commit", action="store_true", help="with import --apply, commit only kits that pass kit_problems")
-    ap.add_argument("--out", type=Path, default=WORK / "oriented-obj",
+    ap.add_argument("--out", type=Path, default=ORIENTED,
                     help="with oriented-obj, where to write <breed>/<breed>__head.obj (quads, placed as in the library)")
     args = ap.parse_args()
     selected = set(args.breed)

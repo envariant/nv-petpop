@@ -1,4 +1,4 @@
-"""Breed-head ZIP normalisation and Studio OBJ import (scripts/import_dog_heads.py)."""
+"""Breed-head ZIP normalisation and Studio OBJ import (scripts/heads/import_dog_heads.py)."""
 from __future__ import annotations
 
 import io
@@ -13,7 +13,7 @@ import pytest
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / "scripts" / "heads"))
 
 import import_dog_heads as I  # noqa: E402
 

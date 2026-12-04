@@ -135,37 +135,63 @@ edits (section 3).
 
 ## 1c. Bulk intake of the generated dog heads (decision 147)
 
-`scripts/import_dog_heads.py` is the repeatable intake for the breed-specific Tripo OBJ ZIPs. Its default source is
+**The preparation steps (decision 159).** Every head goes through numbered steps, each a script in `scripts/heads/`
+that reads the step before it and writes its own numbered folder under `var/imports/dog-heads/`:
+
+| Step | Script | Reads | Writes | Does |
+|---|---|---|---|---|
+| 01 audit | `01_audit.py` | the supplied ZIPs | `01-audit/` | checks each ZIP (below); changes nothing |
+| 02 inspect | `02_inspect.py` | the supplied ZIPs | `02-inspect/` | Blender: welded topology, renders to review the orientation |
+| 03 orient | `03_orient.py` | the supplied ZIPs | `03-oriented/` | each head as a quad OBJ in the library's placement, plane X = 0 |
+| 04 condition | `04_condition.py` | `03-oriented/` | `04-conditioned/` | symmetry: cut, condition the seam, mirror, weld, in quads |
+| 05 face-regions | `05_face_regions.py` | `04-conditioned/passed/` | `05-face-regions/` | faces grouped into face regions (1f), contact sheets |
+
+```bash
+python scripts/heads/run.py                         # the steps
+python scripts/heads/run.py status                  # each step: done, failed, not run, out of date (per head)
+python scripts/heads/run.py 4 --breed pug --force   # one step by number, or by name (condition); all its options
+python scripts/heads/run.py 3-5 --breed pug         # a range, or "all"; passes on --breed, --force, --no-render
+python scripts/heads/04_condition.py --breed pug    # each step is also its own script
+make heads-status; make heads-04 ARGS="--breed pug"; make heads-condition; make heads STEP=3-5
+```
+
+A step's output is "out of date" when the head it was made from changed after it (step 03 rewrites a head only when
+its content changed). The scripts behind the steps keep their own names (`import_dog_heads.py`,
+`condition_dog_heads.py`, `adaptive_symmetry_conditioner.py`, `group_head_regions.py`, all in `scripts/heads/`), and
+`scripts/heads/steps.py` names every step's folder. Getting a head into the library (import, commit, package, below)
+and its colour regions (1d) are not preparation steps: they work from the supplied ZIPs.
+
+`scripts/heads/import_dog_heads.py` is the repeatable intake for the breed-specific Tripo OBJ ZIPs. Its default source is
 `var/artefacts/parts/dogs/heads/`; reports and review images go to `var/imports/dog-heads/`. The source archives are
 never edited. The generic `mixed` entry is not a breed and is not expected to have a head.
 
 ```bash
-python scripts/import_dog_heads.py audit                 # all 129 breed heads; no database or store writes
-python scripts/import_dog_heads.py blender-audit         # native quads, welded topology, front/side/top renders
-python scripts/import_dog_heads.py import                # complete dry run, including the actual OBJ-to-GLB conversion
-python scripts/import_dog_heads.py import --apply        # import into the configured Studio database/artefact store
-python scripts/import_dog_heads.py import --apply --commit  # also commit only complete, valid kits
-python scripts/import_dog_heads.py commit [--apply]     # commit every new or changed kit with no problems
-python scripts/import_dog_heads.py package               # release preflight
-python scripts/import_dog_heads.py package --apply       # sign and publish when every non-mixed breed is complete
-python scripts/import_dog_heads.py oriented-obj --breed doberman  # quad OBJ placed as in the library, for Blender
+python scripts/heads/01_audit.py                         # all 129 breed heads; no database or store writes
+python scripts/heads/02_inspect.py                       # native quads, welded topology, front/side/top renders
+python scripts/heads/import_dog_heads.py import                # complete dry run, including the actual OBJ-to-GLB conversion
+python scripts/heads/import_dog_heads.py import --apply        # import into the configured Studio database/artefact store
+python scripts/heads/import_dog_heads.py import --apply --commit  # also commit only complete, valid kits
+python scripts/heads/import_dog_heads.py commit [--apply]     # commit every new or changed kit with no problems
+python scripts/heads/import_dog_heads.py package               # release preflight
+python scripts/heads/import_dog_heads.py package --apply       # sign and publish when every non-mixed breed is complete
+python scripts/heads/03_orient.py --breed doberman      # quad OBJ placed as in the library, for Blender
 ```
 
-`oriented-obj` writes `<breed>/<breed>__head.obj` with its MTL and textures (default under
-`var/imports/dog-heads/oriented-obj/`, `--out` to change): the source quads, UVs and groups unchanged, the vertices
+Step 03 (also `import_dog_heads.py oriented-obj`) writes `<breed>/<breed>__head.obj` with its MTL and textures (default under
+`var/imports/dog-heads/03-oriented/`): the source quads, UVs and groups unchanged, the vertices
 and normals moved to the library's placement (the breed's orientation override, then the fit to its size, in mm), so
 the head's symmetry plane is X = 0. The GLB the library stores is triangulated; edit in quads from this OBJ (for
-example with `scripts/adaptive_symmetry_conditioner.py`).
+example with `scripts/heads/adaptive_symmetry_conditioner.py`).
 
-`scripts/condition_dog_heads.py` does that for every head in one run: the oriented quad OBJ, then Blender runs the
-symmetry conditioner on it (COMMIT about X = 0; each side with Blend Rings 2, then 4, then 6, until one passes the
+Step 04 (`scripts/heads/04_condition.py`, that is `condition_dog_heads.py`) does that for every oriented head step 03
+wrote: Blender runs the symmetry conditioner on it (COMMIT about X = 0; each side with Blend Rings 2, then 4, then 6, until one passes the
 geometric seam checks). It conditions only where the mirror changes the shape: at each seam point it compares the
 crease the mirror would make with the crease the original head had there, removes only the slope beyond the original's
 own, and holds every seam and band point to the looser of the surface-wide limit and its own value in the original, so
 a symmetric midline feature (a lip cleft, a chin cleft, a fur parting) is kept, not softened, and is listed under
 `midline_features` instead of failing (decision 154). The triangles and pentagons the cut leaves along the
 seam are made quads first, the seam staying one edge line of vertices on X = 0 for the UV seam and unwrap (decision
-156); a face that cannot be made a reasonable quad is left and counted in the report (`quads_at_seam`). Output under `var/imports/dog-heads/conditioned/`: `passed/<breed>/` (conditioned, mirrored,
+156); a face that cannot be made a reasonable quad is left and counted in the report (`quads_at_seam`). Output under `var/imports/dog-heads/04-conditioned/`: `passed/<breed>/` (conditioned, mirrored,
 welded quads with the MTL and textures), `failed/<breed>/` (the best attempt as OBJ and as a `.blend` with the
 failing seam vertices selected, the untreated oriented OBJ, every attempt's verdict), and `failures.jsonl`, written
 the moment each failure happens. A rerun skips breeds already filed; `--retry-failed` or `--force` redo them. A head
@@ -175,7 +201,7 @@ that looks right although its seam fails the checks is accepted by eye under `co
 Chinese Crested, whose hair is asymmetric, is left to be finished by hand.
 
 ```
-python scripts/condition_dog_heads.py [--breed doberman ...] [--jobs 4] [--retry-failed | --force]
+python scripts/heads/04_condition.py [--breed doberman ...] [--jobs 4] [--retry-failed | --force]
 ```
 
 `--breed <id>` is repeatable on audit, Blender audit and import. `--source`, `--work` and the Blender audit's `--temp`
@@ -258,12 +284,12 @@ crest** (a crest or topknot of hair; most breeds have none) and **face** (everyt
 unwrap that follow:
 
 ```bash
-python scripts/group_head_regions.py                  # every head under conditioned/passed/ (about 2 minutes)
-python scripts/group_head_regions.py --breed beagle   # one or more; the other heads' results are kept
-python scripts/group_head_regions.py --sheets         # rebuild review.html and the contact sheets only (seconds)
+python scripts/heads/05_face_regions.py                  # step 05: every head in 04-conditioned/passed/ (2 minutes)
+python scripts/heads/05_face_regions.py --breed beagle   # one or more; the other heads' results are kept
+python scripts/heads/05_face_regions.py --sheets         # rebuild review.html and the contact sheets only (seconds)
 ```
 
-Output under `var/imports/dog-heads/face-regions/<breed>/`: `<breed>__head.obj` (the conditioned OBJ with its faces
+Output under `var/imports/dog-heads/05-face-regions/<breed>/`: `<breed>__head.obj` (the conditioned OBJ with its faces
 gathered into one `g <region>` block per region; vertices, UVs, normals and each face's indices unchanged, so in
 Blender "Split by Group" gives one object per region and "Vertex Groups" keeps one mesh), its MTL and textures,
 `regions.json` (the region of every face, each face's index in the conditioned OBJ, the landmarks: nose tip, both eye
@@ -297,11 +323,11 @@ A breed that needs a nudge gets parameter overrides under `face_regions` in `dat
 and taken back in (decision 158):
 
 ```bash
-python scripts/group_head_regions.py --take-edit pug ~/Desktop/pug.obj
+python scripts/heads/05_face_regions.py --take-edit pug ~/Desktop/pug.obj
 ```
 
 In Blender (the frame, scale and place must not change, and the head stays mirrored about X = 0):
-- **Import** `face-regions/<breed>/<breed>__head.obj` with File › Import › Wavefront (.obj), leaving Forward −Z, Up Y
+- **Import** `05-face-regions/<breed>/<breed>__head.obj` with File › Import › Wavefront (.obj), leaving Forward −Z, Up Y
   and Scale 1 as they are. The objects come in turned 90° about X: that turn is the axis conversion, leave it. A unit
   is a millimetre (Blender labels it "m"; leave the scene's units alone).
 - **To move faces between regions,** tick "Split by Group": one object per region. In Edit Mode select the faces,
@@ -320,7 +346,7 @@ that only moved faces between regions is written exactly as a labelling run woul
 regrouped, `source_face` kept. A changed shape is written as edited, welded and regrouped, with the head's material
 (`source_face` null). Notes flag a head whose mesh or regions are no longer mirrored, or whose region borders opened (a
 split object's border moved on one side only). The head is re-rendered and the review page and contact sheets rebuilt.
-The edit is kept in `var/imports/dog-heads/face-region-edits/<breed>.obj`; a later batch run takes it in again
+The edit is kept in `var/imports/dog-heads/05-face-regions/edits/<breed>.obj`; a later batch run takes it in again
 instead of relabelling the breed. Delete the file to have the breed labelled afresh. (Like everything under `var/`,
 the edits are not in git: back them up.)
 

@@ -1,0 +1,25 @@
+# Dog-head preparation
+
+Numbered steps, each reading the one before and writing its own numbered folder under `var/imports/dog-heads/`
+(docs/PARTS.md 1c, decision 159):
+
+| Step | Script | Reads | Writes |
+|---|---|---|---|
+| 01 audit | `01_audit.py` | the supplied ZIPs (`var/artefacts/parts/dogs/heads/`) | `01-audit/` |
+| 02 inspect | `02_inspect.py` | the supplied ZIPs | `02-inspect/` |
+| 03 orient | `03_orient.py` | the supplied ZIPs | `03-oriented/` |
+| 04 condition | `04_condition.py` | `03-oriented/` | `04-conditioned/` |
+| 05 face-regions | `05_face_regions.py` | `04-conditioned/passed/` | `05-face-regions/` |
+
+```bash
+python scripts/heads/run.py                        # the steps
+python scripts/heads/run.py status                 # where every head stands
+python scripts/heads/run.py condition --breed pug  # a step by name or number (4), with its own options
+python scripts/heads/run.py 3-5 --breed pug        # a range, or all
+make heads-status | make heads-04 ARGS="--breed pug" | make heads STEP=3-5
+```
+
+The rest of this folder is what the steps run, under their own names: `import_dog_heads.py` (the ZIP intake, and the
+library's import, commit and package), `condition_dog_heads.py` and `adaptive_symmetry_conditioner.py` (step 04),
+`group_head_regions.py` (step 05, with `--sheets` and `--take-edit`), and `steps.py`, the one list of steps and folders.
+A new step gets the next number: a script `NN_name.py`, an entry in `steps.py`, a folder `NN-name/`.
