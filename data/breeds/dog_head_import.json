@@ -26,5 +26,11 @@
    "roll_degrees": -2.0,
    "reason": "This Tripo OBJ faces +X and is rolled; yaw about source +Y turns its face to the library's +Z front, then a roll about +Z levels it (measured by mirror symmetry, 2026-12-04)."
   }
+ },
+ "conditioning": {
+  "fu_quan": {
+   "accept": "POSITIVE:6",
+   "reason": "The head is asymmetric at the jaw and throat (its best symmetry plane is X = 0; the lower half mirrors 1.3 to 2.5 mm off), so its seam fails the crease check, but the positive side with Blend Rings 6 looks right (Nishant, 2026-12-04)."
+  }
  }
 }

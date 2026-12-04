@@ -86,3 +86,35 @@ def test_report_lines_say_what_failed_and_where(tmp_path: Path):
     crashed = {"breed_id": "pug", "status": "failed", "stage": "blender", "error": "Blender timed out after 900 s"}
     assert "timed out" in C.line_for(crashed, out)
     assert C.compact(failed)["attempt"]["reasons"] == ["seam crease"]
+
+
+def test_a_head_accepted_by_eye_is_filed_as_passed_with_its_failed_checks(tmp_path: Path):
+    src = oriented(tmp_path)
+    work = tmp_path / "work"
+    work.mkdir()
+    (work / "beagle__head_best.obj").write_text(BLENDER_OBJ)
+    best = attempt("POSITIVE", 6, False, ["seam crease"])
+    entry = {"accept": "POSITIVE:6", "reason": "looks right"}
+    result = C.accept({"status": "failed", "best": best, "attempts": [best]}, entry)
+    assert result["status"] == "passed" and result["chosen"] == best and "best" not in result
+    assert result["accepted"] == {"attempt": "POSITIVE:6", "reason": "looks right", "failed_checks": ["seam crease"]}
+    folder = C.file_result("beagle", tmp_path / "out", src, work, result)
+    assert folder == tmp_path / "out" / "passed" / "beagle"
+    assert (folder / "beagle__head.obj").read_text().startswith("mtllib beagle__head.mtl")
+    line = C.line_for({"breed_id": "beagle", "folder": str(folder), **result}, tmp_path / "out")
+    assert line.startswith("ACCEPTED beagle: fails seam crease but accepted by eye; positive side, blend 6")
+    crashed = {"status": "failed", "stage": "blender", "error": "Blender timed out after 900 s"}
+    assert C.accept(crashed, entry) is crashed   # only a finished attempt can be accepted
+
+
+def test_accepted_heads_name_one_attempt_and_a_reason(monkeypatch):
+    monkeypatch.setattr(C.I, "import_config", lambda: {"conditioning": {"pug": {"accept": "NEGATIVE:4", "reason": "r"}}})
+    assert C.accepted_by_hand() == {"pug": {"accept": "NEGATIVE:4", "reason": "r"}}
+    for bad in ({"accept": "NEGATIVE:4,POSITIVE:4", "reason": "r"}, {"accept": "NEGATIVE:4"}):
+        monkeypatch.setattr(C.I, "import_config", lambda bad=bad: {"conditioning": {"pug": bad}})
+        with pytest.raises(ValueError):
+            C.accepted_by_hand()
+
+
+def test_the_fu_quan_is_accepted_by_eye_in_the_import_config():
+    assert C.accepted_by_hand()["fu_quan"]["accept"] == "POSITIVE:6"

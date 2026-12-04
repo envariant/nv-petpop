@@ -166,7 +166,11 @@ a symmetric midline feature (a lip cleft, a chin cleft, a fur parting) is kept, 
 `midline_features` instead of failing (decision 154). Output under `var/imports/dog-heads/conditioned/`: `passed/<breed>/` (conditioned, mirrored,
 welded quads with the MTL and textures), `failed/<breed>/` (the best attempt as OBJ and as a `.blend` with the
 failing seam vertices selected, the untreated oriented OBJ, every attempt's verdict), and `failures.jsonl`, written
-the moment each failure happens. A rerun skips breeds already filed; `--retry-failed` or `--force` redo them.
+the moment each failure happens. A rerun skips breeds already filed; `--retry-failed` or `--force` redo them. A head
+that looks right although its seam fails the checks is accepted by eye under `conditioning` in
+`data/breeds/dog_head_import.json` (the attempt to use and the reason): only that attempt runs, and it is filed under
+`passed/`, its report marked `accepted` with the checks it failed. The Fu Quan is (positive side, Blend Rings 6); the
+Chinese Crested, whose hair is asymmetric, is left to be finished by hand.
 
 ```
 python scripts/condition_dog_heads.py [--breed doberman ...] [--jobs 4] [--retry-failed | --force]

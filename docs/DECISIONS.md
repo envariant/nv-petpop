@@ -580,3 +580,12 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    a search on the surface distance between the head and its mirror halves its mirror error, which the earlier
    vertex-based search had missed; a re-import picks it up. The Fu Quan is asymmetric at the jaw and throat and stays
    a manual case.
+
+155. **A head can be accepted by eye when its seam fails the checks (Nishant, 2026-12-04).** The Fu Quan's best
+   symmetry plane is already X = 0, but its lower half is asymmetric (it mirrors 1.3 to 2.5 mm off at the jaw and
+   throat), so its conditioned seam keeps creases beyond the limit (6 % of seam edges with the positive side and
+   Blend Rings 6, against 5 % allowed). Wider bands pass the checks but deform more of the head, and the result as it
+   was looks right. `data/breeds/dog_head_import.json` gains a `conditioning` section naming such a head, the one
+   attempt to use and the reason; `scripts/condition_dog_heads.py` runs only that attempt and files the result under
+   `passed/`, marked `accepted` with the checks it failed, so a `--force` rerun reproduces the decision instead of
+   failing the head again. The checks themselves are unchanged.

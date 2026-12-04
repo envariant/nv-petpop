@@ -20,6 +20,9 @@ Output (default var/imports/dog-heads/conditioned/):
     results.jsonl       one line per breed, as each finishes
     summary.json        written at the end
 A breed already filed under passed/ or failed/ is skipped (resume), unless --force; --retry-failed redoes failed/.
+A head judged acceptable by eye although its seam fails the checks is listed under "conditioning" in
+data/breeds/dog_head_import.json, with the attempt to use and the reason ({"accept": "POSITIVE:6", "reason": ...}):
+only that attempt runs, and its result is filed under passed/ marked "accepted", its failed checks kept in the report.
 Exit 0 when every selected breed passed, 1 otherwise.
 """
 from __future__ import annotations
@@ -58,6 +61,24 @@ def parse_attempts(text: str) -> list[tuple[str, int]]:
     if not out:
         raise ValueError("no attempts")
     return out
+
+
+def accepted_by_hand() -> dict[str, dict[str, str]]:
+    """Heads accepted by eye though their seam fails the checks: breed -> {"accept": "KEEP:BLEND", "reason": ...}."""
+    out = I.import_config().get("conditioning", {})
+    for breed, entry in out.items():
+        if len(parse_attempts(entry["accept"])) != 1 or not entry.get("reason"):
+            raise ValueError(f"conditioning.{breed}: expected one attempt in 'accept' and a 'reason'")
+    return out
+
+
+def accept(result: dict[str, Any], entry: dict[str, str]) -> dict[str, Any]:
+    """File a failed result whose attempt was accepted by eye as passed, keeping the checks it failed."""
+    best = result.get("best")
+    if result["status"] != "failed" or "error" in result or not best or "error" in best:
+        return result
+    return {**{k: v for k, v in result.items() if k != "best"}, "status": "passed", "chosen": best,
+            "accepted": {"attempt": entry["accept"], "reason": entry["reason"], "failed_checks": best["reasons"]}}
 
 
 def blender() -> tuple[Path, dict[str, str]]:
@@ -101,7 +122,9 @@ def file_result(breed: str, out: Path, oriented: Path, work: Path, result: dict[
         shutil.copy2(p, folder / p.name)
     if status == "passed":
         made = work / f"{stem(breed)}.obj"
-        (folder / made.name).write_text(with_material(made.read_text(), source_obj, mtl))
+        if not made.is_file():   # accepted by hand: the best attempt is the result
+            made = work / f"{stem(breed)}_best.obj"
+        (folder / f"{stem(breed)}.obj").write_text(with_material(made.read_text(), source_obj, mtl))
     else:
         best = work / f"{stem(breed)}_best.obj"
         if best.is_file():
@@ -118,7 +141,7 @@ def file_result(breed: str, out: Path, oriented: Path, work: Path, result: dict[
 
 
 def condition_breed(zip_path: Path, out: Path, attempts: str, executable: Path, env: dict[str, str],
-                    timeout: float) -> dict[str, Any]:
+                    timeout: float, accepted: dict[str, str] | None = None) -> dict[str, Any]:
     breed = zip_path.name.split("__", 1)[0]
     started = time.monotonic()
     oriented = out / "oriented" / breed
@@ -149,6 +172,8 @@ def condition_breed(zip_path: Path, out: Path, attempts: str, executable: Path, 
     result = (json.loads(result_path.read_text()) if error is None
               else {"status": "failed", "stage": "blender", "error": error})
     result["seconds"] = round(time.monotonic() - started, 1)
+    if accepted:
+        result = accept(result, accepted)
     folder = file_result(breed, out, oriented, work, result)
     shutil.rmtree(work, ignore_errors=True)
     return {"breed_id": breed, "folder": str(folder), **result}
@@ -165,6 +190,9 @@ def line_for(result: dict[str, Any], out: Path) -> str:
     a = pick["after"]
     figures = (f"{pick['keep_side'].lower()} side, blend {pick['blend_rings']}: crease p95 "
                f"{pick['before']['crease_p95']:.1f}° → {a['crease_p95']:.1f}° (limit {a['crease_limit']:.1f}°)")
+    if status == "passed" and "accepted" in result:
+        return f"ACCEPTED {breed}: fails {', '.join(result['accepted']['failed_checks'])} but accepted by eye; " \
+               f"{figures} {where}"
     if status == "passed":
         return f"PASS {breed}: {figures} {where}"
     return f"FAIL {breed}: {', '.join(pick['reasons'])}; best {figures}; " \
@@ -173,7 +201,8 @@ def line_for(result: dict[str, Any], out: Path) -> str:
 
 def compact(result: dict[str, Any]) -> dict[str, Any]:
     """A results.jsonl/failures.jsonl line: the verdicts, not every attempt's statistics."""
-    keep = {k: result[k] for k in ("breed_id", "status", "folder", "stage", "error", "seconds") if k in result}
+    keep = {k: result[k] for k in ("breed_id", "status", "folder", "stage", "error", "seconds", "accepted")
+            if k in result}
     pick = result.get("chosen") or result.get("best")
     if pick:
         keep["attempt"] = {k: pick.get(k) for k in ("keep_side", "blend_rings", "reasons", "before", "after")}
@@ -195,6 +224,7 @@ def main(argv: list[str] | None = None) -> int:
     group.add_argument("--retry-failed", action="store_true", help="redo the breeds filed under failed/")
     args = ap.parse_args(argv)
     parse_attempts(args.attempts)
+    by_hand = accepted_by_hand()
     out = args.out.resolve()
     zips = sorted(args.source.glob("*__head.zip"))
     selected = set(args.breed)
@@ -221,7 +251,11 @@ def main(argv: list[str] | None = None) -> int:
     results: list[dict[str, Any]] = []
     started = time.monotonic()
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:
-        futures = {pool.submit(condition_breed, z, out, args.attempts, executable, env, args.timeout): z for z in todo}
+        futures = {}
+        for z in todo:
+            entry = by_hand.get(z.name.split("__", 1)[0])
+            futures[pool.submit(condition_breed, z, out, entry["accept"] if entry else args.attempts, executable, env,
+                                args.timeout, entry)] = z
         for n, future in enumerate(as_completed(futures), 1):
             z = futures[future]
             try:
@@ -241,7 +275,9 @@ def main(argv: list[str] | None = None) -> int:
     failed = sorted(r["breed_id"] for r in results if r["status"] != "passed")
     summary = {"out": str(out), "attempts": args.attempts, "conditioned": len(results),
                "passed": len(results) - len(failed), "failed": len(failed), "skipped": len(skipped),
-               "failed_breeds": failed, "minutes": round((time.monotonic() - started) / 60, 1)}
+               "failed_breeds": failed,
+               "accepted_by_eye": sorted(r["breed_id"] for r in results if "accepted" in r),
+               "minutes": round((time.monotonic() - started) / 60, 1)}
     (out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     print(json.dumps(summary, indent=2))
     return 1 if failed else 0
