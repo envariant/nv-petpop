@@ -16,25 +16,29 @@ turns the object, not the data, so the mesh data is in that frame.
    run that holds the rearmost point of the midline, from where the midline crosses the plane over the top, down the
    back of the head, to where it crosses it underneath. Every other seam flag is cleared. Each ear is cut off at its
    root as well, along the border between step 05's ear faces and the rest (regions.json beside the OBJ), so ears are
-   islands of their own: a hanging ear in one piece with the head folds over in the unwrap (decision 160). And each
+   islands of their own: a hanging ear in one piece with the head folds over in the unwrap (decision 160). That
+   border is smoothed first (clean_ears): step 05's follows the quad grid in notches and spikes, which made ragged
+   islands; the ears trade faces with the face and crest only, and the labels as cut are this step's regions.json
+   (decision 161). And each
    ear is split into its two sides (front and back of a flap, inside and outside of a cup): cut off at its root, a
    flap is still a folded mitten that cannot lie flat. The sides are its faces facing either way along the ear's
    thinnest axis, smoothed by their neighbours, stray bits joined to the side around them.
 3. Unwrap: a new UV map, Blender's Minimum Stretch (SLIM) unwrap with that seam, holes filled, no flipped faces. On
    some heads SLIM lays an island on a point or blows it up; then it is tried again with holes left open, then with
    10 iterations, then Angle Based, keeping the first acceptable layout (nothing collapsed, under half the surface
-   off the mean texel density by more than two, at most 50 flipped triangles) or else the best; then
+   off the mean texel density by more than two, at most 25 flipped faces) or else the best; then
    the layout stood up (the face's midline vertical, the top of the head up), packed with a margin and centred.
-   Reported: each triangle's stretch from its Jacobian (singular values s1 >= s2): the angle stretch s1/s2 and the
-   area scale s1*s2 against the head's mean, as percentiles, and flipped triangles.
+   Reported per face (the heads are quads; each is measured on its two triangles): the stretch from the Jacobian
+   (singular values s1 >= s2), the angle stretch s1/s2 and the area scale s1*s2 against the head's mean, as
+   percentiles, and the faces flipped.
 4. Bake: the artwork's base colour (map_Kd) through the original UVs into an Emission shader, baked with Cycles
    (type EMIT, one sample: the texel colour with no light or shading) into a new image on the new UVs, the margin
    extended. Only the diffuse colour is kept: no metallic, roughness or normal map. Checked by sampling triangles at
    random: the original texture at the old UVs against the baked one at the new.
 
 Writes per head, in <work>/<breed>/: <breed>__head_basecolor.png (the baked texture), uv.npz (every face corner's new
-UV in Blender's loop order, with each loop's vertex) and unwrap.json (the plane, the seam, the stretch and the bake
-check); with --render, the head textured from the front, back, side and three-quarter, the seam drawn in red. Prints
+UV in Blender's loop order, with each loop's vertex), regions.json (step 05's with the ears as cut) and unwrap.json
+(the plane, the seam, the stretch and the bake check); with --render, the head textured from the front, back, side and three-quarter, the seam drawn in red. Prints
 "[unwrap] {json}" per head.
 """
 from __future__ import annotations
@@ -143,13 +147,13 @@ def unwrap_attempts(iterations: int) -> list[tuple[str, dict]]:
 
 
 def acceptable(st: dict) -> bool:
-    return st["collapsed_area"] < 0.001 and st["area_outside_half_to_double"] < 0.5 and st["flipped_triangles"] <= 50
+    return st["collapsed_area"] < 0.001 and st["area_outside_half_to_double"] < 0.5 and st["flipped_faces"] <= 25
 
 
 def attempt_score(attempt: dict) -> tuple:
     st = attempt["stretch"]
     return (st["collapsed_area"] >= 0.001, st["area_outside_half_to_double"] + st["collapsed_area"],
-            st["flipped_triangles"])
+            st["flipped_faces"])
 
 
 def unwrap_with(me, layer: str, seam_path: list[int], method: str, options: dict, margin: float):
@@ -194,13 +198,24 @@ def ear_roots(me, face_region: np.ndarray, ears: int = 4) -> list[int]:
     return np.flatnonzero((on_ear > 0) & (on_other > 0)).tolist()
 
 
-def face_adjacency(me):
-    """For every face, the faces sharing an edge with it, and for every edge, its faces."""
-    loop_e = np.empty(len(me.loops), np.int32)
-    me.loops.foreach_get("edge_index", loop_e)
+def loops_of(me) -> dict[str, np.ndarray]:
+    """Every face corner's face, vertex and edge, in Blender's loop order."""
     totals = np.empty(len(me.polygons), np.int32)
     me.polygons.foreach_get("loop_total", totals)
-    loop_f = np.repeat(np.arange(len(me.polygons)), totals)
+    out = {"face": np.repeat(np.arange(len(me.polygons)), totals)}
+    for key, attr in (("vertex", "vertex_index"), ("edge", "edge_index")):
+        out[key] = np.empty(len(me.loops), np.int32)
+        me.loops.foreach_get(attr, out[key])
+    return out
+
+
+def face_adjacency(me):
+    return face_adjacency_of(loops_of(me))
+
+
+def face_adjacency_of(loops: dict[str, np.ndarray]):
+    """For every face, the faces sharing an edge with it, and for every edge, its faces."""
+    loop_e, loop_f = loops["edge"], loops["face"]
     edge_faces: dict[int, list[int]] = defaultdict(list)
     for e, f in zip(loop_e.tolist(), loop_f.tolist()):
         edge_faces[e].append(f)
@@ -230,13 +245,88 @@ def _pieces(faces, neighbours, inside) -> list[list[int]]:
     return out
 
 
-def ear_sides(me, face_region: np.ndarray, ears: int = 4, smooth: int = 4, min_share: float = 0.05) -> tuple[list[int], int]:
+def blur(x: np.ndarray, loops: dict[str, np.ndarray], weight: np.ndarray | None = None, steps: int = 1) -> np.ndarray:
+    """x per face averaged over its neighbourhood: each step takes x to the vertices (the mean of their faces), then
+    back to the faces (the mean of their corners), which on a quad grid is a 3 x 3 block of faces, the face itself
+    weighted most. Only faces with weight count (a face's own value stays where none of its neighbourhood does)."""
+    lf, lv = loops["face"], loops["vertex"]
+    nf, nv = len(x), int(lv.max()) + 1
+    w = np.ones(nf) if weight is None else weight.astype(float)
+    num, den = x * w, w.copy()
+    for _ in range(steps):
+        vn = np.bincount(lv, num[lf], nv) / np.maximum(np.bincount(lv, None, nv), 1)
+        vd = np.bincount(lv, den[lf], nv) / np.maximum(np.bincount(lv, None, nv), 1)
+        cnt = np.bincount(lf, None, nf)
+        num, den = np.bincount(lf, vn[lv], nf) / cnt, np.bincount(lf, vd[lv], nf) / cnt
+    return np.where(den > 1e-9, num / np.maximum(den, 1e-12), x)
+
+
+def majority(flags: np.ndarray, loops: dict[str, np.ndarray], steps: int, may_change: np.ndarray | None = None,
+             weight: np.ndarray | None = None) -> np.ndarray:
+    """flags smoothed: blurred over steps rings of faces and cut at a half (an exact half keeps its flag), so a
+    border loses notches and spikes narrower than about steps faces and runs as straight as the grid lets it."""
+    x = blur(flags.astype(float), loops, weight, steps)
+    out = np.where(x > 0.5, True, np.where(x < 0.5, False, flags))
+    return out if may_change is None else np.where(may_change, out, flags)
+
+
+def clean_ears(face_region: np.ndarray, names: list[str], loops: dict[str, np.ndarray], neighbours,
+               steps: int = 3, min_share: float = 0.05, swappable: tuple[str, ...] = ("face", "crest")
+               ) -> tuple[np.ndarray, dict]:
+    """The ear faces' border smoothed for the seam that cuts the ears off: step 05's border (often a hand edit)
+    follows the quad grid in notches and spikes, which become the ears' ragged islands. The ears are smoothed by
+    majority (steps rings) against the regions they may trade faces with (the face and the crest; never the eyes,
+    nose, brows or muzzle), a piece of ear under min_share of all the ear faces is dropped, and a hole in an ear
+    filled. A face that leaves the ears takes the label most of its neighbours outside them have. Returns the new
+    labels and what changed."""
+    ears = names.index("ears")
+    is_ear = face_region == ears
+    stats = {"added": 0, "removed": 0, "pieces_dropped": 0, "holes_filled": 0}
+    if not is_ear.any():
+        return face_region.copy(), stats
+    may = is_ear | np.isin(face_region, [names.index(n) for n in swappable if n in names])
+    new = majority(is_ear, loops, steps, may)
+    pieces = _pieces(np.flatnonzero(new).tolist(), neighbours, lambda h, g: new[h])
+    for piece in pieces:
+        if len(piece) < min_share * new.sum():
+            new[piece] = False
+            stats["pieces_dropped"] += 1
+    rest = _pieces(np.flatnonzero(~new).tolist(), neighbours, lambda h, g: not new[h])
+    for hole in sorted(rest, key=len)[:-1]:   # all but the head around the ears
+        if may[hole].all():
+            new[hole] = True
+            stats["holes_filled"] += 1
+    out = face_region.copy()
+    out[new & ~is_ear] = ears
+    stats["added"] = int((new & ~is_ear).sum())
+    gone = np.flatnonzero(is_ear & ~new)
+    stats["removed"] = len(gone)
+    left = set(gone.tolist())
+    while left:   # from the outside in: each face the label most of its labelled neighbours outside the ears have
+        done = {}
+        for f in left:
+            around = [out[h] for h in neighbours[f] if h not in left and out[h] != ears]
+            if around:
+                done[f] = max(set(around), key=around.count)
+        if not done:
+            fallback = names.index("face")
+            done = {f: fallback for f in left}
+        for f, r in done.items():
+            out[f] = r
+        left -= set(done)
+    return out, stats
+
+
+def ear_sides(me, face_region: np.ndarray, ears: int = 4, smooth: int = 6, min_share: float = 0.05) -> tuple[list[int], int]:
     """Each ear (a connected piece of ear faces) split into its two sides, so a flap cut off at its root does not
     have to lie flat as a folded mitten: the faces whose normal points along the ear's thinnest axis (the least
-    principal axis of its face centres) against those pointing the other way, smoothed by a majority of edge
-    neighbours (a few passes), and any piece of a side under min_share of the ear joined to the other side. Returns
+    principal axis of its face centres) against those pointing the other way. Along the rim the faces point across
+    that axis and the sign is noise, so it is not the sign that is smoothed but how far each face points along the
+    axis, blurred over the ear's own faces (smooth rings) and cut at zero: the split runs along the rim as a line.
+    Any piece of a side under min_share of the ear is joined to the other side. Returns
     the seam edges between the sides and the number of ears."""
-    neighbours, edge_faces = face_adjacency(me)
+    loops = loops_of(me)
+    neighbours, edge_faces = face_adjacency_of(loops)
     is_ear = face_region == ears
     ear_faces = np.flatnonzero(is_ear).tolist()
     if not ear_faces:
@@ -247,15 +337,14 @@ def ear_sides(me, face_region: np.ndarray, ears: int = 4, smooth: int = 4, min_s
     centres = np.empty(len(me.polygons) * 3)
     me.polygons.foreach_get("center", centres)
     centres = centres.reshape(-1, 3)
-    side = np.zeros(len(me.polygons), bool)
+    along = np.zeros(len(me.polygons))
     pieces = _pieces(ear_faces, neighbours, lambda h, g: is_ear[h])
     for piece in pieces:
         pts = centres[piece]
         thin = np.linalg.svd(pts - pts.mean(0))[2][2]
-        side[piece] = normals[piece] @ thin > 0
-        for _ in range(smooth):
-            votes = np.array([np.mean([side[h] for h in neighbours[f] if is_ear[h]] or [side[f]]) for f in piece])
-            side[piece] = np.where(votes > 0.5, True, np.where(votes < 0.5, False, side[piece]))
+        along[piece] = normals[piece] @ thin
+    side = (blur(along, loops, is_ear, smooth) > 0) & is_ear
+    for piece in pieces:
         for flag in (True, False):
             mine = [f for f in piece if side[f] == flag]
             for bit in _pieces(mine, neighbours, lambda h, g: is_ear[h] and side[h] == side[g]):
@@ -295,11 +384,15 @@ def stand_up(me, layer: str, seam_path: list[int]) -> float:
 
 
 def stretch(me, layer: str) -> dict:
-    """Per-triangle Jacobian of the UV map: angle stretch s1/s2 and area scale s1*s2 (against the mean)."""
+    """The UV map's stretch, per face: each face is measured on the triangles Blender splits it into (a quad's two),
+    from their Jacobians: angle stretch s1/s2 and area scale s1*s2 (against the mean), as percentiles over those
+    triangles (a quad's two are near enough the same size); a face is flipped when any of its triangles is."""
     me.calc_loop_triangles()
     tri = np.empty(len(me.loop_triangles) * 3, np.int32)
     me.loop_triangles.foreach_get("loops", tri)
     tri = tri.reshape(-1, 3)
+    tri_face = np.empty(len(me.loop_triangles), np.int32)
+    me.loop_triangles.foreach_get("polygon_index", tri_face)
     loop_v = np.empty(len(me.loops), np.int32)
     me.loops.foreach_get("vertex_index", loop_v)
     co = np.empty(len(me.vertices) * 3)
@@ -314,14 +407,14 @@ def stretch(me, layer: str) -> dict:
     area2 = np.linalg.norm(n, axis=1)
     len1 = np.linalg.norm(e1, axis=1)
     ok = (area2 > 1e-12) & (len1 > 0)
-    e1, e2, n, area2, len1, tri = e1[ok], e2[ok], n[ok], area2[ok], len1[ok], tri[ok]
+    e1, e2, n, area2, len1, tri, tri_face = e1[ok], e2[ok], n[ok], area2[ok], len1[ok], tri[ok], tri_face[ok]
     t1 = e1 / len1[:, None]
     t2 = np.cross(n / area2[:, None], t1)
     P = np.stack([np.stack([len1, (e2 * t1).sum(1)], 1), np.stack([np.zeros_like(len1), (e2 * t2).sum(1)], 1)], 1)
     q = uv[tri]
     Q = np.stack([q[:, 1] - q[:, 0], q[:, 2] - q[:, 0]], 2)   # columns: the two UV edges
     J = Q @ np.linalg.inv(P)
-    flipped = int((np.linalg.det(J) < 0).sum())
+    flipped = int(len(np.unique(tri_face[np.linalg.det(J) < 0])))
     s = np.linalg.svd(J, compute_uv=False)
     w = area2 / 2
     r = s[:, 0] * s[:, 1]
@@ -335,7 +428,7 @@ def stretch(me, layer: str) -> dict:
             "area_scale": {f"p{k}": round(float(np.percentile(r, k)), 3) for k in (1, 10, 50, 90, 99)},
             "area_outside_half_to_double": round(float(w[(r < 0.5) | (r > 2)].sum() / w.sum()), 4),
             "collapsed_area": round(float(w[collapsed].sum() / w.sum()), 4),
-            "flipped_triangles": flipped, "triangles": len(r)}
+            "flipped_faces": flipped, "faces": len(me.polygons)}
 
 
 def base_colour_image(obj):
@@ -482,11 +575,15 @@ def unwrap_one(breed: str, path: Path, folder: Path, size: int, margin: int, do_
     z_cut, who, seen = frontal_plane(me)
     clock["plane"] = time.monotonic()
     edges, path_v, notes = back_seam(me, z_cut)
-    face_region = np.asarray(json.loads((path.parent / "regions.json").read_text())["face_region"])
-    if len(face_region) != len(me.polygons):
-        raise RuntimeError(f"regions.json labels {len(face_region)} faces, the OBJ has {len(me.polygons)}")
-    ear_edges = ear_roots(me, face_region)
-    side_edges, n_ears = ear_sides(me, face_region)
+    regions = json.loads((path.parent / "regions.json").read_text())
+    labelled = np.asarray(regions["face_region"])
+    if len(labelled) != len(me.polygons):
+        raise RuntimeError(f"regions.json labels {len(labelled)} faces, the OBJ has {len(me.polygons)}")
+    loops = loops_of(me)
+    face_region, ear_border = clean_ears(labelled, regions["regions"], loops, face_adjacency_of(loops)[0])
+    ears = regions["regions"].index("ears")
+    ear_edges = ear_roots(me, face_region, ears)
+    side_edges, n_ears = ear_sides(me, face_region, ears)
     for e in me.edges:
         e.use_seam = False
     for i in edges + ear_edges + side_edges:
@@ -523,6 +620,13 @@ def unwrap_one(breed: str, path: Path, folder: Path, size: int, margin: int, do_
     totals = np.empty(len(me.polygons), np.int32)
     me.polygons.foreach_get("loop_total", totals)
     np.savez_compressed(folder / "uv.npz", uv=loops_uv.reshape(-1, 2), vertex=loops_v, loop_total=totals)
+    area = np.empty(len(me.polygons))
+    me.polygons.foreach_get("area", area)
+    share = np.bincount(face_region, area, len(regions["regions"])) / area.sum()
+    (folder / "regions.json").write_text(json.dumps({
+        **regions, "face_region": face_region.tolist(),
+        "share": {n: round(float(v), 4) for n, v in zip(regions["regions"], share)},
+        "ear_border": {**ear_border, "from": "step 05's labels, the ears' border smoothed for the seam"}}) + "\n")
     me.uv_layers.remove(me.uv_layers[old_uv])
     centre = me.polygons[who].center
     result = {
@@ -534,7 +638,8 @@ def unwrap_one(breed: str, path: Path, folder: Path, size: int, margin: int, do_
                  "length_mm": round(sum((me.vertices[me.edges[i].vertices[0]].co
                                          - me.vertices[me.edges[i].vertices[1]].co).length for i in edges), 1),
                  "ends": [[round(c, 2) for c in me.vertices[v].co] for v in (path_v[0], path_v[-1])] if path_v else None,
-                 "ear_root_edges": len(ear_edges), "ears": n_ears, "ear_side_edges": len(side_edges)},
+                 "ear_root_edges": len(ear_edges), "ears": n_ears, "ear_side_edges": len(side_edges),
+                 "ear_border": ear_border},
         "layout_turned_degrees": round(turned, 1), "stretch": measured,
         "unwrap": {"method": attempt["method"], **{k: attempt[k] for k in ("iterations", "fill_holes") if k in attempt},
                    "attempts": [{k: v for k, v in a.items() if k != "turned"} for a in attempts]},

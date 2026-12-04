@@ -671,3 +671,17 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    it (de-lighting) is left for later. Every head is measured (each triangle's Jacobian: angle stretch, area scale,
    flips, collapsed area) and its bake checked against the artwork at random points; the OBJ keeps step 05's
    vertices, normals, face order and region groups, only its UVs replaced.
+
+161. **The ear border is smoothed for the seam, in step 06 only; stretch is counted per face (2026-12-04).** Nishant
+   asked for the ear seam to snap to the nearest clean edge loop. None exists: on the heads tried (border collie,
+   German shepherd, boxer, cocker, Jack Russell, Labrador, toy fox terrier) no closed edge loop of the quad grid
+   encloses an ear (the best covers a quarter of one), since the grids' loops cross the midline or spiral. So the
+   ear faces are smoothed instead, by majority over three rings, trading faces only with the face and the crest; a
+   stray piece of ear is dropped and a hole filled. The labels as cut go to step 06's own `regions.json` (with what
+   moved), so step 05's labels and hand edits are never rewritten. It moves 10 to 26 faces a head: the raggedness
+   left is the grid's staircase and the curl of ear rims, which seams drawn once on a shared head template will
+   remove (the template, from the border collie, is next: Nishant, 2026-12-04). The ear's front/back split now
+   blurs how far each face points along the ear's thin axis and cuts at zero, instead of smoothing the sign, which
+   is noise along the rim. The heads are quads, so the stretch report counts faces (`flipped_faces`, a quad flipped
+   when either of its triangles is), and the acceptable unwrap allows 25 flipped faces where it allowed 50
+   triangles.

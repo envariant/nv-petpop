@@ -53,14 +53,17 @@ def test_the_material_keeps_only_the_baked_diffuse_colour():
 
 
 def result(**stretch):
-    st = {"angle_stretch": {"p50": 1.5}, "area_outside_half_to_double": 0.1, "flipped_triangles": 0, **stretch}
+    st = {"angle_stretch": {"p50": 1.5}, "area_outside_half_to_double": 0.1, "flipped_faces": 0, **stretch}
     return {"breed_id": "pug", "status": "unwrapped", "notes": [], "stretch": st,
             "seam": {"length_mm": 70.0}, "plane": {"z_cut": -2.3}, "bake": {"check": {"p95": 3.0}}}
 
 
 def test_notes_flag_a_fold_much_stretch_or_a_bad_bake():
     assert U.verdict(result()) == []
-    assert "flipped" in U.verdict(result(flipped_triangles=3))[0]
+    assert "3 flipped faces" in U.verdict(result(flipped_faces=3))[0]
+    old = result()
+    old["stretch"] = {k: v for k, v in old["stretch"].items() if k != "flipped_faces"} | {"flipped_triangles": 6}
+    assert "3 flipped faces" in U.verdict(old)[0]   # a report from before faces were counted
     assert "texel density" in U.verdict(result(area_outside_half_to_double=0.6))[0]
     bad = result()
     bad["bake"]["check"]["p95"] = 40
@@ -84,3 +87,59 @@ def test_review_and_sheets_cover_every_head(tmp_path):
     assert [r["breed_id"] for r in every] == ["akita", "beagle", "pug"]
     pages = U.write_review(tmp_path, every)
     assert [p.name for p in pages] == ["unwrap-01.png"] and (tmp_path / "review.html").is_file()
+
+
+sys.path.insert(0, str(ROOT / "pipelines" / "blender"))
+import unwrap_head as H  # noqa: E402
+
+NAMES = ["eyes", "nose", "brows", "muzzle", "ears", "crest", "face"]
+
+
+def grid(n: int):
+    """An n x n grid of quads, face (i, j) at index i * n + j, as the driver's loop arrays."""
+    faces = [[i * (n + 1) + j, i * (n + 1) + j + 1, (i + 1) * (n + 1) + j + 1, (i + 1) * (n + 1) + j]
+             for i in range(n) for j in range(n)]
+    edge = {}
+    loop_e = [edge.setdefault((min(a, b), max(a, b)), len(edge)) for f in faces for a, b in zip(f, f[1:] + f[:1])]
+    loops = {"face": np.repeat(np.arange(n * n), 4), "vertex": np.array(faces).ravel(), "edge": np.array(loop_e)}
+    return loops, H.face_adjacency_of(loops)[0]
+
+
+def test_the_ear_border_loses_its_notches_spikes_strays_and_holes_and_never_takes_an_eye():
+    n, ears, face, eyes = 24, NAMES.index("ears"), NAMES.index("face"), NAMES.index("eyes")
+    loops, neighbours = grid(n)
+    label = np.full((n, n), face)
+    label[4:16, 4:16] = ears          # the ear
+    label[9, 4] = face                # a notch in its border
+    label[10, 16] = ears              # a spike out of it
+    label[10, 10] = face              # a hole in it
+    label[21:23, 21:23] = ears        # a stray bit of ear far off
+    label[9, 17] = eyes               # an eye against the ear: it stays an eye
+    out, stats = H.clean_ears(label.ravel(), NAMES, loops, neighbours)
+    out = out.reshape(n, n)
+    assert out[9, 4] == ears and out[10, 16] == face and out[10, 10] == ears
+    assert (out[21:23, 21:23] == face).all() and out[9, 17] == eyes
+    assert (out[5:15, 5:15] == ears).all() and (out[:3] == face).all()   # the ear itself and the rest stay
+    assert stats["added"] >= 2 and stats["removed"] >= 5
+    assert np.array_equal(H.clean_ears(out.ravel(), NAMES, loops, neighbours)[0], out.ravel())   # clean stays clean
+
+
+def test_without_ears_nothing_changes():
+    loops, neighbours = grid(6)
+    label = np.full(36, NAMES.index("face"))
+    out, stats = H.clean_ears(label, NAMES, loops, neighbours)
+    assert np.array_equal(out, label) and stats["added"] == stats["removed"] == 0
+
+
+def test_a_blur_counts_only_the_faces_it_is_told_to():
+    loops, _ = grid(5)
+    x = np.zeros(25)
+    x[12] = 1.0
+    blurred = H.blur(x, loops, steps=1)
+    assert blurred[12] == blurred.max() and blurred[0] == 0 and abs(blurred.sum() - 1) < 0.2
+    loops, _ = grid(9)
+    weight = np.zeros(81, bool)
+    weight[[39, 40, 41]] = True       # three faces in the middle row
+    inside = H.blur(np.where(weight, -1.0, 5.0), loops, weight, steps=2)
+    assert np.allclose(inside[weight], -1)   # the faces outside do not count
+    assert inside[0] == 5                     # and one out of reach of them keeps its own value

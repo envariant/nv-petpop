@@ -18,13 +18,14 @@ Output (default var/imports/dog-heads/06-unwrapped/), per breed:
                                 the region groups unchanged, every face's UV indices the new map's
     <breed>__head.mtl           one material, map_Kd only
     <breed>__head_basecolor.png the baked texture (--size pixels square)
-    regions.json                step 05's, copied (the region of every face, in the OBJ's face order)
+    regions.json                step 05's (the region of every face, in the OBJ's face order), with the ears'
+                                border as smoothed for the seam (ear_border says how many faces moved)
     unwrap.json                 the plane, the seam, the stretch, the bake check, notes
     <breed>__front.png, __back.png, __side.png, __three_quarter.png   the head with its new texture, the seam in red
     <breed>__uv.png             the baked texture with each face tinted by its region, as laid out
 and, over every head in the folder: review.html, contact/unwrap-NN.png, results.jsonl, summary.json.
 
-A head gets a note when its unwrap folds over itself (flipped triangles) or lays part of it on nothing, when Minimum
+A head gets a note when its unwrap folds over itself (flipped faces) or lays part of it on nothing, when Minimum
 Stretch failed on every setting and Angle Based was used, when much of its surface is laid out at more than twice or
 less than half the head's mean texel density, or when the bake check differs from the artwork.
 Exit 0 when every selected head was unwrapped, 1 otherwise.
@@ -55,7 +56,7 @@ DEFAULT_SOURCE = steps.FACE_REGIONS
 DEFAULT_OUT = steps.UNWRAPPED
 VIEWS = ("front", "back", "side", "three_quarter")
 SHEET_VIEWS = ("front", "back", "three_quarter", "uv")
-LIMITS = {"flipped_triangles": 0, "area_outside_half_to_double": 0.25, "bake_p95": 8.0}
+LIMITS = {"flipped_faces": 0, "area_outside_half_to_double": 0.25, "bake_p95": 8.0}
 REGION_TINT = {"eyes": (40, 40, 60), "nose": (230, 64, 77), "brows": (140, 204, 89), "muzzle": (242, 179, 89),
                "ears": (102, 153, 230), "crest": (179, 115, 230), "face": (217, 217, 204)}
 
@@ -136,6 +137,11 @@ def uv_picture(folder: Path, breed: str, uv: np.ndarray, loop_total: np.ndarray,
 VERDICTS = ("unwrap collapsed", "Minimum Stretch failed", "unwrap folds over", "stretch:", "bake differs")
 
 
+def flipped(st: dict[str, Any]) -> int:
+    """Flipped faces; a report from before faces were counted gave triangles, about two to a quad."""
+    return st["flipped_faces"] if "flipped_faces" in st else (st.get("flipped_triangles", 0) + 1) // 2
+
+
 def verdict(result: dict[str, Any]) -> list[str]:
     """The driver's notes, then a note for every limit the head is past (recomputed, so applying it again is safe)."""
     notes = [n for n in result.get("notes", []) if not n.startswith(VERDICTS)]
@@ -145,8 +151,8 @@ def verdict(result: dict[str, Any]) -> list[str]:
     method = result.get("unwrap", {}).get("method", "MINIMUM_STRETCH")
     if method != "MINIMUM_STRETCH":
         notes.append(f"Minimum Stretch failed on every setting; unwrapped {method.replace('_', ' ').lower()}")
-    if st["flipped_triangles"] > LIMITS["flipped_triangles"]:
-        notes.append(f"unwrap folds over: {st['flipped_triangles']} flipped triangles")
+    if flipped(st) > LIMITS["flipped_faces"]:
+        notes.append(f"unwrap folds over: {flipped(st)} flipped faces")
     if st["area_outside_half_to_double"] > LIMITS["area_outside_half_to_double"]:
         notes.append(f"stretch: {100 * st['area_outside_half_to_double']:.0f}% of the surface at more than twice or "
                      "less than half the mean texel density")
@@ -164,8 +170,7 @@ def file_result(result: dict[str, Any], source_obj: Path, folder: Path) -> dict[
     text = source_obj.read_text()
     (folder / source_obj.name).write_text(with_uvs(text, data["uv"], data["vertex"], data["loop_total"]))
     (folder / f"{breed}__head.mtl").write_text(material(text, breed))
-    shutil.copy2(source_obj.parent / "regions.json", folder / "regions.json")
-    face_region = json.loads((source_obj.parent / "regions.json").read_text())["face_region"]
+    face_region = json.loads((folder / "regions.json").read_text())["face_region"]
     uv_picture(folder, breed, data["uv"], data["loop_total"], face_region)
     (folder / "uv.npz").unlink()
     result = {**result, "notes": verdict(result)}
@@ -205,7 +210,7 @@ def everything(out: Path) -> list[dict[str, Any]]:
 def caption(r: dict[str, Any]) -> str:
     st = r["stretch"]
     return (f"seam {r['seam']['length_mm']:.0f} mm; angle p50 {st['angle_stretch']['p50']:.2f}; area off 2x "
-            f"{100 * st['area_outside_half_to_double']:.0f}%; flipped {st['flipped_triangles']}; "
+            f"{100 * st['area_outside_half_to_double']:.0f}%; flipped {flipped(st)}; "
             f"bake p95 {r['bake']['check']['p95']:.0f}")
 
 

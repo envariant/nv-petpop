@@ -371,17 +371,27 @@ python scripts/heads/06_unwrap.py --sheets         # rebuild review.html and the
   cavalier, beagle, wheaten, lakeland, shar pei, toy fox terrier, boxer, shih tzu) folded over in the unwrap: 60 to
   90 % of the surface at more than twice or less than half the mean texel density, thousands of flipped triangles.
   Cut at the root, the beagle drops to 16 % and 38. Cut off, a flap is still two sheets joined at its rim (a mitten)
-  and still folds (the boxer: 2004 flipped triangles), so each ear is also split into its two sides: its faces
-  facing either way along the ear's thinnest axis, smoothed by their neighbours, stray bits joined to the side around
-  them (the boxer: 4). A head with no ear faces has only the back seam. Where step 05 left part of an ear labelled
-  face (the cocker spaniel), that part stays on the head's island and folds there: correct the ear faces in step 05.
+  and still folds (the boxer: 2004 flipped triangles), so each ear is also split into its two sides: how far each
+  face points along the ear's thinnest axis, blurred over the ear's own faces (six rings) and cut at zero, so the
+  split runs along the rim as a line where the facing itself is noise; stray bits are joined to the side around them
+  (the boxer: 4 flipped faces). A head with no ear faces has only the back seam. Where step 05 left part of an ear
+  labelled face (the cocker spaniel), that part stays on the head's island and folds there: correct the ear faces in
+  step 05.
+- **The ear border, smoothed for the cut (decision 161).** No edge loop of these quad grids runs round an ear root (the
+  grids' loops cross the midline or spiral), so the seam follows the faces' border, and step 05's border has notches
+  and spikes. Before cutting, the ears are smoothed by majority over three rings of faces, trading faces only with the
+  face and the crest (never the eyes, nose, brows or muzzle); a piece of ear under 5 % of the ear faces is dropped and
+  a hole in an ear filled. It moves few faces (10 to 26 on the heads tried); what stays ragged is the grid's own
+  staircase where a border crosses it diagonally, and the curl of a rim (the boxer's ears lie flat on the head and
+  curl under at the rim: a thin, ragged strip). The labels as cut are step 06's `regions.json`; step 05's, and any
+  hand edit there, are left as they are.
 - **The unwrap.** Blender's Minimum Stretch (SLIM, 30 iterations, holes filled, no flips), then the layout stood up
   (the face's midline vertical, the top of the head up), packed without turning, with a 16 px margin, and centred.
   SLIM is unstable on some heads: at one setting it lays an island on a point (the Pomeranian) or blows it up to
   10^10 (the Norwich Terrier), at another it does not. So it is tried again on a fresh UV map with holes left open,
   then with 10 iterations, then Angle Based, keeping the first acceptable layout (nothing collapsed, under half the
-  surface off the mean density by two, at most 50 flipped triangles) or else the best; `unwrap.json` lists every
-  attempt.
+  surface off the mean density by two, at most 25 flipped faces) or else the best; `unwrap.json` lists every
+  attempt. Stretch is reported per face (a quad is measured on its two triangles; it is flipped when either is).
 - **The bake.** The base colour (`map_Kd`) through the original UVs into an Emission shader, baked with Cycles (EMIT,
   one sample: the texel colour, no light) into a 2048 px PNG on the new UVs, the margin extended. Metallic, roughness
   and normal maps are dropped; the MTL has `map_Kd` only. Checked on 3000 random points: the original texture at the
@@ -389,13 +399,15 @@ python scripts/heads/06_unwrap.py --sheets         # rebuild review.html and the
 
 Output under `var/imports/dog-heads/06-unwrapped/<breed>/`: `<breed>__head.obj` (step 05's grouped OBJ with only its
 UVs replaced: vertices, normals, faces, their order and the region groups unchanged), `<breed>__head.mtl`,
-`<breed>__head_basecolor.png`, `regions.json` (step 05's), `unwrap.json` (the plane, the seam, the stretch, the bake
+`<breed>__head_basecolor.png`, `regions.json` (step 05's with the ears as cut), `unwrap.json` (the plane, the seam, the stretch, the bake
 check, notes), the head textured from the front, back, side and three-quarter with the seam in red, and `<breed>__uv.png`
 (the baked texture with each face tinted by its region). Over every head: `review.html` and
 `contact/unwrap-NN.png` (front, back, three-quarter, UV layout). A head is noted when its unwrap folds over (flipped
-triangles) or collapses, when it fell back to Angle Based, when more than a quarter of its surface is off the mean
-texel density by more than two, or when the bake check differs. The ear islands follow step 05's ear border, so a ragged border there is a ragged UV seam: correcting
-the ear faces in step 05 (`--take-edit`) and rerunning step 06 cleans it.
+faces) or collapses, when it fell back to Angle Based, when more than a quarter of its surface is off the mean
+texel density by more than two, or when the bake check differs. The ear islands follow step 05's ear border, smoothed:
+an ear labelled wrong there (part of it left as face, or face taken as ear) is cut wrong here, so correct the ear
+faces in step 05 (`--take-edit`) and rerun step 06 (`run.py status` lists the heads whose labels are newer than their
+unwrap). Clean seams on every head, borders on edge loops, are for the shared head template (next).
 
 ## 2. Rigging in Studio (the workbench)
 
