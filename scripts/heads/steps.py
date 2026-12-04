@@ -23,6 +23,7 @@ ORIENTED = WORK / "03-oriented"
 CONDITIONED = WORK / "04-conditioned"
 FACE_REGIONS = WORK / "05-face-regions"
 FACE_REGION_EDITS = FACE_REGIONS / "edits"   # heads corrected by hand in Blender, taken in again on every run
+UNWRAPPED = WORK / "06-unwrapped"
 CONFIG = ROOT / "data" / "breeds" / "dog_head_import.json"   # the per-breed settings the steps read
 LIBRARY = WORK / "library"   # reports of getting heads into the library (import, commit, package): not a step
 
@@ -56,6 +57,8 @@ STEPS = (
          "Blender: cut at X = 0, condition the seam band, mirror and weld, in quads (passed/ or failed/)"),
     Step(5, "face-regions", "05_face_regions.py", "04-conditioned/passed", FACE_REGIONS,
          "group each head's faces into eyes, nose, brows, muzzle, ears, crest and face; renders, contact sheets"),
+    Step(6, "unwrap", "06_unwrap.py", "05-face-regions", UNWRAPPED,
+         "Blender: seam on the midline behind the front's view, Minimum Stretch UVs, the diffuse colour baked anew"),
 )
 
 

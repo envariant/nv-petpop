@@ -9,7 +9,7 @@
 
 A range runs its steps in order, each one to its end even when an earlier one failed for some heads (a head that
 failed a step has no output there, so the next step leaves it out), and passes on only the options every step
-understands: --breed, and --force (step 04 redoes heads already conditioned) and --no-render (steps 02 and 05).
+understands: --breed, and --force (step 04 redoes heads already conditioned) and --no-render (steps 02, 05, 06).
 Each step is also its own script, scripts/heads/NN_name.py, and steps.py names their folders.
 """
 from __future__ import annotations
@@ -23,7 +23,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import steps as S  # noqa: E402
 
-RANGE_OPTIONS = {"--breed": None, "--force": {4}, "--no-render": {2, 5}}   # option -> the steps it goes to (None: all)
+RANGE_OPTIONS = {"--breed": None, "--force": {4}, "--no-render": {2, 5, 6}}   # option -> the steps it goes to (None: all)
 
 
 def listing() -> str:
@@ -88,9 +88,11 @@ def status(only: set[str]) -> dict[str, dict]:
     conditioned = {b: S.CONDITIONED / "passed" / b / f"{b}__head.obj" for b in passed}
     edits = {p.stem for p in S.FACE_REGION_EDITS.glob("*.obj")} if S.FACE_REGION_EDITS.is_dir() else set()
     settings = json.loads(S.CONFIG.read_text()).get("face_regions", {}) if S.CONFIG.is_file() else {}
-    notes, changed = {}, set()
+    notes, changed, labelled_ok = {}, set(), set()
     for b, f in labelled.items():
         r = json.loads(f.read_text())
+        if r.get("status") == "labelled":
+            labelled_ok.add(b)
         if r.get("status") != "labelled" or r.get("notes"):
             notes[b] = r.get("notes") or [r.get("error", "failed")]
         if b not in edits and r.get("params", {}) != settings.get(b, {}):
@@ -103,6 +105,17 @@ def status(only: set[str]) -> dict[str, dict]:
                               and conditioned[b].stat().st_mtime > f.stat().st_mtime),
         "settings_changed": sorted(changed),
         "contact_sheets": str(S.FACE_REGIONS / "contact"),
+    }
+    unwrapped = keep(_breeds(S.UNWRAPPED, "unwrap.json"))
+    states = {b: json.loads(f.read_text()) for b, f in unwrapped.items()}
+    report["06 unwrap"] = {
+        "unwrapped": sum(r.get("status") == "unwrapped" for r in states.values()),
+        "failed": sorted(b for b, r in states.items() if r.get("status") != "unwrapped"),
+        "with_notes": {b: r["notes"] for b, r in states.items() if r.get("notes")},
+        "not_run": sorted(labelled_ok - set(unwrapped)),
+        "out_of_date": sorted(b for b, f in unwrapped.items()
+                              if b in labelled and labelled[b].stat().st_mtime > f.stat().st_mtime),
+        "contact_sheets": str(S.UNWRAPPED / "contact"),
     }
     return report
 

@@ -66,6 +66,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(ROOT / "pipelines" / "blender"))
 
 import import_dog_heads as I  # noqa: E402
+import sheets  # noqa: E402
 import steps  # noqa: E402
 import head_face_regions as G  # noqa: E402  (the driver: its names and parameters; numpy only outside Blender)
 
@@ -75,7 +76,7 @@ DEFAULT_OUT = steps.FACE_REGIONS
 EDITS = steps.FACE_REGION_EDITS
 VIEWS = ("front", "side", "top", "three_quarter")
 SHEET_VIEWS = ("front", "three_quarter", "side", "top")
-PER_PAGE = 12
+PER_PAGE = sheets.PER_PAGE
 
 
 def overrides() -> dict[str, dict[str, Any]]:
@@ -183,64 +184,14 @@ def everything(out: Path) -> list[dict[str, Any]]:
     return [found[b] for b in sorted(found)]
 
 
-def _font(size: int):
-    from PIL import ImageFont
-    for name in ("/System/Library/Fonts/Helvetica.ttc", "/System/Library/Fonts/Supplemental/Arial.ttf",
-                 "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"):
-        try:
-            return ImageFont.truetype(name, size)
-        except OSError:
-            pass
-    return ImageFont.load_default(size)
-
-
 def write_contact_sheets(out: Path, results: list[dict[str, Any]], per_page: int = PER_PAGE,
                          cell: int = 200) -> list[Path]:
-    """Contact sheets of every head in out/contact/: per_page heads a page, two to a row, each from SHEET_VIEWS,
-    numbered in alphabetical order, with each region's share and the notes in orange. Earlier sheets are removed
-    first."""
-    from PIL import Image, ImageDraw
-    folder = out / "contact"
-    folder.mkdir(exist_ok=True)
-    for old in folder.glob("face-regions-*.png"):
-        old.unlink()
-    results = sorted(results, key=lambda r: r["breed_id"])
-    big, small = _font(15), _font(12)
-    legend, strip = 34, 38
-    pages = []
-    for p in range(0, len(results), per_page):
-        heads_here = results[p:p + per_page]
-        rows = (len(heads_here) + 1) // 2
-        img = Image.new("RGB", (cell * 2 * len(SHEET_VIEWS), legend + rows * (cell + strip)), (17, 17, 17))
-        dr = ImageDraw.Draw(img)
-        x = 8
-        for k, name in enumerate(G.REGIONS):
-            swatch = tuple(round(255 * c) for c in G.COLOURS[k][:3])
-            dr.rectangle((x, 10, x + 14, 24), fill=swatch, outline=(120, 120, 120))
-            dr.text((x + 19, 9), name, font=big, fill=(221, 221, 221))
-            x += 30 + round(dr.textlength(name, font=big))
-        page_no = f"page {p // per_page + 1} of {(len(results) + per_page - 1) // per_page}"
-        dr.text((img.width - 8 - dr.textlength(page_no, font=big), 9), page_no, font=big, fill=(150, 150, 150))
-        for i, r in enumerate(heads_here):
-            b = r["breed_id"]
-            ox, oy = (i % 2) * cell * len(SHEET_VIEWS), legend + (i // 2) * (cell + strip)
-            for j, v in enumerate(SHEET_VIEWS):
-                f = out / b / f"{b}__{v}.png"
-                if f.is_file():
-                    img.paste(Image.open(f).convert("RGB").resize((cell, cell)), (ox + j * cell, oy))
-            dr.text((ox + 6, oy + 4), f"#{p + i + 1} {b}", font=big, fill=(255, 221, 0))
-            if r.get("status") == "labelled":
-                share = "  ".join(f"{k} {100 * s:.1f}%" for k, s in r.get("share", {}).items())
-                dr.text((ox + 6, oy + cell + 3), share, font=small, fill=(200, 200, 200))
-                notes = "; ".join(r.get("notes", []))
-            else:
-                notes = f"FAILED: {r.get('error', 'no result')}"
-            if notes:
-                dr.text((ox + 6, oy + cell + 19), notes, font=small, fill=(255, 153, 102))
-        path = folder / f"face-regions-{p // per_page + 1:02d}.png"
-        img.save(path)
-        pages.append(path)
-    return pages
+    """Contact sheets of every head in out/contact/face-regions-NN.png (sheets.py): each from SHEET_VIEWS, with each
+    region's share, the notes and the region legend."""
+    legend = [(name, tuple(round(255 * c) for c in G.COLOURS[k][:3])) for k, name in enumerate(G.REGIONS)]
+    return sheets.write(out, results, SHEET_VIEWS, "face-regions",
+                        lambda r: "  ".join(f"{k} {100 * s:.1f}%" for k, s in r.get("share", {}).items()),
+                        "labelled", legend, per_page, cell)
 
 
 def read_obj(text: str) -> dict[str, Any]:

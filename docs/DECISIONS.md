@@ -655,3 +655,19 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    `conditioned/` `04-conditioned/`, `face-regions/` `05-face-regions/` (hand edits in its `edits/`); the earlier
    intake reports at the top of `var/imports/dog-heads/` were left as they were. Importing into the library,
    committing, packaging and the colour regions (1d) stay outside the steps: they start from the ZIPs.
+
+160. **A head is unwrapped as one island with a seam down the back, plus its ears, and its artwork's diffuse colour is
+   baked onto it (Nishant, 2026-12-04).** Step 06. The back seam is Nishant's rule: the midline edges behind the
+   frontal plane through the rearmost face seen from the front (wherever it is: the furthest back plane wins). With
+   that seam alone, Minimum Stretch folded 11 heads with long or hanging ears over themselves, so every ear is also
+   cut off at its root along step 05's ear border (Nishant chose this for every head, not only where needed, so all
+   breeds share one layout scheme), and split into its two sides, since a flap cut off is still a folded mitten. The
+   layout is stood up (the face's midline vertical, the top of the head up), packed without turning and centred.
+   Blender's Minimum Stretch is unstable on some heads (an island laid on a point, or blown up to 10^10), so it is
+   tried on a fresh UV map with other settings and then Angle Based, keeping the first acceptable layout. The bake is
+   an Emission bake of the base-colour texture through the old UVs (one sample, no light): a pure copy of the
+   texel colour, purer than a Diffuse bake with only Color, which multiplies by (1 - metallic). Metallic, roughness
+   and normal maps are dropped. The shading visible in the baked texture is in Tripo's base colour itself; removing
+   it (de-lighting) is left for later. Every head is measured (each triangle's Jacobian: angle stretch, area scale,
+   flips, collapsed area) and its bake checked against the artwork at random points; the OBJ keeps step 05's
+   vertices, normals, face order and region groups, only its UVs replaced.

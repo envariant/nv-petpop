@@ -1,0 +1,586 @@
+"""Blender driver for step 06, unwrap (scripts/heads/unwrap_heads.py): cut a head's seam at the back, unwrap it with
+minimum stretch, and bake its artwork's diffuse colour into a texture on the new UVs.
+
+    blender --background --factory-startup --python pipelines/blender/unwrap_head.py -- \\
+        --work DIR --head BREED=PATH [--head ...] [--size 2048] [--render]
+
+Input: the grouped OBJ of step 05 (<breed>__head.obj, its MTL and base-colour texture beside it), in the head frame:
+Y up, Z front, mirrored about X = 0 with one edge line of vertices on the plane (decision 156). Blender's importer
+turns the object, not the data, so the mesh data is in that frame.
+
+1. The plane. A face is seen from the front when it faces forward (its normal has +Z) and a ray from its centre or
+   from a point near one of its corners straight forward (+Z) leaves the head without hitting it: some of it is
+   visible in an orthographic view from the front. The frontal plane z = z_cut goes through the rearmost point of the
+   rearmost such face, wherever it is (on top of the head, at the side or under the jaw): the furthest back plane wins.
+2. The seam: the midline edges (both ends on X = 0) behind that plane (both ends at z <= z_cut), the one connected
+   run that holds the rearmost point of the midline, from where the midline crosses the plane over the top, down the
+   back of the head, to where it crosses it underneath. Every other seam flag is cleared. Each ear is cut off at its
+   root as well, along the border between step 05's ear faces and the rest (regions.json beside the OBJ), so ears are
+   islands of their own: a hanging ear in one piece with the head folds over in the unwrap (decision 160). And each
+   ear is split into its two sides (front and back of a flap, inside and outside of a cup): cut off at its root, a
+   flap is still a folded mitten that cannot lie flat. The sides are its faces facing either way along the ear's
+   thinnest axis, smoothed by their neighbours, stray bits joined to the side around them.
+3. Unwrap: a new UV map, Blender's Minimum Stretch (SLIM) unwrap with that seam, holes filled, no flipped faces. On
+   some heads SLIM lays an island on a point or blows it up; then it is tried again with holes left open, then with
+   10 iterations, then Angle Based, keeping the first acceptable layout (nothing collapsed, under half the surface
+   off the mean texel density by more than two, at most 50 flipped triangles) or else the best; then
+   the layout stood up (the face's midline vertical, the top of the head up), packed with a margin and centred.
+   Reported: each triangle's stretch from its Jacobian (singular values s1 >= s2): the angle stretch s1/s2 and the
+   area scale s1*s2 against the head's mean, as percentiles, and flipped triangles.
+4. Bake: the artwork's base colour (map_Kd) through the original UVs into an Emission shader, baked with Cycles
+   (type EMIT, one sample: the texel colour with no light or shading) into a new image on the new UVs, the margin
+   extended. Only the diffuse colour is kept: no metallic, roughness or normal map. Checked by sampling triangles at
+   random: the original texture at the old UVs against the baked one at the new.
+
+Writes per head, in <work>/<breed>/: <breed>__head_basecolor.png (the baked texture), uv.npz (every face corner's new
+UV in Blender's loop order, with each loop's vertex) and unwrap.json (the plane, the seam, the stretch and the bake
+check); with --render, the head textured from the front, back, side and three-quarter, the seam drawn in red. Prints
+"[unwrap] {json}" per head.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import sys
+import time
+import traceback
+from collections import defaultdict
+from pathlib import Path
+
+import numpy as np
+
+SEAM_COLOUR = (0.9, 0.1, 0.1)
+
+
+def import_head(path: Path):
+    import bpy
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.ops.wm.obj_import(filepath=str(path))
+    meshes = [o for o in bpy.context.scene.objects if o.type == 'MESH']
+    if len(meshes) != 1:
+        raise RuntimeError(f"{path} gave {len(meshes)} mesh objects; expected one (import without Split by Group)")
+    obj = meshes[0]
+    bpy.context.view_layer.objects.active = obj
+    obj.select_set(True)
+    return obj
+
+
+def frontal_plane(me) -> tuple[float, int, int]:
+    """(z_cut, the deciding face, how many faces are seen from the front)."""
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+    co = [v.co.copy() for v in me.vertices]
+    bvh = BVHTree.FromPolygons(co, [p.vertices[:] for p in me.polygons])
+    size = max(max(c[i] for c in co) - min(c[i] for c in co) for i in range(3))
+    lift, forward = Vector((0, 0, 1e-4 * size)), Vector((0, 0, 1))
+    z_cut, who, seen = math.inf, -1, 0
+    for p in me.polygons:
+        if p.normal.z <= 0:
+            continue
+        c = p.center
+        for q in [c] + [c.lerp(co[i], 0.8) for i in p.vertices]:
+            if bvh.ray_cast(q + lift, forward)[0] is None:
+                seen += 1
+                back = min(co[i].z for i in p.vertices)
+                if back < z_cut:
+                    z_cut, who = back, p.index
+                break
+    if who < 0:
+        raise RuntimeError("no face is seen from the front (is the head turned?)")
+    return z_cut, who, seen
+
+
+def back_seam(me, z_cut: float) -> tuple[list[int], list[int], dict]:
+    """The midline edges behind z_cut, as (edge indices, the path's vertices in order, notes)."""
+    on_plane = np.array([abs(v.co.x) < 1e-5 for v in me.vertices])
+    z = np.array([v.co.z for v in me.vertices])
+    midline = [e for e in me.edges if on_plane[e.vertices[0]] and on_plane[e.vertices[1]]]
+    if not midline:
+        raise RuntimeError("no edges on the plane X = 0: is the head conditioned (step 04)?")
+    behind = [e for e in midline if z[e.vertices[0]] <= z_cut and z[e.vertices[1]] <= z_cut]
+    if not behind:
+        raise RuntimeError(f"no midline edge behind the plane z = {z_cut:.2f}")
+    adj: dict[int, list[tuple[int, int]]] = defaultdict(list)
+    for e in behind:
+        a, b = e.vertices
+        adj[a].append((b, e.index))
+        adj[b].append((a, e.index))
+    rearmost = min(adj, key=lambda v: z[v])
+    keep, stack = {rearmost}, [rearmost]
+    while stack:
+        for w, _ in adj[stack.pop()]:
+            if w not in keep:
+                keep.add(w)
+                stack.append(w)
+    edges = sorted({ei for v in keep for _, ei in adj[v]})
+    ends = [v for v in keep if len(adj[v]) == 1]
+    branched = [v for v in keep if len(adj[v]) > 2]
+    path, notes = [], {}
+    if len(ends) == 2 and not branched:
+        prev, cur = None, ends[0]
+        while True:
+            path.append(cur)
+            nxt = [w for w, _ in adj[cur] if w != prev]
+            if not nxt:
+                break
+            prev, cur = cur, nxt[0]
+    else:
+        notes["seam_shape"] = f"{len(ends)} ends, {len(branched)} branch points (expected one open path)"
+    dropped = len(behind) - len(edges)
+    if dropped:
+        notes["dropped_midline_edges"] = dropped   # behind the plane but not joined to the back of the head
+    return edges, path, notes
+
+
+def unwrap_attempts(iterations: int) -> list[tuple[str, dict]]:
+    """Minimum Stretch is unstable on some heads: at one setting it lays an island on a point or blows it up, at
+    another it does not. So the settings are tried in turn until one is acceptable, Angle Based last."""
+    return [("MINIMUM_STRETCH", {"iterations": iterations, "fill_holes": True}),
+            ("MINIMUM_STRETCH", {"iterations": iterations, "fill_holes": False}),
+            ("MINIMUM_STRETCH", {"iterations": 10, "fill_holes": True}),
+            ("ANGLE_BASED", {"fill_holes": True})]
+
+
+def acceptable(st: dict) -> bool:
+    return st["collapsed_area"] < 0.001 and st["area_outside_half_to_double"] < 0.5 and st["flipped_triangles"] <= 50
+
+
+def attempt_score(attempt: dict) -> tuple:
+    st = attempt["stretch"]
+    return (st["collapsed_area"] >= 0.001, st["area_outside_half_to_double"] + st["collapsed_area"],
+            st["flipped_triangles"])
+
+
+def unwrap_with(me, layer: str, seam_path: list[int], method: str, options: dict, margin: float):
+    """Unwrap with one method, stand the layout up, pack it and centre it; return the UVs and the turn."""
+    import bpy
+    if layer in me.uv_layers:   # a fresh map for every attempt: a failed one must not seed the next
+        me.uv_layers.remove(me.uv_layers[layer])
+    me.uv_layers.new(name=layer)
+    me.uv_layers.active = me.uv_layers[layer]
+    bpy.ops.object.mode_set(mode='EDIT')
+    bpy.ops.mesh.select_all(action='SELECT')
+    extra = {"no_flip": True} if method == "MINIMUM_STRETCH" else {}
+    bpy.ops.uv.unwrap(method=method, correct_aspect=True, margin_method='FRACTION', margin=margin, **options,
+                      **extra)
+    bpy.ops.object.mode_set(mode='OBJECT')
+    uv = np.empty(len(me.loops) * 2, np.float32)
+    me.uv_layers[layer].data.foreach_get("uv", uv)
+    if not np.isfinite(uv).all():
+        uv = np.nan_to_num(uv, nan=0.0, posinf=0.0, neginf=0.0)
+        me.uv_layers[layer].data.foreach_set("uv", uv)
+    turned = stand_up(me, layer, seam_path)
+    bpy.ops.object.mode_set(mode='EDIT')
+    bpy.ops.uv.select_all(action='SELECT')
+    bpy.ops.uv.pack_islands(rotate=False, margin_method='FRACTION', margin=margin, shape_method='CONCAVE')
+    bpy.ops.object.mode_set(mode='OBJECT')
+    me.uv_layers[layer].data.foreach_get("uv", uv)
+    uv = uv.reshape(-1, 2)
+    uv += (1 - uv.max(0) - uv.min(0)) / 2   # the layout centred in the texture
+    me.uv_layers[layer].data.foreach_set("uv", uv.ravel())
+    return uv.copy(), turned
+
+
+def ear_roots(me, face_region: np.ndarray, ears: int = 4) -> list[int]:
+    """The edges between an ear face and any other face."""
+    loop_edge = np.empty(len(me.loops), np.int32)
+    me.loops.foreach_get("edge_index", loop_edge)
+    totals = np.empty(len(me.polygons), np.int32)
+    me.polygons.foreach_get("loop_total", totals)
+    is_ear = np.repeat(face_region == ears, totals)
+    on_ear = np.bincount(loop_edge, weights=is_ear, minlength=len(me.edges))
+    on_other = np.bincount(loop_edge, weights=~is_ear, minlength=len(me.edges))
+    return np.flatnonzero((on_ear > 0) & (on_other > 0)).tolist()
+
+
+def face_adjacency(me):
+    """For every face, the faces sharing an edge with it, and for every edge, its faces."""
+    loop_e = np.empty(len(me.loops), np.int32)
+    me.loops.foreach_get("edge_index", loop_e)
+    totals = np.empty(len(me.polygons), np.int32)
+    me.polygons.foreach_get("loop_total", totals)
+    loop_f = np.repeat(np.arange(len(me.polygons)), totals)
+    edge_faces: dict[int, list[int]] = defaultdict(list)
+    for e, f in zip(loop_e.tolist(), loop_f.tolist()):
+        edge_faces[e].append(f)
+    neighbours: dict[int, list[int]] = defaultdict(list)
+    for fs in edge_faces.values():
+        if len(fs) == 2:
+            neighbours[fs[0]].append(fs[1])
+            neighbours[fs[1]].append(fs[0])
+    return neighbours, edge_faces
+
+
+def _pieces(faces, neighbours, inside) -> list[list[int]]:
+    seen, out = set(), []
+    for f in faces:
+        if f in seen:
+            continue
+        piece, stack = [], [f]
+        seen.add(f)
+        while stack:
+            g = stack.pop()
+            piece.append(g)
+            for h in neighbours[g]:
+                if h not in seen and inside(h, g):
+                    seen.add(h)
+                    stack.append(h)
+        out.append(piece)
+    return out
+
+
+def ear_sides(me, face_region: np.ndarray, ears: int = 4, smooth: int = 4, min_share: float = 0.05) -> tuple[list[int], int]:
+    """Each ear (a connected piece of ear faces) split into its two sides, so a flap cut off at its root does not
+    have to lie flat as a folded mitten: the faces whose normal points along the ear's thinnest axis (the least
+    principal axis of its face centres) against those pointing the other way, smoothed by a majority of edge
+    neighbours (a few passes), and any piece of a side under min_share of the ear joined to the other side. Returns
+    the seam edges between the sides and the number of ears."""
+    neighbours, edge_faces = face_adjacency(me)
+    is_ear = face_region == ears
+    ear_faces = np.flatnonzero(is_ear).tolist()
+    if not ear_faces:
+        return [], 0
+    normals = np.empty(len(me.polygons) * 3)
+    me.polygons.foreach_get("normal", normals)
+    normals = normals.reshape(-1, 3)
+    centres = np.empty(len(me.polygons) * 3)
+    me.polygons.foreach_get("center", centres)
+    centres = centres.reshape(-1, 3)
+    side = np.zeros(len(me.polygons), bool)
+    pieces = _pieces(ear_faces, neighbours, lambda h, g: is_ear[h])
+    for piece in pieces:
+        pts = centres[piece]
+        thin = np.linalg.svd(pts - pts.mean(0))[2][2]
+        side[piece] = normals[piece] @ thin > 0
+        for _ in range(smooth):
+            votes = np.array([np.mean([side[h] for h in neighbours[f] if is_ear[h]] or [side[f]]) for f in piece])
+            side[piece] = np.where(votes > 0.5, True, np.where(votes < 0.5, False, side[piece]))
+        for flag in (True, False):
+            mine = [f for f in piece if side[f] == flag]
+            for bit in _pieces(mine, neighbours, lambda h, g: is_ear[h] and side[h] == side[g]):
+                if len(bit) < min_share * len(piece):
+                    side[bit] = not flag
+    seams = [e for e, fs in edge_faces.items()
+             if len(fs) == 2 and is_ear[fs[0]] and is_ear[fs[1]] and side[fs[0]] != side[fs[1]]]
+    return seams, len(pieces)
+
+
+def stand_up(me, layer: str, seam_path: list[int]) -> float:
+    """Turn the UVs so the layout stands up: the face's midline (the X = 0 vertices off the seam) vertical, the top of
+    the head (the seam's upper end) above the nose. Returns the turn in degrees."""
+    uv = np.empty(len(me.loops) * 2, np.float32)
+    me.uv_layers[layer].data.foreach_get("uv", uv)
+    uv = uv.reshape(-1, 2).astype(float)
+    loop_v = np.empty(len(me.loops), np.int32)
+    me.loops.foreach_get("vertex_index", loop_v)
+    co = np.array([v.co[:] for v in me.vertices])
+    seam = set(seam_path)
+    mid = np.array([abs(co[v, 0]) < 1e-5 and v not in seam for v in loop_v])
+    if mid.sum() < 3:
+        return 0.0
+    pts = uv[mid]
+    centre = pts.mean(0)
+    _, _, vt = np.linalg.svd(pts - centre)
+    axis = vt[0]
+    top = co[loop_v[mid], 1]   # the head's own up: the midline point highest on the head should be highest in UV
+    if np.dot(pts[np.argmax(top)] - pts[np.argmin(top)], axis) < 0:
+        axis = -axis
+    angle = math.atan2(axis[0], axis[1])   # turn axis onto +v
+    c, s_ = math.cos(angle), math.sin(angle)
+    rot = np.array([[c, -s_], [s_, c]])
+    turned = (uv - centre) @ rot.T + centre
+    me.uv_layers[layer].data.foreach_set("uv", turned.astype(np.float32).ravel())
+    return math.degrees(angle)
+
+
+def stretch(me, layer: str) -> dict:
+    """Per-triangle Jacobian of the UV map: angle stretch s1/s2 and area scale s1*s2 (against the mean)."""
+    me.calc_loop_triangles()
+    tri = np.empty(len(me.loop_triangles) * 3, np.int32)
+    me.loop_triangles.foreach_get("loops", tri)
+    tri = tri.reshape(-1, 3)
+    loop_v = np.empty(len(me.loops), np.int32)
+    me.loops.foreach_get("vertex_index", loop_v)
+    co = np.empty(len(me.vertices) * 3)
+    me.vertices.foreach_get("co", co)
+    co = co.reshape(-1, 3)
+    uv = np.empty(len(me.loops) * 2)
+    me.uv_layers[layer].data.foreach_get("uv", uv)
+    uv = uv.reshape(-1, 2)
+    p = co[loop_v[tri]]
+    e1, e2 = p[:, 1] - p[:, 0], p[:, 2] - p[:, 0]
+    n = np.cross(e1, e2)
+    area2 = np.linalg.norm(n, axis=1)
+    len1 = np.linalg.norm(e1, axis=1)
+    ok = (area2 > 1e-12) & (len1 > 0)
+    e1, e2, n, area2, len1, tri = e1[ok], e2[ok], n[ok], area2[ok], len1[ok], tri[ok]
+    t1 = e1 / len1[:, None]
+    t2 = np.cross(n / area2[:, None], t1)
+    P = np.stack([np.stack([len1, (e2 * t1).sum(1)], 1), np.stack([np.zeros_like(len1), (e2 * t2).sum(1)], 1)], 1)
+    q = uv[tri]
+    Q = np.stack([q[:, 1] - q[:, 0], q[:, 2] - q[:, 0]], 2)   # columns: the two UV edges
+    J = Q @ np.linalg.inv(P)
+    flipped = int((np.linalg.det(J) < 0).sum())
+    s = np.linalg.svd(J, compute_uv=False)
+    w = area2 / 2
+    r = s[:, 0] * s[:, 1]
+    mean = np.sum(r * w) / np.sum(w)
+    r = r / mean if np.isfinite(mean) and mean > 0 else np.zeros_like(r)   # 1 = the head's mean texel density
+    a = np.where(s[:, 1] > 1e-12 * max(float(s[:, 0].max()), 1e-300), s[:, 0] / np.maximum(s[:, 1], 1e-300), np.inf)
+    collapsed = ~np.isfinite(a) | (r < 1e-3)   # laid out on (almost) nothing: a line or a point
+    finite = np.isfinite(a)
+    return {"angle_stretch": {f"p{k}": round(float(np.percentile(a[finite], k)), 3) if finite.any() else None
+                              for k in (50, 90, 99)},
+            "area_scale": {f"p{k}": round(float(np.percentile(r, k)), 3) for k in (1, 10, 50, 90, 99)},
+            "area_outside_half_to_double": round(float(w[(r < 0.5) | (r > 2)].sum() / w.sum()), 4),
+            "collapsed_area": round(float(w[collapsed].sum() / w.sum()), 4),
+            "flipped_triangles": flipped, "triangles": len(r)}
+
+
+def base_colour_image(obj):
+    """The image the imported material uses for its base colour (map_Kd)."""
+    for slot in obj.material_slots:
+        nt = slot.material.node_tree if slot.material else None
+        if not nt:
+            continue
+        for node in nt.nodes:
+            if node.type == 'BSDF_PRINCIPLED':
+                link = node.inputs["Base Color"].links
+                if link and link[0].from_node.type == 'TEX_IMAGE' and link[0].from_node.image:
+                    return link[0].from_node.image
+    raise RuntimeError("the material has no base-colour texture (map_Kd)")
+
+
+def bake(obj, source_image, old_uv: str, new_uv: str, size: int, margin: int):
+    import bpy
+    target = bpy.data.images.new("baked", size, size, alpha=False)
+    mat = bpy.data.materials.new("bake")
+    mat.use_nodes = True
+    nt = mat.node_tree
+    nt.nodes.clear()
+    uvmap = nt.nodes.new("ShaderNodeUVMap")
+    uvmap.uv_map = old_uv
+    src = nt.nodes.new("ShaderNodeTexImage")
+    src.image = source_image
+    src.interpolation = 'Cubic'
+    emit = nt.nodes.new("ShaderNodeEmission")
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    nt.links.new(uvmap.outputs["UV"], src.inputs["Vector"])
+    nt.links.new(src.outputs["Color"], emit.inputs["Color"])
+    nt.links.new(emit.outputs["Emission"], out.inputs["Surface"])
+    dst = nt.nodes.new("ShaderNodeTexImage")
+    dst.image = target
+    nt.nodes.active = dst
+    obj.data.materials.clear()
+    obj.data.materials.append(mat)
+    obj.data.uv_layers.active = obj.data.uv_layers[new_uv]
+    scene = bpy.context.scene
+    scene.render.engine = 'CYCLES'
+    scene.cycles.device = 'CPU'
+    scene.cycles.samples = 1
+    scene.render.bake.margin = margin
+    scene.render.bake.margin_type = 'EXTEND'
+    bpy.ops.object.bake(type='EMIT', margin=margin, margin_type='EXTEND', use_clear=True, uv_layer=new_uv)
+    return target
+
+
+def bake_check(me, old_uv: str, new_uv: str, source, baked, n: int = 3000) -> dict:
+    """The original texture at the old UVs against the baked one at the new, at random points inside triangles away
+    from their edges (0-255 per channel)."""
+    def pixels(img):
+        a = np.empty(img.size[0] * img.size[1] * 4, np.float32)
+        img.pixels.foreach_get(a)
+        return a.reshape(img.size[1], img.size[0], 4)[..., :3]
+
+    def sample(px, uv):
+        h, w = px.shape[:2]
+        x = np.clip((uv[:, 0] % 1.0) * w, 0, w - 1).astype(int)
+        y = np.clip((uv[:, 1] % 1.0) * h, 0, h - 1).astype(int)
+        return px[y, x]
+    me.calc_loop_triangles()
+    tris = np.array([t.loops[:] for t in me.loop_triangles])
+    rng = np.random.default_rng(0)
+    pick = tris[rng.choice(len(tris), min(n, len(tris)), replace=False)]
+    bary = rng.dirichlet((4, 4, 4), len(pick))   # well inside each triangle
+
+    def at(layer):
+        uv = np.array([d.uv[:] for d in me.uv_layers[layer].data])
+        return np.einsum("tk,tkd->td", bary, uv[pick])
+    diff = np.abs(sample(pixels(source), at(old_uv)) - sample(pixels(baked), at(new_uv))).max(axis=1) * 255
+    return {"samples": len(pick), "median": round(float(np.median(diff)), 2),
+            "p95": round(float(np.percentile(diff, 95)), 2)}
+
+
+def render(obj, baked, uv_layer: str, seam_path: list[int], stem: Path, size: int = 320) -> list[str]:
+    import bpy
+    mat = bpy.data.materials.new("review")
+    mat.use_nodes = True
+    nt = mat.node_tree
+    tex = nt.nodes.new("ShaderNodeTexImage")
+    tex.image = baked
+    nt.links.new(tex.outputs["Color"], nt.nodes["Principled BSDF"].inputs["Base Color"])
+    nt.nodes.active = tex
+    obj.data.materials.clear()
+    obj.data.materials.append(mat)
+    obj.data.uv_layers[uv_layer].active_render = True
+    me = obj.data
+    extent = float(max(obj.dimensions)) * 1.1
+    if len(seam_path) > 1:   # the seam as a thin red tube, in the head's own frame
+        curve = bpy.data.curves.new("seam", 'CURVE')
+        curve.dimensions = '3D'
+        curve.bevel_depth = 0.004 * extent
+        spline = curve.splines.new('POLY')
+        spline.points.add(len(seam_path) - 1)
+        for pt, v in zip(spline.points, seam_path):
+            pt.co = (*me.vertices[v].co, 1.0)
+        red = bpy.data.images.new("red", 1, 1)
+        red.pixels[:] = (*SEAM_COLOUR, 1.0)
+        seam_mat = bpy.data.materials.new("seam")
+        seam_mat.use_nodes = True
+        s_tex = seam_mat.node_tree.nodes.new("ShaderNodeTexImage")
+        s_tex.image = red
+        seam_mat.node_tree.nodes.active = s_tex
+        curve.materials.append(seam_mat)
+        seam = bpy.data.objects.new("seam", curve)
+        seam.matrix_world = obj.matrix_world
+        bpy.context.scene.collection.objects.link(seam)
+    scene = bpy.context.scene
+    scene.render.engine = 'BLENDER_WORKBENCH'
+    scene.display.shading.light = 'FLAT'
+    scene.display.shading.color_type = 'TEXTURE'
+    scene.view_settings.view_transform = 'Standard'
+    scene.render.resolution_x = scene.render.resolution_y = size
+    camera = bpy.data.objects.new("review", bpy.data.cameras.new("review"))
+    camera.data.type = 'ORTHO'
+    camera.data.ortho_scale = extent
+    scene.collection.objects.link(camera)
+    scene.camera = camera
+    d = 3 * extent   # world frame: the importer stood the head up, front -Y, up +Z
+    views = {"front": ((0, -d, 0), (math.pi / 2, 0, 0)), "back": ((0, d, 0), (math.pi / 2, 0, math.pi)),
+             "side": ((d, 0, 0), (math.pi / 2, 0, math.pi / 2)),
+             "three_quarter": ((0.7 * d, -0.7 * d, 0.3 * d), (math.radians(73), 0, math.radians(45)))}
+    written = []
+    for name, (location, rotation) in views.items():
+        camera.location, camera.rotation_euler = location, rotation
+        scene.render.filepath = str(stem.parent / f"{stem.name}__{name}.png")
+        bpy.ops.render.render(write_still=True)
+        written.append(Path(scene.render.filepath).name)
+    return written
+
+
+def unwrap_one(breed: str, path: Path, folder: Path, size: int, margin: int, do_render: bool,
+               iterations: int = 10) -> dict:
+    import bpy
+    obj = import_head(path)
+    me = obj.data
+    if len(me.uv_layers) != 1:
+        raise RuntimeError(f"expected the artwork's one UV map, found {len(me.uv_layers)}")
+    old_uv = me.uv_layers[0].name
+    source = base_colour_image(obj)
+    clock = {"start": time.monotonic()}
+    z_cut, who, seen = frontal_plane(me)
+    clock["plane"] = time.monotonic()
+    edges, path_v, notes = back_seam(me, z_cut)
+    face_region = np.asarray(json.loads((path.parent / "regions.json").read_text())["face_region"])
+    if len(face_region) != len(me.polygons):
+        raise RuntimeError(f"regions.json labels {len(face_region)} faces, the OBJ has {len(me.polygons)}")
+    ear_edges = ear_roots(me, face_region)
+    side_edges, n_ears = ear_sides(me, face_region)
+    for e in me.edges:
+        e.use_seam = False
+    for i in edges + ear_edges + side_edges:
+        me.edges[i].use_seam = True
+    new_uv = me.uv_layers.new(name="unwrap").name
+    me.uv_layers.active = me.uv_layers[new_uv]
+    attempts, best = [], None
+    for method, options in unwrap_attempts(iterations):
+        uv, turned = unwrap_with(me, new_uv, path_v, method, options, margin / size)
+        measured = stretch(me, new_uv)
+        attempt = {"method": method, **options, "turned": turned, "stretch": measured}
+        attempts.append(attempt)
+        if best is None or attempt_score(attempt) < attempt_score(best[0]):
+            best = (attempt, uv)
+        if acceptable(measured):
+            break
+    attempt, uv = best
+    me.uv_layers[new_uv].data.foreach_set("uv", uv.ravel())
+    measured, turned = attempt["stretch"], attempt["turned"]
+    clock["unwrap"] = time.monotonic()
+    clock["stretch"] = time.monotonic()
+    baked = bake(obj, source, old_uv, new_uv, size, margin)
+    clock["bake"] = time.monotonic()
+    checked = bake_check(me, old_uv, new_uv, source, baked)
+    clock["check"] = time.monotonic()
+    folder.mkdir(parents=True, exist_ok=True)
+    baked.filepath_raw = str(folder / f"{breed}__head_basecolor.png")
+    baked.file_format = 'PNG'
+    baked.save()
+    loops_uv = np.empty(len(me.loops) * 2, np.float32)
+    me.uv_layers[new_uv].data.foreach_get("uv", loops_uv)
+    loops_v = np.empty(len(me.loops), np.int32)
+    me.loops.foreach_get("vertex_index", loops_v)
+    totals = np.empty(len(me.polygons), np.int32)
+    me.polygons.foreach_get("loop_total", totals)
+    np.savez_compressed(folder / "uv.npz", uv=loops_uv.reshape(-1, 2), vertex=loops_v, loop_total=totals)
+    me.uv_layers.remove(me.uv_layers[old_uv])
+    centre = me.polygons[who].center
+    result = {
+        "breed_id": breed, "status": "unwrapped",
+        "plane": {"z_cut": round(z_cut, 3), "face": who, "face_centre": [round(c, 2) for c in centre],
+                  "faces_seen_from_front": seen,
+                  "head_z": [round(min(v.co.z for v in me.vertices), 2), round(max(v.co.z for v in me.vertices), 2)]},
+        "seam": {"edges": len(edges),
+                 "length_mm": round(sum((me.vertices[me.edges[i].vertices[0]].co
+                                         - me.vertices[me.edges[i].vertices[1]].co).length for i in edges), 1),
+                 "ends": [[round(c, 2) for c in me.vertices[v].co] for v in (path_v[0], path_v[-1])] if path_v else None,
+                 "ear_root_edges": len(ear_edges), "ears": n_ears, "ear_side_edges": len(side_edges)},
+        "layout_turned_degrees": round(turned, 1), "stretch": measured,
+        "unwrap": {"method": attempt["method"], **{k: attempt[k] for k in ("iterations", "fill_holes") if k in attempt},
+                   "attempts": [{k: v for k, v in a.items() if k != "turned"} for a in attempts]},
+        "bake": {"size": size, "margin_px": margin, "source": Path(source.filepath).name,
+                                      "check": checked},
+        "notes": [f"{k}: {v}" for k, v in notes.items()],
+    }
+    if do_render:
+        result["renders"] = render(obj, baked, new_uv, path_v, folder / breed)
+    clock["render"] = time.monotonic()
+    names = list(clock)
+    result["stage_seconds"] = {b: round(clock[b] - clock[a], 1) for a, b in zip(names, names[1:])}
+    return result
+
+
+def main(argv: list[str]) -> int:
+    ap = argparse.ArgumentParser(prog="unwrap_head")
+    ap.add_argument("--work", type=Path, required=True)
+    ap.add_argument("--head", action="append", default=[], help="BREED=PATH (repeatable)")
+    ap.add_argument("--size", type=int, default=2048, help="the baked texture's size in pixels")
+    ap.add_argument("--margin", type=int, default=16, help="island margin and bake margin, in pixels")
+    ap.add_argument("--iterations", type=int, default=10, help="Minimum Stretch iterations")
+    ap.add_argument("--render", action="store_true")
+    args = ap.parse_args(argv)
+    failed = 0
+    for item in args.head:
+        breed, _, path = item.partition("=")
+        started = time.monotonic()
+        folder = args.work / breed
+        try:
+            result = unwrap_one(breed, Path(path), folder, args.size, args.margin, args.render, args.iterations)
+        except Exception as exc:   # one head's failure is reported; the next head still runs
+            failed += 1
+            result = {"breed_id": breed, "status": "failed", "error": f"{type(exc).__name__}: {exc}",
+                      "traceback": traceback.format_exc(limit=4)}
+        result["seconds"] = round(time.monotonic() - started, 1)
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "unwrap.json").write_text(json.dumps(result, indent=1) + "\n")
+        print("[unwrap]", json.dumps({k: v for k, v in result.items() if k != "traceback"}), flush=True)
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    try:
+        code = main(argv)
+    except SystemExit as exc:
+        code = 2 if exc.code not in (0, None) else 0
+    sys.exit(code)

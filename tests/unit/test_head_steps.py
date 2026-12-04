@@ -68,7 +68,7 @@ def test_a_range_passes_on_only_what_each_step_understands(monkeypatch):
 
 
 def test_status_reads_each_steps_folder(tmp_path, monkeypatch):
-    for name in ("AUDIT", "INSPECT", "ORIENTED", "CONDITIONED", "FACE_REGIONS"):
+    for name in ("AUDIT", "INSPECT", "ORIENTED", "CONDITIONED", "FACE_REGIONS", "UNWRAPPED"):
         monkeypatch.setattr(S, name, tmp_path / getattr(S, name).name)
     monkeypatch.setattr(S, "FACE_REGION_EDITS", S.FACE_REGIONS / "edits")
     monkeypatch.setattr(S, "CONFIG", tmp_path / "dog_head_import.json")
@@ -99,6 +99,10 @@ def test_status_reads_each_steps_folder(tmp_path, monkeypatch):
     assert f["labelled"] == 2 and f["edited_by_hand"] == ["a"] and f["not_run"] == []
     assert f["with_notes"] == {"a": ["ears: none found"]} and f["out_of_date"] == ["b"]
     assert f["settings_changed"] == ["b"]   # b's crest override came after it was labelled; a is a hand edit
+    put(S.UNWRAPPED / "a" / "unwrap.json", json.dumps({"status": "unwrapped", "notes": ["unwrap folds over"]}))
+    u = report_after = R.status(set())["06 unwrap"]
+    assert (u["unwrapped"], u["not_run"], u["with_notes"]) == (1, ["b"], {"a": ["unwrap folds over"]})
+    assert report_after["out_of_date"] == []
     assert R.status({"a"})["04 condition"]["passed"] == 1
 
 

@@ -10,6 +10,7 @@ Numbered steps, each reading the one before and writing its own numbered folder 
 | 03 orient | `03_orient.py` | the supplied ZIPs | `03-oriented/` |
 | 04 condition | `04_condition.py` | `03-oriented/` | `04-conditioned/` |
 | 05 face-regions | `05_face_regions.py` | `04-conditioned/passed/` | `05-face-regions/` |
+| 06 unwrap | `06_unwrap.py` | `05-face-regions/` | `06-unwrapped/` |
 
 ```bash
 python scripts/heads/run.py                        # the steps
@@ -21,5 +22,6 @@ make heads-status | make heads-04 ARGS="--breed pug" | make heads STEP=3-5
 
 The rest of this folder is what the steps run, under their own names: `import_dog_heads.py` (the ZIP intake, and the
 library's import, commit and package), `condition_dog_heads.py` and `adaptive_symmetry_conditioner.py` (step 04),
-`group_head_regions.py` (step 05, with `--sheets` and `--take-edit`), and `steps.py`, the one list of steps and folders.
+`group_head_regions.py` (step 05, with `--sheets` and `--take-edit`), `unwrap_heads.py` (step 06), `sheets.py` (the
+contact sheets) and `steps.py`, the one list of steps and folders.
 A new step gets the next number: a script `NN_name.py`, an entry in `steps.py`, a folder `NN-name/`.
