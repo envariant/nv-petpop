@@ -157,6 +157,17 @@ and normals moved to the library's placement (the breed's orientation override, 
 the head's symmetry plane is X = 0. The GLB the library stores is triangulated; edit in quads from this OBJ (for
 example with `scripts/adaptive_symmetry_conditioner.py`).
 
+`scripts/condition_dog_heads.py` does that for every head in one run: the oriented quad OBJ, then Blender runs the
+symmetry conditioner on it (COMMIT about X = 0; each side with Blend Rings 2, then 4, then 6, until one passes the
+geometric seam checks). Output under `var/imports/dog-heads/conditioned/`: `passed/<breed>/` (conditioned, mirrored,
+welded quads with the MTL and textures), `failed/<breed>/` (the best attempt as OBJ and as a `.blend` with the
+failing seam vertices selected, the untreated oriented OBJ, every attempt's verdict), and `failures.jsonl`, written
+the moment each failure happens. A rerun skips breeds already filed; `--retry-failed` or `--force` redo them.
+
+```
+python scripts/condition_dog_heads.py [--breed doberman ...] [--jobs 4] [--retry-failed | --force]
+```
+
 `--breed <id>` is repeatable on audit, Blender audit and import. `--source`, `--work` and the Blender audit's `--temp`
 change the folders. `PETPOP_BLENDER` names the Blender executable when it is not on PATH; on a Mac the wrapper resolves
 the app bundle and its bundled Python explicitly. `--no-render` runs only the Blender geometry checks.
