@@ -251,6 +251,47 @@ any file name, Studio names it `<template>__<region>.png`) or **Remove** (that r
 colours are a preview only: the customer picks them. This is the curator's pass over `derive_head_regions.py`'s
 detection; commit the kit when it looks right.
 
+## 1f. Face regions of a conditioned head (decision 157)
+
+Each conditioned head's faces are grouped by the part of the face they belong to: **eyes, nose, brows, muzzle, ears,
+crest** (a crest or topknot of hair; most breeds have none) and **face** (everything else), for the UV seams and the
+unwrap that follow:
+
+```bash
+python scripts/group_head_regions.py                  # every head under conditioned/passed/ (about 2 minutes)
+python scripts/group_head_regions.py --breed beagle   # one or more
+```
+
+Output under `var/imports/dog-heads/face-regions/<breed>/`: `<breed>__head.obj` (the conditioned OBJ with its faces
+gathered into one `g <region>` block per region; vertices, UVs, normals and each face's indices unchanged, so in
+Blender "Split by Group" gives one object per region and "Vertex Groups" keeps one mesh), its MTL and textures,
+`regions.json` (the region of every face, each face's index in the conditioned OBJ, the landmarks: nose tip, both eye
+centres, the stop; each region's share of the surface; notes) and four renders coloured by region. `review.html` shows
+every head; `summary.json` lists the heads with notes and those with a crest.
+
+The labelling is geometric, one rule per region in the head's own landmarks, on the half x < 0 and mirrored
+(`pipelines/blender/head_face_regions.py` documents each rule). Where the sculpt draws a crease, a boundary follows it
+(a watershed of the concavity): the nose pad to the crease at its base, the eye socket to its rim, an ear to the crease
+at its root or to where it meets the skull. Where it draws none, a landmark places it: the brows are a band one eye
+radius wide above each socket; the muzzle lies in front of a plane through the stop (the midline at eye level), leaning
+back 35 degrees at the bottom, and no further out than half an eye radius beyond the eye centres, so it takes the
+lips, jowls, chin and beard. A crest is rough or stranded surface, or a crease-bounded dome, on top of the skull and
+reaching the midline.
+
+Review by eye (first run, 2026-12-04, all 129 heads labelled). Nose, eyes, brows and muzzle are right on nearly every
+head; ears on the smooth-coated breeds, upright, folded or hanging. Weak, as the renders show:
+- **no ears found:** the poodles, Labradoodle and Havanese (ear lobes of hair blending into the head), and the
+  Bloodhound and Bullmastiff (flaps fused to the head without a crease);
+- **ears take the hair beside them:** the shaggy coats (Affenpinscher, Cairn and Australian Terriers, Coton de Tulear,
+  Bichon Frise, Bolognese) and the Rough Collie (its mane, not its small ears); the Chinese Crested's side hair;
+- **crest to judge:** the Pekingese (a smooth dome between hair creases is called a crest), the Pomeranian, West
+  Highland and Affenpinscher (rough fur on top);
+- **eyes:** the Dandie Dinmont (under its hair) and the Bloodhound (small, droopy) get almost none.
+
+A breed that needs a nudge gets parameter overrides under `face_regions` in `data/breeds/dog_head_import.json`
+(`{"pekingese": {"crest": false}}`; the parameters are the driver's `PARAMS`), or its groups are corrected by hand in
+Blender on the grouped OBJ.
+
 ## 2. Rigging in Studio (the workbench)
 
 1. **Parts**, upload the breed's GLBs (several at once). Studio reads the names, fits each part to the breed's size

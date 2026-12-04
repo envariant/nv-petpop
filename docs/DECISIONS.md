@@ -609,3 +609,23 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    Dinmont's seam measurably more creased, hence 1.5. The local verdict (decision 154) now weighs its 5 % by length, not
    by element count, so it does not change with how finely the seam is divided: every head passes, the Chinese
    Crested narrowly on its last attempt (to be checked by eye), and the Fu Quan stays accepted by eye.
+
+157. **A conditioned head's faces are grouped into face regions by geometry (Nishant, 2026-12-04).** The regions are
+   eyes, nose, brows, muzzle, ears, crest and face (the rest), asked for to prepare UV seams and the unwrap; they are a
+   finer labelling of the head for authoring, not a change to the frozen segmentation schema (`seg-1`, decision 116),
+   whose head parts (head, muzzle, ears, eyes, nose) they refine. They are found from the shape alone: the heads'
+   textures show eyes in 56 of 129 and a nose in 91 (decision 151), the meshes are too varied for a template fit, and
+   no model weights may be downloaded. On the half x < 0, mirrored: per face its thickness (one ray inwards; ears and
+   strands are thin), its relief above the surrounding surface at 0.03 and 0.10 of the head's size (creases and the
+   nose pad; eye sockets), and crease-bounded patches (a watershed of the concavity from convex cores, kept apart where
+   their boundary is mostly or at length a crease). The eyes come first, the deepest round bowl opening forwards, so a
+   topknot can never be taken for the nose: the nose is the strongly convex pad on the midline below and in front of
+   them, grown to the crease at its base. Ears are thin sheets or side patches behind the eyes that protrude, grown by
+   a watershed against what is surely not ear (the top of the skull, the front, the midline), the largest piece kept.
+   A crest is rough or stranded surface, or a crease-bounded dome, on top reaching the midline. Brows and the muzzle
+   have no crease to follow and are placed by the landmarks (a band above each socket; in front of a plane through the
+   stop). Later regions win, pieces under 0.1 % of the half join their neighbours. The grouped OBJ keeps every vertex,
+   UV, normal and face of the conditioned OBJ and only gathers the faces into one block per region, so Blender's
+   "Split by Group" gives one object per region; `regions.json` maps each face back. On the first run every head was
+   labelled (2 s a head); the weak cases (hair ears, shaggy coats, two eye sockets under hair or folds) are listed in
+   PARTS 1f for review by eye, with per-breed overrides in `data/breeds/dog_head_import.json` (`face_regions`).

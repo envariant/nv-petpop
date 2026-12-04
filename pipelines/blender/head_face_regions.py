@@ -1,0 +1,628 @@
+"""Group a conditioned dog head's faces by the part of the face they belong to (scripts/group_head_regions.py).
+
+    blender -b --factory-startup --python-exit-code 1 --python head_face_regions.py -- \
+        --work DIR --head beagle=path/to/beagle__head.obj [--head ...] [--overrides overrides.json] [--render]
+
+The regions are eyes, nose, brows, muzzle, ears, crest and face (the rest). The head is a conditioned head
+(scripts/condition_dog_heads.py): Y up, Z front, mirrored about X = 0, so everything is found on the half x < 0 and
+mirrored. Every boundary that the sculpt draws as a crease is followed; where it draws none, a rule in the head's own
+landmarks places it. Per face (all sizes relative to S, the head's largest extent):
+
+    thickness   distance inwards to the opposite surface (one ray), over S: low on ear flaps and hair strands
+    relief      height above the mean surface within r, along the normal, over r; at r = 0.03 S (fine: creases, the
+                nose pad) and r = 0.10 S (coarse: eye sockets); negative is concave
+    patches     crease-bounded pieces: a watershed of the fine concavity from its convex cores, pieces joined where
+                their shared boundary is mostly weak (its 65th percentile concavity below 0.05) and its creased
+                part is shorter than 0.25 S (a hanging ear's flap is creased down both edges, not at the top)
+
+and then:
+
+    eyes    the deepest local minimum of the coarse relief in the front of the head that is a round bowl opening
+            forwards: the concave socket around it (inside the rim), at most 1.9 core radii from it
+    nose    the strongly convex core (fine relief > 0.06) on the midline, below the eyes and in front of them, frontmost
+            and highest first, grown by watershed to the crease at its base (nostrils included); found after the eyes,
+            so a topknot or a forehead fold is never taken for it
+    ears    thin sheets away from the midline, and crease patches at the side behind the eyes that protrude or are
+            partly thin, grown by watershed against what is surely not ear (the top of the skull, the skull between the
+            eyes, everything in front of them, the midline): to the crease at the root, or to where the ear meets the
+            skull; the largest piece
+    crest   rough or stranded surface (hair), or a crease-bounded dome, above the brows that reaches the midline and
+            covers at least 3 % of the half: the topknot, the crest of hair; none on a smooth skull
+    brows   a band above each eye: within 1.0 eye radius of the socket and less than about 60 degrees from straight up
+    muzzle  in front of a plane through the stop (the midline at eye level), leaning back 35 degrees at the bottom,
+            below the stop and no further out than half an eye radius beyond the eye centres: snout, lips, jowls, chin
+    face    everything else: skull, cheeks, the back of the head
+
+Later regions win where they overlap; pieces below 0.1 % of the half go to their neighbours. Writes to DIR/<breed>/
+regions.json: the region names, face_region (one index per face, in the OBJ's face order, which Blender keeps), the
+landmarks, each region's share of the surface and notes on anything found by a fallback. --render adds review PNGs
+(front, side, top, three-quarter). Prints one "[regions] {json}" line per head as it finishes.
+Exit 0 when every head was labelled, 1 when one failed, 2 on a usage error.
+
+The core needs only numpy: neighbour queries and the thickness rays use Blender's mathutils, or scipy and trimesh
+without Blender (the unit tests).
+"""
+from __future__ import annotations
+
+import argparse
+import heapq
+import json
+import sys
+import time
+import traceback
+from pathlib import Path
+
+import numpy as np
+
+REGIONS = ("eyes", "nose", "brows", "muzzle", "ears", "crest", "face")
+EYES, NOSE, BROWS, MUZZLE, EARS, CREST, FACE = range(7)
+COLOURS = {EYES: (0.15, 0.15, 0.20), NOSE: (0.90, 0.25, 0.30), BROWS: (0.55, 0.80, 0.35), MUZZLE: (0.95, 0.70, 0.35),
+           EARS: (0.35, 0.60, 0.90), CREST: (0.70, 0.45, 0.85), FACE: (0.80, 0.78, 0.74)}
+PARAMS = {
+    "fine": 0.03,            # fine relief radius, over S
+    "coarse": 0.10,          # coarse relief radius, over S
+    "merge": 0.05,           # concavity of a crease
+    "crease_length": 0.25,   # crease patches stay apart where their boundary has this much crease (over S)
+    "nose_core": 0.06,       # fine relief of the nose pad's core
+    "thin": 0.15,            # thickness below which a face is a sheet (ear, strand)
+    "eye_reach": 1.9,        # the eye socket reaches this many core radii from its pit
+    "brow_band": 1.0,        # brow band width, in eye radii
+    "brow_up": 0.45,         # brow: the minimum upward share of the direction from the eye centre
+    "muzzle_tilt": 35.0,     # degrees the muzzle's back plane leans back at the bottom
+    "muzzle_side": 0.5,      # the muzzle reaches this many eye radii outside the eye centre
+    "crest": True,           # False: the breed has no crest, whatever the surface looks like
+    "crest_rough": 0.05,     # local spread of the fine relief that counts as hair
+    "crest_min": 0.03,       # the smallest crest, as a share of the half
+    "min_piece": 0.001,      # pieces smaller than this share of the half join their neighbours
+}
+
+
+# ---------------------------------------------------------------- mesh
+
+class Faces:
+    """Face centres, normals, areas and adjacency (across shared edges) of a polygon mesh."""
+
+    def __init__(self, co: np.ndarray, polys: list[np.ndarray]):
+        self.co = np.asarray(co, float)
+        self.fv = [np.asarray(p, int) for p in polys]
+        self.nf = len(self.fv)
+        self.S = float(np.ptp(self.co, 0).max())
+        self.fc = np.array([self.co[p].mean(0) for p in self.fv])
+        newell = np.zeros((self.nf, 3))
+        for i, p in enumerate(self.fv):
+            a, b = self.co[p], self.co[np.roll(p, -1)]
+            newell[i] = np.cross(a, b).sum(0)
+        length = np.linalg.norm(newell, axis=1)
+        self.fa = 0.5 * length
+        self.fn = newell / np.maximum(length, 1e-12)[:, None]
+        first: dict[tuple[int, int], int] = {}
+        pairs = []
+        for f, p in enumerate(self.fv):
+            for a, b in zip(p, np.roll(p, -1)):
+                key = (int(a), int(b)) if a < b else (int(b), int(a))
+                g = first.setdefault(key, f)
+                if g != f:
+                    pairs.append((g, f))
+        self.fe = np.array(pairs, int).reshape(-1, 2)
+        self.index = np.arange(self.nf)
+        self._adjacency()
+
+    def _adjacency(self) -> None:
+        self.fadj: list[list[int]] = [[] for _ in range(self.nf)]
+        for a, b in self.fe:
+            self.fadj[a].append(int(b))
+            self.fadj[b].append(int(a))
+
+    def subset(self, keep: np.ndarray) -> "Faces":
+        """The faces where keep is true, with adjacency among them; .index maps back."""
+        h = object.__new__(Faces)
+        idx = np.flatnonzero(keep)
+        remap = np.full(self.nf, -1)
+        remap[idx] = np.arange(len(idx))
+        h.co, h.S, h.nf, h.index = self.co, self.S, len(idx), idx
+        h.fv = [self.fv[i] for i in idx]
+        h.fc, h.fn, h.fa = self.fc[idx], self.fn[idx], self.fa[idx]
+        e = remap[self.fe]
+        h.fe = e[(e >= 0).all(1)]
+        h._adjacency()
+        return h
+
+
+def _balls(points: np.ndarray, queries: np.ndarray, r: float) -> list[list[int]]:
+    try:
+        from mathutils.kdtree import KDTree
+    except ImportError:
+        from scipy.spatial import cKDTree
+        return cKDTree(points).query_ball_point(queries, r)
+    kd = KDTree(len(points))
+    for i, p in enumerate(points):
+        kd.insert(p, i)
+    kd.balance()
+    return [[k for _, k, _ in kd.find_range(q, r)] for q in queries]
+
+
+def _nearest(points: np.ndarray, queries: np.ndarray) -> np.ndarray:
+    try:
+        from mathutils.kdtree import KDTree
+    except ImportError:
+        from scipy.spatial import cKDTree
+        return cKDTree(points).query(queries)[1]
+    kd = KDTree(len(points))
+    for i, p in enumerate(points):
+        kd.insert(p, i)
+    kd.balance()
+    return np.array([kd.find(q)[1] for q in queries])
+
+
+def thickness(m: Faces, faces: np.ndarray) -> np.ndarray:
+    """For the given faces: the distance inwards from the centre to the opposite surface, over S (2 when none)."""
+    t = np.full(len(faces), 2.0)
+    origins = m.fc[faces] - m.fn[faces] * 1e-4 * m.S
+    try:
+        from mathutils import Vector
+        from mathutils.bvhtree import BVHTree
+    except ImportError:
+        import trimesh
+        tris = np.array([[p[0], p[k], p[k + 1]] for p in m.fv for k in range(1, len(p) - 1)])
+        mesh = trimesh.Trimesh(m.co, tris, process=False)
+        loc, ray, _ = mesh.ray.intersects_location(origins, -m.fn[faces], multiple_hits=False)
+        t[ray] = np.linalg.norm(loc - origins[ray], axis=1) / m.S
+        return t
+    bvh = BVHTree.FromPolygons([tuple(p) for p in m.co], [tuple(int(i) for i in p) for p in m.fv])
+    for k, f in enumerate(faces):
+        hit = bvh.ray_cast(Vector(origins[k]), -Vector(m.fn[f]), 2 * m.S)
+        if hit[0] is not None:
+            t[k] = hit[3] / m.S
+    return t
+
+
+def neighbourhood(m: Faces, faces: np.ndarray, r: float, sample: int = 6000, seed: int = 0):
+    """For the given faces: the relief (height above the area-weighted mean surface within r, along the face's normal,
+    over r) and the mean normal within r, both from an area-weighted sample of all faces."""
+    rng = np.random.default_rng(seed)
+    pick = rng.choice(m.nf, min(sample, m.nf), replace=False, p=m.fa / m.fa.sum())
+    pc, pa, pn = m.fc[pick], m.fa[pick], m.fn[pick] * m.fa[pick, None]
+    relief, normal = np.zeros(len(faces)), m.fn[faces].copy()
+    for k, idx in enumerate(_balls(pc, m.fc[faces], r)):
+        if idx:
+            mean = (pc[idx] * pa[idx, None]).sum(0) / pa[idx].sum()
+            relief[k] = np.dot(m.fc[faces[k]] - mean, m.fn[faces[k]]) / r
+            normal[k] = pn[idx].sum(0)
+    return relief, normal / np.maximum(np.linalg.norm(normal, axis=1, keepdims=True), 1e-12)
+
+
+def smooth(m: Faces, x: np.ndarray, n: int = 2) -> np.ndarray:
+    a, b = m.fe[:, 0], m.fe[:, 1]
+    x = x.astype(float)
+    for _ in range(n):
+        s = np.zeros_like(x)
+        c = np.zeros(len(x))
+        np.add.at(s, a, x[b])
+        np.add.at(s, b, x[a])
+        np.add.at(c, a, 1)
+        np.add.at(c, b, 1)
+        x = 0.5 * x + 0.5 * s / np.maximum(c, 1).reshape((-1,) + (1,) * (x.ndim - 1))
+    return x
+
+
+# ---------------------------------------------------------------- graph tools
+
+def geodesic(m: Faces, seeds, limit: float) -> np.ndarray:
+    """Distance over the faces (centre to centre) from the seed faces, up to limit; inf beyond."""
+    d = np.full(m.nf, np.inf)
+    seeds = [int(s) for s in seeds]
+    d[seeds] = 0.0
+    heap = [(0.0, s) for s in seeds]
+    heapq.heapify(heap)
+    while heap:
+        dist, f = heapq.heappop(heap)
+        if dist > d[f] or dist > limit:
+            continue
+        for g in m.fadj[f]:
+            nd = dist + float(np.linalg.norm(m.fc[g] - m.fc[f]))
+            if nd < d[g]:
+                d[g] = nd
+                heapq.heappush(heap, (nd, g))
+    return d
+
+
+def watershed(m: Faces, markers: dict[int, np.ndarray], height: np.ndarray) -> np.ndarray:
+    """Meyer flooding: every face reachable from a marker takes the label that reaches it over the lowest height."""
+    lab = np.full(m.nf, -1)
+    heap, k = [], 0
+    for label, faces in markers.items():
+        lab[faces] = label
+    for label, faces in markers.items():
+        for f in faces:
+            for g in m.fadj[f]:
+                if lab[g] < 0:
+                    heap.append((height[g], k, g, label))
+                    k += 1
+    heapq.heapify(heap)
+    while heap:
+        _, _, f, label = heapq.heappop(heap)
+        if lab[f] >= 0:
+            continue
+        lab[f] = label
+        for g in m.fadj[f]:
+            if lab[g] < 0:
+                heapq.heappush(heap, (height[g], k, g, label))
+                k += 1
+    return lab
+
+
+def components(m: Faces, mask: np.ndarray) -> tuple[np.ndarray, int]:
+    comp = np.full(m.nf, -1)
+    n = 0
+    for s in np.flatnonzero(mask):
+        if comp[s] >= 0:
+            continue
+        comp[s] = n
+        stack = [s]
+        while stack:
+            f = stack.pop()
+            for g in m.fadj[f]:
+                if mask[g] and comp[g] < 0:
+                    comp[g] = n
+                    stack.append(g)
+        n += 1
+    return comp, n
+
+
+def grow(m: Faces, mask: np.ndarray, seeds) -> np.ndarray:
+    """The faces of mask connected to the seeds."""
+    out = np.zeros(m.nf, bool)
+    stack = [int(s) for s in seeds if mask[s]]
+    out[stack] = True
+    while stack:
+        f = stack.pop()
+        for g in m.fadj[f]:
+            if mask[g] and not out[g]:
+                out[g] = True
+                stack.append(g)
+    return out
+
+
+def fill_holes(m: Faces, mask: np.ndarray, share: float) -> np.ndarray:
+    """The mask with every pocket of other faces smaller than share of its area added."""
+    comp, n = components(m, ~mask)
+    out = mask.copy()
+    limit = share * m.fa[mask].sum()
+    for k in range(n):
+        piece = comp == k
+        if m.fa[piece].sum() < limit:
+            out |= piece
+    return out
+
+
+def largest(m: Faces, mask: np.ndarray) -> np.ndarray:
+    comp, n = components(m, mask)
+    if n <= 1:
+        return mask
+    areas = np.bincount(comp[mask], weights=m.fa[mask], minlength=n)
+    return comp == int(np.argmax(areas))
+
+
+def patches(m: Faces, fine: np.ndarray, merge: float, crease_length: float) -> tuple[np.ndarray, int]:
+    """Crease-bounded pieces: a watershed of the concavity from the convex cores, joined across weak boundaries."""
+    comp, n = components(m, fine > 0)
+    sizes = np.bincount(comp[comp >= 0], minlength=n)
+    keep = np.flatnonzero(sizes >= 12)
+    pid = watershed(m, {k: np.flatnonzero(comp == c) for k, c in enumerate(keep)}, -fine)
+    n = len(keep)
+    if n == 0:
+        return np.zeros(m.nf, int), 1
+    a, b = m.fe[:, 0], m.fe[:, 1]
+    cross = (pid[a] != pid[b]) & (pid[a] >= 0) & (pid[b] >= 0)
+    h = np.maximum(-fine[a], -fine[b])[cross]
+    key = np.minimum(pid[a], pid[b])[cross].astype(np.int64) * n + np.maximum(pid[a], pid[b])[cross]
+    order = np.argsort(key, kind="stable")
+    key, h = key[order], h[order]
+    parent = list(range(n))
+
+    def find(i: int) -> int:
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+    starts = np.flatnonzero(np.r_[True, key[1:] != key[:-1]]) if len(key) else np.zeros(0, int)
+    edge = float(np.sqrt(m.fa.mean()))
+    for s0, s1 in zip(starts, list(starts[1:]) + [len(key)]):
+        strong = float((h[s0:s1] >= merge).sum()) * edge   # length of the boundary that is a crease
+        if s1 - s0 < 4 or (np.percentile(h[s0:s1], 65) < merge and strong < crease_length * m.S):
+            i, j = find(int(key[s0] // n)), find(int(key[s0] % n))
+            parent[max(i, j)] = min(i, j)
+    _, relabel = np.unique([find(i) for i in range(n)], return_inverse=True)
+    pid = np.where(pid >= 0, relabel[np.maximum(pid, 0)], 0)
+    return pid, int(relabel.max()) + 1
+
+
+def shape(m: Faces, mask: np.ndarray) -> dict:
+    a = m.fa[mask]
+    c = (m.fc[mask] * a[:, None]).sum(0) / a.sum()
+    compact = 0.0
+    if mask.sum() >= 6:
+        ev = np.sort(np.linalg.eigvalsh(np.cov((m.fc[mask] - c).T, aweights=a)))[::-1]
+        compact = float(np.sqrt(max(ev[1], 1e-12) / max(ev[0], 1e-12)))
+    n = (m.fn[mask] * a[:, None]).sum(0)
+    return {"area": float(a.sum()), "centre": c, "normal": n / max(float(np.linalg.norm(n)), 1e-12), "compact": compact}
+
+
+def tidy(m: Faces, lab: np.ndarray, min_area: float) -> np.ndarray:
+    """Pieces of a region below min_area join the region around them."""
+    lab = lab.copy()
+    for k in list(range(7)):
+        comp, n = components(m, lab == k)
+        if n == 0:
+            continue
+        areas = np.bincount(comp[comp >= 0], weights=m.fa[comp >= 0], minlength=n)
+        for c in np.flatnonzero(areas < min_area):
+            piece = np.flatnonzero(comp == c)
+            around = [lab[g] for f in piece for g in m.fadj[f] if lab[g] != k]
+            if around:
+                lab[piece] = max(set(around), key=around.count)
+    return lab
+
+
+# ---------------------------------------------------------------- labelling
+
+def label(m_full: Faces, params: dict | None = None) -> tuple[np.ndarray, dict]:
+    """Every face's region index (into REGIONS) and what was found."""
+    p = {**PARAMS, **(params or {})}
+    S = m_full.S
+    half = m_full.fc[:, 0] < 0
+    m = m_full.subset(half)
+    idx = m.index
+    th = smooth(m, thickness(m_full, idx), 2)
+    fine = smooth(m, neighbourhood(m_full, idx, p["fine"] * S)[0], 2)
+    coarse_raw, ns = neighbourhood(m_full, idx, p["coarse"] * S, seed=1)
+    coarse = smooth(m, coarse_raw, 2)
+    total = m.fa.sum()
+    x, y, z = m.fc.T
+    lo, hi = m_full.fc.min(0), m_full.fc.max(0)
+    D = hi[2] - lo[2]
+    pid, npatch = patches(m, fine, p["merge"], p["crease_length"])
+    notes: list[str] = []
+
+    # eyes: the deepest local minima of the coarse relief; the roundest bowl that opens forwards
+    taken, pits = np.zeros(m.nf, bool), []
+    for i in np.argsort(coarse):
+        if coarse[i] > -0.12 or len(pits) >= 12:
+            break
+        if not taken[i]:
+            pits.append(int(i))
+            taken |= np.linalg.norm(m.fc - m.fc[i], axis=1) < 0.08 * S
+    best = None
+    for i in pits:
+        if x[i] > -0.04 * S or z[i] < lo[2] + 0.4 * D or th[i] < 0.12 or ns[i][2] < 0.0:
+            continue
+        bowl = grow(m, (coarse < 0.5 * coarse[i]) & (np.linalg.norm(m.fc - m.fc[i], axis=1) < 0.15 * S), [i])
+        score = -coarse[i] * shape(m, bowl)["compact"] * (0.4 + 0.6 * float(ns[i][2]))
+        if best is None or score > best[0]:
+            best = (score, i, bowl)
+    if best is None:
+        raise RuntimeError("no eye socket found")
+    _, pit, bowl = best
+    reach = p["eye_reach"] * float(np.sqrt(m.fa[bowl].sum() / np.pi))
+    eye = grow(m, (coarse < 0) & (np.linalg.norm(m.fc - m.fc[pit], axis=1) < reach), [pit])
+    eye = fill_holes(m, eye, 0.5)
+    est = shape(m, eye)
+    E, Re = est["centre"], float(np.sqrt(est["area"] / np.pi))
+
+    # nose: the strongly convex core on the midline below the eyes and in front of them, frontmost first
+    comp, nc = components(m, (fine > p["nose_core"]) & ~eye)
+    best = None
+    for k in range(nc):
+        piece = comp == k
+        a = m.fa[piece].sum() / total
+        if not (0.0003 < a < 0.04 and np.abs(x[piece]).min() < 0.01 * S and z[piece].max() > E[2]):
+            continue
+        st = shape(m, piece)
+        if st["normal"][2] < 0.2 or st["centre"][1] > E[1] + 0.5 * Re:
+            continue
+        score = (z[piece].max() - lo[2]) / D + 0.5 * (st["centre"][1] - lo[1]) / (hi[1] - lo[1])
+        if best is None or score > best[0]:
+            best = (score, piece)
+    if best is None:
+        notes.append("nose: no convex pad on the midline below the eyes; grown from the frontmost midline point")
+        mid = (np.abs(x) < 0.01 * S) & (y < E[1])
+        core = np.zeros(m.nf, bool)
+        core[np.flatnonzero(mid)[np.argmax(z[mid])]] = True
+    else:
+        core = best[1]
+    rn = max(float(np.sqrt(2 * m.fa[core].sum() / np.pi)), 0.01 * S)
+    dn = geodesic(m, np.flatnonzero(core), 0.3 * S)
+    ring = (dn > 1.5 * rn) & (dn < 1.5 * rn + 0.03 * S)
+    nose = (watershed(m, {NOSE: np.flatnonzero(core), FACE: np.flatnonzero(ring)}, -fine) == NOSE) & (dn <= 1.5 * rn)
+    nose = fill_holes(m, nose, 0.3) & ~eye
+    tip = int(np.flatnonzero(nose)[np.argmax(z[nose])])
+    N = m.fc[tip]
+
+    # ears
+    comp, nc = components(m, (th < p["thin"]) & ~eye & ~nose)
+    marks, strands = np.zeros(m.nf, bool), np.zeros(m.nf, bool)
+    for k in range(nc):
+        piece = comp == k
+        if m.fa[piece].sum() / total < 0.006 or np.abs(x[piece]).min() < 0.05 * S:
+            strands |= piece
+        else:
+            marks |= piece
+    for k in range(npatch):
+        piece = pid == k
+        a = m.fa[piece].sum() / total
+        if not (0.006 < a < 0.5) or eye[piece].any() or nose[piece].any():
+            continue
+        st = shape(m, piece)
+        c = st["centre"]
+        if np.abs(x[piece]).min() > 0.8 * abs(E[0]) and c[0] < E[0] - Re and y[piece].max() > E[1] - Re and c[2] < E[2]:
+            if coarse[piece].mean() > 0.0 or (th[piece] < p["thin"]).mean() > 0.3:
+                marks |= piece
+    if marks.any():
+        # grown over the concavity against what is surely not ear: the top of the skull, the skull between the eyes,
+        # everything in front of the eyes, the midline; so the ear stops at the crease at its root, or where it meets
+        # the skull
+        de = geodesic(m, np.flatnonzero(marks), 0.5 * S)
+        skull = ((y > E[1] + 3 * Re) | ((y > E[1] + 1.5 * Re) & (x > E[0])) | (z > E[2]) | (x > -0.02 * S)) \
+            & (de > 0.03 * S)
+        ws = watershed(m, {EARS: np.flatnonzero(marks), FACE: np.flatnonzero(skull & ~marks)}, -fine)
+        ears = largest(m, marks | (ws == EARS))
+        ears = fill_holes(m, ears, 0.2)
+    else:
+        ears = marks
+        notes.append("ears: none found (no thin sheet or protruding patch at the side)")
+
+    # crest
+    crest = np.zeros(m.nf, bool)
+    top = (y > E[1] + 1.3 * Re) & ~ears
+    if p["crest"] and top.any():
+        rough = np.sqrt(np.maximum(smooth(m, fine ** 2, 6) - smooth(m, fine, 6) ** 2, 0))
+        hairy = smooth(m, (top & ((rough > p["crest_rough"]) | strands)).astype(float), 8) > 0.5
+        comp, nc = components(m, hairy)
+        for k in range(nc):
+            piece = comp == k
+            if np.abs(x[piece]).min() < 0.02 * S and m.fa[piece].sum() / total > p["crest_min"]:
+                crest |= piece
+        for k in range(npatch):
+            piece = pid == k
+            a = m.fa[piece].sum() / total
+            if p["crest_min"] < a < 0.4 and np.abs(x[piece]).min() < 0.01 * S and top[piece].mean() > 0.8 \
+                    and coarse[piece].mean() > 0.02:
+                crest |= piece & top
+        crest = fill_holes(m, crest, 0.3) & top if crest.any() else crest
+
+    # brows
+    dE = geodesic(m, np.flatnonzero(eye), 0.2 * S)
+    rel = m.fc - E
+    up = rel[:, 1] / np.maximum(np.linalg.norm(rel, axis=1), 1e-9)
+    brows = (dE > 0) & (dE < p["brow_band"] * Re) & (up > p["brow_up"]) & ~eye
+
+    # muzzle
+    level = (np.abs(x) < 0.01 * S) & (np.abs(y - (E[1] - 0.5 * Re)) < 0.02 * S) & (m.fn[:, 2] > 0)
+    T = m.fc[np.flatnonzero(level)[np.argmax(z[level])]] if level.any() else np.array([0.0, E[1], E[2]])
+    tilt = np.radians(p["muzzle_tilt"])
+    muzzle = (((m.fc - T) @ np.array([0.0, -np.sin(tilt), np.cos(tilt)]) > 0) & (x > E[0] - p["muzzle_side"] * Re)
+              & (y < T[1] + 0.2 * Re))
+
+    lab = np.full(m.nf, FACE)
+    for k, mask in ((MUZZLE, muzzle), (BROWS, brows), (CREST, crest), (EARS, ears), (EYES, eye), (NOSE, nose)):
+        lab[mask] = k
+    lab = tidy(m, lab, p["min_piece"] * total)
+
+    out = np.full(m_full.nf, FACE)
+    out[idx] = lab
+    right = np.flatnonzero(~half)
+    mirrored = m_full.fc[right] * [-1, 1, 1]
+    out[right] = out[idx[_nearest(m_full.fc[idx], mirrored)]]
+    area = m_full.fa.sum()
+    found = {
+        "landmarks": {"nose_tip": [0.0, *N[1:].round(3).tolist()],
+                      "eye_R": E.round(3).tolist(), "eye_L": (E * [-1, 1, 1]).round(3).tolist(),
+                      "stop": [0.0, *T[1:].round(3).tolist()]},
+        "eye_radius": round(Re, 3),
+        "share": {REGIONS[k]: round(float(m_full.fa[out == k].sum() / area), 4) for k in range(7)},
+        "notes": notes,
+    }
+    return out, found
+
+
+# ---------------------------------------------------------------- Blender
+
+def import_head(path: Path):
+    import bpy
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.ops.wm.obj_import(filepath=str(path))
+    meshes = [o for o in bpy.context.scene.objects if o.type == 'MESH']
+    if not meshes:
+        raise RuntimeError(f"no mesh in {path}")
+    return max(meshes, key=lambda o: len(o.data.polygons))
+
+
+def faces_of(obj) -> Faces:
+    """The mesh in the OBJ file's frame: the importer turns the object, not the data."""
+    me = obj.data
+    co = np.empty(len(me.vertices) * 3)
+    me.vertices.foreach_get("co", co)
+    loops = np.empty(len(me.loops), int)
+    me.loops.foreach_get("vertex_index", loops)
+    start = np.empty(len(me.polygons), int)
+    total = np.empty(len(me.polygons), int)
+    me.polygons.foreach_get("loop_start", start)
+    me.polygons.foreach_get("loop_total", total)
+    return Faces(co.reshape(-1, 3), [loops[s:s + t] for s, t in zip(start, total)])
+
+
+def render(obj, lab: np.ndarray, stem: Path, size: int = 320) -> list[str]:
+    import math
+
+    import bpy
+    me = obj.data
+    attr = me.color_attributes.new("regions", 'FLOAT_COLOR', 'CORNER')
+    colours = np.array([COLOURS[k] + (1.0,) for k in range(7)])
+    total = np.empty(len(me.polygons), int)
+    me.polygons.foreach_get("loop_total", total)
+    attr.data.foreach_set("color", colours[np.repeat(lab, total)].ravel())
+    me.color_attributes.active_color = attr
+    scene = bpy.context.scene
+    scene.render.engine = 'BLENDER_WORKBENCH'
+    scene.display.shading.light = 'STUDIO'
+    scene.display.shading.color_type = 'VERTEX'
+    scene.render.resolution_x = scene.render.resolution_y = size
+    camera = bpy.data.objects.new("review", bpy.data.cameras.new("review"))
+    camera.data.type = 'ORTHO'
+    scene.collection.objects.link(camera)
+    scene.camera = camera
+    extent = float(max(obj.dimensions)) * 1.1
+    camera.data.ortho_scale = extent
+    d = 3 * extent   # world frame: the importer stood the head up, front -Y, up +Z
+    views = {"front": ((0, -d, 0), (math.pi / 2, 0, 0)), "side": ((d, 0, 0), (math.pi / 2, 0, math.pi / 2)),
+             "top": ((0, 0, d), (0, 0, 0)),
+             "three_quarter": ((0.7 * d, -0.7 * d, 0.3 * d), (math.radians(73), 0, math.radians(45)))}
+    written = []
+    for name, (location, rotation) in views.items():
+        camera.location, camera.rotation_euler = location, rotation
+        scene.render.filepath = str(stem.parent / f"{stem.name}__{name}.png")
+        bpy.ops.render.render(write_still=True)
+        written.append(Path(scene.render.filepath).name)
+    return written
+
+
+def main(argv: list[str]) -> int:
+    ap = argparse.ArgumentParser(prog="head_face_regions")
+    ap.add_argument("--work", type=Path, required=True)
+    ap.add_argument("--head", action="append", default=[], help="BREED=PATH (repeatable)")
+    ap.add_argument("--overrides", type=Path, help="JSON {breed: {param: value}}")
+    ap.add_argument("--render", action="store_true")
+    args = ap.parse_args(argv)
+    overrides = json.loads(args.overrides.read_text()) if args.overrides else {}
+    failed = 0
+    for item in args.head:
+        breed, _, path = item.partition("=")
+        started = time.monotonic()
+        folder = args.work / breed
+        folder.mkdir(parents=True, exist_ok=True)
+        try:
+            obj = import_head(Path(path))
+            m = faces_of(obj)
+            lab, found = label(m, overrides.get(breed))
+            result = {"breed_id": breed, "status": "labelled", "regions": list(REGIONS), **found,
+                      "params": overrides.get(breed, {}), "faces": m.nf}
+            if args.render:
+                result["renders"] = render(obj, lab, folder / breed)
+            result["seconds"] = round(time.monotonic() - started, 1)
+            (folder / "regions.json").write_text(json.dumps({**result, "face_region": lab.tolist()}) + "\n")
+        except Exception as exc:   # one head's failure is reported; the next head still runs
+            failed += 1
+            result = {"breed_id": breed, "status": "failed", "error": f"{type(exc).__name__}: {exc}",
+                      "traceback": traceback.format_exc(limit=4), "seconds": round(time.monotonic() - started, 1)}
+            (folder / "regions.json").write_text(json.dumps(result) + "\n")
+        print("[regions]", json.dumps({k: v for k, v in result.items() if k != "traceback"}), flush=True)
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    try:
+        code = main(argv)
+    except SystemExit as exc:
+        code = 2 if exc.code not in (0, None) else 0
+    sys.exit(code)
