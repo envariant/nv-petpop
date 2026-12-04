@@ -1,36 +1,59 @@
 {
- "version": "dog-head-import-1",
- "frame": {
-  "up": "+Y",
-  "front": "+Z",
-  "left": "+X"
- },
- "overrides": {
-  "australian_cattle_dog": {
-   "yaw_degrees": -3.0,
-   "roll_degrees": -0.5,
-   "reason": "The source head is yawed and rolled; this source rotation (yaw about +Y, then roll about +Z) puts its bilateral symmetry on the library's YZ plane, measured by mirror symmetry (2026-12-04)."
+  "version": "dog-head-import-1",
+  "frame": {
+    "up": "+Y",
+    "front": "+Z",
+    "left": "+X"
   },
-  "doberman": {
-   "yaw_degrees": -12.75,
-   "roll_degrees": -2.75,
-   "reason": "The source head is yawed and rolled; this source rotation (yaw about +Y, then roll about +Z) puts its bilateral symmetry on the library's YZ plane, measured by mirror symmetry (2026-12-04)."
+  "overrides": {
+    "australian_cattle_dog": {
+      "yaw_degrees": -3.0,
+      "roll_degrees": -0.5,
+      "reason": "The source head is yawed and rolled; this source rotation (yaw about +Y, then roll about +Z) puts its bilateral symmetry on the library's YZ plane, measured by mirror symmetry (2026-12-04)."
+    },
+    "doberman": {
+      "yaw_degrees": -12.75,
+      "roll_degrees": -2.75,
+      "reason": "The source head is yawed and rolled; this source rotation (yaw about +Y, then roll about +Z) puts its bilateral symmetry on the library's YZ plane, measured by mirror symmetry (2026-12-04)."
+    },
+    "english_toy_terrier": {
+      "yaw_degrees": 13.25,
+      "roll_degrees": 2.5,
+      "reason": "The source head is yawed and rolled; this source rotation (yaw about +Y, then roll about +Z) puts its bilateral symmetry on the library's YZ plane, measured by mirror symmetry (2026-12-04; yaw 9.0 -> 13.25 from a surface-distance search, which halves the mirror error)."
+    },
+    "toy_fox_terrier": {
+      "yaw_degrees": -90.5,
+      "roll_degrees": -2.0,
+      "reason": "This source head faces +X and is rolled; yaw about source +Y turns its face to the library's +Z front, then a roll about +Z levels it (measured by mirror symmetry, 2026-12-04)."
+    }
   },
-  "english_toy_terrier": {
-   "yaw_degrees": 13.25,
-   "roll_degrees": 2.5,
-   "reason": "The source head is yawed and rolled; this source rotation (yaw about +Y, then roll about +Z) puts its bilateral symmetry on the library's YZ plane, measured by mirror symmetry (2026-12-04; yaw 9.0 -> 13.25 from a surface-distance search, which halves the mirror error)."
+  "conditioning": {
+    "fu_quan": {
+      "accept": "POSITIVE:6",
+      "reason": "The head is asymmetric at the jaw and throat (its best symmetry plane is X = 0; the lower half mirrors 1.3 to 2.5 mm off), so its seam fails the crease check, but the positive side with Blend Rings 6 looks right (Nishant, 2026-12-04)."
+    }
   },
-  "toy_fox_terrier": {
-   "yaw_degrees": -90.5,
-   "roll_degrees": -2.0,
-   "reason": "This Tripo OBJ faces +X and is rolled; yaw about source +Y turns its face to the library's +Z front, then a roll about +Z levels it (measured by mirror symmetry, 2026-12-04)."
+  "face_regions": {
+    "affenpinscher": {
+      "crest": false
+    },
+    "bichon_frise": {
+      "crest": false
+    },
+    "cavapoo": {
+      "crest": false
+    },
+    "pekingese": {
+      "crest": false
+    },
+    "pomeranian": {
+      "crest": false
+    },
+    "portuguese_water_dog": {
+      "crest": false
+    },
+    "west_highland":{
+        "crest": false
+    }
   }
- },
- "conditioning": {
-  "fu_quan": {
-   "accept": "POSITIVE:6",
-   "reason": "The head is asymmetric at the jaw and throat (its best symmetry plane is X = 0; the lower half mirrors 1.3 to 2.5 mm off), so its seam fails the crease check, but the positive side with Blend Rings 6 looks right (Nishant, 2026-12-04)."
-  }
- }
 }
