@@ -77,6 +77,7 @@ def summary_of(report, asc):
                   "open_edges_on_plane": after.get("open_edges_on_plane")},
         "seam_vertices": after["seam_vertices"], "normals": report.get("normals"),
         "mirror": report.get("mirror"), "conditioning": report.get("conditioning"),
+        "quads_at_seam": report.get("quads_at_seam"),
     }
 
 

@@ -118,3 +118,12 @@ def test_accepted_heads_name_one_attempt_and_a_reason(monkeypatch):
 
 def test_the_fu_quan_is_accepted_by_eye_in_the_import_config():
     assert C.accepted_by_hand()["fu_quan"]["accept"] == "POSITIVE:6"
+
+
+def test_report_lines_say_when_faces_at_the_seam_are_not_quads(tmp_path: Path):
+    out = tmp_path / "out"
+    chosen = {**attempt(), "quads_at_seam": {"left": 2, "left_because": {"no good split": 2}}}
+    line = C.line_for({"breed_id": "pug", "status": "passed", "folder": str(out / "passed" / "pug"), "chosen": chosen}, out)
+    assert "2 face(s) at the seam not made quads" in line
+    assert "not made quads" not in C.line_for({"breed_id": "pug", "status": "passed",
+                                              "folder": str(out / "passed" / "pug"), "chosen": attempt()}, out)

@@ -190,6 +190,9 @@ def line_for(result: dict[str, Any], out: Path) -> str:
     a = pick["after"]
     figures = (f"{pick['keep_side'].lower()} side, blend {pick['blend_rings']}: crease p95 "
                f"{pick['before']['crease_p95']:.1f}° → {a['crease_p95']:.1f}° (limit {a['crease_limit']:.1f}°)")
+    not_quads = (pick.get("quads_at_seam") or {}).get("left", 0)
+    if not_quads:
+        figures += f"; {not_quads} face(s) at the seam not made quads (each half)"
     if status == "passed" and "accepted" in result:
         return f"ACCEPTED {breed}: fails {', '.join(result['accepted']['failed_checks'])} but accepted by eye; " \
                f"{figures} {where}"

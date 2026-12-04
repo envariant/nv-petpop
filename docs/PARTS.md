@@ -163,7 +163,9 @@ geometric seam checks). It conditions only where the mirror changes the shape: a
 crease the mirror would make with the crease the original head had there, removes only the slope beyond the original's
 own, and holds every seam and band point to the looser of the surface-wide limit and its own value in the original, so
 a symmetric midline feature (a lip cleft, a chin cleft, a fur parting) is kept, not softened, and is listed under
-`midline_features` instead of failing (decision 154). Output under `var/imports/dog-heads/conditioned/`: `passed/<breed>/` (conditioned, mirrored,
+`midline_features` instead of failing (decision 154). The triangles and pentagons the cut leaves along the
+seam are made quads first, the seam staying one edge line of vertices on X = 0 for the UV seam and unwrap (decision
+156); a face that cannot be made a reasonable quad is left and counted in the report (`quads_at_seam`). Output under `var/imports/dog-heads/conditioned/`: `passed/<breed>/` (conditioned, mirrored,
 welded quads with the MTL and textures), `failed/<breed>/` (the best attempt as OBJ and as a `.blend` with the
 failing seam vertices selected, the untreated oriented OBJ, every attempt's verdict), and `failures.jsonl`, written
 the moment each failure happens. A rerun skips breeds already filed; `--retry-failed` or `--force` redo them. A head

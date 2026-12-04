@@ -18,6 +18,9 @@ mean curvature across the seam against the surface's own, never whether the seam
 Pipeline (each step a section below):
  1. Bisect at the plane, keeping the chosen side. Vertices within a snap band of the plane join the cut rather than
     leaving slivers. The original surface is kept (a BVH) to compare the mirror with.
+    Quads at the Seam: the triangles and pentagons the cut leaves along it become quads, the seam staying one line
+    of vertices on the plane (a seam vertex added where a pentagon is split, a short seam edge collapsed where a
+    triangle was), so the mirrored mesh is quads with an edge loop on its symmetry plane.
  2. Find the cut boundary: open edges lying in the plane. Open edges that existed before the cut (the neck opening,
     eye holes, UV-split seams that could not be welded) are tagged first and ignored, even where the cut splits them.
  3. C1 (local tangent-plane conditioning). At each seam vertex, with seam tangent t and in-plane cross direction
@@ -86,7 +89,7 @@ bl_info = {
 import json
 import math
 import sys
-from collections import defaultdict, deque
+from collections import Counter, defaultdict, deque
 
 import bmesh
 import bpy
@@ -396,6 +399,373 @@ def crease_weights(seam, seam_edges, plane, original, tolerance):
         excess = plane.mirrored_crease(v.normal) - original[v]
         raw[v] = smoothstep(tolerance, 2.5 * tolerance, excess)
     return {v: (2.0 * w + sum(raw[x] for x in nbrs[v])) / (2.0 + len(nbrs[v])) for v, w in raw.items()}
+
+
+# --------------------------------------------------------------------------------------------------------------------
+# 2c. Quads along the seam
+
+
+QUAD_CORNER_RANGE = (20.0, 160.0)   # a quad made at the seam keeps its corners in here, or no worse than the faces
+MAX_QUAD_CORNER = 175.0
+TRIANGLE_COLLAPSE_MAX = 1.5         # a triangle's seam edge up to this many local edge lengths is collapsed             # it replaces were (the cut leaves slivers), and never nearly straight
+
+
+class Surface:
+    """The half as the repairs find it. A vertex a repair makes or moves (a collapsed edge's middle, a seam vertex
+    added on a seam edge, a face's centre) lies on a chord, inside a curved surface; put back on the surface, and a
+    seam vertex then back on the plane, the seam keeps its profile instead of sinking into a groove."""
+
+    def __init__(self, bm, plane):
+        self.copy = bm.copy()
+        self.bvh = BVHTree.FromBMesh(self.copy)
+        self.plane = plane
+
+    def put(self, v, on_seam=False):
+        hit = self.bvh.find_nearest(v.co)
+        if hit[0] is not None:
+            v.co = hit[0]
+        if on_seam:
+            v.co[self.plane.i] = self.plane.offset
+
+    def free(self):
+        self.copy.free()
+
+
+def seam_paths(cut):
+    """The cut's edges in order along the seam, one list per connected piece (open from end to end, or a loop)."""
+    nbrs = defaultdict(list)
+    for e in cut:
+        for v in e.verts:
+            nbrs[v].append(e)
+    seen, paths = set(), []
+    starts = [v for v, es in nbrs.items() if len(es) == 1] + list(nbrs)
+    for start in starts:
+        v, path = start, []
+        while True:
+            nxt = next((e for e in nbrs[v] if e not in seen), None)
+            if nxt is None:
+                break
+            seen.add(nxt)
+            path.append(nxt)
+            v = nxt.other_vert(v)
+        if path:
+            paths.append(path)
+    return paths
+
+
+def corners(cos):
+    """The corner angles, in degrees, of the polygon cos (in order)."""
+    out = []
+    for k in range(len(cos)):
+        u, w = cos[k - 1] - cos[k], cos[(k + 1) % len(cos)] - cos[k]
+        out.append(math.degrees(u.angle(w)) if u.length > EPS and w.length > EPS else 0.0)
+    return out
+
+
+def corner_range(faces):
+    """The corner range a repair of these faces must keep to: QUAD_CORNER_RANGE, widened to their own worst
+    corners, never past MAX_QUAD_CORNER."""
+    angles = [a for f in faces for a in corners([v.co for v in f.verts])]
+    return (min(QUAD_CORNER_RANGE[0], min(angles)),
+            min(MAX_QUAD_CORNER, max(QUAD_CORNER_RANGE[1], max(angles))))
+
+
+def quad_dev(cos, normal, limits):
+    """The worst corner's departure from 90 degrees of the quad cos (in order), or None when a corner falls outside
+    `limits` (degrees) or is concave, or the quad folds over (against the face normal)."""
+    worst = 0.0
+    for k in range(4):
+        a, b, c = cos[k - 1], cos[k], cos[(k + 1) % 4]
+        u, w = a - b, c - b
+        if u.length < EPS or w.length < EPS or w.cross(u).dot(normal) <= 0.0:
+            return None
+        angle = math.degrees(u.angle(w))
+        if not limits[0] <= angle <= limits[1]:
+            return None
+        worst = max(worst, abs(90.0 - angle))
+    return worst
+
+
+def best_quads(cos, seam_flags, normal, existing, limits):
+    """Split the even polygon cos (in order) into quads by diagonals: the split whose worst corner is closest to 90
+    degrees, or None when none keeps every corner within `limits`. No diagonal joins two seam vertices (it would lie
+    in the plane) or repeats an existing edge (`existing`: index pairs). Returns (worst, diagonals) with the
+    diagonals as index pairs of cos."""
+    def solve(idx):
+        if len(idx) == 4:
+            dev = quad_dev([cos[i] for i in idx], normal, limits)
+            return None if dev is None else (dev, [])
+        best = None
+        n = len(idx)
+        for k in range(n):
+            a, d = idx[k], idx[(k + 3) % n]
+            if (seam_flags[a] and seam_flags[d]) or frozenset((a, d)) in existing:
+                continue
+            quad = [idx[(k + j) % n] for j in range(4)]
+            dev = quad_dev([cos[i] for i in quad], normal, limits)
+            if dev is None:
+                continue
+            rest = solve([i for i in idx if i not in quad[1:3]])
+            if rest is not None and (best is None or max(dev, rest[0]) < best[0]):
+                best = (max(dev, rest[0]), [(a, d)] + rest[1])
+        return best
+    return solve(list(range(len(cos))))
+
+
+def fan_quads(cos, normal, limits):
+    """A hexagon cos as three quads around a new vertex inside it, spokes to every other corner: the rotation (spokes
+    at even or odd corners) and centre (a weighted mean of the corners: all alike, the spoke corners, the others, or
+    between) whose worst corner is closest to square, or None. Returns (worst, r, weights): the spokes run to
+    corners r, r + 2 and r + 4, and the centre is sum(weights[i] * cos[i])."""
+    best = None
+    for r in (0, 1):
+        spokes = [(r + 2 * q) % 6 for q in range(3)]
+        on = [1.0 / 3.0 if i in spokes else 0.0 for i in range(6)]
+        off = [0.0 if i in spokes else 1.0 / 3.0 for i in range(6)]
+        even = [1.0 / 6.0] * 6
+        for weights in (even, on, off, [(a + b) / 2 for a, b in zip(even, on)],
+                        [(a + b) / 2 for a, b in zip(even, off)]):
+            centre = sum((c * w for c, w in zip(cos, weights)), Vector())
+            devs = [quad_dev([centre, cos[(r + 2 * q) % 6], cos[(r + 2 * q + 1) % 6], cos[(r + 2 * q + 2) % 6]],
+                             normal, limits) for q in range(3)]
+            if None not in devs and (best is None or max(devs) < best[0]):
+                best = (max(devs), r, weights)
+    return best
+
+
+def fan_split(bm, face, verts, r, weights, surface):
+    """Three quads around a new vertex inside the hexagon face, at sum(weights[i] * verts[i].co) with its UVs the
+    same mean of the corners', spokes to verts r, r + 2 and r + 4."""
+    uv_layers = list(bm.loops.layers.uv.values())
+    corner_uv = {l.vert: [l[layer].uv.copy() for layer in uv_layers] for l in face.loops}
+    centre = bmesh.ops.poke(bm, faces=[face], center_mode='MEAN')["verts"][0]
+    centre.co = sum((v.co * w for v, w in zip(verts, weights)), Vector())
+    for loop in centre.link_loops:
+        for k, layer in enumerate(uv_layers):
+            loop[layer].uv = sum((corner_uv[v][k] * w for v, w in zip(verts, weights)), Vector((0.0, 0.0)))
+    drop = {verts[(r + 1 + 2 * q) % 6] for q in range(3)}
+    bmesh.ops.dissolve_edges(bm, edges=[e for e in centre.link_edges if e.other_vert(centre) in drop], use_verts=False)
+    surface.put(centre)
+
+
+def collapse_short_seam_edge(bm, plane, face, seam_edge, mean_edge, surface):
+    """An odd face whose seam edge is a sliver (under half a local edge length, as the cut leaves where it passes
+    close to a vertex) loses a corner when that edge collapses to its middle: a pentagon becomes a quad, the faces
+    beside it keep their sides. Done only when the face that is left keeps its corners (as QUAD_CORNER_RANGE, or no
+    worse than before). Returns whether it was done."""
+    a, b = seam_edge.verts
+    if seam_edge.calc_length() >= 0.5 * local_edge_length(a, mean_edge):
+        return False
+    mid = (a.co + b.co) * 0.5
+    mid[plane.i] = plane.offset
+    after = []
+    for v in (l.vert for l in face.loops):
+        if v is a:
+            after.append(mid)
+        elif v is not b:
+            after.append(v.co.copy())
+    limits = corner_range([face])
+    if len(after) == 4 and quad_dev(after, face.normal.copy(), limits) is None:
+        return False
+    bmesh.ops.collapse(bm, edges=[seam_edge], uvs=True)
+    for v in (a, b):
+        if v.is_valid:
+            surface.put(v, on_seam=True)
+    return True
+
+
+def subdivide_triangle(bm, plane, face, seam_edge, surface):
+    """A triangle as three quads: a vertex at the middle of each side (the seam side's on the plane) and one at its
+    centre. The faces beside it gain a corner at their shared side's middle, an odd face the next step repairs.
+    Returns whether it was done (not when a quad would fold or bend a corner past the triangle's own)."""
+    a, b = seam_edge.verts
+    apex = next(v for v in face.verts if v not in (a, b))
+    order = [l.vert for l in face.loops]
+    cos = []
+    for i, v in enumerate(order):
+        w = order[(i + 1) % 3]
+        cos += [v.co.copy(), (v.co + w.co) * 0.5]
+    limits = (min(QUAD_CORNER_RANGE[0], min(corners([v.co for v in order]))), MAX_QUAD_CORNER)
+    around = fan_quads(cos, face.normal.copy(), limits)
+    if around is None or around[1] != 1:   # the spokes run to the new middles (odd positions), not the corners
+        return False
+    for v, w in ((a, b), (b, apex), (apex, a)):
+        edge = bm.edges.get((v, w))
+        _e, mid = bmesh.utils.edge_split(edge, v, 0.5)
+        mid.co = (v.co + w.co) * 0.5
+        surface.put(mid, on_seam={v, w} == {a, b})
+    verts = [l.vert for l in face.loops]
+    start = verts.index(order[0])
+    fan_split(bm, face, verts[start:] + verts[:start], 1, around[2], surface)   # spokes to the middles
+    return True
+
+
+def edges_among(verts):
+    """Index pairs of non-neighbouring polygon corners an edge already joins (a diagonal there would repeat it)."""
+    index = {v: i for i, v in enumerate(verts)}
+    out = set()
+    for i, v in enumerate(verts):
+        for e in v.link_edges:
+            j = index.get(e.other_vert(v))
+            if j is not None and (j - i) % len(verts) not in (1, len(verts) - 1):
+                out.add(frozenset((i, j)))
+    return out
+
+
+def split_face(bm, face, verts, diagonals):
+    """Cut face along the diagonals (index pairs into verts), each through whichever piece holds both its ends."""
+    pieces = [face]
+    for a, b in diagonals:
+        va, vb = verts[a], verts[b]
+        piece = next(f for f in pieces if va in f.verts and vb in f.verts)
+        new, _loop = bmesh.utils.face_split(piece, va, vb)
+        pieces.append(new)
+    return pieces
+
+
+def cut_faces(cut, left):
+    """(face, its seam edge) for each face along the cut that is not a quad; a face with several seam edges is
+    left alone (counted in `left`)."""
+    out = []
+    for path in seam_paths(cut):
+        faces = [e.link_faces[0] if len(e.link_faces) == 1 else None for e in path]
+        count = Counter(f for f in faces if f is not None)
+        for f, edge in zip(faces, path):
+            if f is None or len(f.verts) == 4:
+                continue
+            if count[f] > 1:
+                left["several seam edges"] += 1
+                continue
+            out.append((f, edge))
+    return out
+
+
+def quads_at_seam(bm, plane, tol, pre, mean_edge):
+    """Make the faces the cut left along the seam quads, keeping the seam a line of vertices on the plane: no seam
+    edge is dissolved and no face crosses the plane. On a quad mesh each cut face has one seam edge and is a quad
+    (cut through opposite edges), a triangle (a corner cut off) or a pentagon (the opposite corner cut off).
+    Neighbouring cut faces come from neighbouring quads of the grid, so joining two of them only gives back the edge
+    between them; each is repaired on its own:
+      a pentagon (any odd face) whose seam edge is a sliver: that edge collapsed, which leaves a quad;
+      a pentagon (any odd face): a seam vertex added on its seam edge (on the plane, where along the edge the quads
+        come out squarest) and the hexagon split into two quads by a diagonal from it inwards, or, where no diagonal
+        does (a pentagon already bent nearly straight at two corners), into three quads around a vertex added at its
+        centre;
+      a triangle: its seam edge collapsed to its middle (one seam vertex fewer; the faces beside it keep their
+        sides), when the edge is no longer than 1.5 local edge lengths and not on a hole's rim; otherwise, beside a
+        quad that touches the seam at a corner only, joined with it (a pentagon, repaired as one), or else three
+        quads, from a vertex at the middle of each side (the seam's on the plane) and one at its centre, which leaves
+        the cut faces beside it odd for the pentagon repair.
+    Each split is the one whose corners are closest to square; a repair whose quads would fold, or bend a corner
+    outside 20 to 160 degrees and further than the face it replaces already does (the cut leaves slivers), or past
+    175, is not made and the face is left. Returns the counts, with why faces were left."""
+    surface = Surface(bm, plane)
+    try:
+        return _quads_at_seam(bm, plane, tol, pre, mean_edge, surface)
+    finally:
+        surface.free()
+
+
+def _quads_at_seam(bm, plane, tol, pre, mean_edge, surface):
+    stats = {"split": 0, "collapsed": 0, "subdivided": 0}
+    left = Counter()
+    cut, seam, rim = find_cut(bm, plane, tol, pre)
+    sizes_before = Counter(len(e.link_faces[0].verts) for e in cut if len(e.link_faces) == 1)
+    # triangles first: they change their neighbours, so the other faces are planned on the cut as it then is
+    for _pass in range(4):
+        cut, seam, rim = find_cut(bm, plane, tol, pre)
+        done = 0
+        for f, edge in [(f, e) for f, e in cut_faces(cut, Counter()) if len(f.verts) == 3]:
+            if not f.is_valid or not edge.is_valid:
+                continue   # a neighbour's repair changed it: the next pass sees it as it is now
+            apex = next(v for v in f.verts if v not in edge.verts)
+            if (edge.calc_length() <= TRIANGLE_COLLAPSE_MAX * local_edge_length(apex, mean_edge)
+                    and not any(v in rim for v in edge.verts)):
+                a, b = edge.verts
+                bmesh.ops.collapse(bm, edges=[edge], uvs=True)   # to the edge's middle, UVs averaged
+                for v in (a, b):
+                    if v.is_valid:
+                        surface.put(v, on_seam=True)
+                stats["collapsed"] += 1
+                done += 1
+            else:
+                beside = [(e, next((g for g in e.link_faces if g is not f), None)) for e in f.edges if e is not edge]
+                corner = [(e, g) for e, g in beside if g is not None and len(g.verts) == 4 and not any(
+                    x in cut for x in g.edges)]
+                if corner:   # a quad touching the seam at a corner only: joined, a pentagon with a seam edge
+                    bmesh.utils.face_join([f, corner[0][1]], True)
+                    stats["joined"] = stats.get("joined", 0) + 1
+                    done += 1
+                elif all(g is not None for _e, g in beside) and subdivide_triangle(bm, plane, f, edge, surface):
+                    stats["subdivided"] += 1
+                    done += 1
+        if not done:
+            break
+    cut, seam, rim = find_cut(bm, plane, tol, pre)
+    for f, edge in [(f, e) for f, e in cut_faces(cut, left) if len(f.verts) != 3]:
+        if not f.is_valid or not edge.is_valid:
+            left["changed by a neighbour's repair"] += 1
+            continue
+        if len(f.verts) % 2 and collapse_short_seam_edge(bm, plane, f, edge, mean_edge, surface):
+            stats["collapsed"] += 1
+            continue
+        if len(f.verts) % 2 == 0:   # an even n-gon: quads as it is
+            order = [l.vert for l in f.loops]
+            limits = corner_range([f])
+            plan = best_quads([v.co for v in order], [v in seam for v in order], f.normal.copy(),
+                              edges_among(order), limits)
+            if plan is not None:
+                split_face(bm, f, order, plan[1])
+                stats["split"] += 1
+                continue
+            around = fan_quads([v.co for v in order], f.normal.copy(), limits) if len(order) == 6 else None
+            if around is None:
+                left["no good split"] += 1
+                continue
+            fan_split(bm, f, order, around[1], around[2], surface)
+            stats["split_around_centre"] = stats.get("split_around_centre", 0) + 1
+        else:
+            a, b = edge.verts
+            # the polygon as it will be, with the new seam vertex between a and b, planned before cutting; the vertex
+            # goes where along the seam edge the quads come out squarest
+            order = [l.vert for l in f.loops]
+            k = next(n for n in range(len(order)) if {order[n], order[(n + 1) % len(order)]} == {a, b})
+            first, second = order[k], order[(k + 1) % len(order)]
+            flags = [v in seam for v in order]
+            flags.insert(k + 1, True)
+            existing = {frozenset(i + (i > k) for i in pair) for pair in edges_among(order)}
+            limits = corner_range([f])
+            plan, at, fan = None, None, None
+            for t in (0.5, 0.4, 0.6, 0.3, 0.7, 0.25, 0.75):
+                cos = [v.co.copy() for v in order]
+                cos.insert(k + 1, first.co.lerp(second.co, t))
+                found = best_quads(cos, flags, f.normal.copy(), existing, limits)
+                if found is not None and (plan is None or found[0] < plan[0] - 1.0):
+                    plan, at = found, cos[k + 1]
+                if plan is None and len(cos) == 6:
+                    around = fan_quads(cos, f.normal.copy(), limits)
+                    if around is not None and (fan is None or around[0] < fan[0] - 1.0):
+                        fan = (around[0], around[1], cos[k + 1], around[2])
+            if plan is None and fan is None:
+                left["no good split"] += 1
+                continue
+            _e, new = bmesh.utils.edge_split(edge, a, 0.5)
+            new.co = at if plan is not None else fan[2]
+            surface.put(new, on_seam=True)
+            verts = [l.vert for l in f.loops]
+            start = verts.index(order[0])   # the order the quads were planned in
+            verts = verts[start:] + verts[:start]
+            if plan is not None:
+                split_face(bm, f, verts, plan[1])
+                stats["split"] += 1
+            else:
+                fan_split(bm, f, verts, fan[1], fan[3], surface)
+                stats["split_around_centre"] = stats.get("split_around_centre", 0) + 1
+    bm.normal_update()
+    stats["left"] = sum(left.values())
+    stats["left_because"] = dict(left)
+    stats["cut_faces_before"] = {str(k): n for k, n in sorted(sizes_before.items())}
+    return stats
 
 
 # --------------------------------------------------------------------------------------------------------------------
@@ -756,8 +1126,8 @@ def diagnostics(bm, plane, seam, seam_edges, virtual, diag, o, baseline=None):
     The verdict is local. `baseline` holds what the original had at each place: "crease" (seam vertex: the original's
     own crease there, degrees), "dihedral" (band edge, degrees) and "rough" (vertex, where conditioning left the seam
     alone). Each seam and band element is held to the surface-wide limit or to its own baseline plus the tolerance,
-    whichever is looser, and a check passes when no more than 5% of its elements are over (the p95 of the local
-    test). So conditioning must leave the seam no worse than the surface around it, nor than the original was at that
+    whichever is looser, and a check passes when no more than 5% of its elements are over, by length (the p95 of
+    the local test, whatever the seam's division into edges). So conditioning must leave the seam no worse than the surface around it, nor than the original was at that
     very place, and a midline feature the mirror reproduces (a lip cleft, a fur parting) is not a failure; seam
     vertices the original itself creased beyond the limit are reported apart, under midline_features.
     Returns the figures, the failing seam vertices, and the per-element values ("crease" per seam vertex, "rough"
@@ -855,16 +1225,21 @@ def diagnostics(bm, plane, seam, seam_edges, virtual, diag, o, baseline=None):
     def seam_edge_base(e):
         return sum(b_crease.get(x, 0.0) for x in e.verts) / 2.0
 
-    def share(bad, total):
-        return round(len(bad) / total, 4) if total else 0.0
+    def share(bad, items):
+        """The share of items over, by length (an edge's, a vertex's mean edge length), so it does not depend on
+        how finely the seam is divided."""
+        def size(x):
+            return x.calc_length() if isinstance(x, bmesh.types.BMEdge) else local_edge_length(x, diag * 0.01)
+        total = sum(size(x) for x in items)
+        return round(sum(size(x) for x in bad) / total, 4) if total > EPS else 0.0
 
     creased = {e for e, c in edge_crease.items() if c > crease_allowed(seam_edge_base(e))}
     rougher = {v for v, r in seam_rough.items() if r > rough_allowed(b_rough.get(v, 0.0))}
     band_creased = {e for e, d in band_edges.items() if d > crease_allowed(b_dihedral.get(e, 0.0))}
     band_rougher = {v for v, r in band_rough.items() if r > rough_allowed(b_rough.get(v, 0.0))}
-    crease_ok = bool(edge_crease) and share(creased, len(edge_crease)) <= 0.05
-    curvature_ok = bool(seam_rough) and share(rougher, len(seam_rough)) <= 0.05
-    band_ok = share(band_creased, len(band_edges)) <= 0.05 and share(band_rougher, len(band_rough)) <= 0.05
+    crease_ok = bool(edge_crease) and share(creased, edge_crease) <= 0.05
+    curvature_ok = bool(seam_rough) and share(rougher, seam_rough) <= 0.05
+    band_ok = share(band_creased, band_edges) <= 0.05 and share(band_rougher, band_rough) <= 0.05
     offenders = {v for v, c in vert_crease.items() if c > crease_allowed(b_crease.get(v, 0.0))} | rougher
     features = [v for v in seam if b_crease.get(v, 0.0) > crease_limit]
     out = {
@@ -875,10 +1250,10 @@ def diagnostics(bm, plane, seam, seam_edges, virtual, diag, o, baseline=None):
         "crease_deg_band": band, "crease_deg_reference": ref, "crease_limit_deg": round(crease_limit, 4),
         "curvature_roughness_seam": sr, "curvature_roughness_band": brr, "curvature_roughness_reference": rr,
         "curvature_roughness_limit": round(rough_limit, 4), "cross_seam_slope_deg": summary(slopes),
-        "over_limit_share": {"seam_edges_creased": share(creased, len(edge_crease)),
-                             "seam_vertices_rougher": share(rougher, len(seam_rough)),
-                             "band_edges_creased": share(band_creased, len(band_edges)),
-                             "band_vertices_rougher": share(band_rougher, len(band_rough))},
+        "over_limit_share": {"seam_edges_creased": share(creased, edge_crease),
+                             "seam_vertices_rougher": share(rougher, seam_rough),
+                             "band_edges_creased": share(band_creased, band_edges),
+                             "band_vertices_rougher": share(band_rougher, band_rough)},
         "crease_ok": bool(crease_ok), "curvature_ok": bool(curvature_ok), "band_ok": bool(band_ok),
         "failing_seam_vertices": len(offenders),
         "midline_features": {"seam_vertices": len(features),
@@ -1012,6 +1387,12 @@ def run(context, obj, o):
         if not seam:
             raise ASCError("No cut on the symmetry plane: check the axis, the offset and the side kept "
                            "(with Bisect off the mesh must already be a half, open along the plane).")
+        if o.quads_at_seam:
+            report["quads_at_seam"] = quads_at_seam(bm, plane, tol, pre, mean_edge)
+            cut, seam, rim = find_cut(bm, plane, tol, pre)
+            report["quads_at_seam"]["cut_faces_after"] = {
+                str(k): n for k, n in sorted(Counter(len(e.link_faces[0].verts) for e in cut
+                                                     if len(e.link_faces) == 1).items())}
         report["seam_rim_vertices"] = len(rim)
         bm.normal_update()
         original = original_creases(seam, plane, bvh) if bvh is not None else {}
@@ -1165,6 +1546,11 @@ class MESH_OT_adaptive_symmetry_conditioner(bpy.types.Operator):
     weld_coincident: bpy.props.BoolProperty(
         name="Weld Coincident Vertices", default=True,
         description="Merge vertices at the same place (UV-split seams from glTF/OBJ) so they are not taken for holes")
+    quads_at_seam: bpy.props.BoolProperty(
+        name="Quads at the Seam", default=True,
+        description="Turn the triangles and pentagons the cut leaves into quads, keeping the seam a line of vertices "
+                    "on the plane (a seam vertex may be added at a pentagon, or a short seam edge collapsed at a "
+                    "lone triangle)")
     snap_fraction: bpy.props.FloatProperty(
         name="Snap Band", default=0.1, min=0.0, max=0.5,
         description="Vertices this close to the plane (fraction of the mean edge length) join the cut instead of "
@@ -1244,6 +1630,7 @@ class MESH_OT_adaptive_symmetry_conditioner(bpy.types.Operator):
             col.prop(self, "bisect")
             col.prop(self, "weld_coincident")
             col.prop(self, "snap_fraction")
+            col.prop(self, "quads_at_seam")
             col = lay.column(heading="Conditioning")
             col.prop(self, "c1_strength")
             col.prop(self, "fit_rings")

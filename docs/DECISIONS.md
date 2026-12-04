@@ -589,3 +589,23 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    attempt to use and the reason; `scripts/condition_dog_heads.py` runs only that attempt and files the result under
    `passed/`, marked `accepted` with the checks it failed, so a `--force` rerun reproduces the decision instead of
    failing the head again. The checks themselves are unchanged.
+
+156. **The symmetry conditioner makes the cut quads and keeps the seam an edge line on the plane (Nishant,
+   2026-12-04).** Bisecting a quad mesh leaves a triangle where the plane cuts off a corner and a pentagon where it
+   cuts off three; the heads had 46,258 cut faces, about 20 % of them triangles or pentagons. The seam must stay one
+   line of vertices on the plane, edge to edge, for the UV seam and unwrapping that follow, so no repair dissolves a
+   seam edge or makes a face cross the plane. Joining neighbouring cut faces does not help (they come from
+   neighbouring grid quads, so the only good split of their union is the edge between them); each is repaired on its
+   own, on the kept half before conditioning, so the conditioning and checks see the final topology. A triangle's
+   seam edge is collapsed to its middle when no longer than 1.5 local edge lengths (one seam vertex fewer; the faces
+   beside it keep their sides); a longer one is joined with a quad touching the seam at a corner, or subdivided into
+   three quads. A pentagon whose seam edge is a sliver loses that edge; otherwise a seam vertex is added on its seam
+   edge, where the quads come out squarest, and the hexagon split into two quads, or three around a new centre. Every
+   vertex a repair makes or moves goes back onto the surface (seam vertices onto the plane), UVs are interpolated,
+   and a repair whose quads would fold or bend a corner outside 20 to 160 degrees (or past the face it replaces, never
+   past 175) is not made: 63 faces per half are left over 38 heads, reported in each head's `quads_at_seam`. Faces
+   the source mesh already had (513 triangles and 72 larger, mostly the Maltese, Vizsla and Schipperke) are not
+   touched. Collapses up to 2.5 edge lengths left fewer faces but merged enough seam vertices to make the Dandie
+   Dinmont's seam measurably more creased, hence 1.5. The local verdict (decision 154) now weighs its 5 % by length, not
+   by element count, so it does not change with how finely the seam is divided: every head passes, the Chinese
+   Crested narrowly on its last attempt (to be checked by eye), and the Fu Quan stays accepted by eye.
