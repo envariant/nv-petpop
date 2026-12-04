@@ -259,15 +259,19 @@ unwrap that follow:
 
 ```bash
 python scripts/group_head_regions.py                  # every head under conditioned/passed/ (about 2 minutes)
-python scripts/group_head_regions.py --breed beagle   # one or more
+python scripts/group_head_regions.py --breed beagle   # one or more; the other heads' results are kept
+python scripts/group_head_regions.py --sheets         # rebuild review.html and the contact sheets only (seconds)
 ```
 
 Output under `var/imports/dog-heads/face-regions/<breed>/`: `<breed>__head.obj` (the conditioned OBJ with its faces
 gathered into one `g <region>` block per region; vertices, UVs, normals and each face's indices unchanged, so in
 Blender "Split by Group" gives one object per region and "Vertex Groups" keeps one mesh), its MTL and textures,
 `regions.json` (the region of every face, each face's index in the conditioned OBJ, the landmarks: nose tip, both eye
-centres, the stop; each region's share of the surface; notes) and four renders coloured by region. `review.html` shows
-every head; `summary.json` lists the heads with notes and those with a crest.
+centres, the stop; each region's share of the surface; notes) and four renders coloured by region. Over every head in
+the folder: `review.html`; contact sheets `contact/face-regions-NN.png` (12 heads a page, numbered alphabetically,
+each from the front, three-quarter, side and top, with its shares, notes in orange and the region legend); and
+`summary.json`, which lists the heads with notes and those with a crest. Both the review and the sheets are read from
+each head's `regions.json` and renders, so every run rebuilds them, and `--sheets` does after a head's folder changed.
 
 The labelling is geometric, one rule per region in the head's own landmarks, on the half x < 0 and mirrored
 (`pipelines/blender/head_face_regions.py` documents each rule). Where the sculpt draws a crease, a boundary follows it

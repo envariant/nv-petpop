@@ -2,6 +2,7 @@
 synthetic head without Blender (scipy and trimesh stand in for mathutils), and the grouped OBJ keeps the input."""
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -116,3 +117,27 @@ def test_report_lines_give_each_regions_share_and_any_note():
     ok = {"breed_id": "pug", "status": "labelled", "share": {"eyes": 0.02, "face": 0.98}, "notes": ["ears: none found"]}
     assert B.line_for(ok) == "OK pug: eyes 2.0%  face 98.0%; ears: none found"
     assert B.line_for({"breed_id": "pug", "status": "failed", "error": "no eye socket found"}).startswith("FAIL pug")
+
+
+def test_sheets_cover_every_head_on_disk_and_a_rerun_keeps_the_others(tmp_path):
+    from PIL import Image
+    (tmp_path / "results.jsonl").write_text(
+        json.dumps({"breed_id": "akita", "status": "failed", "error": "no eye socket found"}) + "\n"
+        + json.dumps({"breed_id": "pug", "status": "labelled", "share": {"face": 1.0}, "notes": []}) + "\n")
+    for i in range(13):
+        b = f"breed{i:02d}"
+        (tmp_path / b).mkdir()
+        (tmp_path / b / "regions.json").write_text(json.dumps(
+            {"breed_id": b, "status": "labelled", "share": {"eyes": 0.02, "face": 0.98}, "notes": ["ears: none found"],
+             "face_region": [6], "source_face": [0]}))
+        for v in B.VIEWS:
+            Image.new("RGB", (64, 64), "grey").save(tmp_path / b / f"{b}__{v}.png")
+    every = B.everything(tmp_path)
+    assert [r["breed_id"] for r in every] == ["akita"] + [f"breed{i:02d}" for i in range(13)] + ["pug"]
+    assert "face_region" not in every[1]   # the review needs the shares, not the labels
+    (tmp_path / "contact").mkdir()
+    (tmp_path / "contact" / "face-regions-09.png").write_bytes(b"stale")
+    pages = B.write_contact_sheets(tmp_path, every, per_page=12, cell=40)
+    assert [p.name for p in pages] == ["face-regions-01.png", "face-regions-02.png"]
+    assert sorted(p.name for p in (tmp_path / "contact").iterdir()) == [p.name for p in pages]
+    assert Image.open(pages[1]).size[0] == 40 * 8
