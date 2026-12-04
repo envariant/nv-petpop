@@ -494,9 +494,14 @@ def check_password(password: str, stored: str) -> bool:
 
 
 def seed_staff(factory, users: list[tuple[str, str, str]]) -> None:
-    """Create the configured staff accounts that do not exist yet (username, role, password)."""
+    """The configured staff accounts (username, role, password): created when missing, and given the configured
+    password when it has changed, so a new PETPOP_STUDIO_PASSWORD takes effect on restart (decision 153). Accounts
+    the configuration does not name are left alone."""
     with factory() as db:
         for username, role, password in users:
-            if not db.get(StaffUserRow, username):
+            row = db.get(StaffUserRow, username)
+            if not row:
                 db.add(StaffUserRow(username=username, role=role, password_hash=hash_password(password)))
+            elif not check_password(password, row.password_hash):
+                row.password_hash = hash_password(password)
         db.commit()

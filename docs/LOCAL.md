@@ -52,7 +52,9 @@ ports.
   inside the repo; nothing is installed into the system Python or globally with npm.
 - Customer app http://127.0.0.1:5173 (add `?mode=kiosk` for kiosk mode, `?mode=app` to go back), Studio
   http://127.0.0.1:5174/studio/ (logins operator, curator, admin; password
-  `PETPOP_STUDIO_PASSWORD`, or the generated one in `var/.petpop_studio_password`).
+  `PETPOP_STUDIO_PASSWORD`, or the generated one in `var/.petpop_studio_password`). `make dev` reads
+  `PETPOP_STUDIO_PASSWORD`, `PETPOP_STUDIO_USERS`, `PETPOP_STAFF_TOKEN`, `TRIPO_API_KEY` and `TRIPO_API_URL` from `.env`
+  (only those; a value in your shell wins), and a changed password takes effect on the next restart (decision 153).
 - `make test` runs the Python and web tests; `make help` lists the rest.
 
 ## 3. Docker Compose: `make up` (production-like)
