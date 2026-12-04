@@ -17,9 +17,9 @@
    "reason": "The source head is yawed and rolled; this source rotation (yaw about +Y, then roll about +Z) puts its bilateral symmetry on the library's YZ plane, measured by mirror symmetry (2026-12-04)."
   },
   "english_toy_terrier": {
-   "yaw_degrees": 9.0,
+   "yaw_degrees": 13.25,
    "roll_degrees": 2.5,
-   "reason": "The source head is yawed and rolled; this source rotation (yaw about +Y, then roll about +Z) puts its bilateral symmetry on the library's YZ plane, measured by mirror symmetry (2026-12-04)."
+   "reason": "The source head is yawed and rolled; this source rotation (yaw about +Y, then roll about +Z) puts its bilateral symmetry on the library's YZ plane, measured by mirror symmetry (2026-12-04; yaw 9.0 -> 13.25 from a surface-distance search, which halves the mirror error)."
   },
   "toy_fox_terrier": {
    "yaw_degrees": -90.5,

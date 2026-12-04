@@ -71,9 +71,12 @@ def summary_of(report, asc):
                   "roughness_limit": after["curvature_roughness_limit"],
                   "slope_p95": after["cross_seam_slope_deg"].get("p95"),
                   "failing_seam_vertices": after["failing_seam_vertices"],
+                  "over_limit_share": after.get("over_limit_share"),
+                  "midline_feature_vertices": after.get("midline_features", {}).get("seam_vertices", 0),
+                  "midline_feature_crease_p95": after.get("midline_features", {}).get("crease_deg", {}).get("p95"),
                   "open_edges_on_plane": after.get("open_edges_on_plane")},
         "seam_vertices": after["seam_vertices"], "normals": report.get("normals"),
-        "conditioning": report.get("conditioning"),
+        "mirror": report.get("mirror"), "conditioning": report.get("conditioning"),
     }
 
 

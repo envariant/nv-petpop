@@ -17,7 +17,7 @@ mean curvature across the seam against the surface's own, never whether the seam
 
 Pipeline (each step a section below):
  1. Bisect at the plane, keeping the chosen side. Vertices within a snap band of the plane join the cut rather than
-    leaving slivers.
+    leaving slivers. The original surface is kept (a BVH) to compare the mirror with.
  2. Find the cut boundary: open edges lying in the plane. Open edges that existed before the cut (the neck opening,
     eye holes, UV-split seams that could not be welded) are tagged first and ignored, even where the cut splits them.
  3. C1 (local tangent-plane conditioning). At each seam vertex, with seam tangent t and in-plane cross direction
@@ -27,6 +27,11 @@ Pipeline (each step a section below):
     over rings 1 to 3 gives the cross-seam slope b. The mirror is G1 exactly when b = 0, so C1 removes the slope with
     the displacement -b s phi(s) along m, where phi is 1 up to ring 1 and falls smoothly to 0 just past the
     last blend ring: the curvature term c is kept, and the surface beyond the band is untouched.
+    Only where the mirror changes the shape. At each seam vertex the original's own crease there is measured (the kept
+    side's normal against the original other side's, from the BVH), and C1 removes only the slope beyond the one
+    whose mirror makes that crease. C1 and C2 are weighted by how much the mirror adds to the original's crease: not
+    at all up to Symmetric Tolerance, fully from 2.5 times it. So a seam the mesh was already symmetric along, a lip
+    cleft or a fur parting included, is left as it is. A half with no other side is conditioned everywhere.
  4. C2 (adaptive curvature regularisation). Discrete mean curvature H from the cotangent Laplacian on the mirrored
     surface: at a seam vertex, its mirrored one-ring makes the Laplacian the in-plane part of the one-sided one. Each
     free vertex (the seam and the blend rings) moves along its normal towards the mean H of its neighbours (Delta H -> 0, a fairing
@@ -51,7 +56,11 @@ Pipeline (each step a section below):
     slope from the fit, and curvature roughness at the seam, each compared with the same measure on the surface next
     to it, so the verdict reads "the seam is no worse than the surface around it". The reference is the three rings
     beyond the band (rings 3 to 5 by default), which conditioning never moves; the deformed band is held to it as
-    well, so a crease cannot pass by being pushed outward. Seam vertices that fail are selected for inspection in Edit Mode.
+    well, so a crease cannot pass by being pushed outward. The verdict is local: each seam and band element is held to
+    the looser of that limit and its own value in the original (plus the tolerance), and a check passes while at most
+    5% of its elements are over. A midline feature the original has, and the mirror reproduces, is therefore not a
+    failure; seam vertices the original itself creased beyond the limit are listed under midline_features. Seam
+    vertices that fail are selected for inspection in Edit Mode.
  9. PREVIEW writes the conditioned half and adds a live Mirror modifier (clipping and merging on the plane, an empty
     for an offset plane); "Commit Preview" later turns it into welded geometry. COMMIT does it in one step.
 
@@ -66,7 +75,7 @@ The plane is in the object's local space, as with the Mirror modifier.
 bl_info = {
     "name": "Adaptive Symmetry Seam Conditioner",
     "author": "Nishant Vats",
-    "version": (2, 0, 0),
+    "version": (2, 1, 0),
     "blender": (3, 6, 0),
     "location": "View3D > Sidebar > Symmetry; Object menu; F3",
     "description": "Bisect a mesh at its symmetry plane, condition the cut so the mirrored seam is tangent- and "
@@ -83,6 +92,7 @@ import bmesh
 import bpy
 import numpy as np
 from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
 
 AXES = ("X", "Y", "Z")
 PREVIEW_MOD = "ASC Mirror Preview"
@@ -197,6 +207,23 @@ def rings_from(seeds, depth):
                 ring[w] = d + 1
                 queue.append(w)
     return ring
+
+
+def rings_with_origin(seeds, depth):
+    """rings_from, also naming the seed each vertex is nearest to (in rings): {v: (ring, seed)}."""
+    out = {v: (0, v) for v in seeds}
+    queue = deque(seeds)
+    while queue:
+        v = queue.popleft()
+        d, origin = out[v]
+        if d >= depth:
+            continue
+        for e in v.link_edges:
+            w = e.other_vert(v)
+            if w not in out:
+                out[w] = (d + 1, origin)
+                queue.append(w)
+    return out
 
 
 def local_edge_length(v, fallback):
@@ -317,6 +344,61 @@ def seam_frame(v, tangent, plane):
 
 
 # --------------------------------------------------------------------------------------------------------------------
+# 2b. Where the mirror changes the shape
+
+
+def other_side_present(bm, plane, band):
+    """Is there an original other half to compare the mirror with? (No for a half, or a preview rerun.)"""
+    kept = removed = 0
+    for v in bm.verts:
+        d = plane.kept_dist(v.co)
+        if d > band:
+            kept += 1
+        elif d < -band:
+            removed += 1
+    return removed >= max(16, 0.05 * kept)
+
+
+def original_creases(seam, plane, bvh):
+    """Per seam vertex: the crease the original mesh had there, in degrees, between the kept side's one-sided normal
+    and the original other side's normal next to it (the faces nearest the mirror images of its first ring). Where
+    the mesh is symmetric this equals the crease the mirror makes; where it is not, the mirror changes it."""
+    M = plane.matrix()
+    out = {}
+    for v in seam:
+        acc = Vector()
+        for e in v.link_edges:
+            p = e.other_vert(v)
+            if p in seam:
+                continue
+            hit = bvh.find_nearest(M @ p.co)
+            if hit[0] is not None:
+                acc += hit[1]
+        if acc.length > EPS and v.normal.length > EPS:
+            out[v] = angle_deg(v.normal, acc.normalized())
+    return out
+
+
+def crease_weights(seam, seam_edges, plane, original, tolerance):
+    """Conditioning weight per seam vertex, 0 to 1: how much the mirror adds to the original's crease there (the
+    mirror's crease less the original's), 0 up to `tolerance` degrees and 1 from 2.5 times that, smoothed once along
+    the seam so the correction does not step. With no original (a half) every vertex is conditioned."""
+    nbrs = defaultdict(list)
+    for e in seam_edges:
+        a, b = e.verts
+        nbrs[a].append(b)
+        nbrs[b].append(a)
+    raw = {}
+    for v in seam:
+        if v not in original:
+            raw[v] = 1.0
+            continue
+        excess = plane.mirrored_crease(v.normal) - original[v]
+        raw[v] = smoothstep(tolerance, 2.5 * tolerance, excess)
+    return {v: (2.0 * w + sum(raw[x] for x in nbrs[v])) / (2.0 + len(nbrs[v])) for v, w in raw.items()}
+
+
+# --------------------------------------------------------------------------------------------------------------------
 # 3. C1: the cross-seam slope, from a local quadric fit, and its removal
 
 
@@ -371,14 +453,16 @@ def fit_profile(v, frame, near, ring, plane, scale, fit_rings):
     return {"b": float(beta[1]), "f0": float(beta[0]) * scale, "c": float(beta[2]) / scale, "S1": S1, "S3": S3}
 
 
-def c1_displacements(fits, ring, plane, strength, blend, fit_rings, max_slope):
-    """Remove a share `strength` of each fitted slope (at most max_slope): -b s phi(s) along m, blended along the
-    seam. phi is 1 out to ring 1 and falls smoothly to 0 at ring blend + 1, so the bend that replaces the crease is
-    spread over the band."""
+def c1_displacements(fits, ring, plane, strength, blend, fit_rings, max_slope, weights, keep_slope):
+    """Remove a share `strength` of each fitted slope beyond the one the original had (keep_slope: the slope whose
+    mirror makes the original's crease; 0 where it was smooth), at most max_slope and scaled by the seam vertex's
+    weight: -b s phi(s) along m, blended along the seam. phi is 1 out to ring 1 and falls smoothly to 0 at ring
+    blend + 1, so the bend that replaces the crease is spread over the band."""
     acc = {}
     for v, (frame, fit, near, scale) in fits.items():
         t, m = frame
-        b = max(-max_slope, min(max_slope, fit["b"]))
+        excess = max(0.0, abs(fit["b"]) - keep_slope.get(v, 0.0))
+        b = math.copysign(min(max_slope, excess), fit["b"]) * weights.get(v, 1.0)
         spacing = (fit["S3"] - fit["S1"]) / max(1, fit_rings - 1)
         s_end = fit["S1"] + spacing * blend
         for p in near:
@@ -446,7 +530,7 @@ def neighbour_mean_h(v, measured, seam, virtual):
     return num / den if den else None
 
 
-def c2_displacements(free, measured, seam, virtual, strength, threshold, h_ref, feature_w, local_len):
+def c2_displacements(free, measured, seam, virtual, strength, threshold, h_ref, feature_w, local_len, mirror_w):
     ups = {}
     for v in free:
         cur = measured.get(v)
@@ -457,7 +541,7 @@ def c2_displacements(free, measured, seam, virtual, strength, threshold, h_ref, 
         if target is None:
             continue
         dev = abs(target - H) / (abs(target) + h_ref)
-        w = strength * smoothstep(threshold, 4.0 * threshold, dev) * feature_w.get(v, 1.0)
+        w = strength * smoothstep(threshold, 4.0 * threshold, dev) * feature_w.get(v, 1.0) * mirror_w.get(v, 1.0)
         if w <= 0.0:
             continue
         delta = 0.5 * w * (target - H) * 4.0 * area / wsum   # dH/d(normal offset) = W / 4A
@@ -529,20 +613,25 @@ def feature_weights(band, feature_angle):
     return out
 
 
-def condition(bm, obj, plane, seam, seam_edges, o, diag, mean_edge, surface_roughness):
+def condition(bm, obj, plane, seam, seam_edges, o, diag, mean_edge, surface_roughness, weights, original):
     """Steps 3 to 5: alternate C1 and C2 over the seam and rings 1 to blend_rings, within the displacement
     constraints. surface_roughness is the median curvature roughness of the untouched surface: C2 leaves alone a
-    vertex whose curvature departs from its neighbours' by less than c2_threshold times that."""
+    vertex whose curvature departs from its neighbours' by less than c2_threshold times that. `weights` (per seam
+    vertex, 0 to 1: how much the mirror adds to the original's crease there) scales C1 at that seam vertex and C2 on
+    the band vertices nearest to it; `original` (the original's crease per seam vertex) is the crease C1 keeps."""
     stats = {"capped": set(), "backtracked": 0}
     steep = 0
     threshold = max(o.c2_threshold * surface_roughness, 0.005)
     blend = o.blend_rings
-    ring = rings_from(seam, blend + 1)
+    origin = rings_with_origin(seam, blend + 1)
+    ring = {v: r for v, (r, _o) in origin.items()}
+    mirror_w = {v: weights.get(o, 1.0) for v, (_r, o) in origin.items()}
     band = list(ring)
     lens = {v: local_edge_length(v, mean_edge) for v in band}
     base = {v: v.co.copy() for v in band}
     caps = {v: o.max_displacement * lens[v] * max(1, ring[v]) for v in band if ring[v] <= blend}
     max_slope = math.tan(math.radians(o.max_correction_angle))
+    keep_slope = {v: math.tan(math.radians(0.5 * c)) for v, c in original.items()}
     protect = protect_weights(bm, obj, o.protect_group)
     bm.normal_update()
     fweights = feature_weights(band, o.feature_angle)
@@ -568,8 +657,10 @@ def condition(bm, obj, plane, seam, seam_edges, o, diag, mean_edge, surface_roug
                 fit = fit_profile(v, frame, near[v], ring, plane, lens[v], o.fit_rings)
                 if fit is not None:
                     fits[v] = (frame, fit, near[v], lens[v])
-            steep = sum(1 for _f, fit, _n, _s in fits.values() if abs(fit["b"]) > max_slope)
-            apply_constrained(c1_displacements(fits, ring, plane, o.c1_strength, blend, o.fit_rings, max_slope),
+            steep = sum(1 for v, (_f, fit, _n, _s) in fits.items()
+                        if abs(fit["b"]) - keep_slope.get(v, 0.0) > max_slope and weights.get(v, 1.0) >= 0.5)
+            apply_constrained(c1_displacements(fits, ring, plane, o.c1_strength, blend, o.fit_rings, max_slope,
+                                               weights, keep_slope),
                               base, caps,
                               plane, seam, protect, ref_normals, ref_area, stats)
         if o.apply_c2 and o.c2_strength > 0.0:
@@ -581,7 +672,7 @@ def condition(bm, obj, plane, seam, seam_edges, o, diag, mean_edge, surface_roug
                     if c is not None:
                         measured[v] = c
                 ups = c2_displacements(free_c2, measured, seam, True, o.c2_strength, threshold, h_ref,
-                                       fweights, lens)
+                                       fweights, lens, mirror_w)
                 apply_constrained(ups, base, caps, plane, seam, protect, ref_normals, ref_area, stats)
     for v in seam:   # exactly on the plane, whatever the arithmetic did
         v.co[plane.i] = plane.offset
@@ -656,26 +747,41 @@ def validate_normals(bm, centre, reference, tiny_area):
 # 8. Diagnostics: geometric, never "is it welded"
 
 
-def diagnostics(bm, plane, seam, seam_edges, virtual, diag, o):
+def diagnostics(bm, plane, seam, seam_edges, virtual, diag, o, baseline=None):
     """Seam crease (one-sided normals against their mirror images), cross-seam slope and curvature roughness, and the
     same measures on the deformed band, all held to the untouched surface beyond it.
     `virtual`: a half mesh, measured as its mirror would be. The band is rings 1 to blend_rings (deformed by
     conditioning, held to the reference too so a crease cannot pass by moving outward); the reference is the three
-    rings beyond it, which conditioning never moves."""
+    rings beyond it, which conditioning never moves.
+    The verdict is local. `baseline` holds what the original had at each place: "crease" (seam vertex: the original's
+    own crease there, degrees), "dihedral" (band edge, degrees) and "rough" (vertex, where conditioning left the seam
+    alone). Each seam and band element is held to the surface-wide limit or to its own baseline plus the tolerance,
+    whichever is looser, and a check passes when no more than 5% of its elements are over (the p95 of the local
+    test). So conditioning must leave the seam no worse than the surface around it, nor than the original was at that
+    very place, and a midline feature the mirror reproduces (a lip cleft, a fur parting) is not a failure; seam
+    vertices the original itself creased beyond the limit are reported apart, under midline_features.
+    Returns the figures, the failing seam vertices, and the per-element values ("crease" per seam vertex, "rough"
+    per vertex, "dihedral" per band or reference edge) to serve as a later call's baseline."""
+    base = baseline or {}
+    b_crease, b_rough, b_dihedral = base.get("crease", {}), base.get("rough", {}), base.get("dihedral", {})
     band_rings = (1, o.blend_rings)
     reference_rings = (o.blend_rings + 1, o.blend_rings + 3)
     bm.normal_update()
     ring = rings_from(seam, reference_rings[1] + 1)
     rim = {v for v in ring if any(e.is_boundary and e not in seam_edges for e in v.link_edges)}
     h_ref = 4.0 / diag
+    kept_tol = 1e-7 * diag
 
-    edge_crease = []
+    def kept(xs):   # welded geometry: the mirrored half repeats the kept one, so only the kept half is judged
+        return virtual or all(plane.kept_dist(x.co) > -kept_tol for x in xs)
+
+    edge_crease = {}
     for e in seam_edges:
         fs = e.link_faces
         if virtual and len(fs) == 1:
-            edge_crease.append(plane.mirrored_crease(fs[0].normal))
+            edge_crease[e] = plane.mirrored_crease(fs[0].normal)
         elif not virtual and len(fs) == 2:
-            edge_crease.append(angle_deg(fs[0].normal, fs[1].normal))
+            edge_crease[e] = angle_deg(fs[0].normal, fs[1].normal)
     vert_crease = {}
     for v in seam:
         if v in rim:
@@ -687,19 +793,19 @@ def diagnostics(bm, plane, seam, seam_edges, virtual, diag, o):
             if n1 is not None and n2 is not None:
                 vert_crease[v] = angle_deg(n1, n2)
 
-    def dihedrals(lo, hi):
-        seen, out = set(), []
-        for v, r in ring.items():
-            if not lo <= r <= hi:
+    dihedral = {}
+    for v, r in ring.items():
+        if r > reference_rings[1]:
+            continue
+        for e in v.link_edges:
+            if e in dihedral or e in seam_edges:
                 continue
-            for e in v.link_edges:
-                if e in seen or e in seam_edges:
-                    continue
-                seen.add(e)
-                fs = e.link_faces
-                if len(fs) == 2 and all(lo <= ring.get(x, -1) <= hi for x in e.verts):
-                    out.append(angle_deg(fs[0].normal, fs[1].normal))
-        return out
+            fs = e.link_faces
+            if len(fs) == 2 and all(ring.get(x, reference_rings[1] + 1) <= reference_rings[1] for x in e.verts):
+                dihedral[e] = angle_deg(fs[0].normal, fs[1].normal)
+
+    def in_rings(xs, lo, hi):
+        return all(lo <= ring[x] <= hi for x in xs)
 
     measured = {}
     for v in ring:
@@ -717,10 +823,7 @@ def diagnostics(bm, plane, seam, seam_edges, virtual, diag, o):
             return None
         return abs(measured[v][0] - target) / (abs(target) + h_ref)
 
-    def rough_in(lo, hi):
-        return [r for v, d in ring.items() if lo <= d <= hi and (r := roughness(v)) is not None]
-
-    seam_rough = {v: r for v in seam if (r := roughness(v)) is not None}
+    rough = {v: r for v in ring if (r := roughness(v)) is not None}
 
     slopes = []
     tangents = seam_tangents(seam_edges, plane)
@@ -733,17 +836,37 @@ def diagnostics(bm, plane, seam, seam_edges, virtual, diag, o):
         if fit is not None:
             slopes.append(math.degrees(math.atan(abs(fit["b"]))))
 
-    ec = summary(edge_crease)
-    ref, band = summary(dihedrals(*reference_rings)), summary(dihedrals(*band_rings))
-    sr, rr, brr = summary(list(seam_rough.values())), summary(rough_in(*reference_rings)), summary(rough_in(*band_rings))
-    ref_p95 = ref.get("p95", 0.0)
-    crease_limit = ref_p95 + o.crease_tolerance
+    band_edges = {e: d for e, d in dihedral.items() if in_rings(e.verts, *band_rings) and kept(e.verts)}
+    seam_rough = {v: rough[v] for v in seam if v in rough}
+    band_rough = {v: r for v, r in rough.items() if band_rings[0] <= ring[v] <= band_rings[1] and kept([v])}
+    ec, band = summary(list(edge_crease.values())), summary(list(band_edges.values()))
+    ref = summary([d for e, d in dihedral.items() if in_rings(e.verts, *reference_rings)])
+    sr, brr = summary(list(seam_rough.values())), summary(list(band_rough.values()))
+    rr = summary([r for v, r in rough.items() if reference_rings[0] <= ring[v] <= reference_rings[1]])
+    crease_limit = ref.get("p95", 0.0) + o.crease_tolerance
     rough_limit = (1.0 + o.curvature_tolerance) * max(rr.get("p95", 0.0), 0.05)
-    crease_ok = ec["count"] > 0 and ec["p95"] <= crease_limit
-    curvature_ok = sr["count"] > 0 and sr["p95"] <= rough_limit
-    band_ok = band.get("p95", 0.0) <= crease_limit and brr.get("p95", 0.0) <= rough_limit
-    offenders = {v for v, c in vert_crease.items() if c > crease_limit}
-    offenders |= {v for v, r in seam_rough.items() if r > rough_limit}
+
+    def crease_allowed(original):
+        return max(crease_limit, original + o.crease_tolerance)
+
+    def rough_allowed(original):
+        return max(rough_limit, (1.0 + o.curvature_tolerance) * original)
+
+    def seam_edge_base(e):
+        return sum(b_crease.get(x, 0.0) for x in e.verts) / 2.0
+
+    def share(bad, total):
+        return round(len(bad) / total, 4) if total else 0.0
+
+    creased = {e for e, c in edge_crease.items() if c > crease_allowed(seam_edge_base(e))}
+    rougher = {v for v, r in seam_rough.items() if r > rough_allowed(b_rough.get(v, 0.0))}
+    band_creased = {e for e, d in band_edges.items() if d > crease_allowed(b_dihedral.get(e, 0.0))}
+    band_rougher = {v for v, r in band_rough.items() if r > rough_allowed(b_rough.get(v, 0.0))}
+    crease_ok = bool(edge_crease) and share(creased, len(edge_crease)) <= 0.05
+    curvature_ok = bool(seam_rough) and share(rougher, len(seam_rough)) <= 0.05
+    band_ok = share(band_creased, len(band_edges)) <= 0.05 and share(band_rougher, len(band_rough)) <= 0.05
+    offenders = {v for v, c in vert_crease.items() if c > crease_allowed(b_crease.get(v, 0.0))} | rougher
+    features = [v for v in seam if b_crease.get(v, 0.0) > crease_limit]
     out = {
         "measured_on": "mirror of the half (virtual)" if virtual else "welded geometry",
         "seam_vertices": len(seam), "seam_edges": len(seam_edges), "seam_rim_vertices": len(rim & set(seam)),
@@ -752,13 +875,20 @@ def diagnostics(bm, plane, seam, seam_edges, virtual, diag, o):
         "crease_deg_band": band, "crease_deg_reference": ref, "crease_limit_deg": round(crease_limit, 4),
         "curvature_roughness_seam": sr, "curvature_roughness_band": brr, "curvature_roughness_reference": rr,
         "curvature_roughness_limit": round(rough_limit, 4), "cross_seam_slope_deg": summary(slopes),
+        "over_limit_share": {"seam_edges_creased": share(creased, len(edge_crease)),
+                             "seam_vertices_rougher": share(rougher, len(seam_rough)),
+                             "band_edges_creased": share(band_creased, len(band_edges)),
+                             "band_vertices_rougher": share(band_rougher, len(band_rough))},
         "crease_ok": bool(crease_ok), "curvature_ok": bool(curvature_ok), "band_ok": bool(band_ok),
         "failing_seam_vertices": len(offenders),
+        "midline_features": {"seam_vertices": len(features),
+                             "crease_deg": summary([vert_crease[v] for v in features if v in vert_crease]),
+                             "original_crease_deg": summary([b_crease[v] for v in features])},
     }
     if not virtual:
         out["open_edges_on_plane"] = sum(1 for e in bm.edges
                                          if e.is_boundary and all(abs(plane.dist(x.co)) <= 1e-7 * diag for x in e.verts))
-    return out, offenders
+    return out, offenders, {"crease": vert_crease, "rough": rough, "dihedral": dihedral}
 
 
 # --------------------------------------------------------------------------------------------------------------------
@@ -838,6 +968,7 @@ def run(context, obj, o):
     plane = Plane(o.axis, o.plane_offset, o.keep_side)
     me = obj.data
     bm = bmesh.new()
+    original_bm = None
     try:
         bm.from_mesh(me)
         if not bm.verts:
@@ -862,11 +993,16 @@ def run(context, obj, o):
                 cut, seam = find_welded_seam(bm, plane, max(tol, 1e-5 * diag))
             if not seam:
                 raise ASCError("No seam on this plane: neither an open cut in it nor a welded seam across it.")
-            after, offenders = diagnostics(bm, plane, seam, cut, virtual, diag, o)
+            after, offenders, _c = diagnostics(bm, plane, seam, cut, virtual, diag, o)
             report["after"] = after
             report["seam_lies_in_plane"] = after["seam_off_plane_max"] <= max(10 * tol, 1e-6 * diag)
             return report, None   # nothing written
 
+        # the original surface, to tell where the mirror changes the shape (none for a half: condition everywhere)
+        bvh = None
+        if o.symmetric_tolerance > 0.0 and other_side_present(bm, plane, band):
+            original_bm = bm.copy()
+            bvh = BVHTree.FromBMesh(original_bm)
         pre = tag_existing_boundaries(bm, plane, band)
         report["pre_existing_open_edges"] = sum(1 for e in bm.edges if e[pre])
         if o.bisect:
@@ -878,11 +1014,30 @@ def run(context, obj, o):
                            "(with Bisect off the mesh must already be a half, open along the plane).")
         report["seam_rim_vertices"] = len(rim)
         bm.normal_update()
-        report["before"], _ = diagnostics(bm, plane, seam, cut, True, diag, o)
+        original = original_creases(seam, plane, bvh) if bvh is not None else {}
+        weights = crease_weights(seam, cut, plane, original, o.symmetric_tolerance)
+        _first, _f, values = diagnostics(bm, plane, seam, cut, True, diag, o)
+        # the baseline for the local verdict: the original's own crease along the seam, the band's own dihedrals
+        # (the kept half is the original there), and its curvature roughness where the seam is left alone (there the
+        # mirror reproduces the original, so the measure on the mirror is the original's)
+        alone = {v for v in seam if weights[v] < 0.5}
+        origin = rings_with_origin(seam, o.blend_rings + 4)
+        baseline = {"crease": original, "dihedral": values["dihedral"],
+                    "rough": {v: r for v, r in values["rough"].items() if v in origin and origin[v][1] in alone}}
+        report["before"] = diagnostics(bm, plane, seam, cut, True, diag, o, baseline)[0]
+        mirror_crease = values["crease"]
+        added = [mirror_crease[v] - original[v] for v in seam if v in original and v in mirror_crease]
+        report["mirror"] = {"compared_with_original": bvh is not None,
+                            "original_crease_deg": summary(list(original.values())),
+                            "crease_added_by_mirror_deg": summary(added),
+                            "weight": summary(list(weights.values())),
+                            "unconditioned_seam_vertices": sum(1 for w in weights.values() if w < 0.05),
+                            "midline_feature_vertices": report["before"]["midline_features"]["seam_vertices"]}
 
         if o.c1_strength > 0.0 or (o.apply_c2 and o.c2_strength > 0.0):
             surface = report["before"]["curvature_roughness_reference"].get("median", 0.2)
-            report["conditioning"] = condition(bm, obj, plane, seam, cut, o, diag, mean_edge, surface)
+            report["conditioning"] = condition(bm, obj, plane, seam, cut, o, diag, mean_edge, surface, weights,
+                                               original)
 
         if o.mode == 'COMMIT':
             report["seam_vertices_welded"] = mirror_and_weld(bm, plane, seam, o.mirror_u)
@@ -897,7 +1052,7 @@ def run(context, obj, o):
             for e in cut:
                 e.smooth = True
         virtual = o.mode == 'PREVIEW'
-        report["after"], offenders = diagnostics(bm, plane, seam, cut, virtual, diag, o)
+        report["after"], offenders, _v = diagnostics(bm, plane, seam, cut, virtual, diag, o, baseline)
 
         if o.select_problems:
             for seq in (bm.verts, bm.edges, bm.faces):
@@ -917,11 +1072,16 @@ def run(context, obj, o):
                     n1, n2 = side_normal(v, plane, 1.0), side_normal(v, plane, -1.0)
                     if n1 is not None and n2 is not None:
                         crease[v.index] = angle_deg(n1, n2)
-            values = {"asc_seam_crease_deg": crease, "asc_seam_flagged": {v.index: 1.0 for v in offenders}}
+            values = {"asc_seam_crease_deg": crease, "asc_seam_flagged": {v.index: 1.0 for v in offenders},
+                      "asc_mirror_weight": {v.index: weights[v] for v in seam},
+                      "asc_midline_feature": {v.index: 1.0 for v in seam
+                                              if original.get(v, 0.0) > report["after"]["crease_limit_deg"]}}
         bm.edges.layers.int.remove(pre)
         bm.to_mesh(me)
     finally:
         bm.free()
+        if original_bm is not None:
+            original_bm.free()
     me.update()
     if values:
         write_attributes(me, values)
@@ -971,6 +1131,9 @@ def headline(report):
         text += f"{rough(report['before']):.2f} → "
     text += f"{rough(after):.2f} (limit {after['curvature_roughness_limit']:.2f}): "
     text += "PASS" if ok else "FAIL (" + ", ".join(reasons) + f"; {after['failing_seam_vertices']} seam vertices selected)"
+    kept = after.get("midline_features", {}).get("seam_vertices", 0)
+    if kept:
+        text += f"; {kept} seam vertices on midline features, held to the original's own crease"
     return ok, text
 
 
@@ -1033,6 +1196,11 @@ class MESH_OT_adaptive_symmetry_conditioner(bpy.types.Operator):
         name="Blend Rings", default=2, min=1, max=8,
         description="Rings next to the seam that are deformed (2: the first and second ring). The crease removed at "
                     "the seam becomes a bend spread over these rings: widen it when the band check fails")
+    symmetric_tolerance: bpy.props.FloatProperty(
+        name="Symmetric Tolerance", default=2.0, min=0.0, max=45.0,
+        description="Where the mirror adds less than this (degrees) to the crease the original had at the seam, the "
+                    "mesh is already symmetric and is left alone; full conditioning from 2.5x. C1 only removes the "
+                    "slope beyond the original's own crease. 0: condition everywhere, towards a smooth seam")
     protect_group: bpy.props.StringProperty(
         name="Protect Group", default="",
         description="Vertex group whose weight (0 to 1) holds vertices still (a philtrum, say)")
@@ -1091,6 +1259,7 @@ class MESH_OT_adaptive_symmetry_conditioner(bpy.types.Operator):
             col.prop(self, "blend_rings")
             col.prop(self, "max_displacement")
             col.prop(self, "max_correction_angle")
+            col.prop(self, "symmetric_tolerance")
             col.prop_search(self, "protect_group", context.object, "vertex_groups")
             col = lay.column(heading="Output")
             if self.mode == 'COMMIT':
@@ -1250,8 +1419,7 @@ def run_cli(argv):
     bpy.context.view_layer.objects.active = obj
 
     props = {"mode": args.mode, "axis": args.axis, "plane_offset": args.offset, "keep_side": args.keep}
-    rna = MESH_OT_adaptive_symmetry_conditioner.bl_rna.properties if hasattr(
-        MESH_OT_adaptive_symmetry_conditioner, "bl_rna") else {}
+    rna = bpy.ops.mesh.adaptive_symmetry_conditioner.get_rna_type().properties
     for item in args.set:
         name, _, raw = item.partition("=")
         kind = rna[name].type if name in rna else "STRING"

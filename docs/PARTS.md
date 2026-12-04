@@ -159,7 +159,11 @@ example with `scripts/adaptive_symmetry_conditioner.py`).
 
 `scripts/condition_dog_heads.py` does that for every head in one run: the oriented quad OBJ, then Blender runs the
 symmetry conditioner on it (COMMIT about X = 0; each side with Blend Rings 2, then 4, then 6, until one passes the
-geometric seam checks). Output under `var/imports/dog-heads/conditioned/`: `passed/<breed>/` (conditioned, mirrored,
+geometric seam checks). It conditions only where the mirror changes the shape: at each seam point it compares the
+crease the mirror would make with the crease the original head had there, removes only the slope beyond the original's
+own, and holds every seam and band point to the looser of the surface-wide limit and its own value in the original, so
+a symmetric midline feature (a lip cleft, a chin cleft, a fur parting) is kept, not softened, and is listed under
+`midline_features` instead of failing (decision 154). Output under `var/imports/dog-heads/conditioned/`: `passed/<breed>/` (conditioned, mirrored,
 welded quads with the MTL and textures), `failed/<breed>/` (the best attempt as OBJ and as a `.blend` with the
 failing seam vertices selected, the untreated oriented OBJ, every attempt's verdict), and `failures.jsonl`, written
 the moment each failure happens. A rerun skips breeds already filed; `--retry-failed` or `--force` redo them.
@@ -178,7 +182,7 @@ existing per-breed size guesses. It flattens nested archives and repairs unresol
 role (`map_Kd` to the breed's basecolour, for example); it does not invent missing metal or roughness maps. Orientation
 exceptions live in `data/breeds/dog_head_import.json`, not in mesh rewrites: a yaw about source +Y (`yaw_degrees`), then
 an optional roll about the front axis +Z (`roll_degrees`). The Toy Fox Terrier faces source +X (yaw -90.5, roll -2);
-the Doberman (yaw -12.75, roll -2.75), English Toy Terrier (+9, +2.5) and Australian Cattle Dog (-3, -0.5) are slightly
+the Doberman (yaw -12.75, roll -2.75), English Toy Terrier (+13.25, +2.5) and Australian Cattle Dog (-3, -0.5) are slightly
 turned and tilted. Each angle is the one that makes the head most mirror-symmetric about the YZ plane (a search over
 yaw and roll in 0.25 degree steps of every stored head; the library's median is 0 for both, 90 % within 0.5 degrees),
 confirmed in front/side/top renders; a head whose own shape is asymmetric (the Chinese Crested's hair) is left alone.

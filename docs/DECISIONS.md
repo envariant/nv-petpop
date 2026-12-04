@@ -562,3 +562,21 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    after the first run had no effect; `seed_staff` now also rehashes a configured account whose password no longer
    matches. Config is the only source of staff passwords, so nothing is lost; accounts the config does not name are
    left alone.
+
+154. **The symmetry conditioner conditions only where the mirror changes the shape, and judges each place against the
+   original (Nishant, 2026-12-04).** The first full run passed 108 of 129 heads, and 85 % of the failing seam points
+   were symmetric midline features, a lip cleft, a chin cleft or a fur valley, which the original head already had and
+   which its mirror reproduces; on the heads that passed, the conditioner had been softening those same grooves.
+   `scripts/adaptive_symmetry_conditioner.py` now keeps the original surface (a BVH, before the cut) and measures, at
+   each seam vertex, the crease the original had there: the kept side's normal against the original other side's.
+   C1 removes only the cross-seam slope beyond the one whose mirror makes that crease; C1 and C2 are weighted by how
+   much the mirror adds to it (none up to Symmetric Tolerance, 2 degrees, full from 5), so a symmetric seam is left
+   alone. The verdict is local: each seam edge and vertex, band edge and band vertex is held to the looser of the
+   surface-wide limit and its own value in the original (crease from the BVH, band dihedrals from the kept half,
+   curvature roughness where the seam is left alone) plus the tolerance, and a check passes while at most 5 % are
+   over, the p95 the global checks used. Seam points the original itself creased beyond the limit are reported under
+   `midline_features`. A half with no other side, or Symmetric Tolerance 0, conditions everywhere towards a smooth
+   seam, as before. The English Toy Terrier's orientation override becomes yaw 13.25 degrees (from 9), roll 2.5 kept:
+   a search on the surface distance between the head and its mirror halves its mirror error, which the earlier
+   vertex-based search had missed; a re-import picks it up. The Fu Quan is asymmetric at the jaw and throat and stays
+   a manual case.
