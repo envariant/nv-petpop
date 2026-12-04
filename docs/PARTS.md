@@ -148,7 +148,14 @@ python scripts/import_dog_heads.py import --apply --commit  # also commit only c
 python scripts/import_dog_heads.py commit [--apply]     # commit every new or changed kit with no problems
 python scripts/import_dog_heads.py package               # release preflight
 python scripts/import_dog_heads.py package --apply       # sign and publish when every non-mixed breed is complete
+python scripts/import_dog_heads.py oriented-obj --breed doberman  # quad OBJ placed as in the library, for Blender
 ```
+
+`oriented-obj` writes `<breed>/<breed>__head.obj` with its MTL and textures (default under
+`var/imports/dog-heads/oriented-obj/`, `--out` to change): the source quads, UVs and groups unchanged, the vertices
+and normals moved to the library's placement (the breed's orientation override, then the fit to its size, in mm), so
+the head's symmetry plane is X = 0. The GLB the library stores is triangulated; edit in quads from this OBJ (for
+example with `scripts/adaptive_symmetry_conditioner.py`).
 
 `--breed <id>` is repeatable on audit, Blender audit and import. `--source`, `--work` and the Blender audit's `--temp`
 change the folders. `PETPOP_BLENDER` names the Blender executable when it is not on PATH; on a Mac the wrapper resolves

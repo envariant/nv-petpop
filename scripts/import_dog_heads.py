@@ -10,6 +10,7 @@ The derived GLB is for the apps; the normalised OBJ, MTL and textures are kept t
     python scripts/import_dog_heads.py import --apply [--breed corgi_pembroke ...]
     python scripts/import_dog_heads.py commit --apply [--breed corgi_pembroke ...]
     python scripts/import_dog_heads.py package --apply
+    python scripts/import_dog_heads.py oriented-obj --breed doberman [--out DIR]   # quads, placed as in the library
 
 Without --apply, import, commit and package are dry runs. Imports refuse to replace an edited part or a breed with a
 committed kit. Commit commits every breed's kit that is new or changed since its last commit and has no problems (after
@@ -309,6 +310,7 @@ def normalise_archive(path: Path, breeds: dict[str, dict] | None = None) -> dict
                                                    sort_keys=True).encode()),
         "files": upload,
         "pre": pre.tolist() if pre is not None else None,
+        "transform": transform.tolist(),
         "orientation": orientation,
         "textures": texture_info,
         "source_zip_bytes": len(source),
@@ -324,6 +326,62 @@ def normalise_archive(path: Path, breeds: dict[str, dict] | None = None) -> dict
             "target_source": target[1] if target else None, "glb_triangles": len(faces),
         },
     }
+
+
+OBJ_VERTEX = re.compile(r"^(\s*)(v|vn)(\s+)(\S+)\s+(\S+)\s+(\S+)(.*)$")
+
+
+def oriented_obj(row: dict[str, Any]) -> dict[str, bytes]:
+    """The canonical OBJ in the library's placement (the orientation override, then the fit to the breed's size, in
+    mm: `row["transform"]`), as quads: only its `v` and `vn` lines change, so faces, UVs, groups, materials and
+    textures are the source's. For editing a head in its quad topology (the GLB the library stores is triangulated),
+    e.g. with scripts/adaptive_symmetry_conditioner.py, whose plane X = 0 is then the head's symmetry plane."""
+    files = dict(row["files"])
+    transform = np.asarray(row["transform"], dtype=float)
+    linear, offset = transform[:3, :3], transform[:3, 3]
+    normal_matrix = np.linalg.inv(linear).T
+    obj_name = f"{row['breed_id']}__head.obj"
+    lines = []
+    for line in files[obj_name].decode("utf-8").splitlines():
+        m = OBJ_VERTEX.match(line)
+        if m:
+            p = np.array([float(m.group(4)), float(m.group(5)), float(m.group(6))])
+            if m.group(2) == "v":
+                p = linear @ p + offset
+            else:
+                p = normal_matrix @ p
+                p = p / (np.linalg.norm(p) or 1.0)
+            line = f"{m.group(1)}{m.group(2)}{m.group(3)}{p[0]:.6f} {p[1]:.6f} {p[2]:.6f}{m.group(7)}"
+        lines.append(line)
+    files[obj_name] = ("\n".join(lines) + "\n").encode()
+    return files
+
+
+def write_oriented_objs(source: Path, selected: set[str], out: Path) -> dict[str, Any]:
+    """Write each selected breed's head as an oriented quad OBJ, with its MTL and textures, to out/<breed>/."""
+    rows = []
+    names = sorted(source.glob("*__head.zip"))
+    wanted = {p.name.split("__", 1)[0] for p in names}
+    for breed in sorted(selected - wanted):
+        rows.append({"breed_id": breed, "error": f"no {breed}__head.zip in {source}"})
+    for path in names:
+        breed = path.name.split("__", 1)[0]
+        if selected and breed not in selected:
+            continue
+        try:
+            row = normalise_archive(path)
+        except ArchiveError as exc:
+            rows.append({"breed_id": breed, "error": str(exc)})
+            continue
+        folder = out / breed
+        folder.mkdir(parents=True, exist_ok=True)
+        for name, data in oriented_obj(row).items():
+            (folder / name).write_bytes(data)
+        rows.append({"breed_id": breed, "folder": str(folder), "quads": row["mesh"]["quads"],
+                     "faces": row["mesh"]["faces"], "dimensions_mm": row["mesh"]["normalised_dimensions_mm"],
+                     "orientation": row["orientation"]})
+    return {"out": str(out), "rows": rows,
+            "summary": {"written": sum("folder" in r for r in rows), "errors": sum("error" in r for r in rows)}}
 
 
 def audit(source: Path, selected: set[str], keep_files: bool = False) -> dict[str, Any]:
@@ -581,7 +639,7 @@ def blender_audit(source: Path, work: Path, selected: set[str], temp: Path, no_r
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("command", choices=("audit", "blender-audit", "import", "commit", "package"))
+    ap.add_argument("command", choices=("audit", "blender-audit", "import", "commit", "package", "oriented-obj"))
     ap.add_argument("--source", type=Path, default=SOURCE)
     ap.add_argument("--work", type=Path, default=WORK)
     ap.add_argument("--breed", action="append", default=[], help="breed id; repeatable (audit/blender-audit/import/commit)")
@@ -589,6 +647,8 @@ def main() -> None:
     ap.add_argument("--no-render", action="store_true", help="with blender-audit, skip front/side/top renders")
     ap.add_argument("--apply", action="store_true", help="write to the configured database/store or publish a release")
     ap.add_argument("--commit", action="store_true", help="with import --apply, commit only kits that pass kit_problems")
+    ap.add_argument("--out", type=Path, default=WORK / "oriented-obj",
+                    help="with oriented-obj, where to write <breed>/<breed>__head.obj (quads, placed as in the library)")
     args = ap.parse_args()
     selected = set(args.breed)
     if args.command == "audit":
@@ -603,6 +663,9 @@ def main() -> None:
     elif args.command == "commit":
         result = commit_kits(selected, args.apply)
         name = "commit.json" if args.apply else "commit-dry-run.json"
+    elif args.command == "oriented-obj":
+        result = write_oriented_objs(args.source, selected, args.out)
+        name = "oriented-obj.json"
     else:
         result = package(args.apply)
         name = "release.json" if args.apply else "release-dry-run.json"

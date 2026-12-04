@@ -150,6 +150,38 @@ def test_a_roll_override_turns_about_the_front_axis_after_the_yaw(monkeypatch):
     assert I.orientation_pre("absent") == (None, None)
 
 
+def obj_vertices(text: str) -> np.ndarray:
+    return np.array([[float(x) for x in line.split()[1:4]] for line in text.splitlines() if line.startswith("v ")])
+
+
+def test_an_oriented_obj_keeps_the_quads_and_takes_the_library_placement(tmp_path: Path):
+    """The OBJ for editing in quads: the same faces, UVs and files, its vertices where the GLB's are placed."""
+    row = I.normalise_archive(archive(tmp_path / "toy_fox_terrier__head.zip", "toy_fox_terrier"))
+    files = I.oriented_obj(row)
+    name = "toy_fox_terrier__head.obj"
+    before, after = row["files"], files
+    assert set(files) == set(dict(before))
+    src, out = dict(before)[name].decode(), after[name].decode()
+    keep = lambda t: [ln for ln in t.splitlines() if not ln.startswith(("v ", "vn "))]  # noqa: E731
+    assert keep(out) == keep(src)  # faces (quads), UVs, groups and materials untouched
+    placed = obj_vertices(out)
+    assert np.allclose(np.ptp(placed, axis=0), row["mesh"]["normalised_dimensions_mm"], atol=1e-4)
+    assert np.allclose((placed.min(0) + placed.max(0)) / 2, row["mesh"]["normalised_centre_mm"], atol=1e-4)
+    T = np.asarray(row["transform"])
+    assert np.allclose(placed, obj_vertices(src) @ T[:3, :3].T + T[:3, 3], atol=1e-5)
+    assert all(dict(before)[n] == files[n] for n in files if n != name)  # MTL and textures as they were
+
+
+def test_oriented_obj_writes_each_breed_and_reports_a_missing_one(tmp_path: Path):
+    src = tmp_path / "src"
+    src.mkdir()
+    archive(src / "corgi_pembroke__head.zip")
+    result = I.write_oriented_objs(src, {"corgi_pembroke", "beagle"}, tmp_path / "out")
+    assert result["summary"] == {"written": 1, "errors": 1}
+    assert (tmp_path / "out" / "corgi_pembroke" / "corgi_pembroke__head.obj").is_file()
+    assert (tmp_path / "out" / "corgi_pembroke" / "corgi_pembroke__head.mtl").is_file()
+
+
 def test_unsafe_archive_path_is_refused(tmp_path: Path):
     path = tmp_path / "corgi_pembroke__head.zip"
     with zipfile.ZipFile(path, "w") as z:
