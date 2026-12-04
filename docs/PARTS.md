@@ -162,7 +162,7 @@ its content changed). The scripts behind the steps keep their own names (`import
 and its colour regions (1d) are not preparation steps: they work from the supplied ZIPs.
 
 `scripts/heads/import_dog_heads.py` is the repeatable intake for the breed-specific Tripo OBJ ZIPs. Its default source is
-`var/artefacts/parts/dogs/heads/`; reports and review images go to `var/imports/dog-heads/`. The source archives are
+`var/artefacts/parts/dogs/heads/`; its reports go to `var/imports/dog-heads/library/` (the preparation steps' to their numbered folders beside it). The source archives are
 never edited. The generic `mixed` entry is not a breed and is not expected to have a head.
 
 ```bash

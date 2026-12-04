@@ -52,7 +52,7 @@ from backend.core.config import settings  # noqa: E402
 from petpop_library import part_sizes as S  # noqa: E402
 from petpop_library.parts import kit_problems  # noqa: E402
 
-from steps import ORIENTED, SOURCE, WORK  # noqa: E402,F401
+from steps import LIBRARY, ORIENTED, SOURCE, WORK  # noqa: E402,F401
 IMPORT_CONFIG = ROOT / "data" / "breeds" / "dog_head_import.json"
 ROLES = ("basecolor", "normal", "metallic", "roughness")
 REQUIRED_ROLES = {"basecolor", "normal"}
@@ -645,9 +645,9 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("command", choices=("audit", "blender-audit", "import", "commit", "package", "oriented-obj"))
     ap.add_argument("--source", type=Path, default=SOURCE)
-    ap.add_argument("--work", type=Path, default=WORK)
+    ap.add_argument("--work", type=Path, default=LIBRARY, help="where the reports go")
     ap.add_argument("--breed", action="append", default=[], help="breed id; repeatable (audit/blender-audit/import/commit)")
-    ap.add_argument("--temp", type=Path, default=WORK / "extracted", help="empty-parent workspace for Blender's per-ZIP extraction")
+    ap.add_argument("--temp", type=Path, default=LIBRARY / "extracted", help="empty-parent workspace for Blender's per-ZIP extraction")
     ap.add_argument("--no-render", action="store_true", help="with blender-audit, skip front/side/top renders")
     ap.add_argument("--apply", action="store_true", help="write to the configured database/store or publish a release")
     ap.add_argument("--commit", action="store_true", help="with import --apply, commit only kits that pass kit_problems")

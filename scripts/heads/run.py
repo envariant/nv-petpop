@@ -87,17 +87,21 @@ def status(only: set[str]) -> dict[str, dict]:
     labelled = keep(_breeds(S.FACE_REGIONS, "regions.json"))
     conditioned = {b: S.CONDITIONED / "passed" / b / f"{b}__head.obj" for b in passed}
     edits = {p.stem for p in S.FACE_REGION_EDITS.glob("*.obj")} if S.FACE_REGION_EDITS.is_dir() else set()
-    notes = {}
+    settings = json.loads(S.CONFIG.read_text()).get("face_regions", {}) if S.CONFIG.is_file() else {}
+    notes, changed = {}, set()
     for b, f in labelled.items():
         r = json.loads(f.read_text())
         if r.get("status") != "labelled" or r.get("notes"):
             notes[b] = r.get("notes") or [r.get("error", "failed")]
+        if b not in edits and r.get("params", {}) != settings.get(b, {}):
+            changed.add(b)   # labelled with other settings than the config's face_regions now gives
     report["05 face-regions"] = {
         "labelled": len(labelled), "edited_by_hand": sorted(edits & set(labelled) if only else edits),
         "with_notes": notes, "not_run": sorted(set(passed) - set(labelled)),
         "out_of_date": sorted(b for b, f in labelled.items()
                               if b in conditioned and conditioned[b].is_file()
                               and conditioned[b].stat().st_mtime > f.stat().st_mtime),
+        "settings_changed": sorted(changed),
         "contact_sheets": str(S.FACE_REGIONS / "contact"),
     }
     return report

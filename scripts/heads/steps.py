@@ -23,6 +23,8 @@ ORIENTED = WORK / "03-oriented"
 CONDITIONED = WORK / "04-conditioned"
 FACE_REGIONS = WORK / "05-face-regions"
 FACE_REGION_EDITS = FACE_REGIONS / "edits"   # heads corrected by hand in Blender, taken in again on every run
+CONFIG = ROOT / "data" / "breeds" / "dog_head_import.json"   # the per-breed settings the steps read
+LIBRARY = WORK / "library"   # reports of getting heads into the library (import, commit, package): not a step
 
 
 @dataclass(frozen=True)

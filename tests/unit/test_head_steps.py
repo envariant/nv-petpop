@@ -71,6 +71,8 @@ def test_status_reads_each_steps_folder(tmp_path, monkeypatch):
     for name in ("AUDIT", "INSPECT", "ORIENTED", "CONDITIONED", "FACE_REGIONS"):
         monkeypatch.setattr(S, name, tmp_path / getattr(S, name).name)
     monkeypatch.setattr(S, "FACE_REGION_EDITS", S.FACE_REGIONS / "edits")
+    monkeypatch.setattr(S, "CONFIG", tmp_path / "dog_head_import.json")
+    S.CONFIG.write_text(json.dumps({"face_regions": {"b": {"crest": False}}}))
 
     def put(path: Path, text: str = "x", age: float = 0.0) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -96,6 +98,7 @@ def test_status_reads_each_steps_folder(tmp_path, monkeypatch):
     f = report["05 face-regions"]
     assert f["labelled"] == 2 and f["edited_by_hand"] == ["a"] and f["not_run"] == []
     assert f["with_notes"] == {"a": ["ears: none found"]} and f["out_of_date"] == ["b"]
+    assert f["settings_changed"] == ["b"]   # b's crest override came after it was labelled; a is a hand edit
     assert R.status({"a"})["04 condition"]["passed"] == 1
 
 
