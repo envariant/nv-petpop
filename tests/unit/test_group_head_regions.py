@@ -74,6 +74,17 @@ def test_brows_sit_above_the_eyes_and_the_muzzle_around_the_nose(labelled):
     assert found["share"]["face"] > 0.5
 
 
+def test_the_muzzle_grows_from_the_plane_but_never_onto_what_is_surely_face(labelled):
+    m, lab, found = labelled
+    plane, _ = G.label(m, {"muzzle_crease": False})
+    assert ((plane == G.MUZZLE) <= (lab == G.MUZZLE)).all()   # everything the plane gave stays muzzle
+    eye, Re = np.array(found["landmarks"]["eye_R"]), found["eye_radius"]
+    grown = m.fc[(lab == G.MUZZLE) & (plane != G.MUZZLE)]   # the plane leans back under the chin; what grew does not
+    assert len(grown) > 0
+    assert (grown[:, 2] >= eye[2] - G.PARAMS["muzzle_back"] * Re).all()            # not behind the eyes
+    assert (np.abs(grown[:, 0]) <= abs(eye[0]) + G.PARAMS["muzzle_out"] * Re).all()   # nor out on the cheeks
+
+
 def test_the_labels_are_mirrored(labelled):
     m, lab, _ = labelled
     mirror = G._nearest(m.fc, m.fc * [-1, 1, 1])

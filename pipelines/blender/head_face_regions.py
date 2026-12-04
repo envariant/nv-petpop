@@ -24,13 +24,16 @@ and then:
             so a topknot or a forehead fold is never taken for it
     ears    thin sheets away from the midline, and crease patches at the side behind the eyes that protrude or are
             partly thin, grown by watershed against what is surely not ear (the top of the skull, the skull between the
-            eyes, everything in front of them, the midline): to the crease at the root, or to where the ear meets the
-            skull; the largest piece
+            eyes, what is in front of them and not out beyond them, so a hanging ear's front edge stays ear, the
+            midline): to the crease at the root, or to where the ear meets the skull; the largest piece
     crest   rough or stranded surface (hair), or a crease-bounded dome, above the brows that reaches the midline and
             covers at least 3 % of the half: the topknot, the crest of hair; none on a smooth skull
     brows   a band above each eye: within 1.0 eye radius of the socket and less than about 60 degrees from straight up
     muzzle  in front of a plane through the stop (the midline at eye level), leaning back 35 degrees at the bottom,
-            below the stop and no further out than half an eye radius beyond the eye centres: snout, lips, jowls, chin
+            below the stop and no further out than half an eye radius beyond the eye centres: snout, lips, jowls, chin;
+            then grown from there by watershed of the relief at 0.05 S against what is surely face (eyes, brows,
+            ears, crest, the head more than an eye radius behind the eye centre, the forehead above the stop, the
+            cheeks two eye radii out), so it reaches the shallow crease where the snout meets the cheeks
     face    everything else: skull, cheeks, the back of the head
 
 Later regions win where they overlap; pieces below 0.1 % of the half go to their neighbours. Writes to DIR/<breed>/
@@ -70,6 +73,10 @@ PARAMS = {
     "brow_up": 0.45,         # brow: the minimum upward share of the direction from the eye centre
     "muzzle_tilt": 35.0,     # degrees the muzzle's back plane leans back at the bottom
     "muzzle_side": 0.5,      # the muzzle reaches this many eye radii outside the eye centre
+    "muzzle_crease": True,   # grow the muzzle from that rule to the shallow crease where the snout meets the face
+    "muzzle_scale": 0.05,    # relief radius for that crease, over S (between fine and coarse)
+    "muzzle_back": 1.0,      # surely face: further back than this many eye radii behind the eye centre
+    "muzzle_out": 2.0,       # surely face: further out than this many eye radii beyond the eye centre
     "crest": True,           # False: the breed has no crest, whatever the surface looks like
     "crest_rough": 0.05,     # local spread of the fine relief that counts as hair
     "crest_min": 0.03,       # the smallest crest, as a share of the half
@@ -382,6 +389,7 @@ def label(m_full: Faces, params: dict | None = None) -> tuple[np.ndarray, dict]:
     lo, hi = m_full.fc.min(0), m_full.fc.max(0)
     D = hi[2] - lo[2]
     pid, npatch = patches(m, fine, p["merge"], p["crease_length"])
+    mid = smooth(m, neighbourhood(m_full, idx, p["muzzle_scale"] * S, seed=2)[0], 2)   # the shallow creases
     notes: list[str] = []
 
     # eyes: the deepest local minima of the coarse relief; the roundest bowl that opens forwards
@@ -462,8 +470,8 @@ def label(m_full: Faces, params: dict | None = None) -> tuple[np.ndarray, dict]:
         # everything in front of the eyes, the midline; so the ear stops at the crease at its root, or where it meets
         # the skull
         de = geodesic(m, np.flatnonzero(marks), 0.5 * S)
-        skull = ((y > E[1] + 3 * Re) | ((y > E[1] + 1.5 * Re) & (x > E[0])) | (z > E[2]) | (x > -0.02 * S)) \
-            & (de > 0.03 * S)
+        skull = ((y > E[1] + 3 * Re) | ((y > E[1] + 1.5 * Re) & (x > E[0])) | ((z > E[2]) & (x > E[0] - 1.5 * Re))
+                 | (x > -0.02 * S)) & (de > 0.03 * S)
         ws = watershed(m, {EARS: np.flatnonzero(marks), FACE: np.flatnonzero(skull & ~marks)}, -fine)
         ears = largest(m, marks | (ws == EARS))
         ears = fill_holes(m, ears, 0.2)
@@ -502,6 +510,15 @@ def label(m_full: Faces, params: dict | None = None) -> tuple[np.ndarray, dict]:
     tilt = np.radians(p["muzzle_tilt"])
     muzzle = (((m.fc - T) @ np.array([0.0, -np.sin(tilt), np.cos(tilt)]) > 0) & (x > E[0] - p["muzzle_side"] * Re)
               & (y < T[1] + 0.2 * Re))
+    if p["muzzle_crease"] and muzzle.any():
+        # the plane's muzzle is surely muzzle but stops short of its sides; grown over the concavity at a scale
+        # between the creases and the sockets against what is surely face (the eyes, brows, ears and crest, the head
+        # behind the eyes, the forehead above the stop, the cheeks well outside the eyes), it stops at the shallow
+        # crease where the snout meets the cheeks, or halfway where the sculpt draws none
+        surely_face = (eye | brows | ears | crest | (z < E[2] - p["muzzle_back"] * Re) | (y > T[1] + Re)
+                       | (x < E[0] - p["muzzle_out"] * Re)) & ~muzzle & ~nose
+        ws = watershed(m, {MUZZLE: np.flatnonzero(muzzle | nose), FACE: np.flatnonzero(surely_face)}, -mid)
+        muzzle = largest(m, (ws == MUZZLE) & ~nose | muzzle)
 
     lab = np.full(m.nf, FACE)
     for k, mask in ((MUZZLE, muzzle), (BROWS, brows), (CREST, crest), (EARS, ears), (EYES, eye), (NOSE, nose)):

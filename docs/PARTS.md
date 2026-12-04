@@ -308,7 +308,12 @@ The labelling is geometric, one rule per region in the head's own landmarks, on 
 at its root or to where it meets the skull. Where it draws none, a landmark places it: the brows are a band one eye
 radius wide above each socket; the muzzle lies in front of a plane through the stop (the midline at eye level), leaning
 back 35 degrees at the bottom, and no further out than half an eye radius beyond the eye centres, so it takes the
-lips, jowls, chin and beard. A crest is rough or stranded surface, or a crease-bounded dome, on top of the skull and
+lips, jowls, chin and beard; from there it grows, by watershed of the relief at 0.05 S, to the shallow crease where
+the snout meets the cheeks, against what is surely face (the eyes, brows, ears and crest, the head more than an eye
+radius behind the eye centres, the forehead above the stop, the cheeks two eye radii out). The plane alone left the
+sides of the snout to the face: the Labrador's muzzle was 11 % of the head, now 18 %; the beagle's 8 %, now 15 %
+(decision 162). A hanging ear's front edge, in front of the eyes, stays ear (it was taken as skull, leaving holes in
+the beagle's and springer's ears); the skull in front of the eyes is only what lies within 1.5 eye radii outside them. A crest is rough or stranded surface, or a crease-bounded dome, on top of the skull and
 reaching the midline.
 
 Review by eye (first run, 2026-12-04, all 129 heads labelled). Nose, eyes, brows and muzzle are right on nearly every

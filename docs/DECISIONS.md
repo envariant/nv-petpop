@@ -685,3 +685,16 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    is noise along the rim. The heads are quads, so the stretch report counts faces (`flipped_faces`, a quad flipped
    when either of its triangles is), and the acceptable unwrap allows 25 flipped faces where it allowed 50
    triangles.
+
+162. **Step 05's muzzle grows to the crease of the snout; region borders along edge loops are parked (2026-12-04).**
+   Nishant saw much of the muzzle missed while the nose was right: the plane through the stop is surely muzzle but
+   stops short of the snout's sides. It is now the seed of a watershed over the relief at 0.05 S (a scale between
+   the fine creases and the eye sockets, for the broad, shallow crease where the snout meets the cheeks) against
+   what is surely face; where the sculpt draws no crease the floods meet between the two. The median muzzle went
+   from about 9 % of the head to 14 %. Ears: a hanging ear's front edge in front of the eyes is no longer taken as
+   skull (holes in the beagle's and springer's ears); the same mid-scale concavity, and a limit on how far an ear
+   reaches, made the ears worse (a beagle's ear reaches further than 0.15 S from its thin edges) and were dropped.
+   Ear bits on the skull between upright ears (German shepherd, border collie) and long-haired ears (cocker,
+   springer) are left to hand edits. Redrawing every region border along the quad grid's edge loops (a cheapest
+   closed path with a cost per turn off a loop) works on test grids but is not finished: it is parked as a git stash
+   on poc ("wip: region borders along edge loops") until the regions themselves are right.
