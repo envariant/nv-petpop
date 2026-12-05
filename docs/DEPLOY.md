@@ -70,7 +70,8 @@ The sync agent runs inside the studio's API process and makes one round every `P
    - everything else (the web app's hashed assets, `/draco/`, `/fixtures/`): cached with the managed
      CachingOptimized policy.
    - an ACM certificate (us-east-1, as CloudFront requires) for `petpop.sg`.
-   Library files and result previews are served by the API from S3 with signed links, so they pass through `/api/*`.
+   Library files and result previews are served by the API, so they pass through `/api/*`. Result previews use
+   signed links; library files are not signed yet (docs/ASSET-PROTECTION.md).
 6. **The apps.** Build the native apps against the cloud: `VITE_API_ORIGIN=https://petpop.sg npm run build:native`
    (docs/LOCAL.md section 4). Kiosks open `https://petpop.sg/?mode=kiosk` once (or run a `VITE_MODE=kiosk` native build).
 
