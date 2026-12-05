@@ -698,3 +698,19 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    springer) are left to hand edits. Redrawing every region border along the quad grid's edge loops (a cheapest
    closed path with a cost per turn off a loop) works on test grids but is not finished: it is parked as a git stash
    on poc ("wip: region borders along edge loops") until the regions themselves are right.
+
+163. **The shared head template is fitted by landmarks, not by region borders (Nishant, 2026-12-05).** The border
+   collie (step 06's OBJ, so its UVs travel) is fitted to a head by points found the same way on both: step 05's eyes,
+   nose tip and stop; the brows' and muzzle's centres; each ear's root and tip (from its largest piece); the crown,
+   the back and the chin. A similarity on the skull's points, each ear turned about its root, a smooth landmark warp,
+   then non-rigid ICP with an as-similar-as-possible regulariser (neighbourhoods turn and scale, keep their shape).
+   No region border is pinned: artwork is authored continuously across the head, so the regions only need to land
+   about right. A plain smooth-displacement fit crumpled every ear, because the collie's ear is tipped over and a
+   smooth deformation cannot unfold it; the ears are therefore matched intrinsically, each laid on a disc (angle round
+   the root from a Tutte map, radius the geodesic distance from the root), which cleaned the basset's, dachshund's,
+   chihuahua's and pug's ears. Prototype (`scripts/heads/fit_template.py`, not yet a numbered step) on eight heads:
+   the head is covered to within 0.12 to 0.75 mm (p95, head to template) and the self-fit is exact. Open: the
+   collie's own ear labels have face-labelled holes (a spiky patch in the shepherd's ear), small rose ears (bulldog)
+   and hair ears (cocker) are still ragged, a head without ears (poodles, havanese, labradoodle) leaves the template's
+   ears floating, and a few hundred to a thousand faces per head fold. Step 05 was rerun after step 06, so the two
+   steps' OBJs list the same faces in different orders; the prototype matches labels by `source_face`.
