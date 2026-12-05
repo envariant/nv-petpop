@@ -702,6 +702,7 @@
     "properties": {
      "file": {
       "contentMediaType": "application/octet-stream",
+      "format": "binary",
       "title": "File",
       "type": "string"
      }
@@ -717,6 +718,7 @@
      "files": {
       "items": {
        "contentMediaType": "application/octet-stream",
+       "format": "binary",
        "type": "string"
       },
       "title": "Files",
@@ -7018,7 +7020,7 @@
  "info": {
   "description": "PetPop API (BRIEF Sections 9 and 17): /kiosk for the customer kiosk, /studio for staff. Source of truth: data/schema/openapi.json.",
   "title": "PetPop API",
-  "version": "3.23.0"
+  "version": "3.23.1"
  },
  "openapi": "3.1.0",
  "paths": {

@@ -1413,7 +1413,10 @@ export interface components {
         };
         /** Body_studioSubmitManual */
         Body_studioSubmitManual: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_studioUploadParts */

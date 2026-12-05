@@ -16,7 +16,8 @@ Blender, quads and all (decision 138); 3.20.0 lets a composition 3.0 carry extra
 start a bespoke figure (decision 139); 3.21.0 adds a kit's scope: a breed with only head parts commits as a head-only
 kit (kit-4), which release 3.1 carries (decision 150); 3.22.0 adds composition 3.1: a figure, or a head-only kit's
 head alone as a bust, priced by its own line (decision 150); 3.23.0 gives each part its texture template and a kit
-its masks' URLs, and removes a mask, so Studio shows and curates a bust's colour regions (decision 152)."""
+its masks' URLs, and removes a mask, so Studio shows and curates a bust's colour regions (decision 152); 3.23.1 marks
+uploaded files `format: binary` as well as by media type, as the pinned FastAPI writes them (no change on the wire)."""
 from __future__ import annotations
 
 from datetime import datetime
@@ -24,7 +25,7 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, WithJsonSchema
 
-API_VERSION = "3.23.0"
+API_VERSION = "3.23.1"
 
 # Placeholders swapped for $refs to the JSON-Schema-derived components in contract.contract_openapi().
 PetSpec = Annotated[dict[str, Any], WithJsonSchema({"type": "object", "x-petpop-ref": "PetSpec"})]
