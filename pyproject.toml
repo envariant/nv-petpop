@@ -26,6 +26,7 @@ dependencies = [
   "python-multipart>=0.0.9",     # Studio uploads (manual mode, decision 111)
   "DracoPy>=1.4",                # Draco-compressed GLBs from a vendor's app or API decode instead of loading as zeros
   "pyjwt[crypto]>=2.9",          # Sign in with Apple and Google id tokens; FCM service-account tokens (decision 126)
+  "scikit-image>=0.24",          # trimesh marching cubes: an open generated surface closed for print (lowfi._closed)
 ]
 
 [project.optional-dependencies]
