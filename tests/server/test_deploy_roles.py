@@ -48,7 +48,7 @@ def test_each_role_serves_its_own_half(pair):
     assert cloud.post("/api/v1/kiosk/sessions", json={}).status_code == 201
     assert cloud.post("/api/v1/studio/auth/login", json={"username": "admin", "password": "pw"}).status_code == 404
     assert studio.post("/api/v1/kiosk/sessions", json={}).status_code == 404
-    assert studio.get("/api/v1/studio/me", headers=staff(studio)).status_code == 200
+    assert studio.get("/api/v1/studio/auth/me", headers=staff(studio)).status_code == 200
     assert studio.get("/", follow_redirects=False).headers["location"] == "/studio/"
     # the /sync routes: the cloud only, and only with the shared token
     assert cloud.get("/api/v1/sync/prints").status_code == 401

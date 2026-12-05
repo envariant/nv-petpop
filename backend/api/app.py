@@ -11,7 +11,7 @@ import time
 from contextlib import asynccontextmanager
 
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import func, select
@@ -111,6 +111,8 @@ def create_app(embed_worker: bool | None = None, s: Settings | None = None, sync
 
         @app.get("/{path:path}", include_in_schema=False)
         def spa(path: str) -> FileResponse:
+            if path.startswith("api/"):   # an unknown API path is a 404, never the app's page with a 200
+                raise HTTPException(404, "Not Found")
             f = (SPA / path).resolve()
             if path and str(f).startswith(str(SPA.resolve())) and f.is_file():
                 return FileResponse(f)
