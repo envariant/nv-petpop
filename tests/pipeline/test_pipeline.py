@@ -12,6 +12,7 @@ from backend.api.store import LocalStore
 from backend.core.config import settings
 from petpop_core.schemas import manifest_errors
 from petpop_core.spec import default_spec
+from backend.worker import blender
 from backend.worker.local_run import run_pipeline
 from backend.worker.runner import JobFailed
 
@@ -38,7 +39,8 @@ def test_full_run_outputs_and_metrics(tmp_path):
     spec["accessories"] = [{"type": "hat", "colour_hex": "#F2C230"}]
     m = run(store, "j_full", spec)
     assert manifest_errors(m) == []
-    assert m["fallback"] == "none" and m["fidelity"] == "high"
+    # the export is high fidelity through Blender (PETPOP_BPY_PYTHON), low on the trimesh stand-in without it
+    assert m["fallback"] == "none" and m["fidelity"] == ("high" if blender.available(settings().bpy_python) else "low")
     names = {f["name"] for f in m["files"]}
     for n in ("spec.json", "concept.png", "views/front.png", "shape.glb", "figure_mesh.npz", "albedo.png", "parts.png",
               "figure_uv.obj", "figure.stl", "figure.3mf", "paint_mask.png", "figure.glb", "thumbnail.png"):

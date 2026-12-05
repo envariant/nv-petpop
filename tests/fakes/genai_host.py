@@ -85,8 +85,12 @@ class FakeHost:
 
     @staticmethod
     def visual_hull(views: dict[str, bytes], n: int = 48) -> bytes:
-        """Carve a voxel grid with the silhouettes of whichever orthographic views are given (Z up, front -Y)."""
+        """Carve a voxel grid with the silhouettes of whichever orthographic views are given (Z up, front -Y); the mesh
+        is the grid's outer surface, as a generator's would be (not a box per voxel: 300 k faces filling the volume,
+        which every surface step after it then works through, as the fake Tripo API once did; decision 117)."""
         import trimesh
+
+        from .tripo_api import surface
 
         def mask(png: bytes) -> np.ndarray:
             a = np.asarray(Image.open(io.BytesIO(png)).convert("RGBA"))
@@ -117,7 +121,8 @@ class FakeHost:
         if len(masks) == 1:  # one view: assume a body about as deep as it is wide
             grid &= sample(masks["front"], Y, Z)
         vg = trimesh.voxel.VoxelGrid(grid, transform=trimesh.transformations.scale_and_translate(1.0 / n, [-0.5, -0.5, 0]))
-        m = vg.as_boxes()
+        m = surface(grid)
+        m.apply_transform(vg.transform)
         v = m.vertices * 90.0
         m.vertices = np.stack([v[:, 0], v[:, 2], -v[:, 1]], axis=1)  # Z-up front -Y -> glTF Y-up front +Z
         return m.export(file_type="glb")
