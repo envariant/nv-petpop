@@ -172,8 +172,10 @@ def thickness(m: Faces, faces: np.ndarray) -> np.ndarray:
         import trimesh
         tris = np.array([[p[0], p[k], p[k + 1]] for p in m.fv for k in range(1, len(p) - 1)])
         mesh = trimesh.Trimesh(m.co, tris, process=False)
-        loc, ray, _ = mesh.ray.intersects_location(origins, -m.fn[faces], multiple_hits=False)
-        t[ray] = np.linalg.norm(loc - origins[ray], axis=1) / m.S
+        for s in range(0, len(faces), 500):   # in batches: without Embree each ray's candidates are most of the mesh
+            o, d = origins[s:s + 500], -m.fn[faces[s:s + 500]]
+            loc, ray, _ = mesh.ray.intersects_location(o, d, multiple_hits=False)
+            t[s + ray] = np.linalg.norm(loc - o[ray], axis=1) / m.S
         return t
     bvh = BVHTree.FromPolygons([tuple(p) for p in m.co], [tuple(int(i) for i in p) for p in m.fv])
     for k, f in enumerate(faces):
