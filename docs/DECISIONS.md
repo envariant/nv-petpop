@@ -744,10 +744,11 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    (the point behind and above the eye furthest from the head's centre) the thin sheet near it is surely ear, and the
    ear grows over the concavity to the crease at its root, never below the eye (two eye radii lower for a fringed
    ear), in front of it, onto the midline or further from the tip than the eye is. Where that sheet runs at least
-   `ear_sheet` (0.45) of the way from the tip to the eye, the ear also stays within `ear_root` (0.06 S) of it, since a
-   wrinkled forehead (basenji) has creases of its own; a thick or furry ear has no such sheet and only the crease
-   bounds it. On the 40 erect heads a ruff or shaggy coat is no longer taken for ear (affenpinscher 36 to 11 %, cairn
+   `ear_sheet` (0.45) of the way from the tip to the eye, the ear also stays within `ear_root` (0.12 S) of it in front,
+   since a wrinkled forehead (basenji) has creases of its own and spills past 0.18 S, and within `ear_root_back`
+   (0.24 S) behind: the back of an erect ear runs into the skull with no crease, and at 0.06 S all round the backs and
+   bases of the cattle dog's, boston's, corgis', german shepherd's, malamute's and keeshond's ears were left as face. A
+   thick or furry ear has no such sheet and only the crease bounds it. On the 40 erect heads a ruff or shaggy coat is no longer taken for ear (affenpinscher 36 to 11 %, cairn
    42 to 13 %, chow 23 to 6 %, pomeranian 24 to 7 %, keeshond), papillon's fringed ear is whole, and patches on the
-   cheek or eye are gone (english toy terrier, miniature pinscher, russian toy); husky, malamute and shiba inu ears,
-   thick with a shallow root, are still found only in part. The profiles were corrected where the sculpt differs:
+   cheek or eye are gone (english toy terrier, miniature pinscher, russian toy). The profiles were corrected where the sculpt differs:
    the spaniels' ears are covered, papillon's fringed, chinese crested's head a ruff, scottish terrier's ears drop.

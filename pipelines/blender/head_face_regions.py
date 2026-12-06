@@ -76,7 +76,8 @@ PARAMS = {
     "crease_length": 0.25,   # crease patches stay apart where their boundary has this much crease (over S)
     "nose_core": 0.06,       # fine relief of the nose pad's core
     "thin": 0.15,            # thickness below which a face is a sheet (ear, strand)
-    "ear_root": 0.06,        # an erect ear's root reaches this far beyond its thin sheet over the surface (over S)
+    "ear_root": 0.12,        # an erect ear's root reaches this far in front of its thin sheet over the surface (over S)
+    "ear_root_back": 0.24,   # ...and this far behind it, where the sheet's back runs smoothly into the skull
     "ear_sheet": 0.45,       # ...where the sheet runs this share of the way from the tip to the eye (else no bound)
     "eye_reach": 1.9,        # the eye socket reaches this many core radii from its pit
     "brow_band": 1.0,        # brow band width, in eye radii
@@ -397,8 +398,9 @@ def erect_ears(centre: np.ndarray, m: Faces, E: np.ndarray, Re: float, th: np.nd
     the tip and the thin sheet joined to the thin faces near it are surely ear; surely not are what is further from
     the tip over the surface than the eye is, what is below the eye centre (two eye radii lower for a fringed ear,
     whose fringe hangs), in front of the eyes and not out beyond them, the midline, and, where the sheet runs most of
-    the way down the ear, what is further over the surface from it than an ear's root reaches (a wrinkled forehead's
-    folds are creases too; a thick or furry ear has no such sheet, and only the crease bounds it). Between them the
+    the way down the ear, what is further over the surface from it than an ear's root reaches: not far in front (a
+    wrinkled forehead's folds are creases too), twice as far behind, where the back of the ear runs into the skull
+    with no crease (a thick or furry ear has no such sheet, and only the crease bounds it). Between them the
     ear grows over the concavity to the crease at its root, so a ruff or shaggy coat beside it, thin as its strands
     are, is not taken for ear."""
     S = m.S
@@ -417,8 +419,10 @@ def erect_ears(centre: np.ndarray, m: Faces, E: np.ndarray, Re: float, th: np.nd
     surely_not = ((dt > reach) | (y < low) | ((z > E[2]) & (x > E[0] - 1.5 * Re)) | (x > -0.02 * S)
                   | features) & ~seeds
     if dt[seeds].max() >= p["ear_sheet"] * reach:   # a thin ear: its root is near the sheet's edge
-        root = p["ear_root"] * S
-        surely_not |= (geodesic(m, np.flatnonzero(seeds), root) > root) & ~seeds
+        front, back = p["ear_root"] * S, p["ear_root_back"] * S
+        ds = geodesic(m, np.flatnonzero(seeds), max(front, back))
+        ahead = z > m.fc[seeds, 2].mean()
+        surely_not |= ((ds > front) & ahead | (ds > back) & ~ahead) & ~seeds
     ws = watershed(m, {EARS: np.flatnonzero(seeds), FACE: np.flatnonzero(surely_not)}, -fine)
     return fill_holes(m, largest(m, seeds | (ws == EARS)), 0.2)
 
