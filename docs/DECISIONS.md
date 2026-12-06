@@ -781,5 +781,12 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    whose ears the old rule missed (0 to 31-44 %), and for cocker spaniel, irish setter, phalene and long-haired
    dachshund, whose ears it found only as strands. No one rule served all 29: the lobe rule loses cavalier (47 to
    2 %) and springer, whose lobes the coat's locks cut into grooves, and its first drafts leaked over the head
-   (phalene 98 %) or cut the lobes' inner halves away. Havanese, american cocker, shih tzu, maltipoo and pekingese
-   are still found only in part by both rules.
+   (phalene 98 %) or cut the lobes' inner halves away. American cocker, shih tzu, maltipoo and pekingese are still
+   found only in part by both rules.
+   Havanese's ear is a solid lobe of locks from the topknot's base to the jaw: no thin sheet to start from, and the
+   shallow grooves between its locks parted it before the face was kept out, so the face's flood took its upper half
+   (0 % by the sheet rule, 10 % by the lobe rule). A breed can give the ear's flood a lead (`ear_lead`, in fine
+   relief): it then crosses grooves that much deeper than the face's flood does, and still stops at the deep crease
+   round the lobe. At 0.02 havanese's ear is the whole lobe (26 %) and cocker spaniel gains the upper half of its ear
+   (36 to 59 %); 0.04 spilled onto the back of the head. It stays per breed: labradoodle's ear then runs onto the
+   back of the skull, and the standard and miniature poodles' onto the topknot, which loses the standard its crest.

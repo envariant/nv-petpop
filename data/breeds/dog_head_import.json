@@ -51,7 +51,8 @@
     },
     "cocker_spaniel": {
       "ear_coat": "covered",
-      "ear_rule": "lobe"
+      "ear_rule": "lobe",
+      "ear_lead": 0.02
     },
     "cocker_spaniel_american": {
       "ear_coat": "covered"
@@ -64,6 +65,10 @@
     },
     "irish_setter": {
       "ear_rule": "lobe"
+    },
+    "havanese": {
+      "ear_rule": "lobe",
+      "ear_lead": 0.02
     },
     "labradoodle": {
       "ear_rule": "lobe"

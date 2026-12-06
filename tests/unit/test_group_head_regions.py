@@ -138,6 +138,19 @@ def test_a_coat_lobe_ear_stays_off_the_top_of_the_skull_and_the_eye():
         assert not (near(m, lab, E * [-side, 1, 1], G.PARAMS["ear_clear"] * Re) == G.EARS).any()
 
 
+def test_a_lead_lets_a_flood_cross_a_shallow_groove_but_not_a_deep_one():
+    # havanese's ear: a solid lobe of locks whose shallow grooves parted it before the face was kept out
+    sphere = trimesh.creation.icosphere(subdivisions=3, radius=20.0)
+    m = G.Faces(sphere.vertices, list(sphere.faces))
+    up = m.fc[:, 1] / 20.0
+    seed, far = [int(np.argmax(up))], [int(np.argmin(up))]
+    for depth, lead, beyond in ((0.01, 0.0, G.FACE), (0.01, 0.02, G.EARS), (0.05, 0.02, G.FACE)):
+        height = np.where(np.abs(up - 0.5) < 0.1, depth, 0.0)   # a groove round the cap the ear starts in
+        lab = G.watershed(m, {G.EARS: np.array(seed), G.FACE: np.array(far)}, height, {G.EARS: lead})
+        outside = (up < 0.2) & (np.arange(m.nf) != far[0])   # past the groove, but for the face's own marker
+        assert (lab[up > 0.7] == G.EARS).all() and (lab[outside] == beyond).all()
+
+
 def test_a_smooth_skull_has_no_crest():
     lab, found = G.label(synthetic_head(topknot=False))
     assert found["share"]["crest"] == 0

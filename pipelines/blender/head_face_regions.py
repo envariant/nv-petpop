@@ -85,6 +85,8 @@ PARAMS = {
     "ear_rule": "sheet",     # a coated drop ear: sheet (the thin sheets and bulges at the side, grown to their crease)
                              # or lobe (from its fold, the lobe of coat below it; the breed's face_regions says which)
     "ear_lobe_thin": 0.45,   # a coat lobe hanging beside the cheek is thinner than this (over S)
+    "ear_lead": 0.0,         # ...and its flood crosses creases this much deeper than the face's (fine relief): a solid
+                             # lobe of locks (havanese) whose shallow grooves part it (the breed's face_regions says)
     "ear_flat": 0.04,        # a drop ear found as less than this share of the half is looked for from its fold
     "eye_reach": 1.9,        # the eye socket reaches this many core radii from its pit
     "brow_band": 1.0,        # brow band width, in eye radii
@@ -259,8 +261,11 @@ def geodesic(m: Faces, seeds, limit: float) -> np.ndarray:
     return d
 
 
-def watershed(m: Faces, markers: dict[int, np.ndarray], height: np.ndarray) -> np.ndarray:
-    """Meyer flooding: every face reachable from a marker takes the label that reaches it over the lowest height."""
+def watershed(m: Faces, markers: dict[int, np.ndarray], height: np.ndarray,
+              lead: dict[int, float] | None = None) -> np.ndarray:
+    """Meyer flooding: every face reachable from a marker takes the label that reaches it over the lowest height; a
+    label with a lead floods as though every face were that much lower for it."""
+    lead = lead or {}
     lab = np.full(m.nf, -1)
     heap, k = [], 0
     for label, faces in markers.items():
@@ -269,7 +274,7 @@ def watershed(m: Faces, markers: dict[int, np.ndarray], height: np.ndarray) -> n
         for f in faces:
             for g in m.fadj[f]:
                 if lab[g] < 0:
-                    heap.append((height[g], k, g, label))
+                    heap.append((height[g] - lead.get(label, 0.0), k, g, label))
                     k += 1
     heapq.heapify(heap)
     while heap:
@@ -279,7 +284,7 @@ def watershed(m: Faces, markers: dict[int, np.ndarray], height: np.ndarray) -> n
         lab[f] = label
         for g in m.fadj[f]:
             if lab[g] < 0:
-                heapq.heappush(heap, (height[g], k, g, label))
+                heapq.heappush(heap, (height[g] - lead.get(label, 0.0), k, g, label))
                 k += 1
     return lab
 
@@ -415,7 +420,9 @@ def erect_ears(centre: np.ndarray, m: Faces, E: np.ndarray, Re: float, th: np.nd
     here when the sheets miss it, starts from its fold where the head is widest, hangs below the eye and reaches
     twice as far, the crease round its edge bounding it. A coated drop ear whose breed takes the lobe rule starts the
     same way and takes the lobe of coat hanging outside and behind the eye, thinner than the head beside it; it stays
-    off the top of the skull, the skull above and inside the eyes, and the cheek beside the eye."""
+    off the top of the skull, the skull above and inside the eyes, and the cheek beside the eye. A solid lobe of locks
+    (havanese) has no thin sheet to start from, and the shallow grooves between its locks part it before the face is
+    kept out: where the breed gives the ear a lead, its flood crosses grooves that much deeper than the face's does."""
     S = m.S
     x, y, z = m.fc.T
     behind = (y > E[1] + 0.5 * Re) & (z < E[2] + Re) & (x < -0.05 * S) & ~features
@@ -447,7 +454,8 @@ def erect_ears(centre: np.ndarray, m: Faces, E: np.ndarray, Re: float, th: np.nd
         ds = geodesic(m, np.flatnonzero(seeds), max(front, back))
         ahead = z > m.fc[seeds, 2].mean()
         surely_not |= ((ds > front) & ahead | (ds > back) & ~ahead) & ~seeds
-    ws = watershed(m, {EARS: np.flatnonzero(seeds), FACE: np.flatnonzero(surely_not)}, -fine)
+    lead = {EARS: p["ear_lead"]} if coated else None   # a solid lobe split by its locks: the ear crosses the shallow ones
+    ws = watershed(m, {EARS: np.flatnonzero(seeds), FACE: np.flatnonzero(surely_not)}, -fine, lead)
     ear = fill_holes(m, largest(m, seeds | (ws == EARS)), 0.2)
     if coarse is not None and p["ear_carriage"] == "folded":
         # a folded ear's fold is a crease of its own, and the upright base below it is thick, not sheet: it is taken
