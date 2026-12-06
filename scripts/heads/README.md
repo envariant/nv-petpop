@@ -26,5 +26,8 @@ library's import, commit and package), `condition_dog_heads.py` and `adaptive_sy
 contact sheets) and `steps.py`, the one list of steps and folders.
 `fit_template.py` is a prototype, not yet a step: it fits the border collie (the shared head template) to a head by
 landmarks (decision 163), into `var/imports/dog-heads/template/`.
+`head_views.py` is another: it renders each head from sixteen views with the face every pixel shows, and takes an
+image segmenter's masks back onto the faces (`render`, `project`, and `check`, the round trip with step 05's own
+labels), into `var/imports/dog-heads/views/` (decision 166).
 
 A new step gets the next number: a script `NN_name.py`, an entry in `steps.py`, a folder `NN-name/`.

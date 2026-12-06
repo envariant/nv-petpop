@@ -790,3 +790,18 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    round the lobe. At 0.02 havanese's ear is the whole lobe (26 %) and cocker spaniel gains the upper half of its ear
    (36 to 59 %); 0.04 spilled onto the back of the head. It stays per breed: labradoodle's ear then runs onto the
    back of the skull, and the standard and miniature poodles' onto the topknot, which loses the standard its crest.
+
+166. **Face regions from images: the views and the way back first, the segmenter later (Nishant, 2026-12-06).** The
+   rules of step 05 find most regions, but coat-covered ears keep needing rules of their own (decision 165). An
+   image segmenter on renders of the head, its masks taken back onto the faces, may know an ear from a lobe of coat
+   where curvature thresholds do not; the watershed would still put the borders on the creases. The plumbing comes
+   first and is checked with no model: `scripts/heads/head_views.py` renders each conditioned head from sixteen
+   views (a ring of eight 15 degrees above the eyes, four from 50 degrees above, four from 35 below, perspective
+   50 mm, Workbench with the head's texture on a transparent background) and records the face each pixel shows by
+   casting a ray through the pixel's centre in Blender (exact, unlike a colour-coded render pass through colour
+   management). A segmenter's masks, one grey PNG per view and region, become per face the mean mask over every
+   pixel that shows it, NaN where none does. `check` draws the masks from step 05's labels and takes them back: on
+   havanese, beagle and german shepherd every face a view shows gets its own label back, the faces' silhouette is
+   the render's alpha (IoU 0.999 at worst) and 0.7 to 2.6 % of the surface is in no view (eye sockets, folds);
+   without the four views from below it was 20 %, the jaw and throat. The segmenter is Nishant's choice, fetched on
+   the GenAI host through scripts/models.py like every other model.
