@@ -99,3 +99,71 @@ def test_the_segmenter_labels_every_pixel_and_a_mirrored_view_turns_its_normals_
     assert model(x).shape == (2, len(S.REGIONS), 32, 32)
     m = S._mirror(x)
     assert torch.allclose(m[:, 3], 1 - x[:, 3].flip(-1)) and torch.allclose(m[:, 4:], x[:, 4:].flip(-1))
+
+
+def views_folder(tmp_path: Path, breed: str) -> Path:
+    """One 4 x 4 view of a three-face head, every pixel on face 1."""
+    from PIL import Image
+    folder = tmp_path / "views" / breed
+    folder.mkdir(parents=True)
+    np.save(folder / "f.npy", np.ones((4, 4), np.int32))
+    np.save(folder / "g.npy", np.zeros((4, 4, 4), np.float16))
+    Image.fromarray(np.full((4, 4, 4), 255, np.uint8)).save(folder / "v.png")
+    (folder / "views.json").write_text(json.dumps({"size": 4, "views": [{"faces": "f.npy", "geom": "g.npy",
+                                                                           "image": "v.png"}]}))
+    return folder
+
+
+def regions(tmp_path: Path, breed: str, **extra) -> None:
+    (tmp_path / "fr" / breed).mkdir(parents=True, exist_ok=True)
+    (tmp_path / "fr" / breed / "regions.json").write_text(json.dumps(
+        {"face_region": [6, 4, 0], "source_face": [0, 1, 2], **extra}))
+
+
+def test_a_sample_says_whether_a_person_drew_its_labels_and_a_reshaped_head_teaches_nothing(tmp_path):
+    for b in ("pug", "beagle", "akita"):
+        views_folder(tmp_path, b)
+    regions(tmp_path, "pug")
+    regions(tmp_path, "beagle", edited={"file": "x.obj", "changed": "regions"})
+    regions(tmp_path, "akita", edited={"file": "x.obj", "changed": "shape"}, source_face=None)
+    (tmp_path / "views" / "dataset").mkdir()
+    np.savez(tmp_path / "views" / "dataset" / "akita.npz", x=np.zeros(1))   # its sample from before the edit
+    H.dataset(["pug", "beagle", "akita"], tmp_path / "views", 2, tmp_path / "fr")
+    data = tmp_path / "views" / "dataset"
+    assert not (data / "akita.npz").exists()                               # its old labels do not teach either
+    with np.load(data / "beagle.npz") as z:
+        assert bool(z["edited"]) and (z["y"][0] == 4).all()                # every pixel shows face 1: an ear
+    assert not np.load(data / "pug.npz")["edited"]
+    with pytest.raises(ValueError, match="shape"):
+        H.step05_labels("akita", tmp_path / "fr")
+
+
+def test_a_sample_older_than_its_labels_is_made_again(tmp_path):
+    import os
+    for b in ("pug", "beagle"):
+        views_folder(tmp_path, b)
+        regions(tmp_path, b)
+    H.dataset(["pug", "beagle"], tmp_path / "views", 2, tmp_path / "fr")
+    assert H.stale(["pug", "beagle", "akita"], tmp_path / "views", tmp_path / "fr") == []   # akita: no labels
+    later = (tmp_path / "views" / "dataset" / "pug.npz").stat().st_mtime + 10
+    os.utime(tmp_path / "fr" / "pug" / "regions.json", (later, later))       # an edit taken in since
+    assert H.stale(["pug", "beagle"], tmp_path / "views", tmp_path / "fr") == ["pug"]
+
+
+def test_a_head_labelled_by_hand_teaches_even_if_excluded_and_more_often_but_a_held_out_one_only_measures():
+    import segmenter_data as D
+    config = {"exclude": ["shih_tzu", "maltipoo"], "holdout": ["pug", "beagle"]}
+    every = ["akita", "beagle", "maltipoo", "pug", "shih_tzu"]
+    learn, holdout = D.split(every, config, {"shih_tzu", "pug"})
+    assert learn == ["akita", "shih_tzu"] and holdout == ["beagle", "pug"]
+    of = np.array([0, 0, 1, 1])                                               # two views of each head that teaches
+    assert D.draws(of, learn, {"shih_tzu"}, 3).tolist() == [0, 1, 2, 2, 2, 3, 3, 3]
+
+
+def test_samples_are_read_with_the_head_each_view_is_of(tmp_path):
+    import segmenter_data as D
+    np.savez(tmp_path / "a.npz", x=np.zeros((2, 7, 2, 2)), y=np.zeros((2, 2, 2)), edited=True)
+    np.savez(tmp_path / "b.npz", x=np.ones((3, 7, 2, 2)), y=np.ones((3, 2, 2)))
+    x, y, of = D.load(tmp_path, ["a", "b"])
+    assert x.shape == (5, 7, 2, 2) and of.tolist() == [0, 0, 1, 1, 1]
+    assert D.by_hand(tmp_path, "a") and not D.by_hand(tmp_path, "b")      # a sample from before says nothing: not

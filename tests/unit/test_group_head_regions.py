@@ -176,6 +176,18 @@ def test_votes_move_the_ears_but_never_the_rules_eyes_and_nose(labelled):
     assert not (out == G.EARS).any()
 
 
+def test_a_segmenter_trusted_with_the_eyes_decides_them_and_the_rules_only_keep_what_vote_keep_names(labelled):
+    # decision 169: once the segmenter learns from hand-corrected eyes, step 05 can take its eyes over the rules'
+    m = labelled[0]
+    lab, _ = G.label(m, {"straighten": False})
+    v = onehot(np.where(lab == G.EYES, G.FACE, lab))   # the votes see no eye where the rules found one
+    out, _ = G.label(m, {"straighten": False, "vote_keep": ["nose"]}, v)
+    assert not (out == G.EYES).any()
+    assert ((out == G.NOSE) == (lab == G.NOSE)).all()
+    with pytest.raises(ValueError, match="vote_keep"):
+        G.label(m, {"straighten": False, "vote_keep": ["ears"]}, v)
+
+
 def test_a_breed_can_keep_the_rules_whatever_the_votes_say(labelled):
     m, lab, _ = labelled
     out, _ = G.label(m, {"votes": False}, onehot(np.full(m.nf, G.EARS)))

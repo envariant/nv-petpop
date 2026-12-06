@@ -95,6 +95,8 @@ PARAMS = {
     "votes": True,           # False: the rules alone, even where the segmenter's votes are given (decision 168)
     "vote_sure": 0.8,        # with the segmenter's votes: a face is surely a region where this share of the pixels
                              # showing it, and its mirror image, say so (decision 168)
+    "vote_keep": ("eyes", "nose"),   # with the votes: the regions the rules still decide (decision 169); a segmenter
+                             # retrained on hand-corrected eyes can be given them by leaving "eyes" out
     "eye_reach": 1.9,        # the eye socket reaches this many core radii from its pit
     "brow_band": 1.0,        # brow band width, in eye radii
     "brow_up": 0.45,         # brow: the minimum upward share of the direction from the eye centre
@@ -670,7 +672,12 @@ def label(m_full: Faces, params: dict | None = None, votes: np.ndarray | None = 
     for k, mask in ((MUZZLE, muzzle), (BROWS, brows), (CREST, crest), (EARS, ears), (EYES, eye), (NOSE, nose)):
         lab[mask] = k
     if votes is not None and p["votes"]:
-        lab = from_votes(m_full, m, votes, fine, p["vote_sure"], {EYES: eye, NOSE: nose})
+        rules = {EYES: eye, NOSE: nose}
+        unknown = set(p["vote_keep"]) - {REGIONS[k] for k in rules}
+        if unknown:
+            raise ValueError(f"vote_keep: the rules can keep only {[REGIONS[k] for k in rules]}, not {sorted(unknown)}")
+        lab = from_votes(m_full, m, votes, fine, p["vote_sure"],
+                         {k: mask for k, mask in rules.items() if REGIONS[k] in p["vote_keep"]})
     lab = tidy(m, lab, p["min_piece"] * total)
     borders = {}
     if p["straighten"]:
@@ -813,7 +820,7 @@ def main(argv: list[str]) -> int:
             given = read_votes(Path(votes[breed]), m.nf) if breed in votes else None
             lab, found = label(m, overrides.get(breed), given)
             if given is not None and {**PARAMS, **overrides.get(breed, {})}["votes"]:
-                found["votes"] = votes[breed]   # the regions are the segmenter's but eyes and nose
+                found["votes"] = votes[breed]   # the regions are the segmenter's but those vote_keep names
             result = {"breed_id": breed, "status": "labelled", "regions": list(REGIONS), **found,
                       "params": overrides.get(breed, {}), "faces": m.nf}
             if args.render:

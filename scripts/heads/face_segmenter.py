@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The face-region segmenter (decision 167): a small U-Net, trained from scratch on views of the heads, that labels
-every pixel of a view with a face region. scripts/heads/head_views.py builds its data and runs it; this file needs
-only numpy, Pillow and torch, and runs with an interpreter that has them (PETPOP_TORCH_PYTHON; by default the Mac
+every pixel of a view with a face region. scripts/heads/head_views.py builds its data and runs it; this file (and
+segmenter_data.py beside it) needs only numpy, Pillow and torch, and runs with an interpreter that has them (PETPOP_TORCH_PYTHON; by default the Mac
 GenAI host's shape venv, which mac/setup.sh installs). No pretrained weights: everything it knows it learns here.
 
     python face_segmenter.py train --data DIR --config JSON --out DIR [--epochs 40] [--max-minutes 60] [--heads a,b]
@@ -12,7 +12,9 @@ shown face's normal in the camera's frame ((n + 1) * 127.5) and its distance (25
 head); y uint8 (views, S, S): the region index of every pixel (head_face_regions.REGIONS), 255 off the head.
 train   learns from every head but the config's exclude and holdout lists, measures on the holdout after every
         epoch (each region's pixel IoU) and keeps the best: DIR/model.pt and DIR/meta.json (regions, channels, size,
-        colour, the epochs' metrics). Views are mirrored at random (a region has no side). --colour texture (the
+        colour, the epochs' metrics). A head labelled by hand (the sample's edited) is trusted (decision 169): it
+        teaches even if excluded, edited_weight (config, 4) times as often as the others; the holdout's
+        hand-labelled heads are measured apart too, and once there are any, they choose the best epoch. Views are mirrored at random (a region has no side). --colour texture (the
         default) shows it the texture, left out of 30 % of the views so the shape alone has to tell; --colour none
         never shows it: the shape only, as a textureless render would, whatever the head is painted.
 predict writes, for every view of every head, one grey PNG per region at the view's full size (255 = surely that
@@ -32,6 +34,8 @@ import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+
+from segmenter_data import by_hand, draws, load, split
 
 REGIONS = ("eyes", "nose", "brows", "muzzle", "ears", "crest", "face")
 CHANNELS = 7
@@ -75,15 +79,6 @@ def device(mem_gb: float) -> torch.device:
         torch.mps.set_per_process_memory_fraction(min(1.0, mem_gb * 2 ** 30 / torch.mps.recommended_max_memory()))
         return torch.device("mps")
     return torch.device("cpu")
-
-
-def load(data: Path, breeds: list[str]) -> tuple[np.ndarray, np.ndarray]:
-    xs, ys = [], []
-    for b in breeds:
-        with np.load(data / f"{b}.npz") as z:
-            xs.append(z["x"])
-            ys.append(z["y"])
-    return np.concatenate(xs), np.concatenate(ys)
 
 
 def inputs(x: np.ndarray, colour: str, dev: torch.device) -> torch.Tensor:
@@ -144,29 +139,33 @@ def train(args) -> int:
     every = sorted(p.stem for p in args.data.glob("*.npz"))
     if args.heads:
         every = [b for b in every if b in args.heads.split(",")]
-    holdout = [b for b in every if b in config["holdout"]]
-    learn = [b for b in every if b not in config["holdout"] and b not in config["exclude"]]
+    hand = {b for b in every if by_hand(args.data, b)}
+    learn, holdout = split(every, config, hand)
     if not learn or not holdout:
         raise SystemExit(f"nothing to {'learn from' if not learn else 'measure on'} in {args.data}")
     dev = device(args.mem_gb)
-    x, y = load(args.data, learn)
-    hx, hy = load(args.data, holdout)
+    x, y, of = load(args.data, learn)
+    hx, hy, hof = load(args.data, holdout)
+    pool = draws(of, learn, hand, int(config.get("edited_weight", 4)))
+    tested = np.isin(np.array(holdout)[hof], sorted(hand))   # the holdout's views a person labelled
     counts = np.bincount(y[y != IGNORE].ravel(), minlength=len(REGIONS)).astype(float)
     weight = torch.tensor((counts.sum() / np.maximum(counts, 1)) ** 0.5, dtype=torch.float32)
     weight = (weight / weight.mean()).to(dev)   # the small regions (eyes, nose) count for more than their pixels
     model = UNet(width=args.width).to(dev)
     opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=1e-4)
-    sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=args.lr, total_steps=args.epochs * (len(x) // args.batch + 1))
+    sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=args.lr, total_steps=args.epochs * (len(pool) // args.batch + 1))
     args.out.mkdir(parents=True, exist_ok=True)
     meta = {"regions": REGIONS, "channels": CHANNELS, "size": int(x.shape[-1]), "width": args.width,
             "colour": args.colour,
-            "learn": learn, "holdout": holdout, "epochs": []}
+            "learn": learn, "holdout": holdout, "by_hand": sorted(hand & set(learn + holdout)), "epochs": []}
     best, started = -1.0, time.monotonic()
-    say(event="start", learn=len(learn), holdout=len(holdout), views=len(x), device=str(dev), colour=args.colour,
+    say(event="start", learn=len(learn), holdout=len(holdout), views=len(x), draws=len(pool),
+        by_hand=len(hand & set(learn)), holdout_by_hand=int(len(set(np.array(holdout)[hof[tested]]))),
+        device=str(dev), colour=args.colour,
         parameters=sum(p.numel() for p in model.parameters()))
     for epoch in range(args.epochs):
         model.train()
-        order = np.random.default_rng(epoch).permutation(len(x))
+        order = np.random.default_rng(epoch).permutation(pool)
         total, n = 0.0, 0
         for i in range(0, len(order), args.batch):
             idx = np.sort(order[i:i + args.batch])
@@ -182,8 +181,12 @@ def train(args) -> int:
         pred = predict_views(model, hx, dev, args.colour).argmax(1)
         scores = iou(pred, hy)
         mean = float(np.nanmean(list(scores.values())))
-        meta["epochs"].append({"epoch": epoch + 1, "loss": round(total / n, 4), "holdout_iou": scores,
-                               "mean_iou": round(mean, 4)})
+        row = {"epoch": epoch + 1, "loss": round(total / n, 4), "holdout_iou": scores, "mean_iou": round(mean, 4)}
+        if tested.any():   # the truth, where a person drew it: it, not the agreement with the rules, picks the best
+            row["hand_iou"] = iou(pred[tested], hy[tested])
+            row["hand_mean_iou"] = round(float(np.nanmean(list(row["hand_iou"].values()))), 4)
+            mean = row["hand_mean_iou"]
+        meta["epochs"].append(row)
         if mean > best:
             best = mean
             torch.save(model.state_dict(), args.out / "model.pt")

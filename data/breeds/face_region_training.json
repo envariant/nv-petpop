@@ -1,5 +1,6 @@
 {
-  "_about": "Which heads teach the face-region segmenter (scripts/heads/face_segmenter.py, decision 167). Every head with views trains it from step 05's labels, except: exclude, heads whose step 05 labels are known to be wrong (still predicted, never learned from); holdout, heads kept out of training to measure it, one or more of every ear carriage.",
+  "_about": "Which heads teach the face-region segmenter (scripts/heads/face_segmenter.py, decisions 167 and 169). Every head with views trains it from step 05's labels, except: exclude, heads whose step 05 labels are known to be wrong (still predicted, never learned from); holdout, heads kept out of training to measure it, one or more of every ear carriage. A head whose labels were corrected by hand (group_head_regions.py --take-edit) is trusted: it teaches even if excluded, edited_weight times as often as the others; in the holdout it is measured apart, and the hand-labelled holdout picks the best epoch.",
+  "edited_weight": 4,
   "exclude": [
     "bloodhound",
     "cocker_spaniel_american",

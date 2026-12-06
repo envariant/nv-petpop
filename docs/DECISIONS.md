@@ -855,3 +855,24 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    the eyes (kept for ears only, the first full run lost soft coated wheaten's muzzle, which straightening takes
    whole). The same run found a crash in straightening: a gate's walk across the band reached a vertex that is not
    one fan of faces (lakeland terrier), whose turns cannot be counted; it now stops there.
+
+169. **The segmenter learns from heads corrected by hand, and is measured against them (Nishant, 2026-12-07).** With
+   the votes (decision 168) ears, muzzle and nose are nearly right; eyes, brows and crests are not, and the
+   segmenter cannot do better there than the labels it learnt from, the rules', which draw brows differently head
+   to head (its holdout "IoU" was agreement with the rules, not accuracy: brows 0.36 says the two disagree, not which
+   is right). Retraining on step 05's own output would teach the segmenter its own mistakes, so the next model learns
+   from heads a person corrected in Blender and takes back with `--take-edit` (decision 157's path, kept under
+   `05-face-regions/edits/` and taken in again on every run). `head_views.py dataset` marks each sample `edited`
+   when its labels are a person's; a head whose edit changed the shape is left out (the views show the conditioned
+   head's faces) and its earlier sample removed. `head_views.py train` first remakes any sample older than its
+   labels, so an edit taken in is never trained on stale. In `face_segmenter.py train` a hand-labelled head teaches
+   even if `exclude` lists it (exclude was for wrong rule labels), and is drawn `edited_weight` (4) times an epoch to
+   the others' once; the holdout's hand-labelled heads are scored apart (`hand_iou`), and once there are any they,
+   not the agreement with the rules, pick the best epoch. The other heads still teach, now from the votes' labels
+   (better than the rules' for ears); the hand labels outweigh them where they differ. So that eyes learnt from a
+   person can reach step 05, the regions the rules keep over the votes are a parameter, `vote_keep` (eyes and nose
+   by default, as decision 168 had them): once a retrained model's eyes beat the rules' on the hand-labelled
+   holdout, `"vote_keep": ["nose"]` hands it the eyes. The first heads to correct: five of the holdout (miniature
+   schnauzer, pug, toy poodle, basenji, chihuahua) to make the hand-labelled measure, then the ear faults seen in
+   review (bichon frise, cocker spaniel, bolognese), the excluded heads, and the heads where the segmenter and the
+   rules disagreed most on eyes, brows and crest.

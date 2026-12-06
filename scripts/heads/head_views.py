@@ -25,10 +25,13 @@ check    the round trip with no segmenter: masks drawn from step 05's own labels
 
 The segmenter (scripts/heads/face_segmenter.py, decision 167), trained from scratch on these views:
 dataset  OUT/dataset/<breed>.npz: every view at --size (256), its colour, the shown face's normal and distance, and
-         step 05's label of every pixel: what the segmenter learns from.
-train    runs face_segmenter.py train with the torch interpreter (PETPOP_TORCH_PYTHON, by default the GenAI host's
-         shape venv): every head but data/breeds/face_region_training.json's exclude and holdout teaches it, the
-         holdout measures it; into var/imports/dog-heads/segmenter/.
+         step 05's label of every pixel: what the segmenter learns from; and whether a person drew those labels
+         (group_head_regions.py --take-edit; a head whose edit changed its shape is left out).
+train    remakes the samples of heads whose labels changed since, then runs face_segmenter.py train with the torch
+         interpreter (PETPOP_TORCH_PYTHON, by default the GenAI host's shape venv): every head but
+         data/breeds/face_region_training.json's exclude and holdout teaches it (a head labelled by hand teaches
+         even if excluded, and more often), the holdout measures it (its hand-labelled heads apart, decision 169);
+         into var/imports/dog-heads/segmenter/.
 predict  the segmenter's masks for every view, OUT/masks/<breed>/, then project: OUT/<breed>/votes.npz.
 compare  every face takes the region its votes favour (a face no view shows, its neighbours'), against step 05 by
          area: OUT/<breed>/segmenter_labels.npy and compare.png (each view; step 05's labels; the segmenter's).
@@ -95,8 +98,11 @@ def label_masks(faces: np.ndarray, labels: np.ndarray, regions=G.REGIONS) -> dic
 
 
 def step05_labels(breed: str, folder: Path = steps.FACE_REGIONS) -> np.ndarray:
-    """Step 05's label of every face, in the conditioned OBJ's order (regions.json holds them in the grouped order)."""
+    """Step 05's label of every face, in the conditioned OBJ's order (regions.json holds them in the grouped order).
+    A head whose hand edit changed its shape has no such order: ValueError."""
     r = json.loads((folder / breed / "regions.json").read_text())
+    if r.get("source_face") is None:
+        raise ValueError(f"{breed}: its hand edit changed the shape, so its faces are no longer the conditioned head's")
     lab = np.full(len(r["face_region"]), -1)
     lab[np.asarray(r["source_face"], int)] = r["face_region"]
     return lab
@@ -210,16 +216,40 @@ def view_sample(meta: dict, folder: Path, v: dict, labels: np.ndarray, size: int
     return x, y
 
 
-def dataset(breeds: list[str], out: Path, size: int) -> int:
+def edited_by_hand(breed: str, folder: Path = steps.FACE_REGIONS) -> str | None:
+    """How step 05's labels of a head were corrected by hand (group_head_regions.py --take-edit): None (not at all),
+    "regions" (the regions repainted on the head's own faces) or "shape" (the mesh changed too)."""
+    edited = json.loads((folder / breed / "regions.json").read_text()).get("edited")
+    return edited.get("changed", "regions") if edited else None
+
+
+def dataset(breeds: list[str], out: Path, size: int, folder: Path = steps.FACE_REGIONS) -> int:
+    """Each head's views and labels for the segmenter, with edited = whether a person drew them (decision 169). A head
+    whose edit changed its shape is left out (the views show the conditioned head's faces, not the edit's) and its
+    earlier sample removed, so its old labels do not teach either."""
     (out / "dataset").mkdir(parents=True, exist_ok=True)
     for b in breeds:
+        target = out / "dataset" / f"{b}.npz"
+        edited = edited_by_hand(b, folder)
+        if edited == "shape":
+            target.unlink(missing_ok=True)
+            print(f"SKIP {b}: its hand edit changed the shape, so the views no longer show its faces; it does not "
+                  "teach the segmenter (edit the regions only, on the head's own faces)", flush=True)
+            continue
         meta, _ = read_views(out / b)
-        lab = step05_labels(b)
+        lab = step05_labels(b, folder)
         pairs = [view_sample(meta, out / b, v, lab, size) for v in meta["views"]]
-        np.savez_compressed(out / "dataset" / f"{b}.npz", x=np.stack([p[0] for p in pairs]),
-                            y=np.stack([p[1] for p in pairs]), full=meta["size"])
-        print(f"OK {b}: {len(pairs)} views at {size} px", flush=True)
+        np.savez_compressed(target, x=np.stack([p[0] for p in pairs]), y=np.stack([p[1] for p in pairs]),
+                            full=meta["size"], edited=edited is not None)
+        print(f"OK {b}: {len(pairs)} views at {size} px{', labelled by hand' if edited else ''}", flush=True)
     return 0
+
+
+def stale(breeds: list[str], out: Path, folder: Path = steps.FACE_REGIONS) -> list[str]:
+    """The heads whose sample is missing or older than their labels (step 05 ran again, or an edit was taken in)."""
+    def mtime(path: Path) -> float:
+        return path.stat().st_mtime if path.exists() else -1.0
+    return [b for b in breeds if mtime(out / "dataset" / f"{b}.npz") < mtime(folder / b / "regions.json")]
 
 
 def run_segmenter(args: list[str]) -> int:
@@ -233,6 +263,9 @@ def run_segmenter(args: list[str]) -> int:
                     print(f"epoch {r['epoch']}: loss {r['loss']}, holdout IoU {r['mean_iou']} "
                           f"(ears {r['holdout_iou']['ears']}, worst {worst} {r['holdout_iou'][worst]}), "
                           f"{r['minutes']} min", flush=True)
+                    if "hand_iou" in r:
+                        print("    against the hand-labelled holdout: " + "  ".join(
+                            f"{k} {v}" for k, v in r["hand_iou"].items()) + f"  (mean {r['hand_mean_iou']})", flush=True)
                 else:
                     print(" ".join(f"{k} {v}" for k, v in r.items()), flush=True)
             elif "Error" in ln or "Traceback" in ln or ln.startswith("  "):
@@ -336,6 +369,10 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "dataset":
         return dataset(breeds, args.out, args.size or 256)
     if args.command == "train":
+        old = stale(breeds, args.out)
+        if old:
+            print(f"the labels of {len(old)} head(s) changed since their samples were made: making them again", flush=True)
+            dataset(old, args.out, args.size or 256)
         extra = ["--heads", args.heads] if args.heads else []
         return run_segmenter(["train", "--data", str(args.out / "dataset"), "--config", str(TRAINING), "--out",
                               str(args.model), "--epochs", str(args.epochs), "--max-minutes", str(args.max_minutes),
