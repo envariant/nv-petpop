@@ -763,3 +763,13 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    Rose ears take it too: the flap folded back on itself is one thin sheet, and the fold reaches furthest. On the 8
    rose heads it finds bulldog's folded-back outer flap and italian greyhound's fold, which the old rule left as face,
    and leaves the other six within a point or two of what they were.
+   Folded ears take it as well, and also take the ear's thick upright base where it stands out from the head at the
+   coarse scale (`ear_bulge`, 0.15): the fold is a crease of its own that stopped the ear there (manchester terrier,
+   whose old ear spilled over the cheek instead). Bare drop ears keep the old rule, which finds a hanging sheet
+   whole, with two additions: nothing nearer the eye than `ear_clear` (1.5) eye radii is ear (brittany, cesky
+   terrier, english pointer spilled there; at 2 a beagle's ear lost a notch), and an ear found as less than
+   `ear_flat` (4 %) of the half is looked for from its fold instead: a flap lying flat on the skull is neither sheet
+   nor bulge, but the crease round its edge bounds it once the ear may hang below the eye and reach twice as far
+   from its fold as the eye is, the fold taken where the head is widest (bullmastiff 1 to 13 %, bloodhound 2 to
+   21 %; the fold rule alone loses the long hanging ears, beagle 39 to 0.3 %). Coat-covered and fringed drop ears
+   are left to their own rule: the coat's edge, not a crease, is their outline.

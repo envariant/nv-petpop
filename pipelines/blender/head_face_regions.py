@@ -79,6 +79,10 @@ PARAMS = {
     "ear_root": 0.12,        # an erect ear's root reaches this far in front of its thin sheet over the surface (over S)
     "ear_root_back": 0.24,   # ...and this far behind it, where the sheet's back runs smoothly into the skull
     "ear_sheet": 0.45,       # ...where the sheet runs this share of the way from the tip to the eye (else no bound)
+    "ear_bulge": 0.15,       # a folded ear's upright base: the coarse relief above which it stands out from the head
+    "ear_clear": 1.5,        # a bare drop ear comes no nearer the eye centre than this many eye radii
+    "ear_drop_reach": 2.0,   # ...and reaches this many times as far from its fold as the eye is
+    "ear_flat": 0.04,        # a drop ear found as less than this share of the half is looked for from its fold
     "eye_reach": 1.9,        # the eye socket reaches this many core radii from its pit
     "brow_band": 1.0,        # brow band width, in eye radii
     "brow_up": 0.45,         # brow: the minimum upward share of the direction from the eye centre
@@ -393,7 +397,7 @@ def tidy(m: Faces, lab: np.ndarray, min_area: float) -> np.ndarray:
 # ---------------------------------------------------------------- labelling
 
 def erect_ears(centre: np.ndarray, m: Faces, E: np.ndarray, Re: float, th: np.ndarray, fine: np.ndarray,
-               features: np.ndarray, p: dict) -> np.ndarray:
+               features: np.ndarray, p: dict, coarse: np.ndarray | None = None) -> np.ndarray:
     """An erect, semi-erect or rose ear (decision 165; a semi-erect ear's folded tip and a rose ear's folded-back flap
     are the same thin sheet, and the fold is where it reaches furthest): from its tip, the point behind and above the
     eye furthest from the head's centre, the tip and the thin sheet joined to the thin faces near it are surely ear;
@@ -403,20 +407,28 @@ def erect_ears(centre: np.ndarray, m: Faces, E: np.ndarray, Re: float, th: np.nd
     ear's root reaches: not far in front (a wrinkled forehead's folds are creases too), twice as far behind, where the
     back of the ear runs into the skull with no crease (a thick or furry ear has no such sheet, and only the crease
     bounds it). Between them the ear grows over the concavity to the crease at its root, so a ruff or shaggy coat
-    beside it, thin as its strands are, is not taken for ear."""
+    beside it, thin as its strands are, is not taken for ear. A folded ear also takes its thick upright base, where it
+    stands out from the head at the coarse scale. A bare drop ear lying flat on the skull (bullmastiff), looked for
+    here when the sheets miss it, starts from its fold where the head is widest, hangs below the eye and reaches
+    twice as far, the crease round its edge bounding it."""
     S = m.S
     x, y, z = m.fc.T
     behind = (y > E[1] + 0.5 * Re) & (z < E[2] + Re) & (x < -0.05 * S) & ~features
     if not behind.any():
         return np.zeros(m.nf, bool)
-    tip = int(np.flatnonzero(behind)[np.argmax(np.linalg.norm(m.fc[behind] - centre, axis=1))])
+    reach_out = -x[behind] if p["ear_carriage"] == "drop" else np.linalg.norm(m.fc[behind] - centre, axis=1)
+    tip = int(np.flatnonzero(behind)[np.argmax(reach_out)])   # a drop ear's fold: where the head is widest
     dt = geodesic(m, [tip], 1.5 * S)
     reach = float(dt[int(np.argmin(np.linalg.norm(m.fc - E, axis=1)))])
     reach = reach if np.isfinite(reach) else 0.6 * S
+    if p["ear_carriage"] == "drop":   # a hanging ear can be longer than its fold is far from the eye
+        reach *= p["ear_drop_reach"]
     thin = (th < p["thin"]) & (dt < 0.8 * reach)
     near = dt < 0.03 * S   # the tip itself is seldom thin: its rays run along the ear
     seeds = near | grow(m, thin, np.flatnonzero(thin & (dt < 0.1 * S)))
     low = E[1] - (2 * Re if p["ear_coat"] == "fringed" else 0.0)
+    if p["ear_carriage"] == "drop":   # a drop ear hangs as far as it likes; the crease round its edge bounds it
+        low = -np.inf
     surely_not = ((dt > reach) | (y < low) | ((z > E[2]) & (x > E[0] - 1.5 * Re)) | (x > -0.02 * S)
                   | features) & ~seeds
     if dt[seeds].max() >= p["ear_sheet"] * reach:   # a thin ear: its root is near the sheet's edge
@@ -425,7 +437,12 @@ def erect_ears(centre: np.ndarray, m: Faces, E: np.ndarray, Re: float, th: np.nd
         ahead = z > m.fc[seeds, 2].mean()
         surely_not |= ((ds > front) & ahead | (ds > back) & ~ahead) & ~seeds
     ws = watershed(m, {EARS: np.flatnonzero(seeds), FACE: np.flatnonzero(surely_not)}, -fine)
-    return fill_holes(m, largest(m, seeds | (ws == EARS)), 0.2)
+    ear = fill_holes(m, largest(m, seeds | (ws == EARS)), 0.2)
+    if coarse is not None and p["ear_carriage"] == "folded":
+        # a folded ear's fold is a crease of its own, and the upright base below it is thick, not sheet: it is taken
+        # where it stands out from the head at the coarse scale, joined to the flap
+        ear = fill_holes(m, grow(m, ear | ((coarse > p["ear_bulge"]) & ~surely_not), np.flatnonzero(ear)), 0.2)
+    return ear
 
 
 def label(m_full: Faces, params: dict | None = None) -> tuple[np.ndarray, dict]:
@@ -520,8 +537,9 @@ def label(m_full: Faces, params: dict | None = None) -> tuple[np.ndarray, dict]:
         if np.abs(x[piece]).min() > 0.8 * abs(E[0]) and c[0] < E[0] - Re and y[piece].max() > E[1] - Re and c[2] < E[2]:
             if coarse[piece].mean() > 0.0 or (th[piece] < p["thin"]).mean() > 0.3:
                 marks |= piece
-    if p["ear_carriage"] in ("erect", "semi_erect", "rose"):
-        ears = erect_ears(m_full.fc.mean(0), m, E, Re, th, fine, eye | nose, p)
+    bare_drop = p["ear_carriage"] == "drop" and p["ear_coat"] == "bare"   # coat-covered drop ears: still the old rule
+    if p["ear_carriage"] in ("erect", "semi_erect", "rose", "folded"):
+        ears = erect_ears(m_full.fc.mean(0), m, E, Re, th, fine, eye | nose, p, coarse)
         if not ears.any():
             notes.append(f"ears: no {p['ear_carriage'].replace('_', '-')} ear found behind and above the eyes")
     elif marks.any():
@@ -531,11 +549,20 @@ def label(m_full: Faces, params: dict | None = None) -> tuple[np.ndarray, dict]:
         de = geodesic(m, np.flatnonzero(marks), 0.5 * S)
         skull = ((y > E[1] + 3 * Re) | ((y > E[1] + 1.5 * Re) & (x > E[0])) | ((z > E[2]) & (x > E[0] - 1.5 * Re))
                  | (x > -0.02 * S)) & (de > 0.03 * S)
+        if bare_drop:   # nor does a bare drop ear reach the cheek beside the eye
+            skull |= np.linalg.norm(m.fc - E, axis=1) < p["ear_clear"] * Re
         ws = watershed(m, {EARS: np.flatnonzero(marks), FACE: np.flatnonzero(skull & ~marks)}, -fine)
         ears = largest(m, marks | (ws == EARS))
         ears = fill_holes(m, ears, 0.2)
     else:
         ears = marks
+    if bare_drop and m.fa[ears].sum() / total < p["ear_flat"]:
+        # a drop ear lying flat on the skull is neither sheet nor bulge: looked for from its fold, the crease round
+        # its edge bounding it
+        flat = erect_ears(m_full.fc.mean(0), m, E, Re, th, fine, eye | nose, p)
+        if m.fa[flat].sum() > m.fa[ears].sum():
+            ears = flat
+    if not ears.any():
         notes.append("ears: none found (no thin sheet or protruding patch at the side)")
 
     # crest

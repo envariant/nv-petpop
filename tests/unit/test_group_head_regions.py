@@ -113,6 +113,18 @@ def test_an_erect_ear_grows_from_its_tip_and_stays_behind_the_eyes_and_off_the_m
     assert 0.03 < found["share"]["ears"] < 0.3
 
 
+def test_a_bare_drop_ear_keeps_clear_of_the_eye():
+    m = synthetic_head(topknot=False)
+    lab, found = G.label(m, {"ear_carriage": "drop", "ear_size": "small", "ear_coat": "bare", "head_coat": "smooth",
+                             "straighten": False})
+    assert not [n for n in found["notes"] if n.startswith("ears")]
+    for side in (-1, 1):
+        lobe = np.array([side * 0.75, 0.6, -0.25]) / np.linalg.norm([0.75, 0.6, -0.25]) * 27
+        assert (near(m, lab, lobe, 2.0) == G.EARS).all()
+        eye = np.array(found["landmarks"]["eye_R"]) * [-side, 1, 1]
+        assert not (near(m, lab, eye, G.PARAMS["ear_clear"] * found["eye_radius"]) == G.EARS).any()
+
+
 def test_a_smooth_skull_has_no_crest():
     lab, found = G.label(synthetic_head(topknot=False))
     assert found["share"]["crest"] == 0
