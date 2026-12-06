@@ -821,4 +821,16 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    faces; a face no view shows takes its neighbours' region. torch is not added to the project: it runs with the
    GenAI host's shape venv (torch 2.13, MPS), which mac/setup.sh installs, or PETPOP_TORCH_PYTHON, capped at 6 GB
    of GPU memory beside the running ComfyUI and shape servers. A smoke run on 10 heads (8 epochs, 42 s) learnt from
-   nothing to a holdout IoU of 0.27; the real run is 129 heads.
+   nothing to a holdout IoU of 0.27.
+   The first full run (129 heads rendered in 7 min; 107 learn, 13 holdout, 9 excluded; 40 epochs, 28 min) was made
+   twice, with the texture (`--colour texture`) and with the shape only (`--colour none`, no colour at all, as a
+   textureless render). They tie: holdout mean IoU 0.77 for both (ears 0.90, crest 0.94, face 0.89, muzzle 0.87,
+   nose 0.77, eyes 0.67, brows 0.36 to 0.38), so the shape carries what the colour did, and the shape-only net is
+   the one to keep: a head painted differently cannot mislead it. Taken back onto the faces, the holdout heads
+   agree with step 05 over 93 % of their surface (ears IoU median 0.95), nearly as well as the heads it learnt
+   from (96 %). On the excluded heads it disagrees (76 %), and by eye it is the better one there for american
+   cocker (step 05 found no ear; the net finds both long ears), bloodhound and english pointer (the whole flap), and
+   shih tzu (the hanging lobes, not strips), as good for manchester terrier, dandie dinmont and pekingese, and no
+   better for coton de tulear (almost no ear) or maltipoo. Its faults are its own: per-face votes leave speckle
+   along coat fringes and locks, and its eyes are larger than step 05's; both are for the watershed to settle, the
+   net's votes as markers and the creases as borders.

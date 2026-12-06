@@ -6,7 +6,7 @@ plumbing for labelling face regions with an image segmenter (decision 166). A pr
     python scripts/heads/head_views.py project --masks DIR [--breed havanese ...]
     python scripts/heads/head_views.py check [--breed havanese ...]
     python scripts/heads/head_views.py dataset [--breed havanese ...] [--size 256]
-    python scripts/heads/head_views.py train [--epochs 40] [--max-minutes 60] [--heads a,b]
+    python scripts/heads/head_views.py train [--epochs 40] [--max-minutes 60] [--colour texture|none] [--heads a,b]
     python scripts/heads/head_views.py predict [--breed havanese ...]
     python scripts/heads/head_views.py compare [--breed havanese ...]
 
@@ -322,6 +322,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--epochs", type=int, default=40)
     ap.add_argument("--max-minutes", type=float, default=60)
     ap.add_argument("--heads", help="train: comma-separated, these heads only (a smoke test)")
+    ap.add_argument("--colour", choices=("texture", "none"), default="texture",
+                    help="train: show the segmenter the texture, or the shape only")
     args = ap.parse_args(argv)
     if args.command == "render":
         breeds = args.breed or sorted(p.name for p in SOURCE.iterdir() if (p / f"{p.name}__head.obj").exists())
@@ -337,7 +339,7 @@ def main(argv: list[str] | None = None) -> int:
         extra = ["--heads", args.heads] if args.heads else []
         return run_segmenter(["train", "--data", str(args.out / "dataset"), "--config", str(TRAINING), "--out",
                               str(args.model), "--epochs", str(args.epochs), "--max-minutes", str(args.max_minutes),
-                              *extra])
+                              "--colour", args.colour, *extra])
     if args.command == "predict":
         masks = args.masks or args.out / "masks"
         code = run_segmenter(["predict", "--data", str(args.out / "dataset"), "--model", str(args.model), "--masks",

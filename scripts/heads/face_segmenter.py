@@ -12,8 +12,9 @@ shown face's normal in the camera's frame ((n + 1) * 127.5) and its distance (25
 head); y uint8 (views, S, S): the region index of every pixel (head_face_regions.REGIONS), 255 off the head.
 train   learns from every head but the config's exclude and holdout lists, measures on the holdout after every
         epoch (each region's pixel IoU) and keeps the best: DIR/model.pt and DIR/meta.json (regions, channels, size,
-        the epochs' metrics). Views are mirrored at random (a region has no side), and the colour is sometimes left
-        out so the shape alone has to tell.
+        colour, the epochs' metrics). Views are mirrored at random (a region has no side). --colour texture (the
+        default) shows it the texture, left out of 30 % of the views so the shape alone has to tell; --colour none
+        never shows it: the shape only, as a textureless render would, whatever the head is painted.
 predict writes, for every view of every head, one grey PNG per region at the view's full size (255 = surely that
         region): MASKS/<breed>/view_NN__<region>.png, what head_views.py project reads.
 One line "[segmenter] {json}" per epoch or head on stdout.
@@ -85,13 +86,23 @@ def load(data: Path, breeds: list[str]) -> tuple[np.ndarray, np.ndarray]:
     return np.concatenate(xs), np.concatenate(ys)
 
 
-def augment(x: torch.Tensor, y: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+def inputs(x: np.ndarray, colour: str, dev: torch.device) -> torch.Tensor:
+    """uint8 views as the net takes them: 0..1, the colour grey throughout when it is not to be seen."""
+    t = torch.from_numpy(x).to(dev).float() / 255
+    if colour == "none":
+        t[:, :3] = 0.5
+    return t
+
+
+def augment(x: torch.Tensor, y: torch.Tensor, colour: str) -> tuple[torch.Tensor, torch.Tensor]:
     """Mirror (the normal's x turns over), jitter the colour's brightness, and drop the colour from some views."""
     flip = torch.rand(x.shape[0], device=x.device) < 0.5
     x = torch.where(flip[:, None, None, None], x.flip(-1), x)
     y = torch.where(flip[:, None, None], y.flip(-1), y)
     on = x[:, 6:7] > 0
     x[:, 3:4] = torch.where(flip[:, None, None, None] & on, 1 - x[:, 3:4], x[:, 3:4])
+    if colour == "none":
+        return x, y
     gain = 0.8 + 0.4 * torch.rand(x.shape[0], 1, 1, 1, device=x.device)
     keep = (torch.rand(x.shape[0], 1, 1, 1, device=x.device) > 0.3).float()
     x[:, :3] = (x[:, :3] * gain).clamp(0, 1) * keep + 0.5 * (1 - keep)
@@ -108,13 +119,13 @@ def iou(pred: np.ndarray, truth: np.ndarray) -> dict[str, float]:
     return out
 
 
-def predict_views(model: nn.Module, x: np.ndarray, dev: torch.device, batch: int = 8) -> np.ndarray:
+def predict_views(model: nn.Module, x: np.ndarray, dev: torch.device, colour: str, batch: int = 8) -> np.ndarray:
     """Softmax probabilities (views, regions, S, S) for uint8 views x."""
     model.eval()
     out = []
     with torch.no_grad():
         for i in range(0, len(x), batch):
-            t = torch.from_numpy(x[i:i + batch]).to(dev).float() / 255
+            t = inputs(x[i:i + batch], colour, dev)
             logits = model(t) + model(_mirror(t)).flip(-1)   # the view and its mirror image agree
             out.append(torch.softmax(logits, 1).cpu().numpy())
     return np.concatenate(out)
@@ -148,9 +159,10 @@ def train(args) -> int:
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=args.lr, total_steps=args.epochs * (len(x) // args.batch + 1))
     args.out.mkdir(parents=True, exist_ok=True)
     meta = {"regions": REGIONS, "channels": CHANNELS, "size": int(x.shape[-1]), "width": args.width,
+            "colour": args.colour,
             "learn": learn, "holdout": holdout, "epochs": []}
     best, started = -1.0, time.monotonic()
-    say(event="start", learn=len(learn), holdout=len(holdout), views=len(x), device=str(dev),
+    say(event="start", learn=len(learn), holdout=len(holdout), views=len(x), device=str(dev), colour=args.colour,
         parameters=sum(p.numel() for p in model.parameters()))
     for epoch in range(args.epochs):
         model.train()
@@ -158,16 +170,16 @@ def train(args) -> int:
         total, n = 0.0, 0
         for i in range(0, len(order), args.batch):
             idx = np.sort(order[i:i + args.batch])
-            xb = torch.from_numpy(x[idx]).to(dev).float() / 255
+            xb = inputs(x[idx], args.colour, dev)
             yb = torch.from_numpy(y[idx]).to(dev).long()
-            xb, yb = augment(xb, yb)
+            xb, yb = augment(xb, yb, args.colour)
             loss = F.cross_entropy(model(xb), yb, weight=weight, ignore_index=IGNORE)
             opt.zero_grad()
             loss.backward()
             opt.step()
             sched.step()
             total, n = total + float(loss.detach()) * len(idx), n + len(idx)
-        pred = predict_views(model, hx, dev).argmax(1)
+        pred = predict_views(model, hx, dev, args.colour).argmax(1)
         scores = iou(pred, hy)
         mean = float(np.nanmean(list(scores.values())))
         meta["epochs"].append({"epoch": epoch + 1, "loss": round(total / n, 4), "holdout_iou": scores,
@@ -195,7 +207,7 @@ def predict(args) -> int:
     for b in breeds:
         with np.load(args.data / f"{b}.npz") as z:
             x, full = z["x"], int(z["full"])
-        prob = predict_views(model, x, dev)
+        prob = predict_views(model, x, dev, meta.get("colour", "texture"))
         prob = F.interpolate(torch.from_numpy(prob), size=(full, full), mode="bilinear", align_corners=False).numpy()
         folder = args.masks / b
         folder.mkdir(parents=True, exist_ok=True)
@@ -217,6 +229,7 @@ def main(argv: list[str] | None = None) -> int:
     t.add_argument("--batch", type=int, default=16)
     t.add_argument("--lr", type=float, default=3e-3)
     t.add_argument("--width", type=int, default=32)
+    t.add_argument("--colour", choices=("texture", "none"), default="texture")
     t.add_argument("--max-minutes", type=float, default=60)
     t.add_argument("--heads", help="comma-separated: train and measure on these heads only (a smoke test)")
     p = sub.add_parser("predict")
