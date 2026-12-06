@@ -68,6 +68,7 @@ sys.path.insert(0, str(ROOT / "pipelines" / "blender"))
 
 import import_dog_heads as I  # noqa: E402
 import sheets  # noqa: E402
+import ear_profiles  # noqa: E402
 import steps  # noqa: E402
 import head_face_regions as G  # noqa: E402  (the driver: its names and parameters; numpy only outside Blender)
 
@@ -507,10 +508,13 @@ def main(argv: list[str] | None = None) -> int:
     kept = [ln for ln in (log.read_text().splitlines() if log.is_file() else [])
             if ln.strip() and json.loads(ln)["breed_id"] not in selected + edited]
     log.write_text("".join(ln + "\n" for ln in kept))
+    # every head gets its breed's ear profile (decision 165), under any override from the import config
+    ears = ear_profiles.profiles()
+    driver_params = {b: {**ears.get(b, {}), **params.get(b, {})} for b in selected if ears.get(b) or params.get(b)}
     params_path = None
-    if params:
+    if driver_params:
         params_path = out / "overrides.json"
-        params_path.write_text(json.dumps(params, indent=1) + "\n")
+        params_path.write_text(json.dumps(driver_params, indent=1) + "\n")
     for breed in selected:
         shutil.rmtree(out / breed, ignore_errors=True)
     from condition_dog_heads import blender

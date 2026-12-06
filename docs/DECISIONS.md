@@ -729,3 +729,14 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    the ring walk round forever. Walks are now bounded, such vertices are never crossed, and a search stops at 300,000
    states, leaving its outline as drawn; a new head pipeline step is tried on one head under a memory watchdog before a
    full run.
+165. **Every head gets ear regions, found by a per-breed ear profile (Nishant, 2026-12-06).** Ears covered by coat
+   still get an ear region: it is a segment whose colour can differ from the head's (spaniels above all), so "no ears
+   found" is never an answer for a breed that has ears. The ear rules will vary with the breed's ear profile
+   (`scripts/heads/ear_profiles.py`): carriage (erect, semi_erect, folded, rose, drop) and size from
+   `dog_part_sizes.json`, the ear's coat (bare, fringed, covered) and the head's (smooth, ruff, shaggy) from
+   `dog_head_notes.json` and `dog_breeds_anatomical.json`. Those describe what the sculpts were asked for, not always
+   what they show, so a breed's profile is corrected under its `face_regions` in `dog_head_import.json`. Why: on the
+   step 05 contact sheets of 2026-12-06 the ears of smooth heads are mostly right whatever their carriage, while a ruff,
+   mane or shaggy coat at the side of the head is taken for ear (affenpinscher, cairn, pomeranian, chow), semi-erect
+   ears are found only in part (australian shepherd), and ears covered by coat are found only as strands (cocker,
+   cavapoo) or not at all (the poodles); the ear's share of the head ranges 2-58 % within one carriage.

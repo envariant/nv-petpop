@@ -90,6 +90,11 @@ PARAMS = {
     "crest_min": 0.03,       # the smallest crest, as a share of the half
     "min_piece": 0.001,      # pieces smaller than this share of the half join their neighbours
     "straighten": True,      # False: leave the borders face by face, as the rules drew them
+    # the breed's ear profile (scripts/heads/ear_profiles.py, decision 165), given by the step's script; None: unknown
+    "ear_carriage": None,    # erect | semi_erect | folded | rose | drop
+    "ear_size": None,        # small | medium | large
+    "ear_coat": None,        # bare | fringed | covered
+    "head_coat": None,       # smooth | ruff | shaggy
 }
 
 
