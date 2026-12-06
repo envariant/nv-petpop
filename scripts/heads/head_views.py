@@ -5,6 +5,10 @@ plumbing for labelling face regions with an image segmenter (decision 166). A pr
     python scripts/heads/head_views.py render [--breed havanese ...] [--size 512]
     python scripts/heads/head_views.py project --masks DIR [--breed havanese ...]
     python scripts/heads/head_views.py check [--breed havanese ...]
+    python scripts/heads/head_views.py dataset [--breed havanese ...] [--size 256]
+    python scripts/heads/head_views.py train [--epochs 40] [--max-minutes 60] [--heads a,b]
+    python scripts/heads/head_views.py predict [--breed havanese ...]
+    python scripts/heads/head_views.py compare [--breed havanese ...]
 
 render   Blender (pipelines/blender/render_head_views.py) renders every head in 04-conditioned/passed/ (or the --breed ones)
          from sixteen views and records the face each pixel shows: OUT/<breed>/view_NN.png, view_NN__faces.npy,
@@ -19,12 +23,23 @@ check    the round trip with no segmenter: masks drawn from step 05's own labels
          alpha; writes OUT/<breed>/check.png (each view beside step 05's labels as that view sees them) and prints
          the share of the surface no view shows.
 
+The segmenter (scripts/heads/face_segmenter.py, decision 167), trained from scratch on these views:
+dataset  OUT/dataset/<breed>.npz: every view at --size (256), its colour, the shown face's normal and distance, and
+         step 05's label of every pixel: what the segmenter learns from.
+train    runs face_segmenter.py train with the torch interpreter (PETPOP_TORCH_PYTHON, by default the GenAI host's
+         shape venv): every head but data/breeds/face_region_training.json's exclude and holdout teaches it, the
+         holdout measures it; into var/imports/dog-heads/segmenter/.
+predict  the segmenter's masks for every view, OUT/masks/<breed>/, then project: OUT/<breed>/votes.npz.
+compare  every face takes the region its votes favour (a face no view shows, its neighbours'), against step 05 by
+         area: OUT/<breed>/segmenter_labels.npy and compare.png (each view; step 05's labels; the segmenter's).
+
 OUT is var/imports/dog-heads/views/ (--out to change it).
 """
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -40,8 +55,12 @@ import steps  # noqa: E402
 import head_face_regions as G  # noqa: E402
 
 DRIVER = ROOT / "pipelines" / "blender" / "render_head_views.py"
+SEGMENTER = HERE / "face_segmenter.py"
 OUT = steps.WORK / "views"
+MODEL = steps.WORK / "segmenter"
 SOURCE = steps.CONDITIONED / "passed"
+TRAINING = ROOT / "data" / "breeds" / "face_region_training.json"
+GREY = 128   # the background the segmenter sees behind a head
 
 
 def back_project(face_maps: list[np.ndarray], masks: list[dict[str, np.ndarray]], nf: int,
@@ -160,38 +179,172 @@ def check(breeds: list[str], out: Path) -> int:
     return 1 if bad else 0
 
 
-def face_areas(obj: Path) -> np.ndarray:
-    """Every face's area, in the OBJ's order, read from the file."""
+def torch_python() -> str:
+    """The interpreter with torch: PETPOP_TORCH_PYTHON, else the GenAI host's shape venv (mac/setup.sh)."""
+    genai = Path(os.environ.get("PETPOP_GENAI", Path.home() / "petpop-genai"))
+    python = Path(os.environ.get("PETPOP_TORCH_PYTHON") or genai / "venvs" / "shape" / "bin" / "python")
+    if not python.exists():
+        raise SystemExit(f"no Python with torch at {python}: set PETPOP_TORCH_PYTHON (decision 167)")
+    return str(python)
+
+
+def view_sample(meta: dict, folder: Path, v: dict, labels: np.ndarray, size: int) -> tuple[np.ndarray, np.ndarray]:
+    """One view as the segmenter sees it at size x size: x (7, size, size) uint8, y (size, size) uint8."""
+    step = meta["size"] // size
+    faces = np.load(folder / v["faces"])[step // 2::step, step // 2::step]
+    geom = np.load(folder / v["geom"]).astype(np.float32)[step // 2::step, step // 2::step]
+    im = read_png(folder / v["image"]).astype(np.float32)
+    rgb, alpha = im[..., :3], im[..., 3:4] / 255
+    rgb = rgb * alpha + GREY * (1 - alpha)
+    rgb = rgb.reshape(size, step, size, step, 3).mean((1, 3))
+    on = faces >= 0
+    x = np.zeros((7, size, size), np.uint8)
+    x[:3] = np.moveaxis(rgb.round(), -1, 0).astype(np.uint8)
+    x[3:6] = np.where(on, np.moveaxis((geom[..., :3] + 1) * 127.5, -1, 0).round().clip(0, 255), 127).astype(np.uint8)
+    d = geom[..., 3]
+    if on.any():
+        near, far = d[on].min(), d[on].max()
+        x[6] = np.where(on, 1 + 254 * (far - d) / max(far - near, 1e-6), 0).round().astype(np.uint8)
+    y = np.full((size, size), 255, np.uint8)
+    y[on] = labels[faces[on]]
+    return x, y
+
+
+def dataset(breeds: list[str], out: Path, size: int) -> int:
+    (out / "dataset").mkdir(parents=True, exist_ok=True)
+    for b in breeds:
+        meta, _ = read_views(out / b)
+        lab = step05_labels(b)
+        pairs = [view_sample(meta, out / b, v, lab, size) for v in meta["views"]]
+        np.savez_compressed(out / "dataset" / f"{b}.npz", x=np.stack([p[0] for p in pairs]),
+                            y=np.stack([p[1] for p in pairs]), full=meta["size"])
+        print(f"OK {b}: {len(pairs)} views at {size} px", flush=True)
+    return 0
+
+
+def run_segmenter(args: list[str]) -> int:
+    command = [torch_python(), str(SEGMENTER), *args]
+    with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) as proc:
+        for ln in proc.stdout:
+            if ln.startswith("[segmenter] {"):
+                r = json.loads(ln[len("[segmenter] "):])
+                if r["event"] == "epoch":
+                    worst = min(r["holdout_iou"], key=lambda k: r["holdout_iou"][k])
+                    print(f"epoch {r['epoch']}: loss {r['loss']}, holdout IoU {r['mean_iou']} "
+                          f"(ears {r['holdout_iou']['ears']}, worst {worst} {r['holdout_iou'][worst]}), "
+                          f"{r['minutes']} min", flush=True)
+                else:
+                    print(" ".join(f"{k} {v}" for k, v in r.items()), flush=True)
+            elif "Error" in ln or "Traceback" in ln or ln.startswith("  "):
+                print(ln, end="", flush=True)
+    return proc.returncode
+
+
+def mesh(obj: Path) -> "G.Faces":
     co, polys = [], []
     for ln in obj.read_text().splitlines():
         if ln.startswith("v "):
             co.append([float(t) for t in ln.split()[1:4]])
         elif ln.startswith("f "):
             polys.append([int(t.split("/")[0]) - 1 for t in ln.split()[1:]])
-    co = np.array(co)
-    out = np.empty(len(polys))
-    for i, p in enumerate(polys):
-        a, b = co[p], co[np.roll(p, -1)]
-        out[i] = 0.5 * np.linalg.norm(np.cross(a, b).sum(0))
-    return out
+    return G.Faces(np.array(co), polys)
+
+
+def votes_to_labels(m: "G.Faces", share: np.ndarray, regions: list[str]) -> np.ndarray:
+    """Every face the region its votes favour; a face no view shows takes its labelled neighbours' most common."""
+    index = np.array([G.REGIONS.index(r) for r in regions])
+    seen = ~np.isnan(share).all(1)
+    lab = np.full(m.nf, -1)
+    lab[seen] = index[np.nanargmax(share[seen], 1)]
+    while (lab < 0).any():
+        todo = np.flatnonzero(lab < 0)
+        new = lab.copy()
+        for f in todo:
+            near = [lab[g] for g in m.fadj[f] if lab[g] >= 0]
+            if near:
+                new[f] = np.bincount(near).argmax()
+        if (new == lab).all():
+            new[new < 0] = G.FACE   # an island no view shows and nothing labelled touches
+        lab = new
+    return lab
+
+
+def compare(breeds: list[str], out: Path) -> int:
+    from PIL import Image
+    colours = (np.array([G.COLOURS[k] for k in range(len(G.REGIONS))]) * 255).astype(np.uint8)
+    rows = []
+    for b in breeds:
+        meta, maps = read_views(out / b)
+        z = np.load(out / b / "votes.npz")
+        m = mesh(SOURCE / b / f"{b}__head.obj")
+        seg = votes_to_labels(m, z["share"], list(z["regions"]))
+        np.save(out / b / "segmenter_labels.npy", seg)
+        ref = step05_labels(b)
+        scores = {}
+        for k, name in enumerate(G.REGIONS):
+            u = m.fa[(seg == k) | (ref == k)].sum()
+            scores[name] = m.fa[(seg == k) & (ref == k)].sum() / u if u else float("nan")
+        agree = m.fa[seg == ref].sum() / m.fa.sum()
+        print(f"{b}: {agree:.1%} of the surface as step 05; IoU " + "  ".join(
+            f"{n} {v:.2f}" for n, v in scores.items()), flush=True)
+        rows.append({"breed_id": b, "agree": round(float(agree), 4),
+                     "iou": {n: round(float(v), 4) for n, v in scores.items()}})
+        tiles = []
+        for v, f in zip(meta["views"], maps):
+            im = read_png(out / b / v["image"])
+            shaded = im[..., :3].copy()
+            shaded[im[..., 3] < 128] = 255
+            col = [shaded]
+            for lab in (ref, seg):
+                rgb = np.full(f.shape + (3,), 255, np.uint8)
+                rgb[f >= 0] = colours[lab[f[f >= 0]]]
+                col.append(rgb)
+            tiles.append(np.concatenate(col, 0))
+        Image.fromarray(np.concatenate(tiles, 1)).resize((len(tiles) * 160, 480)).save(out / b / "compare.png")
+    if rows:
+        (out / "compare.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+    return 0
+
+
+def face_areas(obj: Path) -> np.ndarray:
+    """Every face's area, in the OBJ's order, read from the file."""
+    return mesh(obj).fa
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=("render", "project", "check"))
+    ap.add_argument("command", choices=("render", "project", "check", "dataset", "train", "predict", "compare"))
     ap.add_argument("--breed", action="append", default=[])
     ap.add_argument("--out", type=Path, default=OUT)
-    ap.add_argument("--size", type=int, default=512)
+    ap.add_argument("--size", type=int, help="render: the views' size (512); dataset: the segmenter's (256)")
     ap.add_argument("--masks", type=Path)
+    ap.add_argument("--model", type=Path, default=MODEL)
+    ap.add_argument("--epochs", type=int, default=40)
+    ap.add_argument("--max-minutes", type=float, default=60)
+    ap.add_argument("--heads", help="train: comma-separated, these heads only (a smoke test)")
     args = ap.parse_args(argv)
     if args.command == "render":
         breeds = args.breed or sorted(p.name for p in SOURCE.iterdir() if (p / f"{p.name}__head.obj").exists())
-        return render(breeds, args.out, args.size)
+        return render(breeds, args.out, args.size or 512)
     breeds = args.breed or sorted(p.parent.name for p in args.out.glob("*/views.json"))
     if args.command == "project":
         if not args.masks:
             ap.error("project needs --masks DIR")
         return project(breeds, args.out, args.masks)
+    if args.command == "dataset":
+        return dataset(breeds, args.out, args.size or 256)
+    if args.command == "train":
+        extra = ["--heads", args.heads] if args.heads else []
+        return run_segmenter(["train", "--data", str(args.out / "dataset"), "--config", str(TRAINING), "--out",
+                              str(args.model), "--epochs", str(args.epochs), "--max-minutes", str(args.max_minutes),
+                              *extra])
+    if args.command == "predict":
+        masks = args.masks or args.out / "masks"
+        code = run_segmenter(["predict", "--data", str(args.out / "dataset"), "--model", str(args.model), "--masks",
+                              str(masks), *[a for b in breeds for a in ("--breed", b)]])
+        return code or project(breeds, args.out, masks)
+    if args.command == "compare":
+        return compare(breeds, args.out)
     return check(breeds, args.out)
 
 

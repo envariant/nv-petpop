@@ -9,6 +9,8 @@ Per head, in DIR/BREED/:
     view_NN.png          the head as textured (Workbench, studio light), on a transparent background
     view_NN__faces.npy   int32 (size x size): the index of the face each pixel shows, in the OBJ's face order (the
                          order step 05 labels in), -1 where the pixel shows no face; row 0 is the image's top row
+    view_NN__geom.npy    float16 (size x size x 4): the shown face's normal in the camera's frame (x right, y up, z
+                         toward the camera) and the distance from the camera over the head's size; 0 off the head
     views.json           the faces' count, the image size and every view's camera (azimuth and elevation in degrees,
                          world location and rotation, lens and sensor in mm)
 One line "[views] {json}" per head on stdout.
@@ -102,14 +104,20 @@ def views_of(obj, folder: Path, size: int) -> dict:
         scene.render.filepath = str(folder / f"{name}.png")
         bpy.ops.render.render(write_still=True)
         faces = np.full(size * size, -1, np.int32)
-        for i, d in enumerate(rays @ np.asarray(rotation.to_matrix()).T):   # camera frame to world
-            index = tree.ray_cast(location, Vector(d))[2]
+        geom = np.zeros((size * size, 4), np.float32)
+        turn = np.asarray(rotation.to_matrix())   # camera frame to world
+        for i, d in enumerate(rays @ turn.T):
+            _, normal, index, dist = tree.ray_cast(location, Vector(d))
             if index is not None:
                 faces[i] = index
+                geom[i, :3] = tuple(normal)
+                geom[i, 3] = dist / extent
+        geom[:, :3] = geom[:, :3] @ turn   # world to the camera's frame
         np.save(folder / f"{name}__faces.npy", faces.reshape(size, size))
+        np.save(folder / f"{name}__geom.npy", geom.reshape(size, size, 4).astype(np.float16))
         views.append({"name": name, "azimuth": azimuth, "elevation": elevation, "location": list(location),
                       "rotation": list(rotation), "lens": LENS, "sensor": SENSOR,
-                      "image": f"{name}.png", "faces": f"{name}__faces.npy"})
+                      "image": f"{name}.png", "faces": f"{name}__faces.npy", "geom": f"{name}__geom.npy"})
     return {"faces": len(me.polygons), "size": size, "views": views}
 
 

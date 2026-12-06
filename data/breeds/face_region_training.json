@@ -1,0 +1,29 @@
+{
+  "_about": "Which heads teach the face-region segmenter (scripts/heads/face_segmenter.py, decision 167). Every head with views trains it from step 05's labels, except: exclude, heads whose step 05 labels are known to be wrong (still predicted, never learned from); holdout, heads kept out of training to measure it, one or more of every ear carriage.",
+  "exclude": [
+    "bloodhound",
+    "cocker_spaniel_american",
+    "coton_de_tulear",
+    "dandie_dinmont",
+    "english_pointer",
+    "maltipoo",
+    "manchester_terrier",
+    "pekingese",
+    "shih_tzu"
+  ],
+  "holdout": [
+    "basenji",
+    "beagle",
+    "bulldog",
+    "chihuahua",
+    "corgi_pembroke",
+    "dalmatian",
+    "german_shepherd",
+    "golden_retriever",
+    "papillon",
+    "poodle_toy",
+    "pug",
+    "schnauzer_mini",
+    "scottish_terrier"
+  ]
+}

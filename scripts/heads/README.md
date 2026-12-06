@@ -28,6 +28,8 @@ contact sheets) and `steps.py`, the one list of steps and folders.
 landmarks (decision 163), into `var/imports/dog-heads/template/`.
 `head_views.py` is another: it renders each head from sixteen views with the face every pixel shows, and takes an
 image segmenter's masks back onto the faces (`render`, `project`, and `check`, the round trip with step 05's own
-labels), into `var/imports/dog-heads/views/` (decision 166).
+labels), into `var/imports/dog-heads/views/` (decision 166). Its `dataset`, `train`, `predict` and `compare` build,
+train and measure the face-region segmenter, `face_segmenter.py`, a small U-Net trained from scratch with torch from
+the GenAI host's venv (decision 167); `data/breeds/face_region_training.json` says which heads teach and measure it.
 
 A new step gets the next number: a script `NN_name.py`, an entry in `steps.py`, a folder `NN-name/`.

@@ -805,3 +805,20 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    the render's alpha (IoU 0.999 at worst) and 0.7 to 2.6 % of the surface is in no view (eye sockets, folds);
    without the four views from below it was 20 %, the jaw and throat. The segmenter is Nishant's choice, fetched on
    the GenAI host through scripts/models.py like every other model.
+
+167. **The face-region segmenter is ours, trained from scratch, with the host's torch (Nishant, 2026-12-06).**
+   `scripts/heads/face_segmenter.py` is a U-Net (four scales, 32 to 512 channels, 7.8 M parameters) that labels
+   every pixel of a view with a face region. No pretrained weights: it learns from the heads' views alone (16 per
+   head at 256 px), and sees more than the texture: each pixel's colour on grey, the shown face's normal in the
+   camera's frame and its distance, so the shape can tell where the colour cannot. It learns step 05's labels,
+   except for the heads whose labels are known wrong (`exclude` in `data/breeds/face_region_training.json`: those
+   decision 165 still finds only in part), which it is then asked to label; a holdout of 13 heads, one or more of
+   every ear carriage, measures it after every epoch (pixel IoU per region) and the best epoch is kept. Learning
+   from rule labels copies the rules where they are right; the hope is that across 120 heads the mistakes do not
+   agree with each other and the net learns the common shape of an ear. Training mirrors views at random (a region
+   has no side) and drops the colour from 30 % of them; class weights are the inverse square root of each region's
+   pixels. Prediction averages a view and its mirror image, and `head_views.py project` takes the masks onto the
+   faces; a face no view shows takes its neighbours' region. torch is not added to the project: it runs with the
+   GenAI host's shape venv (torch 2.13, MPS), which mac/setup.sh installs, or PETPOP_TORCH_PYTHON, capped at 6 GB
+   of GPU memory beside the running ComfyUI and shape servers. A smoke run on 10 heads (8 epochs, 42 s) learnt from
+   nothing to a holdout IoU of 0.27; the real run is 129 heads.

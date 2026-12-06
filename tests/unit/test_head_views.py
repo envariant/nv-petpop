@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "pipelines" / "blender"))
@@ -54,3 +55,47 @@ def test_every_view_has_its_own_camera_and_the_ring_goes_all_round():
     assert len(set(R.VIEWS)) == len(R.VIEWS) == 16
     assert {a for a, e in R.VIEWS if e == 15} == set(range(0, 360, 45))
     assert any(e > 0 for _, e in R.VIEWS) and any(e < 0 for _, e in R.VIEWS)
+
+
+def test_a_view_for_the_segmenter_keeps_the_labels_exact_and_marks_what_is_off_the_head(tmp_path):
+    from PIL import Image
+    faces = np.full((4, 4), -1, np.int32)
+    faces[1, 1], faces[1, 3] = 0, 2                                 # the two of the sampled pixels on the head
+    geom = np.zeros((4, 4, 4), np.float16)
+    geom[1, 1] = [0, 0, 1, 1.0]                                     # face 0 faces the camera, nearest
+    geom[1, 3] = [1, 0, 0, 2.0]                                     # face 2 faces right, further
+    np.save(tmp_path / "f.npy", faces)
+    np.save(tmp_path / "g.npy", geom)
+    Image.fromarray(np.full((4, 4, 4), 255, np.uint8)).save(tmp_path / "v.png")
+    v = {"faces": "f.npy", "geom": "g.npy", "image": "v.png"}
+    x, y = H.view_sample({"size": 4}, tmp_path, v, np.array([4, 6, 0]), 2)   # pixels (1, 1), (1, 3), (3, 1), (3, 3)
+    assert x.shape == (7, 2, 2) and y.shape == (2, 2)
+    assert y.tolist() == [[4, 0], [255, 255]]                       # an ear, face (region 0, eyes), off the head
+    assert x[6].tolist() == [[255, 1], [0, 0]]                      # nearest 255, furthest 1, off the head 0
+    assert x[5, 0, 0] == 255 and x[3, 0, 1] == 255                  # the normals, (n + 1) * 127.5
+    assert x[3:6, 1, 0].tolist() == [127, 127, 127]                 # off the head: no normal
+
+
+def test_a_face_no_view_shows_takes_its_neighbours_region():
+    q = trimesh_grid(4)
+    share = np.full((q.nf, 2), np.nan)
+    share[:8] = [0.9, 0.1]                                          # the bottom half seen as ears
+    share[8:12] = [0.2, 0.8]                                        # the third row as face
+    lab = H.votes_to_labels(q, share, ["ears", "face"])
+    assert (lab[:8] == H.G.EARS).all() and (lab[8:] == H.G.FACE).all()   # the unseen top row, from the row below
+
+
+def trimesh_grid(n: int) -> "H.G.Faces":
+    co = np.array([[i, j, 0.0] for j in range(n + 1) for i in range(n + 1)])
+    return H.G.Faces(co, [[j * (n + 1) + i, j * (n + 1) + i + 1, (j + 1) * (n + 1) + i + 1, (j + 1) * (n + 1) + i]
+                          for j in range(n) for i in range(n)])
+
+
+def test_the_segmenter_labels_every_pixel_and_a_mirrored_view_turns_its_normals_over():
+    torch = pytest.importorskip("torch")   # runs where torch is (the GenAI host's venv), skipped elsewhere
+    import face_segmenter as S
+    model = S.UNet(width=4)
+    x = torch.rand(2, S.CHANNELS, 32, 32)
+    assert model(x).shape == (2, len(S.REGIONS), 32, 32)
+    m = S._mirror(x)
+    assert torch.allclose(m[:, 3], 1 - x[:, 3].flip(-1)) and torch.allclose(m[:, 4:], x[:, 4:].flip(-1))
