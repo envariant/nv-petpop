@@ -75,8 +75,9 @@ def test_brows_sit_above_the_eyes_and_the_muzzle_around_the_nose(labelled):
 
 
 def test_the_muzzle_grows_from_the_plane_but_never_onto_what_is_surely_face(labelled):
-    m, lab, found = labelled
-    plane, _ = G.label(m, {"muzzle_crease": False})
+    m, _, found = labelled
+    lab, _ = G.label(m, {"straighten": False})   # the rules' borders: straightening moves both by a ring or two
+    plane, _ = G.label(m, {"muzzle_crease": False, "straighten": False})
     assert ((plane == G.MUZZLE) <= (lab == G.MUZZLE)).all()   # everything the plane gave stays muzzle
     eye, Re = np.array(found["landmarks"]["eye_R"]), found["eye_radius"]
     grown = m.fc[(lab == G.MUZZLE) & (plane != G.MUZZLE)]   # the plane leans back under the chin; what grew does not

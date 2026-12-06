@@ -36,7 +36,11 @@ and then:
             cheeks two eye radii out), so it reaches the shallow crease where the snout meets the cheeks
     face    everything else: skull, cheeks, the back of the head
 
-Later regions win where they overlap; pieces below 0.1 % of the half go to their neighbours. Writes to DIR/<breed>/
+Later regions win where they overlap; pieces below 0.1 % of the half go to their neighbours. Then the borders are
+straightened (quad_borders.py): each region's outline, nose, eyes, ears, crest, brows, muzzle in turn, moves to the
+nearby path along the mesh's edge loops that turns least, a closed loop where it can, so a border has at most one step
+(a turn and a turn back) beyond the corners the mesh's poles force on it, or as few as it can within 8 rings of where
+the rules drew it; regions.json's border_excess gives each outline's quarter turns beyond those. Writes to DIR/<breed>/
 regions.json: the region names, face_region (one index per face, in the OBJ's face order, which Blender keeps), the
 landmarks, each region's share of the surface and notes on anything found by a fallback. --render adds review PNGs
 (front, side, top, three-quarter). Prints one "[regions] {json}" line per head as it finishes.
@@ -57,8 +61,12 @@ from pathlib import Path
 
 import numpy as np
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import quad_borders  # noqa: E402  (numpy only, beside this file)
+
 REGIONS = ("eyes", "nose", "brows", "muzzle", "ears", "crest", "face")
 EYES, NOSE, BROWS, MUZZLE, EARS, CREST, FACE = range(7)
+STRAIGHTEN = (NOSE, EYES, EARS, CREST, BROWS, MUZZLE)   # the order the borders are straightened in; face is the rest
 COLOURS = {EYES: (0.15, 0.15, 0.20), NOSE: (0.90, 0.25, 0.30), BROWS: (0.55, 0.80, 0.35), MUZZLE: (0.95, 0.70, 0.35),
            EARS: (0.35, 0.60, 0.90), CREST: (0.70, 0.45, 0.85), FACE: (0.80, 0.78, 0.74)}
 PARAMS = {
@@ -81,6 +89,7 @@ PARAMS = {
     "crest_rough": 0.05,     # local spread of the fine relief that counts as hair
     "crest_min": 0.03,       # the smallest crest, as a share of the half
     "min_piece": 0.001,      # pieces smaller than this share of the half join their neighbours
+    "straighten": True,      # False: leave the borders face by face, as the rules drew them
 }
 
 
@@ -526,6 +535,14 @@ def label(m_full: Faces, params: dict | None = None) -> tuple[np.ndarray, dict]:
     for k, mask in ((MUZZLE, muzzle), (BROWS, brows), (CREST, crest), (EARS, ears), (EYES, eye), (NOSE, nose)):
         lab[mask] = k
     lab = tidy(m, lab, p["min_piece"] * total)
+    borders = {}
+    if p["straighten"]:
+        # each region's outline along the mesh's edge loops, inner regions first (quad_borders.py)
+        lab, report = quad_borders.straighten(quad_borders.Quads(m.co, m.fv), lab, STRAIGHTEN)
+        lab = tidy(m, lab, p["min_piece"] * total)
+        for k, r in report.items():
+            borders[REGIONS[k]] = r["after"]
+            notes += [f"{REGIONS[k]} border: {why}, left as drawn" for why in r["skipped"]]
 
     out = np.full(m_full.nf, FACE)
     out[idx] = lab
@@ -539,6 +556,7 @@ def label(m_full: Faces, params: dict | None = None) -> tuple[np.ndarray, dict]:
                       "stop": [0.0, *T[1:].round(3).tolist()]},
         "eye_radius": round(Re, 3),
         "share": {REGIONS[k]: round(float(m_full.fa[out == k].sum() / area), 4) for k in range(7)},
+        "border_excess": borders,
         "notes": notes,
     }
     return out, found

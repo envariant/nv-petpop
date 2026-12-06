@@ -714,3 +714,18 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    and hair ears (cocker) are still ragged, a head without ears (poodles, havanese, labradoodle) leaves the template's
    ears floating, and a few hundred to a thousand faces per head fold. Step 05 was rerun after step 06, so the two
    steps' OBJs list the same faces in different orders; the prototype matches labels by `source_face`.
+164. **Region borders run along the head's edge loops (Nishant, 2026-12-06).** Step 05's rules label faces one by
+   one, so every border was a staircase (a corner at about every other border vertex). After labelling, each
+   region's outline (nose, eyes, ears, crest, brows, muzzle in turn; face is the rest) is replaced by the cheapest
+   path along the mesh's edges near it: cost is the turns (a quarter turn at a valence-4 vertex is a corner), the
+   length and the distance from the drawn outline, and the path must pass gates across the band in order, so it can
+   neither shrink to a small loop nor cut across a thin region. The band widens (4, 6, 8 rings) until the outline has at
+   most one step (a turn and a turn back) beyond the corners its enclosed poles force; a region straightened earlier
+   is fixed and later ones run along it. On all 129 heads (3.5 s a head): 438 of 658 outlines (67 %) have at most one
+   step; the rest are ragged by nature (hair, wiry or rose ears, crests), where the path turns as little as it can
+   within 8 rings. Two ear outlines are left as drawn (Lakeland terrier, shar pei: the straightened loop would move
+   thousands of faces). Regions whose labels are poor (pekingese, affenpinscher) keep their errors, now with straight
+   edges. The first full run crashed Nishant's Mac (out of memory): a vertex that is not one fan of faces (vizsla) sent
+   the ring walk round forever. Walks are now bounded, such vertices are never crossed, and a search stops at 300,000
+   states, leaving its outline as drawn; a new head pipeline step is tried on one head under a memory watchdog before a
+   full run.

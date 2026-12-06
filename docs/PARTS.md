@@ -316,6 +316,18 @@ sides of the snout to the face: the Labrador's muzzle was 11 % of the head, now 
 the beagle's and springer's ears); the skull in front of the eyes is only what lies within 1.5 eye radii outside them. A crest is rough or stranded surface, or a crease-bounded dome, on top of the skull and
 reaching the midline.
 
+The borders are then straightened along the mesh's edge loops (`pipelines/blender/quad_borders.py`, decision 164): a
+border drawn face by face is a staircase, a corner at every other vertex. Each region's outline, nose, eyes, ears,
+crest, brows and muzzle in turn, moves to the nearby path along the edges that turns least: a closed loop where the
+region does not reach the midline, and square to the midline where it does, so the mirrored halves join without a kink.
+A loop's corners are fixed by the poles (vertices of valence 3 or 5) it encloses: none inside means four corners,
+four valence-3 poles none, so an eye socket ringed by its own loops closes with at most the one step of a spiral. The
+search tries a band of 4, then 6, then 8 rings round the drawn outline and stops at the first with at most one step
+beyond those corners; a region fixed earlier is never moved, and a later one runs along its border. `regions.json`
+gives each outline's quarter turns beyond the corners as `border_excess` (2 is one step); `"straighten": false` under a
+breed's `face_regions` leaves its borders as drawn. A search is capped (300,000 states) and a vertex that is not one fan
+of faces (the vizsla has 19) is never passed through; an outline that either stops is left as drawn, with a note.
+
 Review by eye (first run, 2026-12-04, all 129 heads labelled). Nose, eyes, brows and muzzle are right on nearly every
 head; ears on the smooth-coated breeds, upright, folded or hanging. Weak, as the renders show:
 - **no ears found:** the poodles, Labradoodle and Havanese (ear lobes of hair blending into the head), and the
