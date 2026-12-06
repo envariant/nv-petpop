@@ -98,6 +98,21 @@ def test_a_breed_without_a_crest_can_say_so():
     assert found["share"]["crest"] == 0 and not (lab == G.CREST).any()
 
 
+def test_an_erect_ear_grows_from_its_tip_and_stays_behind_the_eyes_and_off_the_midline():
+    m = synthetic_head(topknot=False)
+    lab, found = G.label(m, {"ear_carriage": "erect", "ear_size": "medium", "ear_coat": "bare",
+                             "head_coat": "smooth"})
+    assert found["notes"] == []
+    ears = m.fc[lab == G.EARS]
+    eye = np.array(found["landmarks"]["eye_R"])
+    for side in (-1, 1):
+        tip = np.array([side * 0.75, 0.6, -0.25]) / np.linalg.norm([0.75, 0.6, -0.25]) * 27
+        assert (near(m, lab, tip, 2.0) == G.EARS).all()
+    assert ears[:, 1].min() > eye[1] and ears[:, 2].max() < eye[2]   # above the eyes and behind them
+    assert np.abs(ears[:, 0]).min() > 0.02 * 2 * 27                     # off the midline
+    assert 0.03 < found["share"]["ears"] < 0.3
+
+
 def test_a_smooth_skull_has_no_crest():
     lab, found = G.label(synthetic_head(topknot=False))
     assert found["share"]["crest"] == 0

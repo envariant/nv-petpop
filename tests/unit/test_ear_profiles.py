@@ -24,7 +24,9 @@ def test_the_profiles_read_carriage_and_both_coats():
     table = E.profiles()
     assert table["beagle"] == {"ear_carriage": "drop", "ear_size": "large", "ear_coat": "bare", "head_coat": "smooth"}
     assert table["poodle_standard"]["ear_coat"] == "covered"        # "framed by coated ears"
-    assert table["cocker_spaniel"]["ear_coat"] == "fringed"         # "trailing a long, swept-down fall of feathering"
+    assert table["phalene"]["ear_coat"] == "fringed"                # "trailing a long, swept-down fringe of feathering"
+    assert table["cocker_spaniel"]["ear_coat"] == "covered"         # corrected in the import config: a lobe of coat
+    assert table["scottish_terrier"]["ear_carriage"] == "drop"      # corrected: the sculpt's ears hang
     assert table["pomeranian"]["head_coat"] == "ruff"               # "set in a round ball of ruff"
     assert table["cairn_terrier"]["head_coat"] == "shaggy"          # a medium wiry coat
 

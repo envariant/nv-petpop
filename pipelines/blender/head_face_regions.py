@@ -76,6 +76,8 @@ PARAMS = {
     "crease_length": 0.25,   # crease patches stay apart where their boundary has this much crease (over S)
     "nose_core": 0.06,       # fine relief of the nose pad's core
     "thin": 0.15,            # thickness below which a face is a sheet (ear, strand)
+    "ear_root": 0.06,        # an erect ear's root reaches this far beyond its thin sheet over the surface (over S)
+    "ear_sheet": 0.45,       # ...where the sheet runs this share of the way from the tip to the eye (else no bound)
     "eye_reach": 1.9,        # the eye socket reaches this many core radii from its pit
     "brow_band": 1.0,        # brow band width, in eye radii
     "brow_up": 0.45,         # brow: the minimum upward share of the direction from the eye centre
@@ -389,6 +391,38 @@ def tidy(m: Faces, lab: np.ndarray, min_area: float) -> np.ndarray:
 
 # ---------------------------------------------------------------- labelling
 
+def erect_ears(centre: np.ndarray, m: Faces, E: np.ndarray, Re: float, th: np.ndarray, fine: np.ndarray,
+               features: np.ndarray, p: dict) -> np.ndarray:
+    """An erect ear (decision 165): from its tip, the point behind and above the eye furthest from the head's centre,
+    the tip and the thin sheet joined to the thin faces near it are surely ear; surely not are what is further from
+    the tip over the surface than the eye is, what is below the eye centre (two eye radii lower for a fringed ear,
+    whose fringe hangs), in front of the eyes and not out beyond them, the midline, and, where the sheet runs most of
+    the way down the ear, what is further over the surface from it than an ear's root reaches (a wrinkled forehead's
+    folds are creases too; a thick or furry ear has no such sheet, and only the crease bounds it). Between them the
+    ear grows over the concavity to the crease at its root, so a ruff or shaggy coat beside it, thin as its strands
+    are, is not taken for ear."""
+    S = m.S
+    x, y, z = m.fc.T
+    behind = (y > E[1] + 0.5 * Re) & (z < E[2] + Re) & (x < -0.05 * S) & ~features
+    if not behind.any():
+        return np.zeros(m.nf, bool)
+    tip = int(np.flatnonzero(behind)[np.argmax(np.linalg.norm(m.fc[behind] - centre, axis=1))])
+    dt = geodesic(m, [tip], 1.5 * S)
+    reach = float(dt[int(np.argmin(np.linalg.norm(m.fc - E, axis=1)))])
+    reach = reach if np.isfinite(reach) else 0.6 * S
+    thin = (th < p["thin"]) & (dt < 0.8 * reach)
+    near = dt < 0.03 * S   # the tip itself is seldom thin: its rays run along the ear
+    seeds = near | grow(m, thin, np.flatnonzero(thin & (dt < 0.1 * S)))
+    low = E[1] - (2 * Re if p["ear_coat"] == "fringed" else 0.0)
+    surely_not = ((dt > reach) | (y < low) | ((z > E[2]) & (x > E[0] - 1.5 * Re)) | (x > -0.02 * S)
+                  | features) & ~seeds
+    if dt[seeds].max() >= p["ear_sheet"] * reach:   # a thin ear: its root is near the sheet's edge
+        root = p["ear_root"] * S
+        surely_not |= (geodesic(m, np.flatnonzero(seeds), root) > root) & ~seeds
+    ws = watershed(m, {EARS: np.flatnonzero(seeds), FACE: np.flatnonzero(surely_not)}, -fine)
+    return fill_holes(m, largest(m, seeds | (ws == EARS)), 0.2)
+
+
 def label(m_full: Faces, params: dict | None = None) -> tuple[np.ndarray, dict]:
     """Every face's region index (into REGIONS) and what was found."""
     p = {**PARAMS, **(params or {})}
@@ -481,7 +515,11 @@ def label(m_full: Faces, params: dict | None = None) -> tuple[np.ndarray, dict]:
         if np.abs(x[piece]).min() > 0.8 * abs(E[0]) and c[0] < E[0] - Re and y[piece].max() > E[1] - Re and c[2] < E[2]:
             if coarse[piece].mean() > 0.0 or (th[piece] < p["thin"]).mean() > 0.3:
                 marks |= piece
-    if marks.any():
+    if p["ear_carriage"] == "erect":
+        ears = erect_ears(m_full.fc.mean(0), m, E, Re, th, fine, eye | nose, p)
+        if not ears.any():
+            notes.append("ears: no erect ear found behind and above the eyes")
+    elif marks.any():
         # grown over the concavity against what is surely not ear: the top of the skull, the skull between the eyes,
         # everything in front of the eyes, the midline; so the ear stops at the crease at its root, or where it meets
         # the skull

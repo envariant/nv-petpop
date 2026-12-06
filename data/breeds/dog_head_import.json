@@ -40,8 +40,26 @@
     "bichon_frise": {
       "crest": false
     },
+    "cavalier": {
+      "ear_coat": "covered"
+    },
     "cavapoo": {
       "crest": false
+    },
+    "chinese_crested": {
+      "head_coat": "ruff"
+    },
+    "cocker_spaniel": {
+      "ear_coat": "covered"
+    },
+    "cocker_spaniel_american": {
+      "ear_coat": "covered"
+    },
+    "english_toy_spaniel": {
+      "ear_coat": "covered"
+    },
+    "papillon": {
+      "ear_coat": "fringed"
     },
     "pekingese": {
       "crest": false
@@ -51,6 +69,15 @@
     },
     "portuguese_water_dog": {
       "crest": false
+    },
+    "scottish_terrier": {
+      "ear_carriage": "drop"
+    },
+    "springer_spaniel": {
+      "ear_coat": "covered"
+    },
+    "tibetan_spaniel": {
+      "ear_coat": "covered"
     },
     "west_highland":{
         "crest": false
