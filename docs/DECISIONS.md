@@ -752,3 +752,11 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    42 to 13 %, chow 23 to 6 %, pomeranian 24 to 7 %, keeshond), papillon's fringed ear is whole, and patches on the
    cheek or eye are gone (english toy terrier, miniature pinscher, russian toy). The profiles were corrected where the sculpt differs:
    the spaniels' ears are covered, papillon's fringed, chinese crested's head a ruff, scottish terrier's ears drop.
+   Semi-erect ears take the same rule: the folded tip is the same thin flap, and the fold is where the ear reaches
+   furthest from the head's centre. On the 13 semi-erect heads it finds the whole ear where the old shared rule found
+   a third (australian shepherd, 7 to 21 %) and drops the ruff it took for ear (rough collie, sheltie, whose own ears
+   it had missed). Border straightening (decision 164) now leaves an outline as drawn when straightening it would
+   take more than `max_loss` (0.6) of its region: an outline that does not part the region from the head (wire fox
+   terrier's folded ear, which touches the skull) made the majority rule hand 96 % of the ear to the face, and the
+   same happened to goldendoodle's eyes and soft coated wheaten's muzzle (all of them). A brow band can lose 40 %
+   to a fair straightening, so the bound sits above that.

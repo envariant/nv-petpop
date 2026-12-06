@@ -35,6 +35,7 @@ DEFAULTS = {
                {"turn_weight": 60.0, "band": 8, "band_weight": 0.02, "gate_every": 48}],
     "max_excess": 2.0,   # quarter turns: one step
     "max_states": 300_000,   # a search that grows past this many states gives up: the outline stays as drawn
+    "max_loss": 0.6,     # an outline whose straightening would take more than this share of its region stays as drawn
 }
 
 
@@ -433,6 +434,10 @@ def straighten(q: Quads, lab: np.ndarray, order, params: dict | None = None):
             changed = region != mine
             if changed.sum() > 4 * p["stages"][-1]["band"] * len(path) + 50:
                 skipped.append(f"{what}: {int(changed.sum())} faces would change side")
+                continue
+            lost = int((mine & ~region).sum())
+            if lost > p["max_loss"] * mine.sum():   # its outlines no longer part it from what is around it
+                skipped.append(f"{what}: the region would lose {lost} of its {int(mine.sum())} faces")
                 continue
             before.append(excess(q, path, closed))
             after.append(excess(q, new, closed))

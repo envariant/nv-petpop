@@ -90,6 +90,16 @@ def test_a_search_past_its_state_cap_leaves_the_outline_as_drawn():
     assert report[1]["skipped"] == ["closed outline of 64 edges: the path search passed 50 states"]
 
 
+def test_an_outline_whose_straightening_would_take_most_of_its_region_stays_as_drawn():
+    # wire fox terrier's folded ear: its outline did not part it from the head, and straightened it lost 96 % of it
+    q = grid()
+    c = centres(q)
+    lab = np.where(np.linalg.norm(c[:, :2] - [20, 20], axis=1) < 8, 1, 0)
+    out, report = Q.straighten(q, lab, [1], {"max_loss": 0.0})
+    assert (out == lab).all()
+    assert report[1]["skipped"][0].startswith("closed outline of 64 edges: the region would lose")
+
+
 def test_a_face_wound_the_wrong_way_marks_its_vertices_odd_instead_of_looping():
     # vizsla's head has such vertices; walking round one never got back to its start and filled the memory
     q0 = grid(12)

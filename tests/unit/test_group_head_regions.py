@@ -102,7 +102,7 @@ def test_an_erect_ear_grows_from_its_tip_and_stays_behind_the_eyes_and_off_the_m
     m = synthetic_head(topknot=False)
     lab, found = G.label(m, {"ear_carriage": "erect", "ear_size": "medium", "ear_coat": "bare",
                              "head_coat": "smooth"})
-    assert found["notes"] == []
+    assert not [n for n in found["notes"] if n.startswith("ears")]
     ears = m.fc[lab == G.EARS]
     eye = np.array(found["landmarks"]["eye_R"])
     for side in (-1, 1):
