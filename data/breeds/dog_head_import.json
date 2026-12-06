@@ -50,13 +50,23 @@
       "head_coat": "ruff"
     },
     "cocker_spaniel": {
-      "ear_coat": "covered"
+      "ear_coat": "covered",
+      "ear_rule": "lobe"
     },
     "cocker_spaniel_american": {
       "ear_coat": "covered"
     },
+    "dachshund_longhaired": {
+      "ear_rule": "lobe"
+    },
     "english_toy_spaniel": {
       "ear_coat": "covered"
+    },
+    "irish_setter": {
+      "ear_rule": "lobe"
+    },
+    "labradoodle": {
+      "ear_rule": "lobe"
     },
     "papillon": {
       "ear_coat": "fringed"
@@ -64,8 +74,20 @@
     "pekingese": {
       "crest": false
     },
+    "phalene": {
+      "ear_rule": "lobe"
+    },
     "pomeranian": {
       "crest": false
+    },
+    "poodle_miniature": {
+      "ear_rule": "lobe"
+    },
+    "poodle_standard": {
+      "ear_rule": "lobe"
+    },
+    "poodle_toy": {
+      "ear_rule": "lobe"
     },
     "portuguese_water_dog": {
       "crest": false

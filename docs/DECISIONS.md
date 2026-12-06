@@ -773,3 +773,13 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    from its fold as the eye is, the fold taken where the head is widest (bullmastiff 1 to 13 %, bloodhound 2 to
    21 %; the fold rule alone loses the long hanging ears, beagle 39 to 0.3 %). Coat-covered and fringed drop ears
    are left to their own rule: the coat's edge, not a crease, is their outline.
+   Coated drop ears get two rules, and the breed says which (`ear_rule` under its `face_regions`): the old sheet rule
+   stays the default, since it finds half of them whole (cavalier, springer, maltese, cockapoo, the doodles,
+   japanese chin, lowchen, shihpoo); the lobe rule starts from the fold where the head is widest and takes the lobe
+   of coat hanging outside and behind the eye, thinner than the head beside it (`ear_lobe_thin`, 0.45 S), the old
+   rule's skull and the cheek beside the eye surely not ear. It is the better one for the poodles and labradoodle,
+   whose ears the old rule missed (0 to 31-44 %), and for cocker spaniel, irish setter, phalene and long-haired
+   dachshund, whose ears it found only as strands. No one rule served all 29: the lobe rule loses cavalier (47 to
+   2 %) and springer, whose lobes the coat's locks cut into grooves, and its first drafts leaked over the head
+   (phalene 98 %) or cut the lobes' inner halves away. Havanese, american cocker, shih tzu, maltipoo and pekingese
+   are still found only in part by both rules.

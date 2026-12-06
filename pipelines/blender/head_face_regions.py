@@ -82,6 +82,9 @@ PARAMS = {
     "ear_bulge": 0.15,       # a folded ear's upright base: the coarse relief above which it stands out from the head
     "ear_clear": 1.5,        # a bare drop ear comes no nearer the eye centre than this many eye radii
     "ear_drop_reach": 2.0,   # ...and reaches this many times as far from its fold as the eye is
+    "ear_rule": "sheet",     # a coated drop ear: sheet (the thin sheets and bulges at the side, grown to their crease)
+                             # or lobe (from its fold, the lobe of coat below it; the breed's face_regions says which)
+    "ear_lobe_thin": 0.45,   # a coat lobe hanging beside the cheek is thinner than this (over S)
     "ear_flat": 0.04,        # a drop ear found as less than this share of the half is looked for from its fold
     "eye_reach": 1.9,        # the eye socket reaches this many core radii from its pit
     "brow_band": 1.0,        # brow band width, in eye radii
@@ -410,7 +413,9 @@ def erect_ears(centre: np.ndarray, m: Faces, E: np.ndarray, Re: float, th: np.nd
     beside it, thin as its strands are, is not taken for ear. A folded ear also takes its thick upright base, where it
     stands out from the head at the coarse scale. A bare drop ear lying flat on the skull (bullmastiff), looked for
     here when the sheets miss it, starts from its fold where the head is widest, hangs below the eye and reaches
-    twice as far, the crease round its edge bounding it."""
+    twice as far, the crease round its edge bounding it. A coated drop ear whose breed takes the lobe rule starts the
+    same way and takes the lobe of coat hanging outside and behind the eye, thinner than the head beside it; it stays
+    off the top of the skull, the skull above and inside the eyes, and the cheek beside the eye."""
     S = m.S
     x, y, z = m.fc.T
     behind = (y > E[1] + 0.5 * Re) & (z < E[2] + Re) & (x < -0.05 * S) & ~features
@@ -423,15 +428,21 @@ def erect_ears(centre: np.ndarray, m: Faces, E: np.ndarray, Re: float, th: np.nd
     reach = reach if np.isfinite(reach) else 0.6 * S
     if p["ear_carriage"] == "drop":   # a hanging ear can be longer than its fold is far from the eye
         reach *= p["ear_drop_reach"]
-    thin = (th < p["thin"]) & (dt < 0.8 * reach)
+    coated = p["ear_carriage"] == "drop" and p["ear_coat"] != "bare"   # a lobe of coat (ear_rule lobe)
+    thin = (th < (p["ear_lobe_thin"] if coated else p["thin"])) & (dt < 0.8 * reach)
     near = dt < 0.03 * S   # the tip itself is seldom thin: its rays run along the ear
+    if coated:   # a coat lobe hangs outside the eye and behind it
+        thin &= (x < E[0] - Re) & (z < E[2])
     seeds = near | grow(m, thin, np.flatnonzero(thin & (dt < 0.1 * S)))
     low = E[1] - (2 * Re if p["ear_coat"] == "fringed" else 0.0)
     if p["ear_carriage"] == "drop":   # a drop ear hangs as far as it likes; the crease round its edge bounds it
         low = -np.inf
     surely_not = ((dt > reach) | (y < low) | ((z > E[2]) & (x > E[0] - 1.5 * Re)) | (x > -0.02 * S)
                   | features) & ~seeds
-    if dt[seeds].max() >= p["ear_sheet"] * reach:   # a thin ear: its root is near the sheet's edge
+    if coated:   # nor reaches the top of the skull, or the skull above and inside the eyes, or beside the eye
+        surely_not |= ((y > E[1] + 3 * Re) | ((y > E[1] + 1.5 * Re) & (x > E[0]))
+                       | (np.linalg.norm(m.fc - E, axis=1) < p["ear_clear"] * Re)) & ~seeds
+    if p["ear_carriage"] != "drop" and dt[seeds].max() >= p["ear_sheet"] * reach:   # its root: near the sheet's edge
         front, back = p["ear_root"] * S, p["ear_root_back"] * S
         ds = geodesic(m, np.flatnonzero(seeds), max(front, back))
         ahead = z > m.fc[seeds, 2].mean()
@@ -538,7 +549,9 @@ def label(m_full: Faces, params: dict | None = None) -> tuple[np.ndarray, dict]:
             if coarse[piece].mean() > 0.0 or (th[piece] < p["thin"]).mean() > 0.3:
                 marks |= piece
     bare_drop = p["ear_carriage"] == "drop" and p["ear_coat"] == "bare"   # coat-covered drop ears: still the old rule
-    if p["ear_carriage"] in ("erect", "semi_erect", "rose", "folded"):
+    if p["ear_rule"] == "lobe" and p["ear_carriage"] == "drop" and p["ear_coat"] != "bare":
+        ears = erect_ears(m_full.fc.mean(0), m, E, Re, th, fine, eye | nose, p)
+    elif p["ear_carriage"] in ("erect", "semi_erect", "rose", "folded"):
         ears = erect_ears(m_full.fc.mean(0), m, E, Re, th, fine, eye | nose, p, coarse)
         if not ears.any():
             notes.append(f"ears: no {p['ear_carriage'].replace('_', '-')} ear found behind and above the eyes")

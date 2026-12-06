@@ -125,6 +125,19 @@ def test_a_bare_drop_ear_keeps_clear_of_the_eye():
         assert not (near(m, lab, eye, G.PARAMS["ear_clear"] * found["eye_radius"]) == G.EARS).any()
 
 
+def test_a_coat_lobe_ear_stays_off_the_top_of_the_skull_and_the_eye():
+    m = synthetic_head()
+    lab, found = G.label(m, {"ear_carriage": "drop", "ear_size": "medium", "ear_coat": "covered",
+                             "head_coat": "smooth", "ear_rule": "lobe", "straighten": False})
+    assert not [n for n in found["notes"] if n.startswith("ears")]
+    E, Re = np.array(found["landmarks"]["eye_R"]), found["eye_radius"]
+    ears = m.fc[lab == G.EARS]
+    assert len(ears) and np.abs(ears[:, 0]).min() > 0.02 * m.S                  # off the midline
+    assert (near(m, lab, (0, 25, -3.7), 2.0) == G.CREST).all()                 # the topknot is still the crest
+    for side in (-1, 1):
+        assert not (near(m, lab, E * [-side, 1, 1], G.PARAMS["ear_clear"] * Re) == G.EARS).any()
+
+
 def test_a_smooth_skull_has_no_crest():
     lab, found = G.label(synthetic_head(topknot=False))
     assert found["share"]["crest"] == 0
