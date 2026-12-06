@@ -394,16 +394,16 @@ def tidy(m: Faces, lab: np.ndarray, min_area: float) -> np.ndarray:
 
 def erect_ears(centre: np.ndarray, m: Faces, E: np.ndarray, Re: float, th: np.ndarray, fine: np.ndarray,
                features: np.ndarray, p: dict) -> np.ndarray:
-    """An erect or semi-erect ear (decision 165; a semi-erect ear's folded tip is the same thin flap, and the fold is
-    where it reaches furthest): from its tip, the point behind and above the eye furthest from the head's centre, the
-    tip and the thin sheet joined to the thin faces near it are surely ear; surely not are what is further from the
-    tip over the surface than the eye is, what is below the eye centre (two eye radii lower for a fringed ear, whose
-    fringe hangs), in front of the eyes and not out beyond them, the midline, and, where the sheet runs most of the
-    way down the ear, what is further over the surface from it than an ear's root reaches: not far in front (a
-    wrinkled forehead's folds are creases too), twice as far behind, where the back of the ear runs into the skull
-    with no crease (a thick or furry ear has no such sheet, and only the crease bounds it). Between them the ear
-    grows over the concavity to the crease at its root, so a ruff or shaggy coat beside it, thin as its strands are,
-    is not taken for ear."""
+    """An erect, semi-erect or rose ear (decision 165; a semi-erect ear's folded tip and a rose ear's folded-back flap
+    are the same thin sheet, and the fold is where it reaches furthest): from its tip, the point behind and above the
+    eye furthest from the head's centre, the tip and the thin sheet joined to the thin faces near it are surely ear;
+    surely not are what is further from the tip over the surface than the eye is, what is below the eye centre (two
+    eye radii lower for a fringed ear, whose fringe hangs), in front of the eyes and not out beyond them, the
+    midline, and, where the sheet runs most of the way down the ear, what is further over the surface from it than an
+    ear's root reaches: not far in front (a wrinkled forehead's folds are creases too), twice as far behind, where the
+    back of the ear runs into the skull with no crease (a thick or furry ear has no such sheet, and only the crease
+    bounds it). Between them the ear grows over the concavity to the crease at its root, so a ruff or shaggy coat
+    beside it, thin as its strands are, is not taken for ear."""
     S = m.S
     x, y, z = m.fc.T
     behind = (y > E[1] + 0.5 * Re) & (z < E[2] + Re) & (x < -0.05 * S) & ~features
@@ -520,7 +520,7 @@ def label(m_full: Faces, params: dict | None = None) -> tuple[np.ndarray, dict]:
         if np.abs(x[piece]).min() > 0.8 * abs(E[0]) and c[0] < E[0] - Re and y[piece].max() > E[1] - Re and c[2] < E[2]:
             if coarse[piece].mean() > 0.0 or (th[piece] < p["thin"]).mean() > 0.3:
                 marks |= piece
-    if p["ear_carriage"] in ("erect", "semi_erect"):
+    if p["ear_carriage"] in ("erect", "semi_erect", "rose"):
         ears = erect_ears(m_full.fc.mean(0), m, E, Re, th, fine, eye | nose, p)
         if not ears.any():
             notes.append(f"ears: no {p['ear_carriage'].replace('_', '-')} ear found behind and above the eyes")

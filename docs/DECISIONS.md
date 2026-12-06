@@ -760,3 +760,6 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    terrier's folded ear, which touches the skull) made the majority rule hand 96 % of the ear to the face, and the
    same happened to goldendoodle's eyes and soft coated wheaten's muzzle (all of them). A brow band can lose 40 %
    to a fair straightening, so the bound sits above that.
+   Rose ears take it too: the flap folded back on itself is one thin sheet, and the fold reaches furthest. On the 8
+   rose heads it finds bulldog's folded-back outer flap and italian greyhound's fold, which the old rule left as face,
+   and leaves the other six within a point or two of what they were.
