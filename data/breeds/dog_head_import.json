@@ -57,6 +57,9 @@
     "cocker_spaniel_american": {
       "ear_coat": "covered"
     },
+    "coton_de_tulear": {
+      "votes": false
+    },
     "dachshund_longhaired": {
       "ear_rule": "lobe"
     },

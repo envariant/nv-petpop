@@ -151,6 +151,48 @@ def test_a_lead_lets_a_flood_cross_a_shallow_groove_but_not_a_deep_one():
         assert (lab[up > 0.7] == G.EARS).all() and (lab[outside] == beyond).all()
 
 
+def onehot(lab: np.ndarray) -> np.ndarray:
+    return np.eye(len(G.REGIONS))[lab]
+
+
+def test_votes_that_agree_with_the_rules_give_the_rules_regions_back(labelled):
+    m, lab, _ = labelled
+    again, _ = G.label(m, None, onehot(lab))
+    assert (again == lab).mean() > 0.97   # straightening runs along the neighbours, so a few faces may move
+    drawn, _ = G.label(m, {"straighten": False})
+    assert (G.label(m, {"straighten": False}, onehot(drawn))[0] == drawn).all()
+
+
+def test_votes_move_the_ears_but_never_the_rules_eyes_and_nose(labelled):
+    # the segmenter called the shadowed hair round a hidden eye "eye" (coton, dandie dinmont): the rules' eyes stay
+    m = labelled[0]
+    lab, _ = G.label(m, {"straighten": False})
+    v = onehot(np.where(lab == G.EARS, G.FACE, lab))   # the votes see no ear where the rules do...
+    v[lab == G.FACE] = onehot(np.array([G.EYES]))[0]   # ...and eye all over the face
+    out, _ = G.label(m, {"straighten": False}, v)
+    eyes, found = out == G.EYES, lab == G.EYES
+    assert eyes[found].all() and (eyes & ~found).sum() < 0.15 * found.sum()   # tidying may join a sliver to them
+    assert ((out == G.NOSE) == (lab == G.NOSE)).all()
+    assert not (out == G.EARS).any()
+
+
+def test_a_breed_can_keep_the_rules_whatever_the_votes_say(labelled):
+    m, lab, _ = labelled
+    out, _ = G.label(m, {"votes": False}, onehot(np.full(m.nf, G.EARS)))
+    assert (out == lab).all()
+
+
+def test_votes_are_read_by_region_name_and_a_face_no_view_shows_stays_unknown(tmp_path):
+    share = np.array([[0.9, 0.1], [np.nan, np.nan], [0.0, 1.0]])
+    np.savez(tmp_path / "votes.npz", regions=np.array(["ears", "face"]), share=share, pixels=np.array([3, 0, 2]))
+    v = G.read_votes(tmp_path / "votes.npz", 3)
+    assert v.shape == (3, len(G.REGIONS))
+    assert v[0, G.EARS] == 0.9 and v[0, G.FACE] == 0.1 and v[0, G.EYES] == 0   # no eyes mask: no votes for eyes
+    assert np.isnan(v[1]).all()
+    with pytest.raises(ValueError):
+        G.read_votes(tmp_path / "votes.npz", 4)
+
+
 def test_a_smooth_skull_has_no_crest():
     lab, found = G.label(synthetic_head(topknot=False))
     assert found["share"]["crest"] == 0

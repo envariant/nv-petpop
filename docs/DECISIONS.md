@@ -834,3 +834,21 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    better for coton de tulear (almost no ear) or maltipoo. Its faults are its own: per-face votes leave speckle
    along coat fringes and locks, and its eyes are larger than step 05's; both are for the watershed to settle, the
    net's votes as markers and the creases as borders.
+
+168. **Step 05 can label from the segmenter's votes, the rules keeping eyes and nose (Nishant, 2026-12-06).** The
+   segmenter's per-face votes (decision 167) are speckled along coat fringes and its eyes are too large, so they go
+   through the same watershed as the rules: `group_head_regions.py --votes` (opt-in) passes each head's
+   `views/<breed>/votes.npz` to `label()`, which averages a face's votes with its mirror image's, takes the faces
+   whose vote for a region reaches 0.8 (`vote_sure`) as surely that region, and floods the rest over the fine
+   concavity, so a region ends at a crease as the rules' do. Eyes and nose stay the rules': on shaggy faces
+   (coton, dandie dinmont) the net called the shadowed hair round a hidden eye "eye", while the rules find the
+   socket and the snout's tip from the shape; they hold their faces in the watershed (a lead of -1e9) without
+   growing. The landmarks, tidying and straightening are unchanged. A breed can keep the rules with `"votes":
+   false` in its `face_regions`: coton de tulear, whose ears the votes all but lose (26 to 8 %). On 17 trial heads
+   the votes are better for american cocker (ears 2 to 39 %), shih tzu (the hanging lobes, not strips), bloodhound
+   (21 to 35 %, the whole flap), english pointer and pekingese (clean flaps, no patch at the root) and toy poodle
+   (fuller ears), and unchanged for beagle, pug, german shepherd, manchester terrier, papillon, havanese, cocker
+   spaniel and wire fox terrier.
+   The trials also showed that decision 165's straightening guard (`max_loss`) wrongly held eyes: an eye's first
+   mask takes in its socket, and straightening it to the eyeball removes about 70 % of it (shih tzu, maltipoo),
+   which is right. `max_loss` can now name regions (`{region: share}`), and step 05 keeps it for ears only.

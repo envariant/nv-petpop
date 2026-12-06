@@ -67,6 +67,9 @@ import quad_borders  # noqa: E402  (numpy only, beside this file)
 REGIONS = ("eyes", "nose", "brows", "muzzle", "ears", "crest", "face")
 EYES, NOSE, BROWS, MUZZLE, EARS, CREST, FACE = range(7)
 STRAIGHTEN = (NOSE, EYES, EARS, CREST, BROWS, MUZZLE)   # the order the borders are straightened in; face is the rest
+# an ear whose outline does not part it from the head (a handle) would all but vanish if straightened, so its outline
+# stays as drawn; an eye's first mask takes in the socket round it, and straightening it to the eyeball is right
+BORDERS = {"max_loss": {EARS: 0.6}}
 COLOURS = {EYES: (0.15, 0.15, 0.20), NOSE: (0.90, 0.25, 0.30), BROWS: (0.55, 0.80, 0.35), MUZZLE: (0.95, 0.70, 0.35),
            EARS: (0.35, 0.60, 0.90), CREST: (0.70, 0.45, 0.85), FACE: (0.80, 0.78, 0.74)}
 PARAMS = {
@@ -88,6 +91,9 @@ PARAMS = {
     "ear_lead": 0.0,         # ...and its flood crosses creases this much deeper than the face's (fine relief): a solid
                              # lobe of locks (havanese) whose shallow grooves part it (the breed's face_regions says)
     "ear_flat": 0.04,        # a drop ear found as less than this share of the half is looked for from its fold
+    "votes": True,           # False: the rules alone, even where the segmenter's votes are given (decision 168)
+    "vote_sure": 0.8,        # with the segmenter's votes: a face is surely a region where this share of the pixels
+                             # showing it, and its mirror image, say so (decision 168)
     "eye_reach": 1.9,        # the eye socket reaches this many core radii from its pit
     "brow_band": 1.0,        # brow band width, in eye radii
     "brow_up": 0.45,         # brow: the minimum upward share of the direction from the eye centre
@@ -464,8 +470,40 @@ def erect_ears(centre: np.ndarray, m: Faces, E: np.ndarray, Re: float, th: np.nd
     return ear
 
 
-def label(m_full: Faces, params: dict | None = None) -> tuple[np.ndarray, dict]:
-    """Every face's region index (into REGIONS) and what was found."""
+def from_votes(m_full: Faces, m: Faces, votes: np.ndarray, fine: np.ndarray, sure: float,
+               keep: dict[int, np.ndarray] | None = None) -> np.ndarray:
+    """The half m's regions from the segmenter's votes on the whole head: each face's votes averaged with its mirror
+    image's (a region has no side, and the two views of it are twice the evidence), the faces whose vote for a
+    region reaches sure are that region, and the watershed over the concavity gives the rest to the region that
+    reaches them over the shallowest crease. keep: regions found otherwise (the rules' eyes and nose, from the
+    sockets and the snout's tip), kept as they are; the votes decide such a region only where keep found none."""
+    keep = {k: mask for k, mask in (keep or {}).items() if mask.any()}
+    kept = np.any(list(keep.values()), axis=0) if keep else np.zeros(m.nf, bool)
+    right = np.flatnonzero(m_full.fc[:, 0] >= 0)
+    twin = right[_nearest(m_full.fc[right] * [-1, 1, 1], m.fc)]
+    both = np.stack([votes[m.index], votes[twin]])
+    seen = ~np.isnan(both).all(2)
+    v = np.where(seen[..., None], np.nan_to_num(both), 0).sum(0) / np.maximum(seen.sum(0), 1)[:, None]
+    markers = {k: np.flatnonzero(mask) for k, mask in keep.items()}
+    for k in range(len(REGIONS)):
+        f = np.flatnonzero((v[:, k] >= sure) & ~kept)
+        if len(f) and k not in keep:
+            markers[k] = f
+    if not markers:
+        return np.full(m.nf, FACE)
+    ws = watershed(m, markers, -fine)
+    ws = np.where(ws < 0, FACE, ws)
+    for k, mask in keep.items():   # the watershed grows a kept region too: it keeps only what was found
+        ws[(ws == k) & ~mask] = FACE
+    return ws
+
+
+def label(m_full: Faces, params: dict | None = None, votes: np.ndarray | None = None) -> tuple[np.ndarray, dict]:
+    """Every face's region index (into REGIONS) and what was found. votes (faces x REGIONS, NaN where no view shows a
+    face), the face-region segmenter's (scripts/heads/head_views.py), replace the rules' regions: a face and its
+    mirror image together surely a region where their votes for it reach vote_sure, and the rest grown from those
+    over the concavity, so the creases bound them as they bound the rules' (decision 168); the eyes, the nose and
+    the landmarks are still the rules'."""
     p = {**PARAMS, **(params or {})}
     S = m_full.S
     half = m_full.fc[:, 0] < 0
@@ -630,11 +668,13 @@ def label(m_full: Faces, params: dict | None = None) -> tuple[np.ndarray, dict]:
     lab = np.full(m.nf, FACE)
     for k, mask in ((MUZZLE, muzzle), (BROWS, brows), (CREST, crest), (EARS, ears), (EYES, eye), (NOSE, nose)):
         lab[mask] = k
+    if votes is not None and p["votes"]:
+        lab = from_votes(m_full, m, votes, fine, p["vote_sure"], {EYES: eye, NOSE: nose})
     lab = tidy(m, lab, p["min_piece"] * total)
     borders = {}
     if p["straighten"]:
         # each region's outline along the mesh's edge loops, inner regions first (quad_borders.py)
-        lab, report = quad_borders.straighten(quad_borders.Quads(m.co, m.fv), lab, STRAIGHTEN)
+        lab, report = quad_borders.straighten(quad_borders.Quads(m.co, m.fv), lab, STRAIGHTEN, BORDERS)
         lab = tidy(m, lab, p["min_piece"] * total)
         for k, r in report.items():
             borders[REGIONS[k]] = r["after"]
@@ -719,17 +759,32 @@ def render(obj, lab: np.ndarray, stem: Path, size: int = 320) -> list[str]:
     return written
 
 
+def read_votes(path: Path, nf: int) -> np.ndarray:
+    """votes.npz as faces x REGIONS: a region the segmenter gave no mask for has no votes (0), not unknown."""
+    z = np.load(path)
+    share = z["share"]
+    if share.shape[0] != nf:
+        raise ValueError(f"{path} votes for {share.shape[0]} faces, the head has {nf}")
+    out = np.where(np.isnan(share).all(1, keepdims=True), np.nan, 0.0) * np.ones((1, len(REGIONS)))
+    for j, name in enumerate(z["regions"]):
+        out[:, REGIONS.index(str(name))] = share[:, j]
+    return out
+
+
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(prog="head_face_regions")
     ap.add_argument("--work", type=Path, required=True)
     ap.add_argument("--head", action="append", default=[], help="BREED=PATH (repeatable)")
     ap.add_argument("--overrides", type=Path, help="JSON {breed: {param: value}}")
     ap.add_argument("--render", action="store_true")
+    ap.add_argument("--votes", action="append", default=[],
+                    help="BREED=PATH (repeatable): the segmenter's votes.npz for that head (decision 168)")
     ap.add_argument("--given", action="append", default=[],
                     help="BREED (repeatable): render <work>/BREED/BREED__head.obj with the labels already in its "
                          "regions.json (a head taken back in after editing by hand) instead of labelling it")
     args = ap.parse_args(argv)
     overrides = json.loads(args.overrides.read_text()) if args.overrides else {}
+    votes = dict(v.partition("=")[::2] for v in args.votes)
     failed = 0
     for breed in args.given:
         folder = args.work / breed
@@ -754,7 +809,10 @@ def main(argv: list[str]) -> int:
         try:
             obj = import_head(Path(path))
             m = faces_of(obj)
-            lab, found = label(m, overrides.get(breed))
+            given = read_votes(Path(votes[breed]), m.nf) if breed in votes else None
+            lab, found = label(m, overrides.get(breed), given)
+            if given is not None and {**PARAMS, **overrides.get(breed, {})}["votes"]:
+                found["votes"] = votes[breed]   # the regions are the segmenter's but eyes and nose
             result = {"breed_id": breed, "status": "labelled", "regions": list(REGIONS), **found,
                       "params": overrides.get(breed, {}), "faces": m.nf}
             if args.render:

@@ -100,6 +100,16 @@ def test_an_outline_whose_straightening_would_take_most_of_its_region_stays_as_d
     assert report[1]["skipped"][0].startswith("closed outline of 64 edges: the region would lose")
 
 
+def test_the_guard_can_be_kept_for_some_regions_only():
+    # step 05 keeps it for ears; an eye's first mask takes in its socket, and straightening it to the eyeball is right
+    q = grid()
+    c = centres(q)
+    lab = np.where(np.linalg.norm(c[:, :2] - [20, 20], axis=1) < 8, 1, 0)
+    kept, _ = Q.straighten(q, lab, [1], {"max_loss": {1: 0.0}})
+    free, _ = Q.straighten(q, lab, [1], {"max_loss": {2: 0.0}})
+    assert (kept == lab).all() and (free != lab).any()
+
+
 def test_a_face_wound_the_wrong_way_marks_its_vertices_odd_instead_of_looping():
     # vizsla's head has such vertices; walking round one never got back to its start and filled the memory
     q0 = grid(12)

@@ -3,6 +3,8 @@
 
     python scripts/heads/group_head_regions.py [--breed beagle ...] [--source DIR] [--out DIR] [--jobs 3] [--no-render]
     python scripts/heads/group_head_regions.py --sheets      # rebuild review.html and the contact sheets only, no Blender
+    python scripts/heads/group_head_regions.py --votes       # the face-region segmenter's votes decide the regions
+                                                             # but eyes and nose, where head_views.py left them
     python scripts/heads/group_head_regions.py --take-edit pug ~/Desktop/pug.obj   # take a head edited in Blender back in
 
 The regions are eyes, nose, brows, muzzle, ears, crest (a crest or topknot of hair; most breeds have none) and face
@@ -76,6 +78,7 @@ DRIVER = ROOT / "pipelines" / "blender" / "head_face_regions.py"
 DEFAULT_SOURCE = steps.CONDITIONED / "passed"
 DEFAULT_OUT = steps.FACE_REGIONS
 EDITS = steps.FACE_REGION_EDITS
+VOTES = steps.WORK / "views"   # scripts/heads/head_views.py: every head's views and the segmenter's votes
 VIEWS = ("front", "side", "top", "three_quarter")
 SHEET_VIEWS = ("front", "three_quarter", "side", "top")
 PER_PAGE = sheets.PER_PAGE
@@ -443,11 +446,13 @@ def record(out: Path, results: list[dict[str, Any]]) -> None:
 
 
 def run_chunk(chunk: list[str], sources: dict[str, Path], out: Path, render: bool, params_path: Path | None,
-              executable: Path, env: dict[str, str], report) -> None:
+              executable: Path, env: dict[str, str], report, votes: dict[str, Path] | None = None) -> None:
     command = [str(executable), "--background", "--factory-startup", "--python-exit-code", "1", "--python", str(DRIVER),
                "--", "--work", str(out)]
     for breed in chunk:
         command += ["--head", f"{breed}={sources[breed]}"]
+        if breed in (votes or {}):
+            command += ["--votes", f"{breed}={votes[breed]}"]
     if render:
         command.append("--render")
     if params_path:
@@ -474,6 +479,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--no-render", action="store_true", help="skip the review renders")
     ap.add_argument("--sheets", action="store_true",
                     help="only rebuild review.html and the contact sheets from what is in --out")
+    ap.add_argument("--votes", nargs="?", type=Path, const=VOTES, metavar="DIR",
+                    help="label from the face-region segmenter's votes, DIR/<breed>/votes.npz (default "
+                         "var/imports/dog-heads/views/, scripts/heads/head_views.py; decision 168), with the rules' "
+                         "eyes and nose; a head without votes, or whose face_regions say votes: false, by the rules")
     ap.add_argument("--take-edit", nargs=2, action="append", default=[], metavar=("BREED", "FILE"),
                     help="take a head edited in Blender back in (repeatable); see above")
     args = ap.parse_args(argv)
@@ -537,8 +546,12 @@ def main(argv: list[str] | None = None) -> int:
             with (out / "results.jsonl").open("a") as fh:
                 fh.write(json.dumps(result) + "\n")
 
+    votes = {b: args.votes / b / "votes.npz" for b in selected
+             if args.votes and (args.votes / b / "votes.npz").is_file()}
+    if args.votes:
+        print(f"{len(votes)} of {len(selected)} heads have the segmenter's votes in {args.votes}", flush=True)
     threads = [threading.Thread(target=run_chunk, args=(c, sources, out, not args.no_render, params_path,
-                                                         executable, env, report)) for c in chunks]
+                                                         executable, env, report, votes)) for c in chunks]
     for t in threads:
         t.start()
     for t in threads:
