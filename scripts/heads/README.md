@@ -33,6 +33,7 @@ train and measure the face-region segmenter, `face_segmenter.py`, a small U-Net 
 the GenAI host's venv (decision 167); `data/breeds/face_region_training.json` says which heads teach and measure it. Step 05's
 `--votes` labels from the segmenter's votes, the rules keeping eyes and nose (decision 168; `vote_keep` names what
 they keep). A head corrected by hand (`--take-edit`) teaches the segmenter as trusted, and in the holdout it is the
-measure that picks the model (decision 169).
+measure that picks the model (decision 169). Step 05's `--paint` and `--take-paint` correct a head by painting its
+regions in Blender (`pipelines/blender/paint_regions.py`, decision 170).
 
 A new step gets the next number: a script `NN_name.py`, an entry in `steps.py`, a folder `NN-name/`.

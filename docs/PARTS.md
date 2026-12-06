@@ -339,8 +339,32 @@ head; ears on the smooth-coated breeds, upright, folded or hanging. Weak, as the
 - **eyes:** the Dandie Dinmont (under its hair) and the Bloodhound (small, droopy) get almost none.
 
 A breed that needs a nudge gets parameter overrides under `face_regions` in `data/breeds/dog_head_import.json`
-(`{"pekingese": {"crest": false}}`; the parameters are the driver's `PARAMS`), or it is corrected by hand in Blender
-and taken back in (decision 158):
+(`{"pekingese": {"crest": false}}`; the parameters are the driver's `PARAMS`), or it is corrected by hand in Blender.
+
+**Painting the regions** is the easy way to correct them (decision 170):
+
+```bash
+python scripts/heads/05_face_regions.py --paint pug --open   # 05-face-regions/paint/pug.blend, opened in Blender
+python scripts/heads/05_face_regions.py --take-paint pug     # after saving it
+```
+
+The file opens in Vertex Paint, the head coloured by its regions (eyes dark grey, nose red, brows green, muzzle orange,
+ears blue, crest purple, face light grey) with X mirror on, so one side paints both. The palette "PetPop regions" holds
+the seven colours, in that order; the Text Editor holds a note, "PetPop painting".
+- **Brush:** click a palette colour, set Strength 1 and use a hard brush (no falloff): a soft edge blends colours, and
+  a blended corner is not read.
+- **Exact faces:** turn on Face Selection Masking (press 1, or the cube-face icon in the header), select faces (click,
+  Shift-click, L for linked, B for box) and Paint › Set Color (Shift K) fills them with the brush colour.
+- Change only colours: no faces added, removed or moved. Save with Ctrl S.
+
+`--take-paint` gives each face the region whose colour most of its corners have. A tie that includes the face's old
+region keeps it, so a brush stroke that just reaches a border leaves the face beyond it as it was. Any other tie goes
+to the first tied region in the order above. It prints how many faces changed and how many corners were too blended to
+read. The result is taken in exactly as a `--take-edit` of the regions would be, below. The painting is kept as
+`edits/<breed>.blend`. `--paint` will not overwrite a painting not yet taken in; `--take-paint pug=FILE.blend` reads
+one from elsewhere.
+
+Or the head is edited as a mesh and taken back in (decision 158):
 
 ```bash
 python scripts/heads/05_face_regions.py --take-edit pug ~/Desktop/pug.obj

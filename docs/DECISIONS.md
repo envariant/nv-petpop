@@ -876,3 +876,18 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    schnauzer, pug, toy poodle, basenji, chihuahua) to make the hand-labelled measure, then the ear faults seen in
    review (bichon frise, cocker spaniel, bolognese), the excluded heads, and the heads where the segmenter and the
    rules disagreed most on eyes, brows and crest.
+
+170. **Face regions are corrected by painting (Nishant, 2026-12-07).** Moving faces between split objects in Blender
+   (decision 158) is slow, and correcting the heads that teach the segmenter (decision 169) means many heads. `05_face_regions.py
+   --paint BREED` writes `05-face-regions/paint/<breed>.blend` (`pipelines/blender/paint_regions.py`): the step 05
+   head as one mesh, its face corners coloured by region (a colour attribute, `head_face_regions.COLOURS` in sRGB),
+   each face's line in the OBJ and its region before painting stored as face attributes, open in Vertex Paint with
+   X mirror, a palette of the regions and a note on how to paint. `--take-paint BREED` reads the corner colours back
+   in Blender and gives each face the region whose colour most of its corners have. A corner further than 0.1 from
+   every region's colour is a soft brush's blend and does not count (halfway between eyes and face is nearest to
+   brows). A tie that includes the face's old region keeps it, since a stroke that just reaches a border paints the
+   corners the faces beyond it share. The regions are written as a regrouped OBJ and taken in through `--take-edit`,
+   so a painting is an edit of the regions like any other: kept under `edits/`, taken in again on every run, trusted
+   by the segmenter. The painting is kept beside it as `edits/<breed>.blend`. Blender rather than a page in Studio:
+   the heads are already edited there, its paint tools, face masking and mirror come free, and the reader is one
+   short script. Painting on the sixteen views (decision 166) was the other choice; it leaves out what no view shows.

@@ -372,3 +372,37 @@ def test_a_taken_edit_is_kept_and_a_refused_one_is_not(grouped, tmp_path, monkey
     [r] = B.take_edits([("toy", good)], {"toy": source}, folder.parent, render=False)
     assert r["status"] == "labelled" and (tmp_path / "edits" / "toy.obj").read_text() == good.read_text()
     assert r["edited"]["file"] == str(tmp_path / "edits" / "toy.obj")
+
+
+def painted(*faces: list) -> tuple[np.ndarray, np.ndarray]:
+    """Corner colours and each corner's face, from one list of corner regions (or raw colours) per face."""
+    rgb, face = [], []
+    for f, corners in enumerate(faces):
+        for c in corners:
+            rgb.append(G.COLOURS[c] if isinstance(c, int) else c)
+            face.append(f)
+    return np.array(rgb, float), np.array(face)
+
+
+def test_a_painted_face_takes_the_colour_most_of_its_corners_have_and_a_tie_keeps_its_region():
+    E, F, B_ = G.EARS, G.FACE, G.BROWS
+    rgb, face = painted([E, E, E, F], [E, E, F, F], [E, E, B_, B_], [F, F, F, F])
+    lab, report = B.regions_from_paint(rgb, face, np.array([F, F, F, E]))
+    assert lab.tolist() == [E, F, B_, F]   # 3 of 4; a tie with its own region; a tie without it (the first region
+    #                                        in REGIONS' order); repainted whole
+    assert report == {"faces_changed": 3, "corners_blended": 0, "faces_unread": 0}
+
+
+def test_a_blended_corner_does_not_count_and_a_face_with_none_that_counts_keeps_its_region():
+    # halfway between eyes and face is closest to brows: a soft brush's blend must not paint brows
+    blend = tuple((np.array(G.COLOURS[G.EYES]) + G.COLOURS[G.FACE]) / 2)
+    rgb, face = painted([blend, blend, G.EARS, blend], [blend] * 4)
+    lab, report = B.regions_from_paint(rgb, face, np.array([G.FACE, G.MUZZLE]))
+    assert lab.tolist() == [G.EARS, G.MUZZLE]
+    assert report["corners_blended"] == 7 and report["faces_unread"] == 1
+
+
+def test_bytes_as_blender_stores_them_still_read_as_their_region():
+    rgb = np.round(np.array([G.COLOURS[k] for k in range(len(G.REGIONS))]) * 255) / 255
+    lab, report = B.regions_from_paint(rgb, np.arange(len(G.REGIONS)), np.full(len(G.REGIONS), G.FACE))
+    assert lab.tolist() == list(range(len(G.REGIONS))) and report["corners_blended"] == 0

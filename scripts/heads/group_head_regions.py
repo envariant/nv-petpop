@@ -6,6 +6,8 @@
     python scripts/heads/group_head_regions.py --votes       # the face-region segmenter's votes decide the regions
                                                              # but eyes and nose, where head_views.py left them
     python scripts/heads/group_head_regions.py --take-edit pug ~/Desktop/pug.obj   # take a head edited in Blender back in
+    python scripts/heads/group_head_regions.py --paint pug [--open]   # a head ready to paint its regions in Blender
+    python scripts/heads/group_head_regions.py --take-paint pug       # take the painted head back in
 
 The regions are eyes, nose, brows, muzzle, ears, crest (a crest or topknot of hair; most breeds have none) and face
 (everything else). Blender labels each head (pipelines/blender/head_face_regions.py, which describes how) and each
@@ -44,6 +46,15 @@ duplicated along the regions' borders are welded back, and the head's folder is 
 The file is kept in var/imports/dog-heads/05-face-regions/edits/<breed>.obj, and a later batch run takes that edit in
 again instead of relabelling the breed; delete the file to have the breed labelled afresh.
 
+Painting is the easier way to correct a head (decision 170): --paint BREED writes
+05-face-regions/paint/<breed>.blend (pipelines/blender/paint_regions.py), the head coloured by its regions, open in
+Vertex Paint with X mirror and a palette of the regions (--open starts Blender on it). Paint the mistakes over, save,
+and --take-paint BREED (or BREED=FILE.blend) reads the colours back: each face takes the region whose colour most of its
+corners have (a corner whose colour is no region's, a soft brush's blend, does not count; a tie, or a face with no
+clean corner, keeps the region it had). The result goes in as a --take-edit of the regions would (kept under edits/,
+taken in again on every run, trusted by the segmenter, decision 169), and the painted file is kept beside it as
+edits/<breed>.blend. --paint will not overwrite a painting not yet taken in.
+
 A breed whose labelling needs a nudge gets parameter overrides under "face_regions" in
 data/breeds/dog_head_import.json, e.g. {"pekingese": {"crest": false}}; the parameters are the driver's PARAMS.
 Exit 0 when every selected head was labelled, 1 otherwise.
@@ -78,6 +89,8 @@ DRIVER = ROOT / "pipelines" / "blender" / "head_face_regions.py"
 DEFAULT_SOURCE = steps.CONDITIONED / "passed"
 DEFAULT_OUT = steps.FACE_REGIONS
 EDITS = steps.FACE_REGION_EDITS
+PAINTER = ROOT / "pipelines" / "blender" / "paint_regions.py"
+BLENDED = 0.1   # a painted corner further than this (sRGB, 0..1) from every region's colour is a blend: it does not count
 VOTES = steps.WORK / "views"   # scripts/heads/head_views.py: every head's views and the segmenter's votes
 VIEWS = ("front", "side", "top", "three_quarter")
 SHEET_VIEWS = ("front", "three_quarter", "side", "top")
@@ -436,6 +449,95 @@ def take_edits(pairs: list[tuple[str, Path]], sources: dict[str, Path], out: Pat
     return results
 
 
+def regions_from_paint(rgb: np.ndarray, face: np.ndarray, before: np.ndarray,
+                       blended: float = BLENDED) -> tuple[np.ndarray, dict[str, int]]:
+    """Every face's region from its corners' painted colours (rgb: corners x 3, sRGB 0..1; face: each corner's face;
+    before: each face's region when it was made ready to paint): the region whose colour most of its corners have.
+    A corner further than blended from every region's colour does not count; a tie that includes the face's old
+    region, or a face with no corner that counts, keeps the old region; any other tie goes to the first of the tied
+    regions in REGIONS' order."""
+    palette = np.array([G.COLOURS[k] for k in range(len(G.REGIONS))])
+    dist = np.linalg.norm(rgb[:, None, :] - palette[None], axis=2)
+    near, clean = dist.argmin(1), dist.min(1) <= blended
+    votes = np.zeros((len(before), len(G.REGIONS)), int)
+    np.add.at(votes, (face[clean], near[clean]), 1)
+    top = votes.max(1)
+    lab = np.where(top > 0, votes.argmax(1), before)
+    tie = (top > 0) & ((votes == top[:, None]).sum(1) > 1) & (votes[np.arange(len(before)), before] == top)
+    lab[tie] = before[tie]
+    return lab, {"faces_changed": int((lab != before).sum()), "corners_blended": int((~clean).sum()),
+                 "faces_unread": int((top == 0).sum())}
+
+
+def run_painter(args: list[str], blend: Path | None = None) -> dict[str, Any]:
+    """paint_regions.py in Blender (background); its "[paint]" line, or RuntimeError with Blender's last words."""
+    from condition_dog_heads import blender
+    executable, env = blender()
+    command = [str(executable), "--background", *([str(blend)] if blend else ["--factory-startup"]),
+               "--python-exit-code", "1", "--python", str(PAINTER), "--", *args]
+    proc = subprocess.run(command, capture_output=True, text=True, env=env)
+    for ln in proc.stdout.splitlines():
+        if ln.startswith("[paint] {"):
+            return json.loads(ln[len("[paint] "):])
+    tail = [ln for ln in (proc.stdout + proc.stderr).splitlines() if ln.strip()][-4:]
+    raise RuntimeError("Blender: " + " | ".join(tail))
+
+
+def prepare_paint(breed: str, out: Path, open_it: bool = False) -> Path:
+    """out/paint/<breed>.blend: the head as it stands, coloured by region, ready to paint. Refuses to overwrite a
+    painting that was not taken in yet."""
+    head, target = out / breed / f"{breed}__head.obj", out / "paint" / f"{breed}.blend"
+    if not head.is_file():
+        raise ValueError(f"{breed} has no labelled head in {out}: run step 05 for it first")
+    if target.exists():
+        raise ValueError(f"{target} is a painting not yet taken in: take it (--take-paint {breed}) or delete it")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    colours = target.parent / f"{breed}__colours.json"
+    colours.write_text(json.dumps([list(G.COLOURS[k]) for k in range(len(G.REGIONS))]))
+    try:
+        run_painter(["prepare", str(head), str(colours), str(target)])
+    finally:
+        colours.unlink(missing_ok=True)
+    if open_it:
+        from condition_dog_heads import blender
+        executable, env = blender()
+        subprocess.Popen([str(executable), str(target)], env=env, start_new_session=True,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return target
+
+
+def take_paint(breed: str, blend: Path, sources: dict[str, Path], out: Path,
+               render: bool = True) -> dict[str, Any]:
+    """Read a painted head (prepare_paint's file), regroup step 05's OBJ by the painted regions and take that in as an
+    edit of the regions; keep the painting as edits/<breed>.blend."""
+    try:
+        if not blend.is_file():
+            raise ValueError(f"no painting at {blend}: make one with --paint {breed}")
+        head = out / breed / f"{breed}__head.obj"
+        regions = json.loads((out / breed / "regions.json").read_text())
+        work = out / "paint" / f"{breed}__read.npz"
+        run_painter(["read", str(work)], blend)
+        with np.load(work) as z:
+            lab, report = regions_from_paint(z["rgb"], z["face"], z["petpop_before"])
+            line = z["petpop_face"]
+        work.unlink(missing_ok=True)
+        if len(line) != len(regions["face_region"]) or sorted(line.tolist()) != list(range(len(line))):
+            raise ValueError(f"the painting has {len(line)} faces and the head {len(regions['face_region'])}: step 05 "
+                             "relabelled or reshaped the head since it was painted; paint it again")
+        face_region = np.empty(len(line), int)
+        face_region[line] = lab
+        painted = out / "paint" / f"{breed}__painted.obj"
+        painted.write_text(with_groups(head.read_text(), face_region.tolist())[0])
+        result = take_edits([(breed, painted)], sources, out, render=render)[0]
+        painted.unlink(missing_ok=True)
+        if result["status"] == "labelled":
+            shutil.move(str(blend), EDITS / f"{breed}.blend")
+            blend.with_suffix(".blend1").unlink(missing_ok=True)   # Blender's backup of the previous save
+        return {**result, "painted": report}
+    except (ValueError, RuntimeError, OSError, KeyError) as exc:
+        return {"breed_id": breed, "status": "failed", "error": f"painting not taken: {exc}"}
+
+
 def record(out: Path, results: list[dict[str, Any]]) -> None:
     """Replace these heads' lines in results.jsonl."""
     log = out / "results.jsonl"
@@ -485,14 +587,37 @@ def main(argv: list[str] | None = None) -> int:
                          "eyes and nose; a head without votes, or whose face_regions say votes: false, by the rules")
     ap.add_argument("--take-edit", nargs=2, action="append", default=[], metavar=("BREED", "FILE"),
                     help="take a head edited in Blender back in (repeatable); see above")
+    ap.add_argument("--paint", action="append", default=[], metavar="BREED",
+                    help="make a head ready to paint its regions in Blender, OUT/paint/<breed>.blend (repeatable)")
+    ap.add_argument("--open", action="store_true", help="with --paint: open the painting in Blender")
+    ap.add_argument("--take-paint", action="append", default=[], metavar="BREED[=FILE]",
+                    help="take a painted head back in (repeatable; FILE defaults to OUT/paint/<breed>.blend)")
     args = ap.parse_args(argv)
     out = args.out.resolve()
-    if args.sheets or args.take_edit:
+    if args.paint:
+        bad = 0
+        for b in args.paint:
+            try:
+                print(f"{b}: paint {prepare_paint(b, out, args.open)}, save, then --take-paint {b}", flush=True)
+            except (ValueError, RuntimeError) as exc:
+                print(f"{b}: {exc}", flush=True)
+                bad += 1
+        return 1 if bad else 0
+    if args.sheets or args.take_edit or args.take_paint:
         failed = []
-        if args.take_edit:
+        if args.take_edit or args.take_paint:
             out.mkdir(parents=True, exist_ok=True)
-            results = take_edits([(b, Path(f).expanduser()) for b, f in args.take_edit], heads(args.source), out,
+            sources = heads(args.source)
+            results = take_edits([(b, Path(f).expanduser()) for b, f in args.take_edit], sources, out,
                                  render=not args.no_render)
+            for item in args.take_paint:
+                b, _, f = item.partition("=")
+                r = take_paint(b, Path(f).expanduser() if f else out / "paint" / f"{b}.blend", sources, out,
+                               render=not args.no_render)
+                if "painted" in r:
+                    print(f"{b}: {r['painted']['faces_changed']} faces changed region; "
+                          f"{r['painted']['corners_blended']} corners blended (not counted)", flush=True)
+                results.append(r)
             record(out, results)
             for r in results:
                 print(line_for(r), flush=True)
