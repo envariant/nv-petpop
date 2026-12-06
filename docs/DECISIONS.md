@@ -851,4 +851,7 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    spaniel and wire fox terrier.
    The trials also showed that decision 165's straightening guard (`max_loss`) wrongly held eyes: an eye's first
    mask takes in its socket, and straightening it to the eyeball removes about 70 % of it (shih tzu, maltipoo),
-   which is right. `max_loss` can now name regions (`{region: share}`), and step 05 keeps it for ears only.
+   which is right. `max_loss` can now name regions (`{region: share}`), and step 05 keeps it for every region but
+   the eyes (kept for ears only, the first full run lost soft coated wheaten's muzzle, which straightening takes
+   whole). The same run found a crash in straightening: a gate's walk across the band reached a vertex that is not
+   one fan of faces (lakeland terrier), whose turns cannot be counted; it now stops there.

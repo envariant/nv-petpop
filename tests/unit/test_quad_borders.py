@@ -120,3 +120,16 @@ def test_a_face_wound_the_wrong_way_marks_its_vertices_odd_instead_of_looping():
     c = centres(q)
     out, _ = Q.straighten(q, np.where(np.linalg.norm(c[:, :2] - [6, 6], axis=1) < 4, 1, 0), [1])
     assert (out == 1).sum() > 0
+
+
+def test_a_gate_stops_at_a_vertex_that_is_not_one_fan_of_faces():
+    # lakeland terrier: a walk across the band from the outline reached such a vertex, whose turns cannot be counted
+    for centre, radius in (((10, 10), 3.5), ((10, 10), 4.5), ((10.5, 10.5), 5)):
+        q0 = grid(20)
+        faces = [np.array(f) for f in q0.fv]
+        faces[10 * 20 + 10] = faces[10 * 20 + 10][::-1]   # its four vertices odd, inside the region
+        q = Q.Quads(q0.co, faces)
+        c = centres(q)
+        lab = np.where(np.linalg.norm(c[:, :2] - centre, axis=1) < radius, 1, 0)
+        out, _ = Q.straighten(q, lab, [1])
+        assert (out == 1).sum() > 0

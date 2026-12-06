@@ -284,7 +284,8 @@ def _cheapest(q: Quads, sources, step, gates: list[set], finish, tw: float, near
 
 def _gate(q: Quads, path: list[int], i: int, d: np.ndarray, band: int) -> set:
     """A line across the band at path[i]: path[i] and the straightest walks from it away from the path on both sides,
-    each as far as the band, or until the distance stops growing (the middle of a thin region)."""
+    each as far as the band, or until the distance stops growing (the middle of a thin region), or to a vertex that
+    is not one fan of faces, where no turn can be counted."""
     p = path[i]
     gate = {p}
     for w0 in q.ring[p]:
@@ -292,7 +293,7 @@ def _gate(q: Quads, path: list[int], i: int, d: np.ndarray, band: int) -> set:
             continue
         prev, cur = p, w0
         gate.add(cur)
-        while d[cur] < band and not q.border[cur]:
+        while d[cur] < band and not q.border[cur] and not q.odd[cur]:
             ahead = [w for w in q.ring[cur] if d[w] == d[cur] + 1]
             if not ahead:
                 break

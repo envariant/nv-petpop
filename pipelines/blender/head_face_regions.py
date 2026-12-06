@@ -67,9 +67,10 @@ import quad_borders  # noqa: E402  (numpy only, beside this file)
 REGIONS = ("eyes", "nose", "brows", "muzzle", "ears", "crest", "face")
 EYES, NOSE, BROWS, MUZZLE, EARS, CREST, FACE = range(7)
 STRAIGHTEN = (NOSE, EYES, EARS, CREST, BROWS, MUZZLE)   # the order the borders are straightened in; face is the rest
-# an ear whose outline does not part it from the head (a handle) would all but vanish if straightened, so its outline
-# stays as drawn; an eye's first mask takes in the socket round it, and straightening it to the eyeball is right
-BORDERS = {"max_loss": {EARS: 0.6}}
+# a region whose outline does not part it from the head (an ear's handle, soft coated wheaten's muzzle) would all but
+# vanish if straightened, so its outline stays as drawn; but an eye's first mask takes in the socket round it, and
+# straightening it to the eyeball is right
+BORDERS = {"max_loss": {k: 0.6 for k in STRAIGHTEN if k != EYES}}
 COLOURS = {EYES: (0.15, 0.15, 0.20), NOSE: (0.90, 0.25, 0.30), BROWS: (0.55, 0.80, 0.35), MUZZLE: (0.95, 0.70, 0.35),
            EARS: (0.35, 0.60, 0.90), CREST: (0.70, 0.45, 0.85), FACE: (0.80, 0.78, 0.74)}
 PARAMS = {
