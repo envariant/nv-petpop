@@ -596,6 +596,85 @@ def prepare_paint(breed: str, out: Path, open_it: bool = False) -> tuple[Path, b
     return target, True
 
 
+def spread_labels(faces: list[list[int]], lab: np.ndarray) -> np.ndarray:
+    """lab with every -1 given the label most of its labelled edge-neighbours have (ties: the first region), in
+    rounds, so a patch of new faces fills from its rim inwards."""
+    lab = np.asarray(lab, int).copy()
+    by_edge: dict[tuple[int, int], list[int]] = {}
+    for i, f in enumerate(faces):
+        for a, b in zip(f, f[1:] + f[:1]):
+            by_edge.setdefault((min(a, b), max(a, b)), []).append(i)
+    near = [set() for _ in faces]
+    for fs in by_edge.values():
+        for i in fs:
+            near[i].update(j for j in fs if j != i)
+    while (lab < 0).any():
+        todo = np.flatnonzero(lab < 0)
+        given = {}
+        for i in todo:
+            known = [lab[j] for j in near[i] if lab[j] >= 0]
+            if known:
+                given[i] = int(np.bincount(known, minlength=len(G.REGIONS)).argmax())
+        if not given:
+            lab[todo] = G.FACE   # nothing labelled touches them
+            break
+        for i, k in given.items():
+            lab[i] = k
+    return lab
+
+
+def follow_repair(breed: str, source_obj: Path, out: Path, votes_dir: Path = VOTES) -> list[str]:
+    """Carry what step 05 and the segmenter hold per face over to a head step 04 repaired (decision 176), using its
+    repair.json (face_from: for each face of the repaired head, the face it was, -1 for a new one): the votes
+    (votes_dir/<breed>/votes.npz; a new face has none), and a hand edit (edits/<breed>.obj, the old one kept in
+    edits/before-repair/), whose labels move with their faces and whose new faces take the label most of their
+    neighbours have. Done once: what is already in the repaired head's faces is left. Returns what it did."""
+    import hashlib
+    rep = json.loads((source_obj.parent / "repair.json").read_text())
+    face_from = np.asarray(rep["face_from"], int)
+    before, after = rep["faces"]
+    rep_id = hashlib.sha1(face_from.tobytes()).hexdigest()[:16]   # which repair a file has followed
+    did = []
+    votes = votes_dir / breed / "votes.npz"
+    if votes.is_file():
+        with np.load(votes) as z:
+            data = {k: z[k] for k in z.files}
+        if str(data.get("repair", "")) != rep_id and len(data["share"]) == before:
+            data["repair"] = np.array(rep_id)
+            old = face_from >= 0
+            share = np.full((after, data["share"].shape[1]), np.nan)
+            share[old] = data["share"][face_from[old]]
+            pixels = np.zeros(after, data["pixels"].dtype)
+            pixels[old] = data["pixels"][face_from[old]]
+            np.savez_compressed(votes, **{**data, "share": share, "pixels": pixels})
+            did.append(f"votes for {after} faces ({int((~old).sum())} new, without votes)")
+    edit = EDITS / f"{breed}.obj"
+    regions = out / breed / "regions.json"
+    kept = EDITS / "before-repair" / f"{breed}.json"
+    followed = json.loads(kept.read_text()).get("repair") if kept.is_file() else None
+    if edit.is_file() and regions.is_file() and followed != rep_id:
+        r = json.loads(regions.read_text())
+        if len(r["face_region"]) == before:
+            if r.get("source_face") is None or r.get("edited", {}).get("changed") == "shape":
+                raise ValueError(f"{breed}: its hand edit reshaped the head, so its faces cannot follow the repair: "
+                                 "paint it again from the repaired head")
+            lab = np.full(before, -1)
+            lab[np.asarray(r["source_face"], int)] = r["face_region"]
+            text = source_obj.read_text()
+            if r.get("edited", {}).get("changed") == "vertices":
+                raise ValueError(f"{breed}: its hand edit moved vertices; carry them over by painting it again")
+            carried = np.where(face_from >= 0, lab[np.clip(face_from, 0, None)], -1)
+            faces = [[c[0] for c in f] for f in read_obj(text)["faces"]]
+            new = spread_labels(faces, carried)
+            (EDITS / "before-repair").mkdir(exist_ok=True)
+            shutil.copy2(edit, EDITS / "before-repair" / f"{breed}.obj")
+            edit.write_text(with_groups(text, new.tolist())[0])
+            kept.write_text(json.dumps({"repair": rep_id, "faces": [before, after]}) + "\n")
+            did.append(f"hand labels carried to {after} faces ({int((face_from < 0).sum())} new, labelled from "
+                       "their neighbours)")
+    return did
+
+
 def rules_to_fix(folder: Path) -> list[str]:
     """The rules (decisions 174, 175) a head's regions break as step 05 left it: what its painting must fix to be taken."""
     head = read_obj((folder / f"{folder.name}__head.obj").read_text())
@@ -729,6 +808,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--paint", action="append", default=[], metavar="BREED",
                     help="make a head ready to paint its regions in Blender, OUT/paint/<breed>.blend (repeatable)")
     ap.add_argument("--open", action="store_true", help="with --paint: open the painting in Blender")
+    ap.add_argument("--follow-repair", action="append", default=[], metavar="BREED",
+                    help="after 04_condition.py --repair: carry the votes and any hand edit over to the repaired "
+                         "head (decision 176), then label it again (repeatable; all: every head with a repair.json)")
     ap.add_argument("--take-paint", action="append", default=[], metavar="BREED[=FILE]",
                     help="take a painted head back in (repeatable; FILE defaults to OUT/paint/<breed>.blend; "
                          "all: every painting in OUT/paint/)")
@@ -782,6 +864,16 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{len(every)} heads: {out / 'review.html'} and {len(pages)} contact sheets in {out / 'contact'}")
         return 1 if failed else 0
     sources = heads(args.source)
+    if args.follow_repair:
+        repaired = [b for b in sources if (sources[b].parent / "repair.json").is_file()]
+        follow = repaired if "all" in args.follow_repair else args.follow_repair
+        missing = set(follow) - set(repaired)
+        if missing:
+            raise SystemExit(f"no repair.json for {sorted(missing)}: run 04_condition.py --repair first")
+        for b in follow:
+            did = follow_repair(b, sources[b], out, args.votes or VOTES)
+            print(f"{b}: {'; '.join(did) or 'already follows its repair'}", flush=True)
+        args.breed = sorted(set(args.breed) | set(follow))
     selected = args.breed or sorted(sources)
     unknown = set(selected) - set(sources)
     if unknown:

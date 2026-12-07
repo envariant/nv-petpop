@@ -538,3 +538,48 @@ def test_the_rules_count_the_patches_one_muzzle_one_nose_at_most_one_crest_one_e
     no_brows = lab.copy()
     no_brows[lab == G.BROWS] = G.FACE
     assert G.rule_breaks(m, no_brows) == ["brows: none on either side; paint one each side"]
+
+
+def test_new_faces_take_the_label_most_of_their_neighbours_have_from_the_rim_inwards():
+    # a strip of five quads in a row: labelled, new, new, new, labelled
+    faces = [[2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2] for i in range(5)]
+    lab = B.spread_labels(faces, np.array([G.EARS, -1, -1, -1, G.MUZZLE]))
+    assert lab[0] == G.EARS and lab[1] == G.EARS and lab[3] == G.MUZZLE and lab[4] == G.MUZZLE
+    assert lab[2] in (G.EARS, G.MUZZLE)
+    assert B.spread_labels([[0, 1, 2]], np.array([-1])).tolist() == [G.FACE]   # nothing to take it from
+
+
+def test_a_repair_carries_the_hand_labels_and_the_votes_over_to_the_repaired_faces(grouped, tmp_path, monkeypatch):
+    m, lab, source, folder = grouped
+    monkeypatch.setattr(B, "EDITS", tmp_path / "edits")
+    B.EDITS.mkdir()
+    r = json.loads((folder / "regions.json").read_text())
+    (B.EDITS / "toy.obj").write_text("hand edit")
+    r["edited"] = {"changed": "regions"}
+    (folder / "regions.json").write_text(json.dumps(r))
+    nf = m.nf
+    # the repaired head: the same faces, but face 0 gone and the last one new (its own copy of face 0's corners)
+    faces = [f.tolist() for f in m.fv]
+    repaired = tmp_path / "repaired" / "toy__head.obj"
+    repaired.parent.mkdir()
+    repaired.write_text(obj_text(m.co, faces[1:] + [faces[0]]))
+    face_from = list(range(1, nf)) + [-1]
+    (repaired.parent / "repair.json").write_text(json.dumps({"faces": [nf, nf], "face_from": face_from}))
+    votes = tmp_path / "views"
+    (votes / "toy").mkdir(parents=True)
+    share = np.arange(nf * len(G.REGIONS), dtype=float).reshape(nf, -1)
+    np.savez_compressed(votes / "toy" / "votes.npz", regions=np.array(G.REGIONS), share=share,
+                        pixels=np.arange(nf))
+    did = B.follow_repair("toy", repaired, folder.parent, votes)
+    assert len(did) == 2
+    with np.load(votes / "toy" / "votes.npz") as z:
+        assert np.array_equal(z["share"][:-1], share[1:]) and np.isnan(z["share"][-1]).all()
+        assert z["pixels"][-1] == 0 and z["pixels"][0] == 1
+    assert (B.EDITS / "before-repair" / "toy.obj").read_text() == "hand edit"
+    edit = B.read_obj((B.EDITS / "toy.obj").read_text())
+    by_group = np.array([G.REGIONS.index(g) for g in edit["group"]])
+    corners = {frozenset(c[0] for c in f): k for f, k in zip(edit["faces"], by_group)}
+    old = np.full(nf, -1)
+    old[np.asarray(r["source_face"])] = r["face_region"]
+    assert all(corners[frozenset(faces[i])] == old[i] for i in range(1, nf))   # every kept face keeps its label
+    assert B.follow_repair("toy", repaired, folder.parent, votes) == []       # once only

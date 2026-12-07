@@ -127,3 +127,34 @@ def test_report_lines_say_when_faces_at_the_seam_are_not_quads(tmp_path: Path):
     assert "2 face(s) at the seam not made quads" in line
     assert "not made quads" not in C.line_for({"breed_id": "pug", "status": "passed",
                                               "folder": str(out / "passed" / "pug"), "chosen": attempt()}, out)
+
+
+def cube(extra: str = "", drop: int | None = None) -> str:
+    """A closed cube (8 vertices, 6 quads); drop opens it by leaving out a face; extra adds lines."""
+    v = "".join(f"v {x} {y} {z}\n" for x in (0, 1) for y in (0, 1) for z in (0, 1))
+    faces = [(1, 2, 4, 3), (5, 7, 8, 6), (1, 5, 6, 2), (3, 4, 8, 7), (1, 3, 7, 5), (2, 6, 8, 4)]
+    return v + extra + "".join("f " + " ".join(map(str, f)) + "\n" for i, f in enumerate(faces) if i != drop)
+
+
+def test_a_closed_head_is_sound_and_a_crack_or_a_loose_sliver_is_found():
+    assert C.defects(cube()) == {"open_edges": 0, "non_manifold_edges": 0, "pieces": 1}
+    assert C.healthy(C.defects(cube()))
+    assert C.defects(cube(drop=0))["open_edges"] == 4
+    sliver = "v 5 5 5\nv 5.01 5 5\nv 5 5.01 5\nf 9 10 11\n"
+    found = C.defects(cube(extra=sliver))
+    assert found["pieces"] == 2 and found["open_edges"] == 3 and not C.healthy(found)
+    # coincident vertices are one: a cube whose faces each have their own copies is still closed
+    split = "".join(f"v {x} {y} {z}\n" for x in (0, 1) for y in (0, 1) for z in (0, 1)) * 2
+    assert C.defects(split + "f 1 2 4 3\nf 13 15 16 14\nf 1 5 6 2\nf 11 12 16 15\nf 1 3 7 5\nf 10 14 16 12\n") \
+        == {"open_edges": 0, "non_manifold_edges": 0, "pieces": 1}
+
+
+def test_each_repaired_face_is_traced_to_the_face_it_was_and_a_new_one_to_none():
+    before = cube(extra="v 5 5 5\nv 5.01 5 5\nv 5 5.01 5\nf 9 10 11\n")
+    # repaired: the sliver gone, the vertices renumbered (reversed), one face split in two triangles
+    v = [f"v {x} {y} {z}" for x in (0, 1) for y in (0, 1) for z in (0, 1)][::-1]
+    n = lambda k: 9 - k   # noqa: E731  the old vertex k's new number
+    after = "\n".join(v) + "\n" + "".join("f " + " ".join(str(n(k)) for k in f) + "\n" for f in
+                                          [(5, 7, 8, 6), (1, 2, 4, 3), (1, 5, 6, 2), (3, 4, 8, 7), (1, 3, 7),
+                                           (1, 7, 5), (2, 6, 8, 4)])
+    assert C.face_map(before, after) == [2, 1, 3, 4, -1, -1, 6]   # face 0 is the sliver, listed first

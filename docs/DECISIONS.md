@@ -967,3 +967,20 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    break the new count (mostly a second brow or eye patch, or a speck of ear), and 26 of the 100 still to paint break
    a rule.
 
+176. **Step 04 closes the cracks it leaves (Nishant, 2026-12-07).** Ten conditioned heads came out of step 04 with
+   hair-thin cracks, sides 0.01 to 0.3 mm apart, seven of them holding loose slivers of faces joined to nothing
+   (affenpinscher, boxer, dandie dinmont, japanese chin, lakeland terrier, maltese, phalene, rottweiler,
+   schipperke, vizsla; the slivers counted as patches of their own under decision 175, out of reach of any brush).
+   Nishant: a fault in the mesh is fixed, not worked around. `pipelines/blender/repair_head_mesh.py` deletes the
+   loose pieces, cuts out the faces on each open or non-manifold edge with the faces touching them, welds the rim
+   within 0.06 mm and fills what is left (triangles joined into quads), wider each round until the mesh is closed;
+   then mirrors the half X < 0 onto X > 0, split and welded on the plane, so the head stays symmetric. Step 04 runs it
+   on every passed head with a crack (`condition_dog_heads.defects`), and `04_condition.py --repair` on heads already
+   filed; a sound head is left untouched. Each repair writes repair.json with face_from, the face each repaired face
+   was (-1 for a new one): on the ten, 4 to 50 faces are new and 20 to 282 gone (most of them the slivers), and every
+   other face and its UVs are as they were. `05_face_regions.py --follow-repair` carries step 05 over: the
+   segmenter's votes move with their faces (a new face has none) and a hand edit's labels too, a new face taking the
+   label most of its neighbours have (the old edit kept in edits/before-repair/); then it labels the heads again.
+   Each file records the repair it follows, so this happens once. The views are rendered again
+   (`head_views.py render`). A hand edit that moved vertices or reshaped the head cannot follow and is refused, to
+   be painted again (none of the three painted heads among the ten had).

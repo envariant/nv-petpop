@@ -37,5 +37,9 @@ measure that picks the model (decision 169). Step 05's `--paint` and `--take-pai
 regions in Blender (`pipelines/blender/paint_regions.py`, decision 170). Once every head is painted, `train` and
 `predict --folds 5`, a shadow step 05 (`--votes --ignore-edits --out DIR`) and `head_views.py score --shadow DIR`
 measure the segmenter and the votes against the hand labels without touching them (decision 173).
+Step 04 closes the hair-thin cracks and loose slivers conditioning can leave, keeping the head symmetric
+(`pipelines/blender/repair_head_mesh.py`; `04_condition.py --repair` for heads already filed), and step 05's
+`--follow-repair` carries the votes and any hand labels over to the repaired faces; render the views again after
+(decision 176).
 
 A new step gets the next number: a script `NN_name.py`, an entry in `steps.py`, a folder `NN-name/`.
