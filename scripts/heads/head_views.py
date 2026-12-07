@@ -12,7 +12,8 @@ plumbing for labelling face regions with an image segmenter (decision 166). A pr
 
 render   Blender (pipelines/blender/render_head_views.py) renders every head in 04-conditioned/passed/ (or the --breed ones)
          from sixteen views and records the face each pixel shows: OUT/<breed>/view_NN.png, view_NN__faces.npy,
-         views.json.
+         views.json. A head whose shape was fixed by hand in step 05 (decision 171) is rendered as fixed, in the
+         conditioned head's face order; train names the heads fixed since their views were rendered.
 project  reads a segmenter's masks, DIR/<breed>/view_NN__<region>.png (one 8-bit grey image per view and region, the
          view's size, 255 = surely that region; any of the region names in head_face_regions.REGIONS, as many as the
          segmenter gives), and writes OUT/<breed>/votes.npz: regions (names), share (faces x regions: the mean mask
@@ -118,13 +119,39 @@ def read_png(path: Path) -> np.ndarray:
     return np.asarray(Image.open(path))
 
 
+def head_obj(breed: str, out: Path = OUT, folder: Path = steps.FACE_REGIONS) -> Path:
+    """The head as the views show it: the conditioned OBJ (whose face order the face maps and labels use) or, for a
+    head whose shape was fixed by hand without changing its vertices or faces (decision 171), the conditioned OBJ with
+    step 05's positions and normals: OUT/<breed>/source/, beside links to the conditioned head's MTL and textures."""
+    source = SOURCE / breed / f"{breed}__head.obj"
+    if edited_by_hand(breed, folder) != "vertices":
+        return source
+    import group_head_regions as B
+    fixed = B.read_obj((folder / breed / f"{breed}__head.obj").read_text())
+    target = out / breed / "source" / source.name
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(B.with_positions(source.read_text(), fixed["v"], fixed["vn"]))
+    for p in source.parent.iterdir():
+        link = target.parent / p.name
+        if p.is_file() and p != source and p.suffix.lower() in (".mtl", ".png", ".jpg", ".jpeg") and not link.exists():
+            link.symlink_to(p.resolve())
+    return target
+
+
+def unseen_fixes(breeds: list[str], out: Path, folder: Path = steps.FACE_REGIONS) -> list[str]:
+    """Heads whose shape was fixed by hand after their views were rendered: the views show the old shape."""
+    return [b for b in breeds if (folder / b / "regions.json").is_file() and edited_by_hand(b, folder) == "vertices"
+            and (not (out / b / "views.json").is_file()
+                 or (out / b / "views.json").stat().st_mtime < (folder / b / "regions.json").stat().st_mtime)]
+
+
 def render(breeds: list[str], out: Path, size: int) -> int:
     from condition_dog_heads import blender
     executable, env = blender()
     command = [str(executable), "--background", "--factory-startup", "--python-exit-code", "1", "--python",
                str(DRIVER), "--", "--out", str(out), "--size", str(size)]
     for b in breeds:
-        command += ["--head", f"{b}={SOURCE / b / f'{b}__head.obj'}"]
+        command += ["--head", f"{b}={head_obj(b, out)}"]
     failed = 0
     with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env, text=True) as proc:
         for ln in proc.stdout:
@@ -168,7 +195,7 @@ def check(breeds: list[str], out: Path) -> int:
         images = [read_png(out / b / v["image"]) for v in meta["views"]]
         iou = [((im[..., 3] > 127) & (f >= 0)).sum() / max(((im[..., 3] > 127) | (f >= 0)).sum(), 1)
                for im, f in zip(images, maps)]
-        area = face_areas(SOURCE / b / f"{b}__head.obj")
+        area = face_areas(head_obj(b, out))
         hidden = float(area[~seen].sum() / area.sum())
         ok = wrong == 0 and min(iou) > 0.98
         bad += not ok
@@ -309,7 +336,7 @@ def compare(breeds: list[str], out: Path) -> int:
     for b in breeds:
         meta, maps = read_views(out / b)
         z = np.load(out / b / "votes.npz")
-        m = mesh(SOURCE / b / f"{b}__head.obj")
+        m = mesh(head_obj(b, out))
         seg = votes_to_labels(m, z["share"], list(z["regions"]))
         np.save(out / b / "segmenter_labels.npy", seg)
         ref = step05_labels(b)
@@ -369,6 +396,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "dataset":
         return dataset(breeds, args.out, args.size or 256)
     if args.command == "train":
+        unseen = unseen_fixes(breeds, args.out)
+        if unseen:
+            print(f"{len(unseen)} head(s) had their shape fixed after their views were rendered, so the views show the "
+                  f"old shape: {', '.join(unseen)}; render them again (render --breed ...) for the segmenter to see "
+                  "the fix", flush=True)
         old = stale(breeds, args.out)
         if old:
             print(f"the labels of {len(old)} head(s) changed since their samples were made: making them again", flush=True)

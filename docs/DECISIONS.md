@@ -912,3 +912,15 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    same work found that taking any edit in deleted the head's normal map, because the old renders were cleared by
    the pattern `<breed>__*.png`, which also matches `<breed>__head_normal.png`; only the four renders are cleared
    now.
+
+172. **A head painted or edited by hand in step 05 is the source of every later step (Nishant, 2026-12-07).** Its
+   regions and shape, kept in `05-face-regions/edits/`, win over everything upstream. Step 05 never relabels it: a
+   batch run, `--votes` or `--breed` takes the kept edit in again. A rerun of step 04 cannot replace it: the edit's
+   positions and regions are taken in over the new conditioned head, with that head's textures. If the
+   re-conditioned head no longer has the edit's vertices and faces, the edit's own mesh is still taken in, as a
+   reshaped head (decision 158's path, `source_face` null): the hand work wins, though the segmenter can no longer
+   learn from it. Only an edit that no longer sits on the head at all (moved, turned or scaled) is refused, named. Step 06 (unwrap), the template fit and everything after them read step 05's heads, and `run.py status`
+   marks step 06 out of date when step 05 changes. The one later reader that used the conditioned heads, the
+   segmenter's views (`head_views.py`), now renders a shape-fixed head as fixed: the conditioned OBJ's face order,
+   which its face maps and labels use, with step 05's positions and normals (decision 171 keeps the vertex order).
+   `train` names any head fixed since its views were rendered.

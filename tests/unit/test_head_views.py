@@ -167,3 +167,34 @@ def test_samples_are_read_with_the_head_each_view_is_of(tmp_path):
     x, y, of = D.load(tmp_path, ["a", "b"])
     assert x.shape == (5, 7, 2, 2) and of.tolist() == [0, 0, 1, 1, 1]
     assert D.by_hand(tmp_path, "a") and not D.by_hand(tmp_path, "b")      # a sample from before says nothing: not
+
+
+def test_a_head_fixed_by_hand_is_seen_as_fixed_in_the_conditioned_heads_face_order(tmp_path, monkeypatch):
+    import group_head_regions as B
+    import os
+    source = tmp_path / "04" / "pug"
+    source.mkdir(parents=True)
+    co = np.array([[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0], [2, 0, 0], [2, 1, 0.0]])
+    text = ("mtllib pug__head.mtl\n" + "".join(f"v {x} {y} {z}\n" for x, y, z in co) + "vn 0 0 1\nusemtl skin\n"
+            "f 1//1 2//1 3//1 4//1\nf 2//1 5//1 6//1 3//1\n")
+    (source / "pug__head.obj").write_text(text)
+    (source / "pug__head.mtl").write_text("newmtl skin\n")
+    (source / "pug__head_basecolor.jpg").write_bytes(b"jpg")
+    monkeypatch.setattr(H, "SOURCE", tmp_path / "04")
+    fixed = co.copy()
+    fixed[4, 2] = 0.5                                                      # a blemish pulled out
+    regions(tmp_path, "pug", edited={"file": "x.obj", "changed": "vertices"})
+    grouped, _ = B.with_groups(B.with_positions(text, fixed, ["vn 0.0000 0.6000 0.8000"]), [4, 6])   # faces reordered
+    (tmp_path / "fr" / "pug" / "pug__head.obj").write_text(grouped)
+    path = H.head_obj("pug", tmp_path / "views", tmp_path / "fr")
+    seen = B.read_obj(path.read_text())
+    assert np.allclose(seen["v"], fixed) and seen["vn"] == ["vn 0.0000 0.6000 0.8000"]
+    assert [[c[0] for c in f] for f in seen["faces"]] == [[0, 1, 2, 3], [1, 4, 5, 2]]   # the conditioned order
+    assert (path.parent / "pug__head_basecolor.jpg").read_bytes() == b"jpg"
+    assert H.unseen_fixes(["pug"], tmp_path / "views", tmp_path / "fr") == ["pug"]   # no views yet
+    (tmp_path / "views" / "pug" / "views.json").write_text("{}")
+    later = (tmp_path / "fr" / "pug" / "regions.json").stat().st_mtime + 10
+    os.utime(tmp_path / "views" / "pug" / "views.json", (later, later))
+    assert H.unseen_fixes(["pug"], tmp_path / "views", tmp_path / "fr") == []
+    regions(tmp_path, "akita")                                             # not edited: the conditioned head itself
+    assert H.head_obj("akita", tmp_path / "views", tmp_path / "fr") == tmp_path / "04" / "akita" / "akita__head.obj"

@@ -373,7 +373,8 @@ taken in like a `--take-edit`, below: kept as `edits/<breed>.obj`, with the pain
 with `--open` it opens it again as it was left, put back in Vertex Paint with X mirror, the region colours and the
 palette, whatever mode it was saved in (Sculpt or Edit Mode after a shape fix). `--take-paint pug=FILE.blend` reads one from elsewhere, and `--take-paint all` takes in every painting in
 `05-face-regions/paint/`. Once a painting is taken in, `--paint` makes a new file from the head as it now stands,
-fixes and regions included.
+fixes and regions included. A head painted or edited by hand is the source of every later step (decision 172): step 05
+never relabels it, a rerun of step 04 cannot replace it, and step 06 onwards read it.
 
 Or the head is edited as a mesh and taken back in (decision 158):
 
