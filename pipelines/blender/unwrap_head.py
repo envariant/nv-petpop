@@ -147,13 +147,45 @@ def unwrap_attempts(iterations: int) -> list[tuple[str, dict]]:
 
 
 def acceptable(st: dict) -> bool:
-    return st["collapsed_area"] < 0.001 and st["area_outside_half_to_double"] < 0.5 and st["flipped_faces"] <= 25
+    return (st["collapsed_area"] < 0.001 and st["area_outside_half_to_double"] < 0.5 and st["flipped_faces"] <= 25
+            and st.get("overlap", 0.0) < 0.001)
+
+
+def overlap(me, layer: str, res: int = 1024) -> float:
+    """The share of the laid-out area covered more than once: every triangle rasterised (pixel centres inside it) at
+    res x res over the layout's bounds. A fold that flips no face (one part of the island laid over another) shows
+    here and not in flipped_faces."""
+    me.calc_loop_triangles()
+    tri = np.empty(len(me.loop_triangles) * 3, np.int32)
+    me.loop_triangles.foreach_get("loops", tri)
+    uv = np.empty(len(me.loops) * 2)
+    me.uv_layers[layer].data.foreach_get("uv", uv)
+    uv = uv.reshape(-1, 2)
+    lo, hi = uv.min(0), uv.max(0)
+    q = (uv - lo) / max(float((hi - lo).max()), 1e-12) * (res - 1)
+    t = q[tri.reshape(-1, 3)]
+    count = np.zeros((res, res), np.int16)
+    x0 = np.floor(t[:, :, 0].min(1)).astype(int)
+    x1 = np.ceil(t[:, :, 0].max(1)).astype(int)
+    y0 = np.floor(t[:, :, 1].min(1)).astype(int)
+    y1 = np.ceil(t[:, :, 1].max(1)).astype(int)
+    for k in range(len(t)):
+        ys, xs = np.mgrid[y0[k]:y1[k] + 1, x0[k]:x1[k] + 1]
+        px, py = xs + 0.0, ys + 0.0
+        a, b, c = t[k]
+        d1 = (px - b[0]) * (a[1] - b[1]) - (a[0] - b[0]) * (py - b[1])
+        d2 = (px - c[0]) * (b[1] - c[1]) - (b[0] - c[0]) * (py - c[1])
+        d3 = (px - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (py - a[1])
+        inside = ~(((d1 < 0) | (d2 < 0) | (d3 < 0)) & ((d1 > 0) | (d2 > 0) | (d3 > 0)))
+        count[ys[inside], xs[inside]] += 1
+    covered = (count > 0).sum()
+    return round(float((count > 1).sum() / max(covered, 1)), 4)
 
 
 def attempt_score(attempt: dict) -> tuple:
     st = attempt["stretch"]
-    return (st["collapsed_area"] >= 0.001, st["area_outside_half_to_double"] + st["collapsed_area"],
-            st["flipped_faces"])
+    return (st["collapsed_area"] >= 0.001, st.get("overlap", 0.0) >= 0.001,
+            st["area_outside_half_to_double"] + st["collapsed_area"], st["flipped_faces"])
 
 
 def unwrap_with(me, layer: str, seam_path: list[int], method: str, options: dict, margin: float):
@@ -355,6 +387,104 @@ def ear_sides(me, face_region: np.ndarray, ears: int = 4, smooth: int = 6, min_s
     return seams, len(pieces)
 
 
+def _shortest(adj, start: dict[int, float], stop=None) -> tuple[dict[int, float], dict[int, tuple[int, int]]]:
+    """Dijkstra over adj[v] = [(w, edge, cost)] from the vertices in start (at their given distances); stops early
+    once the vertex stop is settled."""
+    import heapq
+    dist, back = dict(start), {}
+    heap = [(d, v) for v, d in start.items()]
+    heapq.heapify(heap)
+    while heap:
+        d, v = heapq.heappop(heap)
+        if d > dist.get(v, math.inf):
+            continue
+        if v == stop:
+            break
+        for w, ei, c in adj[v]:
+            if d + c < dist.get(w, math.inf):
+                dist[w] = d + c
+                back[w] = (v, ei)
+                heapq.heappush(heap, (d + c, w))
+    return dist, back
+
+
+def ear_rim_seams(me, face_region: np.ndarray, ears: int, seam_edges: list[int], z_cut: float,
+                  front_cost: float = 20.0, off_rim_cost: float = 8.0, smooth: int = 6,
+                  min_share: float = 0.05) -> tuple[list[int], list[dict]]:
+    """For the ears left on the head (--ears rim): one clean seam per ear, from the back seam across the back of the
+    head to the ear's root and along its rim to its tip, so the ear opens like a book along its other edge, its two
+    sides laid side by side and both joined to the head at the root, and the seam stays one tree (the island one
+    disc). The tip is the ear vertex furthest from the root (along the ear's edges). On the head an edge in front of
+    the frontal plane costs front_cost times its length; on the ear an edge costs more the further it is from the
+    rim, where the ear's faces turn from one side to the other (how far each face points along the ear's thinnest
+    axis, blurred over smooth rings as in ear_sides, is near zero there): up to off_rim_cost times its length.
+    Returns the seam edges and, per ear, its faces, the seam's length on the ear and off it."""
+    loops = loops_of(me)
+    neighbours, edge_faces = face_adjacency_of(loops)
+    is_ear = face_region == ears
+    co = np.array([v.co[:] for v in me.vertices])
+    normals = np.empty(len(me.polygons) * 3)
+    me.polygons.foreach_get("normal", normals)
+    normals = normals.reshape(-1, 3)
+    centres = np.empty(len(me.polygons) * 3)
+    me.polygons.foreach_get("center", centres)
+    centres = centres.reshape(-1, 3)
+    pieces = [p for p in _pieces(np.flatnonzero(is_ear).tolist(), neighbours, lambda h, g: is_ear[h])]
+    pieces = [p for p in pieces if len(p) >= min_share * is_ear.sum()]
+    along = np.zeros(len(me.polygons))
+    for piece in pieces:
+        pts = centres[piece]
+        thin = np.linalg.svd(pts - pts.mean(0))[2][2]
+        along[piece] = normals[piece] @ thin
+    along = np.abs(blur(along, loops, is_ear, smooth))
+    lv, lf = loops["vertex"], loops["face"]
+    nv = len(me.vertices)
+    v_along = np.bincount(lv, along[lf] * is_ear[lf], nv) / np.maximum(np.bincount(lv, is_ear[lf], nv), 1)
+    v_ear = np.bincount(lv, is_ear[lf], nv) > 0
+    v_head = np.bincount(lv, ~is_ear[lf], nv) > 0
+    seam_v = {v for i in seam_edges for v in me.edges[i].vertices}
+    out, report = [], []
+    for piece in pieces:
+        fv = np.unique(np.concatenate([me.polygons[f].vertices[:] for f in piece]))
+        mine = np.zeros(nv, bool)
+        mine[fv] = True
+        top = max(float(v_along[fv].max()), 1e-9)
+        adj_ear: dict[int, list] = defaultdict(list)
+        adj: dict[int, list] = defaultdict(list)
+        for e in me.edges:
+            a, b = e.vertices
+            length = float(np.linalg.norm(co[a] - co[b]))
+            if mine[a] and mine[b]:
+                cost = length * (1 + (off_rim_cost - 1) * min(1.0, (v_along[a] + v_along[b]) / (2 * top)))
+                adj_ear[a].append((b, e.index, length))
+                adj_ear[b].append((a, e.index, length))
+            elif v_ear[a] and v_ear[b] and not (v_head[a] or v_head[b]):
+                continue   # another ear
+            else:
+                cost = length * (front_cost if co[a, 2] > z_cut or co[b, 2] > z_cut else 1.0)
+            adj[a].append((b, e.index, cost))
+            adj[b].append((a, e.index, cost))
+        root = [int(v) for v in fv if v_head[v]]
+        if not root:
+            continue
+        reach, _ = _shortest(adj_ear, {v: 0.0 for v in root})
+        tip = max((v for v in fv if v in reach), key=lambda v: reach[v])
+        _, back = _shortest(adj, {v: 0.0 for v in seam_v}, stop=tip)
+        v, on_ear, off_ear = tip, 0.0, 0.0
+        while v in back:
+            w, ei = back[v]
+            length = float(np.linalg.norm(co[v] - co[w]))
+            if mine[v] and mine[w] and not (v_head[v] and v_head[w]):
+                on_ear += length
+            else:
+                off_ear += length
+            out.append(ei)
+            v = w
+        report.append({"faces": len(piece), "tip": [round(float(c), 2) for c in co[tip]],
+                       "seam_on_ear_mm": round(on_ear, 1), "seam_on_head_mm": round(off_ear, 1)})
+    return out, report
+
+
 def stand_up(me, layer: str, seam_path: list[int]) -> float:
     """Turn the UVs so the layout stands up: the face's midline (the X = 0 vertices off the seam) vertical, the top of
     the head (the seam's upper end) above the nose. Returns the turn in degrees."""
@@ -505,7 +635,8 @@ def bake_check(me, old_uv: str, new_uv: str, source, baked, n: int = 3000) -> di
             "p95": round(float(np.percentile(diff, 95)), 2)}
 
 
-def render(obj, baked, uv_layer: str, seam_path: list[int], stem: Path, size: int = 320) -> list[str]:
+def render(obj, baked, uv_layer: str, seam_path: list[int], stem: Path, size: int = 320,
+           extra_edges: list[int] = ()) -> list[str]:
     import bpy
     mat = bpy.data.materials.new("review")
     mat.use_nodes = True
@@ -527,6 +658,11 @@ def render(obj, baked, uv_layer: str, seam_path: list[int], stem: Path, size: in
         spline.points.add(len(seam_path) - 1)
         for pt, v in zip(spline.points, seam_path):
             pt.co = (*me.vertices[v].co, 1.0)
+        for i in extra_edges:   # the ears' seams, edge by edge
+            spline = curve.splines.new('POLY')
+            spline.points.add(1)
+            for pt, v in zip(spline.points, me.edges[i].vertices):
+                pt.co = (*me.vertices[v].co, 1.0)
         red = bpy.data.images.new("red", 1, 1)
         red.pixels[:] = (*SEAM_COLOUR, 1.0)
         seam_mat = bpy.data.materials.new("seam")
@@ -563,7 +699,7 @@ def render(obj, baked, uv_layer: str, seam_path: list[int], stem: Path, size: in
 
 
 def unwrap_one(breed: str, path: Path, folder: Path, size: int, margin: int, do_render: bool,
-               iterations: int = 10) -> dict:
+               iterations: int = 10, ears: str = "cut") -> dict:
     import bpy
     obj = import_head(path)
     me = obj.data
@@ -580,10 +716,17 @@ def unwrap_one(breed: str, path: Path, folder: Path, size: int, margin: int, do_
     if len(labelled) != len(me.polygons):
         raise RuntimeError(f"regions.json labels {len(labelled)} faces, the OBJ has {len(me.polygons)}")
     loops = loops_of(me)
-    face_region, ear_border = clean_ears(labelled, regions["regions"], loops, face_adjacency_of(loops)[0])
-    ears = regions["regions"].index("ears")
-    ear_edges = ear_roots(me, face_region, ears)
-    side_edges, n_ears = ear_sides(me, face_region, ears)
+    if ears == "cut":
+        face_region, ear_border = clean_ears(labelled, regions["regions"], loops, face_adjacency_of(loops)[0])
+        ear = regions["regions"].index("ears")
+        ear_edges = ear_roots(me, face_region, ear)
+        side_edges, n_ears = ear_sides(me, face_region, ear)
+    elif ears == "rim":   # one island: a seam from the back seam along each ear's rim to its tip
+        cleaned, _ = clean_ears(labelled, regions["regions"], loops, face_adjacency_of(loops)[0])
+        ear_edges, ear_report = ear_rim_seams(me, cleaned, regions["regions"].index("ears"), edges, z_cut)
+        face_region, ear_border, side_edges, n_ears = labelled.copy(), {"rim_seams": ear_report}, [], len(ear_report)
+    else:   # attached: one island, the ears in one piece with the head; step 05's labels as they are
+        face_region, ear_border, ear_edges, side_edges, n_ears = labelled.copy(), {}, [], [], 0
     for e in me.edges:
         e.use_seam = False
     for i in edges + ear_edges + side_edges:
@@ -594,6 +737,7 @@ def unwrap_one(breed: str, path: Path, folder: Path, size: int, margin: int, do_
     for method, options in unwrap_attempts(iterations):
         uv, turned = unwrap_with(me, new_uv, path_v, method, options, margin / size)
         measured = stretch(me, new_uv)
+        measured["overlap"] = overlap(me, new_uv)
         attempt = {"method": method, **options, "turned": turned, "stretch": measured}
         attempts.append(attempt)
         if best is None or attempt_score(attempt) < attempt_score(best[0]):
@@ -648,7 +792,8 @@ def unwrap_one(breed: str, path: Path, folder: Path, size: int, margin: int, do_
         "notes": [f"{k}: {v}" for k, v in notes.items()],
     }
     if do_render:
-        result["renders"] = render(obj, baked, new_uv, path_v, folder / breed)
+        result["renders"] = render(obj, baked, new_uv, path_v, folder / breed,
+                                   extra_edges=ear_edges if ears != "cut" else [])
     clock["render"] = time.monotonic()
     names = list(clock)
     result["stage_seconds"] = {b: round(clock[b] - clock[a], 1) for a, b in zip(names, names[1:])}
@@ -663,6 +808,9 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--margin", type=int, default=16, help="island margin and bake margin, in pixels")
     ap.add_argument("--iterations", type=int, default=10, help="Minimum Stretch iterations")
     ap.add_argument("--render", action="store_true")
+    ap.add_argument("--ears", choices=("cut", "attached", "rim"), default="cut",
+                    help="cut: each ear its own two islands (decision 160); attached: one island, ears in one piece; "
+                         "rim: one island, a seam along each ear's rim to its tip, joined to the back seam")
     args = ap.parse_args(argv)
     failed = 0
     for item in args.head:
@@ -670,7 +818,8 @@ def main(argv: list[str]) -> int:
         started = time.monotonic()
         folder = args.work / breed
         try:
-            result = unwrap_one(breed, Path(path), folder, args.size, args.margin, args.render, args.iterations)
+            result = unwrap_one(breed, Path(path), folder, args.size, args.margin, args.render, args.iterations,
+                                ears=args.ears)
         except Exception as exc:   # one head's failure is reported; the next head still runs
             failed += 1
             result = {"breed_id": breed, "status": "failed", "error": f"{type(exc).__name__}: {exc}",
