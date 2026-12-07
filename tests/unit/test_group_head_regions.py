@@ -503,3 +503,14 @@ def test_a_new_painting_names_the_rules_its_head_breaks_as_it_stands(grouped):
     regions["face_region"][stray] = G.NOSE
     (folder / "regions.json").write_text(json.dumps(regions))
     assert [b.split(":")[0] for b in B.rules_to_fix(folder)] == ["nose is in 2 separate patches, not one"]
+
+
+def test_a_painting_whose_faces_no_longer_join_the_heads_vertices_as_they_did_is_found():
+    obj_faces = [[(0, "", ""), (1, "", ""), (2, "", "")], [(2, "", ""), (1, "", ""), (3, "", "")]]
+    face = np.array([0, 0, 0, 1, 1, 1])
+    line, vertex = np.array([1, 0]), np.arange(4)        # painted face 0 is the OBJ's second line
+    assert B.same_corners(face, np.array([2, 1, 3, 0, 1, 2]), line, vertex, obj_faces)
+    assert not B.same_corners(face, np.array([0, 1, 2, 2, 1, 3]), line, vertex, obj_faces)   # faces swapped
+    swapped = np.array([1, 0, 2, 3])                     # vertices 0 and 1 renumbered: mapped back, the same head
+    assert B.same_corners(face, np.array([2, 0, 3, 1, 0, 2]), line, swapped, obj_faces)
+    assert not B.same_corners(face, np.array([2, 0, 3, 1, 0, 2]), line, vertex, obj_faces)   # not mapped back

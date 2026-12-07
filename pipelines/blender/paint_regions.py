@@ -13,7 +13,9 @@ prepare  imports step 05's grouped OBJ as one mesh and colours every face with i
          X mirror on, the solid view showing the colours, a palette of the regions, and a note on how to paint.
 read     writes the painted colours: rgb (corners x 3, 0..1 sRGB), face (each corner's face), per face its
          petpop_face and petpop_before, and the vertices' positions as they now are (co, in the OBJ's frame) with
-         their petpop_vertex. Refuses a head with faces or vertices added or removed, modifiers, or shape keys. scripts/heads/group_head_regions.py --take-paint turns them into regions.
+         their petpop_vertex (an older painting has none: the vertices' own order), and each corner's vertex
+         (corner_vertex), against which the head's faces are checked. Refuses a head with faces or vertices added or
+         removed, modifiers, or shape keys. scripts/heads/group_head_regions.py --take-paint turns them into regions.
 resume   (with Blender's window, every time a painting is opened) puts the head, as it was left, back in the state
          for painting, whatever mode it was saved in: active and selected, Vertex Paint, X mirror, the "regions"
          colours shown and painted, the palette of the regions on the brush. Nothing is saved.
@@ -149,7 +151,10 @@ def read(out: Path) -> dict:
     paint = me.color_attributes.get("regions")
     if paint is None or paint.domain != 'CORNER':
         raise RuntimeError("the head has no corner colour attribute 'regions': paint the one prepare made")
-    if len(me.polygons) != obj.get("petpop_faces", -1) or len(me.vertices) != obj.get("petpop_vertices", -1):
+    if len(me.polygons) != obj.get("petpop_faces", -1) or len(me.vertices) != obj.get("petpop_vertices",
+                                                                                     len(me.vertices)):
+        # a painting made before vertex positions were read has no petpop_vertices: take_paint checks its vertex count
+        # against the head and its corners against the head's faces
         raise RuntimeError(f"the head has {len(me.polygons)} faces and {len(me.vertices)} vertices, not the "
                            f"{obj.get('petpop_faces')} and {obj.get('petpop_vertices')} it was given: faces or "
                            "vertices were added or removed; only colours and vertex positions may change")
@@ -158,8 +163,6 @@ def read(out: Path) -> dict:
                            "apply or remove them")
     if me.shape_keys:
         raise RuntimeError("the head has shape keys, which are not read: remove them (or apply the one you want)")
-    if "petpop_vertex" not in me.attributes:
-        raise RuntimeError("the head has no petpop_vertex attribute: it was painted from an older file; make it again")
     rgba = np.zeros(len(me.loops) * 4, np.float32)
     paint.data.foreach_get("color_srgb", rgba)
     totals = np.zeros(len(me.polygons), np.int32)
@@ -169,10 +172,14 @@ def read(out: Path) -> dict:
     me.attributes["petpop_before"].data.foreach_get("value", before)
     co = np.zeros(len(me.vertices) * 3, np.float64)
     me.vertices.foreach_get("co", co)
-    vertex = np.zeros(len(me.vertices), np.int32)
-    me.attributes["petpop_vertex"].data.foreach_get("value", vertex)
+    vertex = np.arange(len(me.vertices), dtype=np.int32)   # an older painting has no petpop_vertex: the importer
+    if "petpop_vertex" in me.attributes:                    # kept the OBJ's vertex order, and the corners check it
+        me.attributes["petpop_vertex"].data.foreach_get("value", vertex)
+    corner_vertex = np.zeros(len(me.loops), np.int32)
+    me.loops.foreach_get("vertex_index", corner_vertex)
     np.savez_compressed(out, rgb=rgba.reshape(-1, 4)[:, :3], face=np.repeat(np.arange(len(totals)), totals),
-                        petpop_face=face, petpop_before=before, co=co.reshape(-1, 3), petpop_vertex=vertex)
+                        petpop_face=face, petpop_before=before, co=co.reshape(-1, 3), petpop_vertex=vertex,
+                        corner_vertex=corner_vertex)
     return {"faces": len(me.polygons), "vertices": len(me.vertices), "corners": len(me.loops), "paint": str(out)}
 
 

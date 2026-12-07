@@ -612,6 +612,19 @@ def open_in_blender(path: Path) -> None:
                      start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
+def same_corners(face: np.ndarray, corner_vertex: np.ndarray, line: np.ndarray, vertex: np.ndarray,
+                 obj_faces: list) -> bool:
+    """Whether each painted face (its corners in order, face[i] the face of corner i) has the vertices its OBJ face
+    (line[face]) has, once the painting's vertices are mapped to the OBJ's (vertex)."""
+    starts = np.flatnonzero(np.r_[True, face[1:] != face[:-1]])
+    if len(starts) != len(line):
+        return False
+    ends = np.r_[starts[1:], len(face)]
+    mapped = vertex[corner_vertex]
+    return all(mapped[a:b].tolist() == [c[0] for c in obj_faces[line[k]]]
+               for k, (a, b) in enumerate(zip(starts, ends)))
+
+
 def take_paint(breed: str, blend: Path, sources: dict[str, Path], out: Path,
                render: bool = True) -> dict[str, Any]:
     """Read a painted head (prepare_paint's file), regroup step 05's OBJ by the painted regions and take that in as an
@@ -627,6 +640,7 @@ def take_paint(breed: str, blend: Path, sources: dict[str, Path], out: Path,
             lab, report = regions_from_paint(z["rgb"], z["face"], z["petpop_before"])
             line, z_keys = z["petpop_face"], set(z.files)
             co, vertex = (z["co"], z["petpop_vertex"]) if "co" in z_keys else (None, None)
+            corners = (z["face"], z["corner_vertex"]) if "corner_vertex" in z_keys else None
         work.unlink(missing_ok=True)
         if len(line) != len(regions["face_region"]) or sorted(line.tolist()) != list(range(len(line))):
             raise ValueError(f"the painting has {len(line)} faces and the head {len(regions['face_region'])}: step 05 "
@@ -638,6 +652,9 @@ def take_paint(breed: str, blend: Path, sources: dict[str, Path], out: Path,
             obj = read_obj(text)
             if len(vertex) != len(obj["v"]) or sorted(vertex.tolist()) != list(range(len(vertex))):
                 raise ValueError(f"the painting has {len(vertex)} vertices and the head {len(obj['v'])}: paint it again")
+            if corners is not None and not same_corners(*corners, line, vertex, obj["faces"]):
+                raise ValueError("the painting's faces no longer join the head's vertices as they did (vertices "
+                                 "reordered, or faces rebuilt): only colours and vertex positions may change")
             new = obj["v"].copy()
             new[vertex] = co
             new, shape = mirror_moves(obj["v"], new)
