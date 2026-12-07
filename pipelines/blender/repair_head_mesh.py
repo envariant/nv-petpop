@@ -1,6 +1,7 @@
 """Blender driver: close the cracks a conditioned head was left with (decision 176).
 
-    blender -b --factory-startup --python-exit-code 1 --python repair_head_mesh.py -- --input HEAD.obj --output OUT.obj
+    blender -b --factory-startup --python-exit-code 1 --python repair_head_mesh.py -- --input HEAD.obj --output OUT.obj \
+        [--plug FACES.json]
 
 Some conditioned heads come out of step 04 with hair-thin cracks: open edges whose sides lie 0.01 to 0.3 mm apart,
 some holding loose slivers of faces joined to nothing. The repair, in quads where it can:
@@ -9,6 +10,10 @@ some holding loose slivers of faces joined to nothing. The repair, in quads wher
     vertices that lie within WELD mm of each other, and fills what is left open (triangulated, then joined into
     quads where the triangles allow); again, a ring wider each time, until the mesh is closed and manifold;
  3. keeps the head symmetric: the half X > 0 is deleted and the half X < 0 mirrored onto it, welded on the plane.
+With --plug (decision 177), first: the faces listed in FACES.json (OBJ face numbers from 0, as
+condition_dog_heads.passage finds them: the lining of a passage right through the head, such as eye sockets open
+from one side to the other) are deleted, and each opening left is capped: grid-filled with quads (an opening with an
+odd number of sides gets one edge split first), smoothed into a membrane over the rim, domed outward by DOME of its radius, as an eye would be.
 Writes OUT.obj (no materials: the caller restores the MTL lines) and prints one line "[repair] {json}" with what it
 did and the mesh's open and non-manifold edges and pieces after. Exit 1 if it could not close the mesh.
 """
@@ -22,6 +27,8 @@ import bpy
 WELD = 0.06       # mm: a crack's two sides lie closer than this
 ROUNDS = 6
 PLANE = 1e-5      # mm: a vertex this close to X = 0 is on the plane
+DOME = 0.25       # a cap's height at its centre, as a share of its radius
+SMOOTH = 400      # rounds of smoothing a cap's inside before it is domed
 
 
 def import_mesh(path):
@@ -89,6 +96,91 @@ def repair(bm):
     return done
 
 
+def boundary_loops(bm):
+    """Every hole's rim, as its vertices in order."""
+    left = {e for e in bm.edges if len(e.link_faces) == 1}
+    loops = []
+    while left:
+        e = left.pop()
+        start, v = e.verts
+        loop = [start]
+        while v is not start:
+            loop.append(v)
+            nxt = [f for f in v.link_edges if f in left]
+            if not nxt:
+                break
+            left.discard(nxt[0])
+            v = nxt[0].other_vert(v)
+        loops.append(loop)
+    return loops
+
+
+def plug(obj, faces: list[int]) -> dict:
+    """Delete a passage's lining and cap each opening left (see the module's note). Works on obj's mesh."""
+    import numpy as np
+    from mathutils import Vector
+    me = obj.data
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bm.faces.ensure_lookup_table()
+    lining = [bm.faces[i] for i in faces]
+    inner = sum((f.calc_center_median() for f in lining), Vector()) / len(lining)
+    bmesh.ops.delete(bm, geom=lining, context='FACES')
+    drop_unused(bm)
+    caps = []
+    split = []
+    for loop in boundary_loops(bm):
+        pts = np.array([v.co[:] for v in loop])
+        centre = pts.mean(0)
+        normal = np.linalg.svd(pts - centre)[2][2]
+        if normal @ (centre - np.array(inner[:])) < 0:
+            normal = -normal
+        caps.append({"centre": centre, "normal": normal, "radius": float(np.linalg.norm(pts - centre, axis=1).mean()),
+                     "rim": len(loop) + len(loop) % 2})
+        if len(loop) % 2:   # grid fill needs an even rim: its longest edge is split (its face outside gets 5 sides)
+            k = max(range(len(loop)), key=lambda i: (loop[i].co - loop[(i + 1) % len(loop)].co).length)
+            split.append(bm.edges.get((loop[k], loop[(k + 1) % len(loop)])))
+    if split:
+        bmesh.ops.subdivide_edges(bm, edges=split, cuts=1)
+    old = {v.index for v in bm.verts}
+    bm.to_mesh(me)
+    bm.free()
+    import bpy
+    for o in bpy.context.scene.objects:
+        o.select_set(o == obj)
+    bpy.context.view_layer.objects.active = obj
+    for cap in caps:   # one hole at a time: select its rim, grid fill
+        bpy.ops.object.mode_set(mode='EDIT')
+        bpy.ops.mesh.select_mode(type='EDGE')
+        bpy.ops.mesh.select_all(action='DESELECT')
+        bm = bmesh.from_edit_mesh(me)
+        for loop in boundary_loops(bm):
+            pts = np.array([v.co[:] for v in loop])
+            if np.linalg.norm(pts.mean(0) - cap["centre"]) < 0.5 * cap["radius"]:
+                for i, v in enumerate(loop):
+                    bm.edges.get((v, loop[(i + 1) % len(loop)])).select = True
+                break
+        bmesh.update_edit_mesh(me)
+        bpy.ops.mesh.fill_grid(span=max(1, cap["rim"] // 4), offset=0)
+        bpy.ops.object.mode_set(mode='OBJECT')
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    new_verts = [v for v in bm.verts if v.index not in old]
+    for _ in range(SMOOTH):   # the grid fill's ridges smoothed away: a membrane over the rim, which stays put
+        moved = [(v, sum((e.other_vert(v).co for e in v.link_edges), Vector()) / len(v.link_edges)) for v in new_verts]
+        for v, co in moved:
+            v.co = co
+    for v in new_verts:   # each cap domed outward
+        cap = min(caps, key=lambda c: np.linalg.norm(np.array(v.co[:]) - c["centre"]))
+        d = np.array(v.co[:]) - cap["centre"]
+        r = np.linalg.norm(d - (d @ cap["normal"]) * cap["normal"]) / cap["radius"]
+        v.co += Vector(cap["normal"] * DOME * cap["radius"] * max(0.0, 1 - r * r))
+    bm.to_mesh(me)
+    bm.free()
+    return {"faces_removed": len(faces), "caps": len(caps), "cap_rims": [c["rim"] for c in caps],
+            "cap_radius_mm": [round(c["radius"], 2) for c in caps]}
+
+
 def symmetrise(bm):
     """The half X < 0, mirrored onto X > 0 and welded on the plane: the head as symmetric as step 04 made it."""
     geom = bm.verts[:] + bm.edges[:] + bm.faces[:]   # a face the repair laid across the plane is split on it
@@ -107,12 +199,16 @@ def main(argv):
     ap = argparse.ArgumentParser(prog="repair_head_mesh")
     ap.add_argument("--input", required=True)
     ap.add_argument("--output", required=True)
+    ap.add_argument("--plug", help="JSON list of the faces lining a passage, to delete and cap (decision 177)")
     args = ap.parse_args(argv)
     obj = import_mesh(args.input)
     me = obj.data
+    plugged = plug(obj, json.loads(open(args.plug).read())) if args.plug else None
     bm = bmesh.new()
     bm.from_mesh(me)
     done = {"vertices": [len(bm.verts)], "faces": [len(bm.faces)], **repair(bm)}
+    if plugged:
+        done["plugged"] = plugged
     symmetrise(bm)
     done["after"] = health(bm)
     done["vertices"].append(len(bm.verts))

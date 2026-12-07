@@ -40,6 +40,7 @@ measure the segmenter and the votes against the hand labels without touching the
 Step 04 closes the hair-thin cracks and loose slivers conditioning can leave, keeping the head symmetric
 (`pipelines/blender/repair_head_mesh.py`; `04_condition.py --repair` for heads already filed), and step 05's
 `--follow-repair` carries the votes and any hand labels over to the repaired faces; render the views again after
-(decision 176).
+(decision 176). The same repair plugs a passage right through a head (eye sockets open from one side to the other),
+capping its openings (decision 177).
 
 A new step gets the next number: a script `NN_name.py`, an entry in `steps.py`, a folder `NN-name/`.

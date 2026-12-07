@@ -22,7 +22,8 @@ Output (default var/imports/dog-heads/04-conditioned/):
     summary.json        written at the end
 A passed head whose mesh is left with cracks (open or non-manifold edges, loose pieces) has them closed and stays
 symmetric (pipelines/blender/repair_head_mesh.py, decision 176); its repair.json maps each face to the one it was.
---repair does only that to heads already filed. A breed already filed under passed/ or failed/ is skipped (resume),
+A passage right through the head (eye sockets open from one side to the other) is plugged the same way, its openings
+capped (decision 177). --repair does only that to heads already filed. A breed already filed under passed/ or failed/ is skipped (resume),
 unless --force; --retry-failed redoes failed/.
 A head judged acceptable by eye although its seam fails the checks is listed under "conditioning" in
 data/breeds/dog_head_import.json, with the attempt to use and the reason ({"accept": "POSITIVE:6", "reason": ...}):
@@ -190,6 +191,127 @@ def healthy(found: dict[str, int]) -> bool:
     return found["open_edges"] == found["non_manifold_edges"] == 0 and found["pieces"] <= 1
 
 
+def genus(text: str) -> int:
+    """How many tunnels a closed head has (its genus, from V - E + F = 2 - 2g); coincident vertices count as one."""
+    v, faces = _faces(text)
+    _, canon = np.unique(v, axis=0, return_inverse=True)
+    canon = canon.ravel()
+    edges = {(min(a, b), max(a, b)) for f in faces for a, b in zip(canon[f], np.roll(canon[f], -1)) if a != b}
+    return (2 - (int(canon.max()) + 1 - len(edges) + len(faces))) // 2
+
+
+def passage(text: str, samples: int = 60, max_share: float = 0.25) -> list[int]:
+    """The faces lining a passage through the head, or [] if it has none: a tunnel from one side to the other that
+    crosses the midline (eye sockets open right through the skull, decision 177). A tunnel's loops are found by
+    tree-cotree (a shortest-path tree from a base point, a cotree of the rest by greatest loop length: the edges left
+    over close one loop per tunnel side), from samples base points, shortest first; a loop is a passage's when it and
+    its mirror image (x -> -x) cut off a piece that is not the largest, holds under max_share of the faces and has
+    faces on both sides of the midline, and the line from the middle of the cut on one side to its mirror runs through
+    air (outside the solid; a band of the head itself cut off between two loops does not): that piece lines the
+    passage. A tunnel made by an ear joined to the cheek on one
+    side is not a passage (its loop and its mirror cut off nothing) and is left alone."""
+    import scipy.sparse as sp
+    from scipy.sparse.csgraph import connected_components, dijkstra, minimum_spanning_tree
+    from scipy.spatial import cKDTree
+    v, faces = _faces(text)
+    if not faces or genus(text) <= 0:
+        return []
+    _, canon = np.unique(v, axis=0, return_inverse=True)
+    canon = canon.ravel()
+    co = np.zeros((int(canon.max()) + 1, 3))
+    co[canon] = v
+    eid: dict[tuple[int, int], int] = {}
+    edge_faces: list[list[int]] = []
+    for i, f in enumerate(faces):
+        for a, b in zip(canon[f], np.roll(canon[f], -1)):
+            if a == b:
+                continue
+            key = (min(a, b), max(a, b))
+            if key not in eid:
+                eid[key] = len(edge_faces)
+                edge_faces.append([])
+            edge_faces[eid[key]].append(i)
+    if any(len(fs) != 2 for fs in edge_faces):
+        return []   # not closed and manifold: close the cracks first
+    ev = np.array(list(eid), int)
+    ef = np.array(edge_faces, int)
+    length = np.linalg.norm(co[ev[:, 0]] - co[ev[:, 1]], axis=1)
+    n, nf = len(co), len(faces)
+    graph = sp.coo_matrix((np.r_[length, length], (np.r_[ev[:, 0], ev[:, 1]], np.r_[ev[:, 1], ev[:, 0]])),
+                          (n, n)).tocsr()
+    loops: list[tuple[float, list[int]]] = []
+    rng = np.random.default_rng(0)
+    for x in rng.choice(n, min(samples, n), replace=False):
+        dist, pred = dijkstra(graph, indices=int(x), return_predecessors=True)
+        tree = (pred[ev[:, 0]] == ev[:, 1]) | (pred[ev[:, 1]] == ev[:, 0])
+        rest = np.flatnonzero(~tree)
+        sigma = dist[ev[rest, 0]] + length[rest] + dist[ev[rest, 1]]
+        weight = sigma.max() + 1.0 - sigma   # the greatest loops into the cotree: the shortest are left over
+        cot = minimum_spanning_tree(sp.coo_matrix((weight, (ef[rest, 0], ef[rest, 1])), (nf, nf)).tocsr()).tocoo()
+        joined = set(zip(cot.row.tolist(), cot.col.tolist()))
+        for e, s in zip(rest, sigma):
+            a, b = ef[e]
+            if (a, b) in joined or (b, a) in joined:
+                continue
+            path = []
+            for w in (ev[e, 0], ev[e, 1]):
+                side = [int(w)]
+                while pred[side[-1]] >= 0:
+                    side.append(int(pred[side[-1]]))
+                path.append(side)
+            loops.append((float(s), path[0][::-1] + path[1]))
+    loops.sort(key=lambda t: t[0])
+    tree_ = cKDTree(co)
+    centre_x = np.array([co[canon[f]].mean(0)[0] for f in faces])
+    for _, loop in loops:
+        d, mirror = tree_.query(co[loop] * [-1, 1, 1])
+        if d.max() > 1e-4:
+            continue
+        cut = set()
+        for path in (loop, mirror.tolist()):
+            for a, b in zip(path, path[1:]):
+                if a != b and (min(a, b), max(a, b)) in eid:
+                    cut.add(eid[(min(a, b), max(a, b))])
+        keep = np.ones(len(ev), bool)
+        keep[list(cut)] = False
+        pairs = ef[keep]
+        adj = sp.coo_matrix((np.ones(len(pairs)), (pairs[:, 0], pairs[:, 1])), (nf, nf))
+        count, piece = connected_components(adj, directed=False)
+        if count < 2:
+            continue
+        largest = np.bincount(piece).argmax()
+        for p in range(count):
+            mine = piece == p
+            if p != largest and mine.sum() <= max_share * nf and (centre_x[mine] < 0).any() \
+                    and (centre_x[mine] > 0).any():
+                rim = co[[w for e in cut for w in ev[e]]]
+                end = rim[rim[:, 0] > 0].mean(0)
+                if all(not _inside(end + (end * [-1, 1, 1] - end) * t, v, faces) for t in np.linspace(0.1, 0.9, 9)):
+                    return np.flatnonzero(mine).tolist()
+    return []
+
+
+def _inside(point: np.ndarray, v: np.ndarray, faces: list[list[int]], rays: int = 5) -> bool:
+    """Whether a point is inside a closed mesh: most of a few rays in random directions cross it an odd number of
+    times."""
+    tris = np.array([(f[0], f[k], f[k + 1]) for f in faces for k in range(1, len(f) - 1)])
+    t0, e1, e2 = v[tris[:, 0]], v[tris[:, 1]] - v[tris[:, 0]], v[tris[:, 2]] - v[tris[:, 0]]
+    votes = 0
+    for d in np.random.default_rng(3).normal(size=(rays, 3)):
+        d = d / np.linalg.norm(d)
+        h = np.cross(d, e2)
+        det = (e1 * h).sum(1)
+        ok = np.abs(det) > 1e-12
+        inv = np.where(ok, 1 / np.where(ok, det, 1), 0)
+        s = point - t0
+        u = (s * h).sum(1) * inv
+        q = np.cross(s, e1)
+        w = (q * d).sum(1) * inv
+        t = (e2 * q).sum(1) * inv
+        votes += int((ok & (u >= 0) & (w >= 0) & (u + w <= 1) & (t > 1e-9)).sum() % 2)
+    return votes > rays // 2
+
+
 def face_map(before: str, after: str) -> list[int]:
     """For each face of the repaired head (after), the face of the head it was repaired from (before) with the same
     corners, or -1 for a face the repair made. A corner is matched to the vertex within 0.0001 mm of it."""
@@ -204,33 +326,58 @@ def face_map(before: str, after: str) -> list[int]:
     return [old.get(frozenset(int(same[c]) for c in f), -1) if all(same[c] >= 0 for c in f) else -1 for f in f1]
 
 
+def _run_repairer(text: str, work: Path, executable: Path, env: dict[str, str],
+                  lining: list[int] | None = None) -> tuple[str, dict[str, Any] | None, str]:
+    """repair_head_mesh.py on an OBJ's text: (the repaired OBJ's text without materials, its report, the log's tail)."""
+    source, out, plug = (work.with_name(work.stem + s) for s in ("__in.obj", "__out.obj", "__plug.json"))
+    source.write_text(text)
+    command = [str(executable), "--background", "--factory-startup", "--python-exit-code", "1", "--python",
+               str(REPAIRER), "--", "--input", str(source), "--output", str(out)]
+    if lining:
+        plug.write_text(json.dumps(lining))
+        command += ["--plug", str(plug)]
+    try:
+        proc = subprocess.run(command, capture_output=True, text=True, env=env)
+        line = next((ln for ln in proc.stdout.splitlines() if ln.startswith("[repair] {")), None)
+        done = json.loads(line[len("[repair] "):]) if line and not proc.returncode else None
+        repaired = out.read_text() if out.is_file() else ""
+    finally:
+        for f in (source, out, plug):
+            f.unlink(missing_ok=True)
+    tail = " | ".join([ln for ln in (proc.stdout + proc.stderr).splitlines() if ln.strip()][-3:])
+    return repaired, done, tail
+
+
 def repair_head(breed: str, folder: Path, executable: Path, env: dict[str, str]) -> dict[str, Any] | None:
-    """Close the cracks a passed head was left with (decision 176): pipelines/blender/repair_head_mesh.py, in place.
-    None for a head with none. Writes repair.json (what was wrong, what it did, and for each face of the repaired
-    head the face it was, face_from, -1 for a new one, so what later steps hold per face can follow) and adds a
-    summary to report.json. RuntimeError if the mesh could not be closed; the head is then left as it was."""
+    """Close the cracks a passed head was left with (decision 176) and plug a passage right through it (decision
+    177): pipelines/blender/repair_head_mesh.py, in place. None for a head with neither. Writes repair.json (what was
+    wrong, what it did, and for each face of the repaired head the face it was, face_from, -1 for a new one, so what
+    later steps hold per face can follow) and adds a summary to report.json. RuntimeError if the mesh could not be
+    closed or the passage stays; the head is then left as it was."""
     path = folder / f"{stem(breed)}.obj"
     text = path.read_text()
     found = defects(text)
-    if healthy(found):
+    work = folder / f"{stem(breed)}__repairing"
+    current, did = text, {}
+    if not healthy(found):
+        current, done, tail = _run_repairer(current, work, executable, env)
+        after = defects(current) if current else None
+        if done is None or not after or not healthy(after):
+            raise RuntimeError(f"{breed}: the mesh could not be closed ({after or tail})")
+        did.update(loose_faces=done["loose_faces"], cut_faces=done["cut_faces"])
+    lining = passage(current)
+    if lining:
+        current, done, tail = _run_repairer(current, work, executable, env, lining)
+        if done is None or not current or not healthy(defects(current)) or passage(current):
+            raise RuntimeError(f"{breed}: the passage could not be plugged ({tail})")
+        did["plugged"] = done["plugged"]
+    if not did:
         return None
-    work = folder / f"{stem(breed)}__repairing.obj"
-    proc = subprocess.run([str(executable), "--background", "--factory-startup", "--python-exit-code", "1",
-                           "--python", str(REPAIRER), "--", "--input", str(path), "--output", str(work)],
-                          capture_output=True, text=True, env=env)
-    line = next((ln for ln in proc.stdout.splitlines() if ln.startswith("[repair] {")), None)
-    done = json.loads(line[len("[repair] "):]) if line else None
-    try:
-        repaired = with_material(work.read_text(), text, f"{stem(breed)}.mtl") if work.is_file() else ""
-    finally:
-        work.unlink(missing_ok=True)
-    after = defects(repaired) if repaired else None
-    if done is None or proc.returncode or not after or not healthy(after):
-        tail = [ln for ln in (proc.stdout + proc.stderr).splitlines() if ln.strip()][-3:]
-        raise RuntimeError(f"{breed}: the mesh could not be closed ({after or ' | '.join(tail)})")
+    repaired = with_material(current, text, f"{stem(breed)}.mtl")
     face_from = face_map(text, repaired)
-    summary = {"before": found, "after": after, "faces": [len(_faces(text)[1]), len(face_from)],
-               "loose_faces": done["loose_faces"], "cut_faces": done["cut_faces"],
+    summary = {"before": {**found, "genus": genus(text) if healthy(found) else None},
+               "after": {**defects(repaired), "genus": genus(repaired)},
+               "faces": [len(_faces(text)[1]), len(face_from)], **did,
                "new_faces": sum(f < 0 for f in face_from),
                "faces_gone": len(_faces(text)[1]) - len({f for f in face_from if f >= 0})}
     path.write_text(repaired)
@@ -314,9 +461,12 @@ def repair_note(fixed: dict[str, Any] | None) -> str:
         return ""
     if "error" in fixed:
         return f"; NOT CLOSED: {fixed['error']}"
-    b = fixed["before"]
-    return (f"; cracks closed ({b['open_edges']} open edges, {b['pieces'] - 1} loose pieces): "
-            f"{fixed['faces_gone']} faces gone, {fixed['new_faces']} new")
+    b, said = fixed["before"], []
+    if "cut_faces" in fixed:
+        said.append(f"cracks closed ({b['open_edges']} open edges, {b['pieces'] - 1} loose pieces)")
+    if "plugged" in fixed:
+        said.append(f"a passage through the head plugged ({fixed['plugged']['caps']} openings capped)")
+    return f"; {' and '.join(said)}: {fixed['faces_gone']} faces gone, {fixed['new_faces']} new"
 
 
 def repair_passed(breeds: list[str], out: Path) -> int:

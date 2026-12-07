@@ -984,3 +984,41 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    Each file records the repair it follows, so this happens once. The views are rendered again
    (`head_views.py render`). A hand edit that moved vertices or reshaped the head cannot follow and is refused, to
    be painted again (none of the three painted heads among the ten had).
+
+177. **A passage right through a head is plugged in step 04 (Nishant, 2026-12-07).** Asked for one UV island per head
+   (decision 178), eleven heads would not lie flat: their meshes have tunnels (genus 1 or 2, from V - E + F), and no
+   tree of seams flattens a surface with a handle. The toy fox terrier's one tunnel is its eye sockets, open right
+   through the skull: no eyeballs, a straight line from one socket to the other runs through air. Nishant: cap the
+   sockets and fix the mesh. `condition_dog_heads.passage` finds such a passage: the shortest loops round each tunnel
+   by tree-cotree (a shortest-path tree from a base point, a cotree by greatest loop length) from 60 base points; a
+   loop and its mirror image that cut off a piece holding under a quarter of the faces, with faces on both sides of
+   the midline, and with air on the line between the loop's middle and its mirror's, mark that piece as the
+   passage's lining (a band of the head itself cut off between two loops is solid there and is left alone).
+   `repair_head_mesh.py --plug` deletes the lining and caps each opening: grid-filled with quads (an opening with an
+   odd number of sides gets one edge split, leaving one pentagon at its rim), smoothed into a membrane over the rim
+   and domed outward by a quarter of its radius, like an eyeball; then the head is mirrored as in decision 176. Step
+   04's repair does it to any passed head with a passage, recorded in repair.json like a crack repair (the faces'
+   face_from, the genus before and after), and step 05 follows with `--follow-repair`. On the toy fox terrier:
+   6284 lining faces gone, two caps of 3.1 mm radius and 1302 faces, genus 1 to 0, still exactly symmetric; its
+   old head is kept in 04-conditioned/before-repair/. Step 05 labels the caps muzzle and the inner ear bases eyes:
+   they are left to its painting. Four of the ten genus-2 heads have a passage too (the cocker's and the springer's
+   mouth, a slit behind the lips from one corner to the other; the lakeland's nose; the soft-coated wheaten's stop),
+   and every genus-2 head has tunnels on either side, mostly where an ear meets the face or muzzle, or within an
+   ear: those are not plugged until Nishant decides how.
+
+178. **Every head unwraps as one continuous island, onto a handful of shared UV templates (Nishant, 2026-12-07; in
+   progress).** Once every head is painted, step 06 runs again, and the ears are no longer cut out (this reverses
+   that part of decision 160): continuous artwork across face and ears is what is needed. The heads whose regions lie
+   in about the same places in the unwrap (within some standard deviations) share a UV template, their UVs moved onto
+   it; as few templates as will do, with one typical layout per ear type standing in for the ear problems that cut
+   the ears out before. The back seam (decision 160) may change where a head needs it. Prototype, behind
+   `unwrap_head.py --ears` (default `cut`, as before): `attached` keeps the back seam only; `rim` adds per ear one
+   seam from the back seam across the nape to the ear's root and along its rim (where its faces turn from one side
+   to the other) to its tip, so the ear opens like a book, both sides joined to the head at the root, and the island
+   stays one disc. Each unwrap now also measures overlap (the laid-out area covered twice, rasterised), which a fold
+   with no flipped face shows. On four heads: pug (rose ears) one clean island with the back seam alone (2 flipped
+   faces, 9 % of the area off the mean density by more than two); chihuahua (erect) clean either way, best with rim
+   seams (0 flipped, 7.6 %, the ears opening upward like wings); the cocker and beagle (drop) gain a readable face
+   with rim seams (89 to 32 % and 82 to 30 % off density) but keep about 600 to 800 flipped faces at the mouth
+   corners: their meshes have tunnels (decision 177), which no seam tree can flatten. Minimum Stretch gives the same
+   layout at 100 iterations as at 10.

@@ -5,6 +5,7 @@ import json
 import sys
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -158,3 +159,37 @@ def test_each_repaired_face_is_traced_to_the_face_it_was_and_a_new_one_to_none()
                                           [(5, 7, 8, 6), (1, 2, 4, 3), (1, 5, 6, 2), (3, 4, 8, 7), (1, 3, 7),
                                            (1, 7, 5), (2, 6, 8, 4)])
     assert C.face_map(before, after) == [2, 1, 3, 4, -1, -1, 6]   # face 0 is the sliver, listed first
+
+
+def torus(axis: str, nu: int = 24, nw: int = 12, big: float = 3.0, small: float = 1.0) -> str:
+    """A quad torus, symmetric about X = 0. axis "x": its hole runs along X, through the midline (a passage, like
+    eye sockets open from one side to the other); axis "y": its ring crosses the midline (a solid bridge)."""
+    v = []
+    for i in range(nu):
+        u = 2 * np.pi * i / nu
+        for j in range(nw):
+            w = 2 * np.pi * j / nw
+            ring, across = big + small * np.cos(w), small * np.sin(w)
+            p = (across, ring * np.cos(u), ring * np.sin(u)) if axis == "x" else \
+                (ring * np.cos(u), across, ring * np.sin(u))
+            v.append("v " + " ".join(f"{c:.6f}" for c in p))
+    k = lambda i, j: (i % nu) * nw + (j % nw) + 1   # noqa: E731
+    f = [f"f {k(i, j)} {k(i + 1, j)} {k(i + 1, j + 1)} {k(i, j + 1)}" for i in range(nu) for j in range(nw)]
+    return "\n".join(v + f) + "\n"
+
+
+def test_tunnels_are_counted():
+    assert C.genus(cube()) == 0
+    assert C.genus(torus("x")) == 1
+
+
+def test_a_passage_through_the_midline_is_found_and_a_solid_bridge_is_not():
+    v, faces = C._faces(torus("x"))
+    lining = C.passage(torus("x"))
+    assert lining, "the hole along X is a passage"
+    centres = np.array([v[faces[i]].mean(0) for i in lining])
+    # the lining is the hole's wall (nearer the axis than the tube's centre line) and spans the midline
+    assert (np.hypot(centres[:, 1], centres[:, 2]) < 3.0).all()
+    assert centres[:, 0].min() < 0 < centres[:, 0].max()
+    assert C.passage(torus("y")) == []   # its loops cut off pieces of solid, not a passage's wall
+    assert C.passage(cube()) == []
