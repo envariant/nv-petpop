@@ -42,6 +42,9 @@ or imported as one mesh, to change the shape (no faces added or removed) with th
 conditioned head (same frame, scale and place; meant to stay mirrored), the vertices that splitting by group
 duplicated along the regions' borders are welded back, and the head's folder is rewritten and re-rendered:
     regions only changed   the conditioned OBJ regrouped, exactly as a labelling run writes it (source_face kept);
+    vertices only moved    the head's own vertices and faces (none added or removed, the same order): the conditioned
+                           OBJ with the moved positions and their normals, regrouped, its UVs, material and textures
+                           unchanged (source_face kept);
     the shape changed      the edited mesh, welded, regrouped, with the conditioned head's material (source_face null).
 The file is kept in var/imports/dog-heads/05-face-regions/edits/<breed>.obj, and a later batch run takes that edit in
 again instead of relabelling the breed; delete the file to have the breed labelled afresh.
@@ -53,7 +56,13 @@ and --take-paint BREED (or BREED=FILE.blend) reads the colours back: each face t
 corners have (a corner whose colour is no region's, a soft brush's blend, does not count; a tie, or a face with no
 clean corner, keeps the region it had). The result goes in as a --take-edit of the regions would (kept under edits/,
 taken in again on every run, trusted by the segmenter, decision 169), and the painted file is kept beside it as
-edits/<breed>.blend. --paint will not overwrite a painting not yet taken in.
+edits/<breed>.blend. --paint on a painting not yet taken in never overwrites it: it is opened as it was left, back in Vertex Paint with
+its mirror, colours and palette whatever mode it was saved in. Once
+taken in, --paint starts a new file from the head as it now stands, fixes and regions included. The shape can be fixed in the same file
+(decision 171): vertices moved in Edit or Sculpt Mode, none added or removed. The moves are kept mirrored (of a vertex
+and its twin, the one that moved further wins), and the head's own OBJ is rewritten with them: the same vertices,
+faces, UVs, material and textures, the normals made again round the moves. --take-paint all takes in every painting
+in paint/.
 
 A breed whose labelling needs a nudge gets parameter overrides under "face_regions" in
 data/breeds/dog_head_import.json, e.g. {"pekingese": {"crest": false}}; the parameters are the driver's PARAMS.
@@ -90,6 +99,7 @@ DEFAULT_SOURCE = steps.CONDITIONED / "passed"
 DEFAULT_OUT = steps.FACE_REGIONS
 EDITS = steps.FACE_REGION_EDITS
 PAINTER = ROOT / "pipelines" / "blender" / "paint_regions.py"
+MOVED = 1e-4    # mm: a vertex further than this from where it was has been moved (Blender keeps 32-bit floats)
 BLENDED = 0.1   # a painted corner further than this (sRGB, 0..1) from every region's colour is a blend: it does not count
 VOTES = steps.WORK / "views"   # scripts/heads/head_views.py: every head's views and the segmenter's votes
 VIEWS = ("front", "side", "top", "three_quarter")
@@ -350,8 +360,21 @@ def take_edit(breed: str, edited_path: Path, source_obj: Path, folder: Path) -> 
     dist, nearest = cKDTree(src["v"]).query(edit["v"])
     snapped = canon_of[nearest]
     source_faces = {frozenset(canon_of[c[0]] for c in f): i for i, f in enumerate(src["faces"])}
-    match = None
-    if len(edit["faces"]) == len(src["faces"]) and float(dist.max()) < 1e-4:
+    match, moved = None, False
+    if len(edit["v"]) == len(src["v"]) and len(edit["faces"]) == len(src["faces"]):
+        # the head's own vertices and faces, only moved (a painting's fixes, or such an edit taken in again): every
+        # face keeps its identity, and the moved positions and their normals replace the head's
+        by_index = {frozenset(c[0] for c in f): i for i, f in enumerate(src["faces"])}
+        match = [by_index.get(frozenset(c[0] for c in f)) for f in edit["faces"]]
+        if None in match or len(set(match)) != len(match):
+            match = None
+        elif float(np.abs(edit["v"] - src["v"]).max()) > MOVED:
+            moved = True
+            touched = np.linalg.norm(edit["v"] - src["v"], axis=1) > MOVED
+            normals = edit["vn"] if len(edit["vn"]) == len(src["vn"]) else \
+                smooth_normals(edit["v"], src["faces"], src["vn"], touched)   # written otherwise: made again
+            source_text = with_positions(source_text, edit["v"], normals)
+    if match is None and len(edit["faces"]) == len(src["faces"]) and float(dist.max()) < 1e-4:
         match = [source_faces.get(frozenset(snapped[c[0]] for c in f)) for f in edit["faces"]]
         if None in match or len(set(match)) != len(match):
             match = None
@@ -360,9 +383,11 @@ def take_edit(breed: str, edited_path: Path, source_obj: Path, folder: Path) -> 
         face_region = np.full(len(src["faces"]), G.FACE)
         face_region[match] = region
         text, order = with_groups(source_text, face_region.tolist())
-        co, polys = src["v"], [[c[0] for c in src["faces"][i]] for i in order]
+        co, polys = (edit if moved else src)["v"], [[c[0] for c in src["faces"][i]] for i in order]
         lab = face_region[order]
-        meta["edited"]["changed"] = "regions"
+        meta["edited"]["changed"] = "vertices" if moved else "regions"
+        if moved:
+            meta["edited"]["moved"] = int((np.linalg.norm(edit["v"] - src["v"], axis=1) > MOVED).sum())
         meta["source_face"] = order
     else:
         # Weld the corners that are the same point (split by group duplicates the border vertices exactly).
@@ -398,8 +423,8 @@ def take_edit(breed: str, edited_path: Path, source_obj: Path, folder: Path) -> 
     for p in source_obj.parent.iterdir():
         if p.is_file() and p.suffix.lower() in (".mtl", ".png", ".jpg", ".jpeg"):
             shutil.copy2(p, folder / p.name)
-    for old_render in folder.glob(f"{breed}__*.png"):
-        old_render.unlink()
+    for view in VIEWS:   # the review renders, made again; never the textures (<breed>__head_normal.png)
+        (folder / f"{breed}__{view}.png").unlink(missing_ok=True)
     regions = {**meta, "face_region": lab.tolist()}
     (folder / "regions.json").write_text(json.dumps(regions) + "\n")
     return regions
@@ -449,6 +474,69 @@ def take_edits(pairs: list[tuple[str, Path]], sources: dict[str, Path], out: Pat
     return results
 
 
+def with_positions(text: str, v: np.ndarray, vn: list[str] | np.ndarray) -> str:
+    """The OBJ with its v lines replaced by v (in order) and its vn lines by vn (lines as written, or normals)."""
+    vn_lines = [ln if isinstance(ln, str) else "vn {:.4f} {:.4f} {:.4f}".format(*ln) for ln in vn]
+    out, i, j = [], 0, 0
+    for ln in text.splitlines():
+        if ln.startswith("v "):
+            ln, i = "v {:.6f} {:.6f} {:.6f}".format(*v[i]), i + 1
+        elif ln.startswith("vn "):
+            ln, j = vn_lines[j], j + 1
+        out.append(ln)
+    if i != len(v) or j != len(vn_lines):
+        raise ValueError(f"the OBJ has {i} vertices and {j} normals, not {len(v)} and {len(vn_lines)}")
+    return "\n".join(out) + "\n"
+
+
+def mirror_moves(old: np.ndarray, new: np.ndarray) -> tuple[np.ndarray, dict[str, int]]:
+    """new, kept mirrored about X = 0 as the heads are: of a vertex and its mirror twin (on the head as it was), the one
+    that moved further is mirrored onto the other, so a fix made on one side (X mirror off) reaches both; a vertex on
+    the midline stays on it. A vertex with no twin moves as it was moved."""
+    from scipy.spatial import cKDTree
+    size = float(np.linalg.norm(old.max(0) - old.min(0)))
+    dist, twin = cKDTree(old).query(old * [-1, 1, 1])
+    paired = np.flatnonzero(dist <= 1e-5 * size)
+    moved = np.linalg.norm(new - old, axis=1)
+    out = new.copy()
+    i, j = paired, twin[paired]
+    take = moved[j] > moved[i]
+    out[i[take]] = new[j[take]] * [-1, 1, 1]
+    middle = i[j == i]
+    out[middle, 0] = old[middle, 0]
+    one_sided = int(((moved[i] > MOVED) != (moved[j] > MOVED)).sum() // 2)
+    return out, {"vertices_moved": int((np.linalg.norm(out - old, axis=1) > MOVED).sum()),
+                 "moved_on_one_side": one_sided, "unpaired": int(len(old) - len(paired)),
+                 "largest_move_mm": round(float(np.linalg.norm(out - old, axis=1).max()), 3)}
+
+
+def smooth_normals(v: np.ndarray, faces: list[list[tuple[int, str, str]]], vn: list[str],
+                   only: np.ndarray) -> list[str | np.ndarray]:
+    """The OBJ's vn lines, those used by a face with a vertex in only (bool per vertex) recomputed from v: each the
+    area-weighted mean of the normals of the faces whose corners use it; the rest kept as written."""
+    cv = np.array([c[0] for f in faces for c in f])
+    cn = np.array([int(c[2]) - 1 if c[2] else -1 for f in faces for c in f])
+    cf = np.repeat(np.arange(len(faces)), [len(f) for f in faces])
+    start = np.cumsum([0] + [len(f) for f in faces[:-1]])
+    nxt = np.arange(len(cv)) + 1
+    last = start + np.array([len(f) for f in faces]) - 1
+    nxt[last] = start
+    face_n = np.zeros((len(faces), 3))
+    np.add.at(face_n, cf, np.cross(v[cv], v[cv[nxt]]))   # Newell: twice the area along the face's normal
+    touched = np.zeros(len(faces), bool)
+    np.logical_or.at(touched, cf, only[cv])
+    redo = np.zeros(len(vn), bool)
+    redo[cn[(cn >= 0) & touched[cf]]] = True
+    sums = np.zeros((len(vn), 3))
+    ok = cn >= 0
+    np.add.at(sums, cn[ok], face_n[cf[ok]])
+    out: list[str | np.ndarray] = list(vn)
+    for k in np.flatnonzero(redo):
+        n = sums[k] / max(float(np.linalg.norm(sums[k])), 1e-12)
+        out[k] = n
+    return out
+
+
 def regions_from_paint(rgb: np.ndarray, face: np.ndarray, before: np.ndarray,
                        blended: float = BLENDED) -> tuple[np.ndarray, dict[str, int]]:
     """Every face's region from its corners' painted colours (rgb: corners x 3, sRGB 0..1; face: each corner's face;
@@ -483,14 +571,16 @@ def run_painter(args: list[str], blend: Path | None = None) -> dict[str, Any]:
     raise RuntimeError("Blender: " + " | ".join(tail))
 
 
-def prepare_paint(breed: str, out: Path, open_it: bool = False) -> Path:
-    """out/paint/<breed>.blend: the head as it stands, coloured by region, ready to paint. Refuses to overwrite a
-    painting that was not taken in yet."""
+def prepare_paint(breed: str, out: Path, open_it: bool = False) -> tuple[Path, bool]:
+    """out/paint/<breed>.blend: the head as it stands, coloured by region, ready to paint, and True; or, if a painting
+    not yet taken in is there, that painting as it was left (never overwritten), and False."""
     head, target = out / breed / f"{breed}__head.obj", out / "paint" / f"{breed}.blend"
+    if target.exists():
+        if open_it:
+            open_in_blender(target)
+        return target, False
     if not head.is_file():
         raise ValueError(f"{breed} has no labelled head in {out}: run step 05 for it first")
-    if target.exists():
-        raise ValueError(f"{target} is a painting not yet taken in: take it (--take-paint {breed}) or delete it")
     target.parent.mkdir(parents=True, exist_ok=True)
     colours = target.parent / f"{breed}__colours.json"
     colours.write_text(json.dumps([list(G.COLOURS[k]) for k in range(len(G.REGIONS))]))
@@ -499,11 +589,17 @@ def prepare_paint(breed: str, out: Path, open_it: bool = False) -> Path:
     finally:
         colours.unlink(missing_ok=True)
     if open_it:
-        from condition_dog_heads import blender
-        executable, env = blender()
-        subprocess.Popen([str(executable), str(target)], env=env, start_new_session=True,
-                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    return target
+        open_in_blender(target)
+    return target, True
+
+
+def open_in_blender(path: Path) -> None:
+    """Blender's window on a painting, left running, the head put back in the state for painting whatever mode it
+    was saved in (paint_regions.py resume)."""
+    from condition_dog_heads import blender
+    executable, env = blender()
+    subprocess.Popen([str(executable), str(path), "--python", str(PAINTER), "--", "resume"], env=env,
+                     start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
 def take_paint(breed: str, blend: Path, sources: dict[str, Path], out: Path,
@@ -519,15 +615,28 @@ def take_paint(breed: str, blend: Path, sources: dict[str, Path], out: Path,
         run_painter(["read", str(work)], blend)
         with np.load(work) as z:
             lab, report = regions_from_paint(z["rgb"], z["face"], z["petpop_before"])
-            line = z["petpop_face"]
+            line, z_keys = z["petpop_face"], set(z.files)
+            co, vertex = (z["co"], z["petpop_vertex"]) if "co" in z_keys else (None, None)
         work.unlink(missing_ok=True)
         if len(line) != len(regions["face_region"]) or sorted(line.tolist()) != list(range(len(line))):
             raise ValueError(f"the painting has {len(line)} faces and the head {len(regions['face_region'])}: step 05 "
                              "relabelled or reshaped the head since it was painted; paint it again")
         face_region = np.empty(len(line), int)
         face_region[line] = lab
+        text = head.read_text()
+        if "co" in z_keys:
+            obj = read_obj(text)
+            if len(vertex) != len(obj["v"]) or sorted(vertex.tolist()) != list(range(len(vertex))):
+                raise ValueError(f"the painting has {len(vertex)} vertices and the head {len(obj['v'])}: paint it again")
+            new = obj["v"].copy()
+            new[vertex] = co
+            new, shape = mirror_moves(obj["v"], new)
+            report.update(shape)
+            if shape["vertices_moved"]:
+                touched = np.linalg.norm(new - obj["v"], axis=1) > MOVED
+                text = with_positions(text, new, smooth_normals(new, obj["faces"], obj["vn"], touched))
         painted = out / "paint" / f"{breed}__painted.obj"
-        painted.write_text(with_groups(head.read_text(), face_region.tolist())[0])
+        painted.write_text(with_groups(text, face_region.tolist())[0])
         result = take_edits([(breed, painted)], sources, out, render=render)[0]
         painted.unlink(missing_ok=True)
         if result["status"] == "labelled":
@@ -591,14 +700,17 @@ def main(argv: list[str] | None = None) -> int:
                     help="make a head ready to paint its regions in Blender, OUT/paint/<breed>.blend (repeatable)")
     ap.add_argument("--open", action="store_true", help="with --paint: open the painting in Blender")
     ap.add_argument("--take-paint", action="append", default=[], metavar="BREED[=FILE]",
-                    help="take a painted head back in (repeatable; FILE defaults to OUT/paint/<breed>.blend)")
+                    help="take a painted head back in (repeatable; FILE defaults to OUT/paint/<breed>.blend; "
+                         "all: every painting in OUT/paint/)")
     args = ap.parse_args(argv)
     out = args.out.resolve()
     if args.paint:
         bad = 0
         for b in args.paint:
             try:
-                print(f"{b}: paint {prepare_paint(b, out, args.open)}, save, then --take-paint {b}", flush=True)
+                path, fresh = prepare_paint(b, out, args.open)
+                print(f"{b}: {'paint' if fresh else 'carry on with the painting, as it was left, in'} {path}, save, "
+                      f"then --take-paint {b}", flush=True)
             except (ValueError, RuntimeError) as exc:
                 print(f"{b}: {exc}", flush=True)
                 bad += 1
@@ -610,13 +722,20 @@ def main(argv: list[str] | None = None) -> int:
             sources = heads(args.source)
             results = take_edits([(b, Path(f).expanduser()) for b, f in args.take_edit], sources, out,
                                  render=not args.no_render)
-            for item in args.take_paint:
+            items = [i for item in args.take_paint
+                     for i in (sorted(p.stem for p in (out / "paint").glob("*.blend")) if item == "all" else [item])]
+            if "all" in args.take_paint:
+                print(f"{len(items)} painting(s) in {out / 'paint'}", flush=True)
+            for item in items:
                 b, _, f = item.partition("=")
                 r = take_paint(b, Path(f).expanduser() if f else out / "paint" / f"{b}.blend", sources, out,
                                render=not args.no_render)
                 if "painted" in r:
-                    print(f"{b}: {r['painted']['faces_changed']} faces changed region; "
-                          f"{r['painted']['corners_blended']} corners blended (not counted)", flush=True)
+                    q = r["painted"]
+                    print(f"{b}: {q['faces_changed']} faces changed region; {q['corners_blended']} corners blended "
+                          f"(not counted)" + (f"; {q['vertices_moved']} vertices moved (at most {q['largest_move_mm']} "
+                                              f"mm), {q['moved_on_one_side']} mirrored from the side that moved"
+                                              if q.get("vertices_moved") else ""), flush=True)
                 results.append(r)
             record(out, results)
             for r in results:

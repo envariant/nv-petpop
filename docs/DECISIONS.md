@@ -888,6 +888,27 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    brows). A tie that includes the face's old region keeps it, since a stroke that just reaches a border paints the
    corners the faces beyond it share. The regions are written as a regrouped OBJ and taken in through `--take-edit`,
    so a painting is an edit of the regions like any other: kept under `edits/`, taken in again on every run, trusted
-   by the segmenter. The painting is kept beside it as `edits/<breed>.blend`. Blender rather than a page in Studio:
+   by the segmenter. The painting is kept beside it as `edits/<breed>.blend`. `--paint` on a painting not yet taken in opens it as it was left and never overwrites
+   it. Blender rather than a page in Studio:
    the heads are already edited there, its paint tools, face masking and mirror come free, and the reader is one
    short script. Painting on the sixteen views (decision 166) was the other choice; it leaves out what no view shows.
+
+171. **A painting can fix the head's shape too, keeping its vertices, faces and textures (Nishant, 2026-12-07).**
+   Every head is to be painted (decision 170) and its blemishes fixed in the same file, with no change to its
+   topology, and the heads then written out again with their original textures. `paint_regions.py` keeps each
+   vertex's line in the OBJ (`petpop_vertex`; Blender keeps the OBJ's vertex order and puts the axis turn on the
+   object, so the mesh's own coordinates are the OBJ's) and reads the positions back. It refuses a head with
+   vertices or faces added or removed, modifiers or shape keys, which would not be read. `--take-paint` writes the
+   head's own OBJ with the moved positions in place: the same v, vt and f lines, so the UVs and the original textures
+   still fit, and the vn lines round the moves recomputed (area-weighted, from the faces). The heads are mirrored
+   about X = 0 and labelled on one half, so the moves are kept mirrored: of a vertex and its twin, the one that moved
+   further is mirrored onto the other, and a midline vertex stays on the midline. `take_edit` now recognises an
+   edit made of the head's own vertices and faces, only moved, and keeps every face's identity (`changed:
+   "vertices"`, `source_face` kept). Before, any moved vertex made it a reshaped head (`source_face` null), which
+   the segmenter cannot learn from (decision 169). The conditioned heads in `04-conditioned/` are not touched: the
+   fixed head is step 05's output, and kept edits are taken in again on every run, so step 06 and everything after
+   it read the fixed heads. `--take-paint all` takes in every painting at once. The segmenter's views are still
+   rendered from the conditioned heads; for fixes of a millimetre or less the labels per face are unaffected. The
+   same work found that taking any edit in deleted the head's normal map, because the old renders were cleared by
+   the pattern `<breed>__*.png`, which also matches `<breed>__head_normal.png`; only the four renders are cleared
+   now.

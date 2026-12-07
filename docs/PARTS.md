@@ -355,14 +355,25 @@ the seven colours, in that order; the Text Editor holds a note, "PetPop painting
   a blended corner is not read.
 - **Exact faces:** turn on Face Selection Masking (press 1, or the cube-face icon in the header), select faces (click,
   Shift-click, L for linked, B for box) and Paint › Set Color (Shift K) fills them with the brush colour.
-- Change only colours: no faces added, removed or moved. Save with Ctrl S.
+- **Fixing the shape** (blemishes) in the same file is fine: move vertices in Edit Mode or Sculpt Mode. Add or
+  remove none (no Dyntopo, Remesh, Subdivide or Decimate), leave the object where it is (no moving, turning or
+  scaling in Object Mode, no applied transforms), and leave no modifiers or shape keys: `--take-paint` refuses a head
+  with any of these, naming it. X mirror is on; if it was off, whichever side of a pair of vertices moved further is
+  mirrored to the other, so a fix on one side reaches both.
+- Save with Ctrl S.
 
 `--take-paint` gives each face the region whose colour most of its corners have. A tie that includes the face's old
 region keeps it, so a brush stroke that just reaches a border leaves the face beyond it as it was. Any other tie goes
-to the first tied region in the order above. It prints how many faces changed and how many corners were too blended to
-read. The result is taken in exactly as a `--take-edit` of the regions would be, below. The painting is kept as
-`edits/<breed>.blend`. `--paint` will not overwrite a painting not yet taken in; `--take-paint pug=FILE.blend` reads
-one from elsewhere.
+to the first tied region in the order above. It prints how many faces changed, how many corners were too blended to
+read and how many vertices moved. Moved vertices are written into the head's own OBJ: the same vertices, faces, UVs,
+material and textures (so the original textures still fit), with the normals recomputed around the moves. Every face
+keeps its index in the conditioned head, so the segmenter still learns from the head (decision 171). The result is
+taken in like a `--take-edit`, below: kept as `edits/<breed>.obj`, with the painting beside it as
+`edits/<breed>.blend`, and taken in again on every later run. `--paint` never overwrites a painting not yet taken in:
+with `--open` it opens it again as it was left, put back in Vertex Paint with X mirror, the region colours and the
+palette, whatever mode it was saved in (Sculpt or Edit Mode after a shape fix). `--take-paint pug=FILE.blend` reads one from elsewhere, and `--take-paint all` takes in every painting in
+`05-face-regions/paint/`. Once a painting is taken in, `--paint` makes a new file from the head as it now stands,
+fixes and regions included.
 
 Or the head is edited as a mesh and taken back in (decision 158):
 

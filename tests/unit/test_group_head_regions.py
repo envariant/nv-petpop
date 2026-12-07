@@ -300,12 +300,16 @@ def test_an_edit_that_only_moves_faces_between_regions_regroups_the_conditioned_
     m, lab, source, folder = grouped
     lab = lab.copy()
     lab[(m.fc[:, 1] > 15) & (lab == G.FACE)] = G.CREST   # a bigger crest, by hand
+    (source.parent / "toy__head_normal.png").write_bytes(b"normal map")
+    (folder / "toy__front.png").write_bytes(b"old render")
     edited = tmp_path / "edited.obj"
     edited.write_text(obj_text(m.co, [f.tolist() for f in m.fv], [G.REGIONS[k] for k in lab]))
     regions = B.take_edit("toy", edited, source, folder)
     assert regions["edited"]["changed"] == "regions" and regions["notes"] == []
     assert np.array_equal(np.asarray(regions["face_region"]), lab[regions["source_face"]])
     assert (folder / "toy__head.mtl").is_file()
+    assert (folder / "toy__head_normal.png").read_bytes() == b"normal map"   # a texture, not a render to remake
+    assert not (folder / "toy__front.png").exists()
     expected, _ = B.with_groups(source.read_text(), lab.tolist())
     assert (folder / "toy__head.obj").read_text() == expected   # exactly what a labelling run writes
 
@@ -332,9 +336,13 @@ def test_a_shape_edit_on_one_mesh_keeps_the_current_labels(grouped, tmp_path):
     co[co[:, 2] > 21, 2] += 1.0
     edited = tmp_path / "edited.obj"
     edited.write_text(obj_text(co, [[c[0] for c in f] for f in grouped_obj["faces"]]))
-    before = json.loads((folder / "regions.json").read_text())["face_region"]
+    before = json.loads((folder / "regions.json").read_text())
     regions = B.take_edit("toy", edited, source, folder)
-    assert regions["edited"]["changed"] == "shape" and regions["face_region"] == before
+    # the head's own vertices, only moved: every face keeps its identity (decision 171)
+    assert regions["edited"]["changed"] == "vertices" and regions["face_region"] == before["face_region"]
+    assert regions["source_face"] == before["source_face"]
+    out = B.read_obj((folder / "toy__head.obj").read_text())
+    assert np.allclose(out["v"], co, atol=1e-6) and out["usemtl"] == "usemtl skin"
 
 
 @pytest.mark.parametrize("change, message", [
@@ -406,3 +414,49 @@ def test_bytes_as_blender_stores_them_still_read_as_their_region():
     rgb = np.round(np.array([G.COLOURS[k] for k in range(len(G.REGIONS))]) * 255) / 255
     lab, report = B.regions_from_paint(rgb, np.arange(len(G.REGIONS)), np.full(len(G.REGIONS), G.FACE))
     assert lab.tolist() == list(range(len(G.REGIONS))) and report["corners_blended"] == 0
+
+
+def test_a_fix_made_on_one_side_reaches_the_other_and_the_midline_stays_on_it():
+    old = np.array([[-1.0, 0, 0], [1.0, 0, 0], [0.0, 1, 0], [-2.0, 2, 0], [2.0, 2, 0], [0.5, 9, 9]])
+    new = old.copy()
+    new[0] += [0, 0, 0.3]                       # the left only
+    new[2] += [0.2, 0, 0.1]                     # the midline, pushed sideways
+    new[3] += [0, 0, 0.1]
+    new[4] += [0.1, 0, 0.4]                     # both sides of a pair: the further move wins
+    out, report = B.mirror_moves(old, new)
+    assert np.allclose(out[1], [1, 0, 0.3]) and np.allclose(out[0], [-1, 0, 0.3])
+    assert np.allclose(out[2], [0, 1, 0.1])
+    assert np.allclose(out[3], [-2.1, 2, 0.4]) and np.allclose(out[4], [2.1, 2, 0.4])
+    assert report["moved_on_one_side"] == 1 and report["unpaired"] == 1 and report["vertices_moved"] == 5
+
+
+def test_positions_and_normals_are_replaced_in_place_and_the_rest_of_the_obj_is_kept():
+    text = "mtllib h.mtl\nv 0 0 0\nv 1 0 0\nvt 0.5 0.5\nvn 0 0 1\nusemtl skin\nf 1/1/1 2/1/1\n"
+    out = B.with_positions(text, np.array([[0, 0, 1.0], [1, 0, 1.0]]), [np.array([0, 1.0, 0])])
+    assert out == ("mtllib h.mtl\nv 0.000000 0.000000 1.000000\nv 1.000000 0.000000 1.000000\nvt 0.5 0.5\n"
+                   "vn 0.0000 1.0000 0.0000\nusemtl skin\nf 1/1/1 2/1/1\n")
+    with pytest.raises(ValueError):
+        B.with_positions(text, np.zeros((3, 3)), ["vn 0 0 1"])
+
+
+def test_only_the_normals_round_a_moved_vertex_are_made_again():
+    n = 4   # a flat grid, one normal per vertex, the middle vertex raised
+    co = np.array([[i, j, 0.0] for j in range(n + 1) for i in range(n + 1)])
+    faces = [[(a, "", str(a + 1)) for a in (j * (n + 1) + i, j * (n + 1) + i + 1, (j + 1) * (n + 1) + i + 1,
+                                              (j + 1) * (n + 1) + i)] for j in range(n) for i in range(n)]
+    vn = ["vn 0.0000 0.0000 1.0000"] * len(co)
+    moved = co.copy()
+    moved[12, 2] = 1.0
+    out = B.smooth_normals(moved, faces, vn, np.linalg.norm(moved - co, axis=1) > 0)
+    redone = [k for k, x in enumerate(out) if not isinstance(x, str)]
+    assert sorted(redone) == [6, 7, 8, 11, 12, 13, 16, 17, 18]   # the raised vertex and its ring
+    assert np.allclose(out[12], [0, 0, 1]) and out[7][1] < 0 and out[7][2] > 0   # its slopes tilt away from it
+    assert all(np.isclose(np.linalg.norm(out[k]), 1) for k in redone)
+
+
+def test_a_painting_not_yet_taken_in_is_given_back_as_it_was_left_never_overwritten(tmp_path):
+    painting = tmp_path / "paint" / "pug.blend"
+    painting.parent.mkdir()
+    painting.write_bytes(b"half painted")
+    assert B.prepare_paint("pug", tmp_path) == (painting, False)   # no head needed, no Blender run
+    assert painting.read_bytes() == b"half painted"
