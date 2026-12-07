@@ -941,3 +941,17 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    `train --folds 5 --colour none` (the shape-only net, decision 167), `predict --folds 5`, `05_face_regions.py
    --votes --ignore-edits --out var/imports/dog-heads/views/eval/05-votes --jobs 1`, `score --shadow` that folder.
    A model for future heads is then trained once more on every head (`train --colour none`).
+
+174. **Rules every head's regions keep (Nishant, 2026-12-07).** The muzzle and the nose are each one patch over
+   the whole head: no strays, no piece split off (patches joined across edges; touching at a corner is apart). The
+   eyes, the brows and the ears are a left and a right: no patch of them runs up to the midline from both sides
+   and joins the two. `head_face_regions.rule_breaks` checks a whole head and names each break and where, in
+   Blender's frame as a painting shows it. A hand edit or painting that breaks a rule is refused before anything is
+   written (`take_edit`), so the painting stays in `paint/` to be fixed; `--paint` lists what the head breaks as it
+   stands, so the painting can fix it from the start. The hand heads are authored, and a rule
+   they break is a slip to fix, not something to correct silently. Automatic labelling (the rules or the votes)
+   reports a break as a note, "rule: ...", on the review page. Of the 129 heads as step 05 left them after the votes
+   (decision 168), 98 keep every rule: 25 have brows joined across the midline (mostly shaggy coats), 7 a muzzle in
+   pieces (beagle, dandie dinmont, english pointer, german shorthaired pointer, löwchen, toy poodle, portuguese
+   water dog), 4 joined eyes (affenpinscher, maltese, old english sheepdog, portuguese water dog) and 2 joined ears
+   (cocker spaniel, maltipoo).

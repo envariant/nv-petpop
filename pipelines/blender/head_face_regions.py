@@ -342,6 +342,39 @@ def fill_holes(m: Faces, mask: np.ndarray, share: float) -> np.ndarray:
     return out
 
 
+ONE_PIECE = (MUZZLE, NOSE)       # decision 174: one patch over the whole head
+APART = (EYES, BROWS, EARS)      # a left and a right, never one patch across the midline
+
+
+def rule_breaks(m: Faces, lab: np.ndarray) -> list[str]:
+    """What a whole head's regions break of decision 174's rules: the muzzle and the nose are each one patch (joined
+    across edges, not at a corner); the eyes, the brows and the ears never run up to the midline from both sides into
+    one patch. One message a broken rule, naming where (Blender's frame, as the painting shows it: X, -Z, Y of the
+    OBJ, in mm), so it can be found and fixed."""
+    out = []
+
+    def at(faces: np.ndarray) -> str:
+        c = np.average(m.fc[faces], axis=0, weights=m.fa[faces])
+        return f"at X {c[0]:.1f} Y {-c[2]:.1f} Z {c[1]:.1f}"
+
+    for k in ONE_PIECE:
+        comp, n = components(m, lab == k)
+        if n > 1:
+            areas = np.bincount(comp[comp >= 0], weights=m.fa[comp >= 0], minlength=n)
+            order = np.argsort(-areas)
+            stray = "; ".join(f"{100 * areas[c] / areas.sum():.1f}% {at(np.flatnonzero(comp == c))}"
+                              for c in order[1:6])
+            out.append(f"{REGIONS[k]} is in {n} separate patches, not one: besides the largest, {stray}")
+    for k in APART:
+        comp, n = components(m, lab == k)
+        for c in range(n):
+            mine = np.flatnonzero(comp == c)
+            if (m.fc[mine, 0] < 0).any() and (m.fc[mine, 0] > 0).any():
+                middle = mine[np.abs(m.fc[mine, 0]) <= np.quantile(np.abs(m.fc[mine, 0]), 0.05)]
+                out.append(f"{REGIONS[k]}: one patch runs across the midline, joining left and right, {at(middle)}")
+    return out
+
+
 def largest(m: Faces, mask: np.ndarray) -> np.ndarray:
     comp, n = components(m, mask)
     if n <= 1:
@@ -701,7 +734,7 @@ def label(m_full: Faces, params: dict | None = None, votes: np.ndarray | None = 
         "eye_radius": round(Re, 3),
         "share": {REGIONS[k]: round(float(m_full.fa[out == k].sum() / area), 4) for k in range(7)},
         "border_excess": borders,
-        "notes": notes,
+        "notes": notes + [f"rule: {b}" for b in rule_breaks(m_full, out)],
     }
     return out, found
 

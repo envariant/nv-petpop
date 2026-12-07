@@ -39,6 +39,10 @@ Exact faces: turn on Face Selection Masking (the cube-face icon in the header, o
 (click, Shift-click, L for linked, B for box), then Paint > Set Color (Shift K) fills them with the brush colour.
 A face takes the colour most of its corners have; on a tie it keeps its region.
 
+Rules (a painting that breaks one is not taken in; the message says where):
+- muzzle and nose: each one patch, no strays and no pieces split off;
+- eyes, brows and ears: a left and a right, never joined into one patch across the midline.
+
 The shape may be fixed too (blemishes): move vertices in Edit Mode or Sculpt Mode. Do not add or remove
 vertices or faces (no Dyntopo, Remesh, Subdivide or Decimate), do not move, turn or scale the object, and apply
 no modifiers or shape keys (remove them). X mirror is on; whichever side moved more is mirrored to the other.

@@ -416,6 +416,9 @@ def take_edit(breed: str, edited_path: Path, source_obj: Path, folder: Path) -> 
             meta.setdefault("notes", []).append(
                 f"edit: {opened - was} more open edges than the conditioned head: the regions' borders moved apart")
     m = G.Faces(co, polys)
+    breaks = G.rule_breaks(m, lab)
+    if breaks:   # decision 174: a hand edit that breaks the regions' rules is not taken, so it can be fixed
+        raise ValueError("the regions break the rules: " + " | ".join(breaks))
     meta["share"] = {name: round(float(m.fa[lab == k].sum() / m.fa.sum()), 4) for k, name in enumerate(G.REGIONS)}
     meta["notes"] = meta.get("notes", []) + _mirror_notes(co, polys, lab)
     meta["faces"] = len(polys)
@@ -593,6 +596,13 @@ def prepare_paint(breed: str, out: Path, open_it: bool = False) -> tuple[Path, b
     return target, True
 
 
+def rules_to_fix(folder: Path) -> list[str]:
+    """The rules (decision 174) a head's regions break as step 05 left it: what its painting must fix to be taken."""
+    head = read_obj((folder / f"{folder.name}__head.obj").read_text())
+    lab = np.asarray(json.loads((folder / "regions.json").read_text())["face_region"])
+    return G.rule_breaks(G.Faces(head["v"], [[c[0] for c in f] for f in head["faces"]]), lab)
+
+
 def open_in_blender(path: Path) -> None:
     """Blender's window on a painting, left running, the head put back in the state for painting whatever mode it
     was saved in (paint_regions.py resume)."""
@@ -716,6 +726,9 @@ def main(argv: list[str] | None = None) -> int:
                 path, fresh = prepare_paint(b, out, args.open)
                 print(f"{b}: {'paint' if fresh else 'carry on with the painting, as it was left, in'} {path}, save, "
                       f"then --take-paint {b}", flush=True)
+                if fresh:
+                    for line in rules_to_fix(out / b):
+                        print(f"    to fix (decision 174): {line}", flush=True)
             except (ValueError, RuntimeError) as exc:
                 print(f"{b}: {exc}", flush=True)
                 bad += 1

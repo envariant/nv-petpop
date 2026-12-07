@@ -465,3 +465,41 @@ def test_a_painting_not_yet_taken_in_is_given_back_as_it_was_left_never_overwrit
 def test_a_shadow_run_that_ignores_the_hand_edits_may_not_write_over_them():
     with pytest.raises(SystemExit):
         B.main(["--ignore-edits"])
+
+
+def test_the_regions_rules_find_a_split_muzzle_and_eyes_joined_across_the_midline(labelled):
+    m, lab, found = labelled
+    assert G.rule_breaks(m, lab) == []
+    split = lab.copy()
+    far = np.flatnonzero((lab == G.FACE) & (m.fc[:, 2] < -15))[:1]           # a dab of muzzle on the back of the head
+    split[far] = G.MUZZLE
+    [muzzle] = G.rule_breaks(m, split)
+    assert muzzle.startswith("muzzle is in 2 separate patches") and "Y " in muzzle
+    E, Re = np.array(found["landmarks"]["eye_R"]), found["eye_radius"]
+    joined = lab.copy()
+    band = (np.abs(m.fc[:, 0]) <= abs(E[0])) & (np.abs(m.fc[:, 1] - E[1]) < 0.5 * Re) & (m.fc[:, 2] > 0)
+    joined[band] = G.EYES                                                    # a strip from eye to eye
+    breaks = G.rule_breaks(m, joined)
+    assert any(b.startswith("eyes: one patch runs across the midline") for b in breaks)
+
+
+def test_a_hand_edit_that_breaks_the_rules_is_refused_and_nothing_is_written(grouped, tmp_path):
+    m, lab, source, folder = grouped
+    lab = lab.copy()
+    lab[np.flatnonzero((lab == G.FACE) & (m.fc[:, 2] < -15))[:1]] = G.MUZZLE   # a stray dab of muzzle
+    edited = tmp_path / "edited.obj"
+    edited.write_text(obj_text(m.co, [f.tolist() for f in m.fv], [G.REGIONS[k] for k in lab]))
+    before = (folder / "regions.json").read_text()
+    with pytest.raises(ValueError, match="muzzle is in 2 separate patches"):
+        B.take_edit("toy", edited, source, folder)
+    assert (folder / "regions.json").read_text() == before
+
+
+def test_a_new_painting_names_the_rules_its_head_breaks_as_it_stands(grouped):
+    m, lab, source, folder = grouped
+    assert B.rules_to_fix(folder) == []
+    regions = json.loads((folder / "regions.json").read_text())
+    stray = int(np.flatnonzero(np.asarray(regions["face_region"]) == G.FACE)[0])
+    regions["face_region"][stray] = G.NOSE
+    (folder / "regions.json").write_text(json.dumps(regions))
+    assert [b.split(":")[0] for b in B.rules_to_fix(folder)] == ["nose is in 2 separate patches, not one"]
