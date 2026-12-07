@@ -1022,3 +1022,32 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    with rim seams (89 to 32 % and 82 to 30 % off density) but keep about 600 to 800 flipped faces at the mouth
    corners: their meshes have tunnels (decision 177), which no seam tree can flatten. Minimum Stretch gives the same
    layout at 100 iterations as at 10.
+
+179. **Every other tunnel in a head is cut out in step 04: no head keeps one (Nishant, 2026-12-08).** After the toy fox
+   terrier (decision 177), ten heads still had genus 2: one tunnel on each side, where a drop ear lies fused against
+   the cheek or muzzle, or within an ear (basset hound, beagle, boxer, cavalier, cocker spaniel, lakeland terrier,
+   shar pei, shih tzu, soft-coated wheaten, springer spaniel). Nishant chose to fix the meshes rather than seam round
+   the tunnels, so that every head is a sphere (genus 0) and can unwrap as one island without folds (decision 178).
+   None of them has a passage after all: the four named in decision 177 were discs cut off by a loop that crosses
+   the midline and its mirror, which take no tunnel away; `passage` now also asks that the lining be a tube (V - E
+   + F = 0). `condition_dog_heads.tunnel_bands` finds where else to cut: a band of faces about 0.5 mm each side of
+   one of the tunnel's loops and of its mirror image (the head stays symmetric), which must come out leaving the
+   head in one piece with two openings per loop. Taking it out and capping the openings, flat this time (an eye's
+   dome poked through the walls of the narrow gaps between ear and cheek), either closes a hole (the loop runs round
+   it, its middle in air) or cuts a bridge (the loop runs round it, its middle inside the solid), leaving a gap of
+   about a millimetre between ear and cheek. The repairer now counts the pairs of faces that pass through each
+   other before and after; a cut whose caps cross the head is refused, and the next is tried: the same loop wider
+   (0.8, 1.2, 1.6 mm), then the next distinct loop, up to four. Step 04's repair cuts a passage first, then the
+   other tunnels, until the head has none, and records each cut in repair.json (kind, loop length, band width,
+   crossings, genus before and after). Results: holes closed in the basset hound, boxer, cavalier, cocker and
+   springer; bridges cut in the beagle, lakeland, shar pei, shih tzu and wheaten (the beagle's, shar pei's and shih
+   tzu's holes are narrow slots no flat cap could span without touching their walls). All ten are genus 0, closed,
+   exactly symmetric and crossed by no new face; from outside they look as before, the cuts lying where the ears
+   meet the face. Their old heads are kept in 04-conditioned/before-tunnels/, and step 05 follows with
+   `--follow-repair`, carrying the beagle's, cocker's and shih tzu's paintings over (their new faces labelled from
+   their neighbours). Every head in the library is now genus 0. Closing the springer's hole left a blind pocket
+   between ear and cheek, hidden behind the ear, which step 05's rules took for an eye (a deeper bowl than the
+   sockets) and so found no nose. Step 05 now takes as the eyes the best bowl with a nose pad below and in front of
+   it, falling back to the best bowl as before; of all 129 heads only the springer uses this, and it gets its nose
+   back, but its eyes stay in the pocket: they are left to its painting. (The name of the midline mask in the nose's
+   fallback no longer shadows the crease measure the muzzle uses, which had stopped the springer with a TypeError.)

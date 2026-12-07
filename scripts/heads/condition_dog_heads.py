@@ -23,7 +23,9 @@ Output (default var/imports/dog-heads/04-conditioned/):
 A passed head whose mesh is left with cracks (open or non-manifold edges, loose pieces) has them closed and stays
 symmetric (pipelines/blender/repair_head_mesh.py, decision 176); its repair.json maps each face to the one it was.
 A passage right through the head (eye sockets open from one side to the other) is plugged the same way, its openings
-capped (decision 177). --repair does only that to heads already filed. A breed already filed under passed/ or failed/ is skipped (resume),
+capped (decision 177), and every other tunnel (an ear fused to the cheek, a hole in an ear) is cut out along a band
+round its shortest loop and its mirror, the openings capped, until the head has none (genus 0, decision 179).
+--repair does only that to heads already filed. A breed already filed under passed/ or failed/ is skipped (resume),
 unless --force; --retry-failed redoes failed/.
 A head judged acceptable by eye although its seam fails the checks is listed under "conditioning" in
 data/breeds/dog_head_import.json, with the attempt to use and the reason ({"accept": "POSITIVE:6", "reason": ...}):
@@ -42,7 +44,7 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterator
 
 import numpy as np
 
@@ -57,6 +59,8 @@ REPAIRER = ROOT / "pipelines" / "blender" / "repair_head_mesh.py"
 CONDITIONER = Path(__file__).resolve().parent / "adaptive_symmetry_conditioner.py"
 DEFAULT_SOURCE = steps.ORIENTED
 DEFAULT_OUT = steps.CONDITIONED
+MAX_TUNNEL_CUTS = 4
+BAND_WIDTHS = (0.5, 0.8, 1.2, 1.6)   # mm each side of a tunnel's loop (decision 179)
 DEFAULT_ATTEMPTS = "NEGATIVE:2,POSITIVE:2,NEGATIVE:4,POSITIVE:4,NEGATIVE:6,POSITIVE:6"
 
 
@@ -200,22 +204,16 @@ def genus(text: str) -> int:
     return (2 - (int(canon.max()) + 1 - len(edges) + len(faces))) // 2
 
 
-def passage(text: str, samples: int = 60, max_share: float = 0.25) -> list[int]:
-    """The faces lining a passage through the head, or [] if it has none: a tunnel from one side to the other that
-    crosses the midline (eye sockets open right through the skull, decision 177). A tunnel's loops are found by
-    tree-cotree (a shortest-path tree from a base point, a cotree of the rest by greatest loop length: the edges left
-    over close one loop per tunnel side), from samples base points, shortest first; a loop is a passage's when it and
-    its mirror image (x -> -x) cut off a piece that is not the largest, holds under max_share of the faces and has
-    faces on both sides of the midline, and the line from the middle of the cut on one side to its mirror runs through
-    air (outside the solid; a band of the head itself cut off between two loops does not): that piece lines the
-    passage. A tunnel made by an ear joined to the cheek on one
-    side is not a passage (its loop and its mirror cut off nothing) and is left alone."""
+def _tunnel_loops(text: str, samples: int = 60) -> dict[str, Any] | None:
+    """A closed head's tunnel loops, shortest first, and what finding them used (None for a head with no tunnel or
+    not closed and manifold): tree-cotree (a shortest-path tree from a base point, a cotree of the rest by greatest
+    loop length: the edges left over close one loop per tunnel side), from samples base points. Each loop is a list
+    of vertices (canonical: coincident vertices count as one), its first and last joined."""
     import scipy.sparse as sp
-    from scipy.sparse.csgraph import connected_components, dijkstra, minimum_spanning_tree
-    from scipy.spatial import cKDTree
+    from scipy.sparse.csgraph import dijkstra, minimum_spanning_tree
     v, faces = _faces(text)
     if not faces or genus(text) <= 0:
-        return []
+        return None
     _, canon = np.unique(v, axis=0, return_inverse=True)
     canon = canon.ravel()
     co = np.zeros((int(canon.max()) + 1, 3))
@@ -232,7 +230,7 @@ def passage(text: str, samples: int = 60, max_share: float = 0.25) -> list[int]:
                 edge_faces.append([])
             edge_faces[eid[key]].append(i)
     if any(len(fs) != 2 for fs in edge_faces):
-        return []   # not closed and manifold: close the cracks first
+        return None   # not closed and manifold: close the cracks first
     ev = np.array(list(eid), int)
     ef = np.array(edge_faces, int)
     length = np.linalg.norm(co[ev[:, 0]] - co[ev[:, 1]], axis=1)
@@ -249,7 +247,7 @@ def passage(text: str, samples: int = 60, max_share: float = 0.25) -> list[int]:
         weight = sigma.max() + 1.0 - sigma   # the greatest loops into the cotree: the shortest are left over
         cot = minimum_spanning_tree(sp.coo_matrix((weight, (ef[rest, 0], ef[rest, 1])), (nf, nf)).tocsr()).tocoo()
         joined = set(zip(cot.row.tolist(), cot.col.tolist()))
-        for e, s in zip(rest, sigma):
+        for e in rest:
             a, b = ef[e]
             if (a, b) in joined or (b, a) in joined:
                 continue
@@ -259,19 +257,54 @@ def passage(text: str, samples: int = 60, max_share: float = 0.25) -> list[int]:
                 while pred[side[-1]] >= 0:
                     side.append(int(pred[side[-1]]))
                 path.append(side)
-            loops.append((float(s), path[0][::-1] + path[1]))
+            a_side, b_side = path[0][::-1], path[1]
+            while len(a_side) > 1 and len(b_side) > 1 and a_side[0] == b_side[-1] and a_side[1] == b_side[-2]:
+                a_side, b_side = a_side[1:], b_side[:-1]   # the stem both halves share from the base point
+            loop = a_side + b_side[:-1] if a_side[0] == b_side[-1] else a_side + b_side
+            loops.append((float(np.linalg.norm(co[loop] - co[np.roll(loop, -1)], axis=1).sum()), loop))
     loops.sort(key=lambda t: t[0])
-    tree_ = cKDTree(co)
+    return {"v": v, "faces": faces, "canon": canon, "co": co, "eid": eid, "ev": ev, "ef": ef, "graph": graph,
+            "loops": loops}
+
+
+def _cut_edges(t: dict[str, Any], *paths: list[int]) -> set[int]:
+    """The edges (ids in t["eid"]) along closed paths of vertices."""
+    cut = set()
+    for path in paths:
+        for a, b in zip(path, path[1:] + path[:1]):
+            if a != b and (min(a, b), max(a, b)) in t["eid"]:
+                cut.add(t["eid"][(min(a, b), max(a, b))])
+    return cut
+
+
+def _mirror(t: dict[str, Any], loop: list[int]) -> list[int] | None:
+    from scipy.spatial import cKDTree
+    d, mirror = cKDTree(t["co"]).query(t["co"][loop] * [-1, 1, 1])
+    return None if d.max() > 1e-4 else mirror.tolist()
+
+
+def passage(text: str, samples: int = 60, max_share: float = 0.25) -> list[int]:
+    """The faces lining a passage through the head, or [] if it has none: a tunnel from one side to the other that
+    crosses the midline (eye sockets open right through the skull, decision 177). A loop (_tunnel_loops, shortest
+    first) is a passage's when it and its mirror image (x -> -x) cut off a piece that is not the largest, holds under
+    max_share of the faces, has faces on both sides of the midline and is a tube (a disc
+    cut off by a loop that crosses the midline and its mirror is not a passage), and the line from the middle of the cut on one
+    side to its mirror runs through air (outside the solid; a band of the head itself cut off between two loops does
+    not): that piece lines the passage. A tunnel on one side only, such as an ear joined to the cheek, is not a
+    passage (its loop and its mirror cut off nothing): see tunnel_band."""
+    import scipy.sparse as sp
+    from scipy.sparse.csgraph import connected_components
+    t = _tunnel_loops(text, samples)
+    if t is None:
+        return []
+    v, faces, canon, co, ev, ef = t["v"], t["faces"], t["canon"], t["co"], t["ev"], t["ef"]
+    nf = len(faces)
     centre_x = np.array([co[canon[f]].mean(0)[0] for f in faces])
-    for _, loop in loops:
-        d, mirror = tree_.query(co[loop] * [-1, 1, 1])
-        if d.max() > 1e-4:
+    for _, loop in t["loops"]:
+        mirror = _mirror(t, loop)
+        if mirror is None:
             continue
-        cut = set()
-        for path in (loop, mirror.tolist()):
-            for a, b in zip(path, path[1:]):
-                if a != b and (min(a, b), max(a, b)) in eid:
-                    cut.add(eid[(min(a, b), max(a, b))])
+        cut = _cut_edges(t, loop, mirror)
         keep = np.ones(len(ev), bool)
         keep[list(cut)] = False
         pairs = ef[keep]
@@ -283,12 +316,97 @@ def passage(text: str, samples: int = 60, max_share: float = 0.25) -> list[int]:
         for p in range(count):
             mine = piece == p
             if p != largest and mine.sum() <= max_share * nf and (centre_x[mine] < 0).any() \
-                    and (centre_x[mine] > 0).any():
+                    and (centre_x[mine] > 0).any() and _euler(faces, canon, np.flatnonzero(mine)) == 0:
                 rim = co[[w for e in cut for w in ev[e]]]
                 end = rim[rim[:, 0] > 0].mean(0)
-                if all(not _inside(end + (end * [-1, 1, 1] - end) * t, v, faces) for t in np.linspace(0.1, 0.9, 9)):
+                if all(not _inside(end + (end * [-1, 1, 1] - end) * s, v, faces) for s in np.linspace(0.1, 0.9, 9)):
                     return np.flatnonzero(mine).tolist()
     return []
+
+
+def _euler(faces: list[list[int]], canon: np.ndarray, which: np.ndarray) -> int:
+    """V - E + F of some of a mesh's faces: 0 for a tube (a passage's lining, open at both ends), 1 for a disc."""
+    verts = {int(canon[c]) for i in which for c in faces[i]}
+    edges = {(min(a, b), max(a, b)) for i in which for a, b in zip(canon[faces[i]], np.roll(canon[faces[i]], -1))
+             if a != b}
+    return len(verts) - len(edges) + len(which)
+
+
+def tunnel_bands(text: str, widths: tuple[float, ...] = (0.5,), most: int = 4, apart: float = 2.0,
+                 samples: int = 60) -> Iterator[dict[str, Any]]:
+    """Where a tunnel that does not run through the head could be cut (decision 179), best first: the faces of a
+    band about width mm each side of one of its loops and of that loop's mirror image (x -> -x), so the head stays
+    symmetric. Taking the band out and capping each opening it leaves (repair_head_mesh.py --plug) cuts a bridge (an
+    ear fused to the cheek: the loop runs round the bridge, its middle inside the solid), leaving a gap of about
+    2 * width, or closes a hole (the loop runs round the hole, its middle in air). A band must come out leaving the
+    head in one piece with two openings per loop. Loops are taken shortest first, up to most of them that lie apart
+    (a loop of the same kind whose middle lies within apart mm of one taken, or of its mirror, is the same cut), each
+    at every width in turn. Yields {"faces", "loop_mm", "kind": "bridge" or "hole", "centre", "openings", "width_mm"};
+    nothing for a head with no tunnel."""
+    import scipy.sparse as sp
+    from scipy.sparse.csgraph import connected_components, dijkstra
+    t = _tunnel_loops(text, samples)
+    if t is None:
+        return
+    v, faces, canon, co, ef, ev = t["v"], t["faces"], t["canon"], t["co"], t["ef"], t["ev"]
+    nf, tunnels = len(faces), genus(text)
+    taken: list[tuple[str, np.ndarray]] = []
+
+    def band_of(loop: list[int], mirror: list[int], width: float) -> tuple[np.ndarray, int] | None:
+        near = dijkstra(t["graph"], indices=sorted(set(loop) | set(mirror)), min_only=True, limit=width)
+        band = np.array([bool(np.isfinite(near[canon[f]]).any()) for f in faces])
+        pairs = ef[~band[ef].any(1)]
+        adj = sp.coo_matrix((np.ones(len(pairs)), (pairs[:, 0], pairs[:, 1])), (nf, nf))
+        _, piece = connected_components(adj, directed=False)
+        if len({int(piece[i]) for i in np.flatnonzero(~band)}) != 1:
+            return None   # the band would cut the head in two
+        rim: dict[int, list[int]] = {}
+        for (a, b), fs in zip(ev, ef):
+            if band[fs].sum() == 1:
+                rim.setdefault(int(a), []).append(int(b))
+                rim.setdefault(int(b), []).append(int(a))
+        if any(len(n) != 2 for n in rim.values()):
+            return None   # an opening that touches itself: not a clean band
+        openings, seen = 0, set()
+        for start in rim:
+            if start in seen:
+                continue
+            openings += 1
+            stack = [start]
+            while stack:
+                w = stack.pop()
+                if w not in seen:
+                    seen.add(w)
+                    stack.extend(rim[w])
+        if openings % 2 or not 0 < openings // 2 <= tunnels:
+            return None   # each band, an annulus, leaves two openings, and takes one tunnel away
+        return band, openings
+
+    for length, loop in t["loops"]:
+        if len(taken) >= most:
+            return
+        mirror = _mirror(t, loop)
+        if mirror is None:
+            continue
+        centre = co[loop].mean(0)
+        if not band_of(loop, mirror, widths[0]):
+            continue
+        kind = "bridge" if _inside(centre, v, faces) else "hole"
+        if any(k == kind and min(np.linalg.norm(c - centre), np.linalg.norm(c * [-1, 1, 1] - centre)) < apart
+               for k, c in taken):
+            continue
+        taken.append((kind, centre))
+        for width in widths:
+            found = band_of(loop, mirror, width)
+            if found:
+                yield {"faces": np.flatnonzero(found[0]).tolist(), "loop_mm": round(length, 2),
+                       "openings": found[1], "kind": kind, "centre": [round(float(x), 2) for x in centre],
+                       "width_mm": width}
+
+
+def tunnel_band(text: str, width: float = 0.5, samples: int = 60) -> dict[str, Any] | None:
+    """The first of tunnel_bands at one width, or None."""
+    return next(tunnel_bands(text, (width,), samples=samples), None)
 
 
 def _inside(point: np.ndarray, v: np.ndarray, faces: list[list[int]], rays: int = 5) -> bool:
@@ -327,7 +445,7 @@ def face_map(before: str, after: str) -> list[int]:
 
 
 def _run_repairer(text: str, work: Path, executable: Path, env: dict[str, str],
-                  lining: list[int] | None = None) -> tuple[str, dict[str, Any] | None, str]:
+                  lining: list[int] | None = None, dome: float | None = None) -> tuple[str, dict[str, Any] | None, str]:
     """repair_head_mesh.py on an OBJ's text: (the repaired OBJ's text without materials, its report, the log's tail)."""
     source, out, plug = (work.with_name(work.stem + s) for s in ("__in.obj", "__out.obj", "__plug.json"))
     source.write_text(text)
@@ -335,7 +453,7 @@ def _run_repairer(text: str, work: Path, executable: Path, env: dict[str, str],
                str(REPAIRER), "--", "--input", str(source), "--output", str(out)]
     if lining:
         plug.write_text(json.dumps(lining))
-        command += ["--plug", str(plug)]
+        command += ["--plug", str(plug)] + ([] if dome is None else ["--dome", str(dome)])
     try:
         proc = subprocess.run(command, capture_output=True, text=True, env=env)
         line = next((ln for ln in proc.stdout.splitlines() if ln.startswith("[repair] {")), None)
@@ -349,11 +467,11 @@ def _run_repairer(text: str, work: Path, executable: Path, env: dict[str, str],
 
 
 def repair_head(breed: str, folder: Path, executable: Path, env: dict[str, str]) -> dict[str, Any] | None:
-    """Close the cracks a passed head was left with (decision 176) and plug a passage right through it (decision
-    177): pipelines/blender/repair_head_mesh.py, in place. None for a head with neither. Writes repair.json (what was
-    wrong, what it did, and for each face of the repaired head the face it was, face_from, -1 for a new one, so what
+    """Close the cracks a passed head was left with (decision 176), plug a passage right through it (decision 177)
+    and cut out its other tunnels (decision 179): pipelines/blender/repair_head_mesh.py, in place. None for a sound
+    head with no tunnel. Writes repair.json (what was wrong, what it did, and for each face of the repaired head the face it was, face_from, -1 for a new one, so what
     later steps hold per face can follow) and adds a summary to report.json. RuntimeError if the mesh could not be
-    closed or the passage stays; the head is then left as it was."""
+    closed or a tunnel stays; the head is then left as it was."""
     path = folder / f"{stem(breed)}.obj"
     text = path.read_text()
     found = defects(text)
@@ -365,12 +483,36 @@ def repair_head(breed: str, folder: Path, executable: Path, env: dict[str, str])
         if done is None or not after or not healthy(after):
             raise RuntimeError(f"{breed}: the mesh could not be closed ({after or tail})")
         did.update(loose_faces=done["loose_faces"], cut_faces=done["cut_faces"])
-    lining = passage(current)
-    if lining:
-        current, done, tail = _run_repairer(current, work, executable, env, lining)
-        if done is None or not current or not healthy(defects(current)) or passage(current):
-            raise RuntimeError(f"{breed}: the passage could not be plugged ({tail})")
-        did["plugged"] = done["plugged"]
+    plugged = []
+    for _ in range(MAX_TUNNEL_CUTS):   # a passage first, then the other tunnels, each with its mirror image
+        tunnels = genus(current)
+        if tunnels <= 0:
+            break
+        lining = passage(current)
+        cuts = iter([{"kind": "passage", "faces": lining}]) if lining else tunnel_bands(current, BAND_WIDTHS)
+        tried = []
+        for cut in cuts:   # the next band (wider, or round another loop) till one's caps cross nothing
+            result, done, tail = _run_repairer(current, work, executable, env, cut["faces"],
+                                               None if lining else 0.0)   # eyes domed, bands flat
+            said = f"{cut['kind']} {cut.get('loop_mm', '')} mm, band {cut.get('width_mm', '')} mm"
+            if done is None or not result or not healthy(defects(result)) or genus(result) >= tunnels:
+                tried.append(f"{said}: not plugged ({tail})")
+                continue
+            if done["crossings"][1] > done["crossings"][0]:
+                tried.append(f"{said}: its caps cross the head ({done['crossings'][1] - done['crossings'][0]} "
+                             "face pairs)")
+                continue
+            break
+        else:
+            raise RuntimeError(f"{breed}: {tunnels} tunnel(s) left that could not be cut out cleanly: "
+                               + "; ".join(tried or ["no band leaves the head in one piece"]))
+        current = result
+        plugged.append({**{k: x for k, x in cut.items() if k != "faces"}, **done["plugged"],
+                        "genus": [tunnels, genus(current)], "crossings": done["crossings"]})
+    if genus(current) > 0:
+        raise RuntimeError(f"{breed}: still {genus(current)} tunnel(s) after {MAX_TUNNEL_CUTS} cuts")
+    if plugged:
+        did["plugged"] = plugged
     if not did:
         return None
     repaired = with_material(current, text, f"{stem(breed)}.mtl")
@@ -464,8 +606,9 @@ def repair_note(fixed: dict[str, Any] | None) -> str:
     b, said = fixed["before"], []
     if "cut_faces" in fixed:
         said.append(f"cracks closed ({b['open_edges']} open edges, {b['pieces'] - 1} loose pieces)")
-    if "plugged" in fixed:
-        said.append(f"a passage through the head plugged ({fixed['plugged']['caps']} openings capped)")
+    for p in fixed.get("plugged", []):
+        said.append({"passage": "a passage through the head plugged", "bridge": "a bridge cut",
+                     "hole": "a hole closed"}[p["kind"]] + f" ({p['caps']} openings capped)")
     return f"; {' and '.join(said)}: {fixed['faces_gone']} faces gone, {fixed['new_faces']} new"
 
 

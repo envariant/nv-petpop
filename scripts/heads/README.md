@@ -41,6 +41,8 @@ Step 04 closes the hair-thin cracks and loose slivers conditioning can leave, ke
 (`pipelines/blender/repair_head_mesh.py`; `04_condition.py --repair` for heads already filed), and step 05's
 `--follow-repair` carries the votes and any hand labels over to the repaired faces; render the views again after
 (decision 176). The same repair plugs a passage right through a head (eye sockets open from one side to the other),
-capping its openings (decision 177).
+capping its openings (decision 177), and cuts out every other tunnel (an ear fused to the cheek, a hole by an
+ear) along a band round one of its loops and its mirror, capping the openings flat, so that every head is genus 0
+(decision 179); a cut whose caps would pass through the head is refused and a wider band or another loop tried.
 
 A new step gets the next number: a script `NN_name.py`, an entry in `steps.py`, a folder `NN-name/`.

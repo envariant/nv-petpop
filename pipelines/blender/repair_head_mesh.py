@@ -13,9 +13,13 @@ some holding loose slivers of faces joined to nothing. The repair, in quads wher
 With --plug (decision 177), first: the faces listed in FACES.json (OBJ face numbers from 0, as
 condition_dog_heads.passage finds them: the lining of a passage right through the head, such as eye sockets open
 from one side to the other) are deleted, and each opening left is capped: grid-filled with quads (an opening with an
-odd number of sides gets one edge split first), smoothed into a membrane over the rim, domed outward by DOME of its radius, as an eye would be.
+odd number of sides gets one edge split first), smoothed into a membrane over the rim, domed outward (the way its
+faces face, as the faces round it are wound) by DOME of its radius, as an eye would be. The same caps a tunnel that
+does not run through the head: the faces listed are then a band round it (condition_dog_heads.tunnel_band, decision
+179), which leaves two openings for each loop it is cut along.
 Writes OUT.obj (no materials: the caller restores the MTL lines) and prints one line "[repair] {json}" with what it
-did and the mesh's open and non-manifold edges and pieces after. Exit 1 if it could not close the mesh.
+did, the mesh's open and non-manifold edges and pieces after, and how many pairs of faces pass through each other
+before and after (crossings: a cap must not cut through the head). Exit 1 if it could not close the mesh.
 """
 import argparse
 import json
@@ -115,7 +119,7 @@ def boundary_loops(bm):
     return loops
 
 
-def plug(obj, faces: list[int]) -> dict:
+def plug(obj, faces: list[int], dome: float = DOME) -> dict:
     """Delete a passage's lining and cap each opening left (see the module's note). Works on obj's mesh."""
     import numpy as np
     from mathutils import Vector
@@ -124,7 +128,6 @@ def plug(obj, faces: list[int]) -> dict:
     bm.from_mesh(me)
     bm.faces.ensure_lookup_table()
     lining = [bm.faces[i] for i in faces]
-    inner = sum((f.calc_center_median() for f in lining), Vector()) / len(lining)
     bmesh.ops.delete(bm, geom=lining, context='FACES')
     drop_unused(bm)
     caps = []
@@ -133,7 +136,11 @@ def plug(obj, faces: list[int]) -> dict:
         pts = np.array([v.co[:] for v in loop])
         centre = pts.mean(0)
         normal = np.linalg.svd(pts - centre)[2][2]
-        if normal @ (centre - np.array(inner[:])) < 0:
+        # outward is the way the cap faces: it runs round its rim against the face outside each rim edge
+        face = bm.edges.get((loop[0], loop[1])).link_faces[0]
+        along = any(c.vert is loop[0] and c.link_loop_next.vert is loop[1] for c in face.loops)
+        newell = np.cross(pts, np.roll(pts, -1, axis=0)).sum(0)
+        if (normal @ newell < 0) != along:
             normal = -normal
         caps.append({"centre": centre, "normal": normal, "radius": float(np.linalg.norm(pts - centre, axis=1).mean()),
                      "rim": len(loop) + len(loop) % 2})
@@ -174,11 +181,20 @@ def plug(obj, faces: list[int]) -> dict:
         cap = min(caps, key=lambda c: np.linalg.norm(np.array(v.co[:]) - c["centre"]))
         d = np.array(v.co[:]) - cap["centre"]
         r = np.linalg.norm(d - (d @ cap["normal"]) * cap["normal"]) / cap["radius"]
-        v.co += Vector(cap["normal"] * DOME * cap["radius"] * max(0.0, 1 - r * r))
+        v.co += Vector(cap["normal"] * dome * cap["radius"] * max(0.0, 1 - r * r))
     bm.to_mesh(me)
     bm.free()
     return {"faces_removed": len(faces), "caps": len(caps), "cap_rims": [c["rim"] for c in caps],
             "cap_radius_mm": [round(c["radius"], 2) for c in caps]}
+
+
+def crossings(bm) -> int:
+    """How many pairs of faces pass through each other (faces that share a vertex are not counted)."""
+    from mathutils.bvhtree import BVHTree
+    bm.faces.ensure_lookup_table()
+    tree = BVHTree.FromBMesh(bm, epsilon=0.0)
+    corners = [{v.index for v in f.verts} for f in bm.faces]
+    return sum(1 for a, b in tree.overlap(tree) if a < b and not corners[a] & corners[b])
 
 
 def symmetrise(bm):
@@ -200,10 +216,16 @@ def main(argv):
     ap.add_argument("--input", required=True)
     ap.add_argument("--output", required=True)
     ap.add_argument("--plug", help="JSON list of the faces lining a passage, to delete and cap (decision 177)")
+    ap.add_argument("--dome", type=float, default=DOME, help="a cap's height at its centre, as a share of its radius "
+                    "(0 for a tunnel's band, whose openings lie in narrow gaps: decision 179)")
     args = ap.parse_args(argv)
     obj = import_mesh(args.input)
     me = obj.data
-    plugged = plug(obj, json.loads(open(args.plug).read())) if args.plug else None
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    crossed = crossings(bm)
+    bm.free()
+    plugged = plug(obj, json.loads(open(args.plug).read()), args.dome) if args.plug else None
     bm = bmesh.new()
     bm.from_mesh(me)
     done = {"vertices": [len(bm.verts)], "faces": [len(bm.faces)], **repair(bm)}
@@ -211,6 +233,8 @@ def main(argv):
         done["plugged"] = plugged
     symmetrise(bm)
     done["after"] = health(bm)
+    bm.verts.index_update()
+    done["crossings"] = [crossed, crossings(bm)]
     done["vertices"].append(len(bm.verts))
     done["faces"].append(len(bm.faces))
     bm.to_mesh(me)

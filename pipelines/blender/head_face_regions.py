@@ -591,44 +591,65 @@ def label(m_full: Faces, params: dict | None = None, votes: np.ndarray | None = 
         if not taken[i]:
             pits.append(int(i))
             taken |= np.linalg.norm(m.fc - m.fc[i], axis=1) < 0.08 * S
-    best = None
+    bowls = []
     for i in pits:
         if x[i] > -0.04 * S or z[i] < lo[2] + 0.4 * D or th[i] < 0.12 or ns[i][2] < 0.0:
             continue
         bowl = grow(m, (coarse < 0.5 * coarse[i]) & (np.linalg.norm(m.fc - m.fc[i], axis=1) < 0.15 * S), [i])
-        score = -coarse[i] * shape(m, bowl)["compact"] * (0.4 + 0.6 * float(ns[i][2]))
-        if best is None or score > best[0]:
-            best = (score, i, bowl)
-    if best is None:
+        bowls.append((-coarse[i] * shape(m, bowl)["compact"] * (0.4 + 0.6 * float(ns[i][2])), i, bowl))
+    if not bowls:
         raise RuntimeError("no eye socket found")
-    _, pit, bowl = best
-    reach = p["eye_reach"] * float(np.sqrt(m.fa[bowl].sum() / np.pi))
-    eye = grow(m, (coarse < 0) & (np.linalg.norm(m.fc - m.fc[pit], axis=1) < reach), [pit])
-    eye = fill_holes(m, eye, 0.5)
-    est = shape(m, eye)
-    E, Re = est["centre"], float(np.sqrt(est["area"] / np.pi))
 
-    # nose: the strongly convex core on the midline below the eyes and in front of them, frontmost first
-    comp, nc = components(m, (fine > p["nose_core"]) & ~eye)
-    best = None
-    for k in range(nc):
-        piece = comp == k
-        a = m.fa[piece].sum() / total
-        if not (0.0003 < a < 0.04 and np.abs(x[piece]).min() < 0.01 * S and z[piece].max() > E[2]):
-            continue
-        st = shape(m, piece)
-        if st["normal"][2] < 0.2 or st["centre"][1] > E[1] + 0.5 * Re:
-            continue
-        score = (z[piece].max() - lo[2]) / D + 0.5 * (st["centre"][1] - lo[1]) / (hi[1] - lo[1])
-        if best is None or score > best[0]:
-            best = (score, piece)
-    if best is None:
-        notes.append("nose: no convex pad on the midline below the eyes; grown from the frontmost midline point")
-        mid = (np.abs(x) < 0.01 * S) & (y < E[1])
-        core = np.zeros(m.nf, bool)
-        core[np.flatnonzero(mid)[np.argmax(z[mid])]] = True
+    def eye_at(pit: int, bowl: np.ndarray) -> tuple[np.ndarray, np.ndarray, float]:
+        reach = p["eye_reach"] * float(np.sqrt(m.fa[bowl].sum() / np.pi))
+        eye = grow(m, (coarse < 0) & (np.linalg.norm(m.fc - m.fc[pit], axis=1) < reach), [pit])
+        eye = fill_holes(m, eye, 0.5)
+        est = shape(m, eye)
+        return eye, est["centre"], float(np.sqrt(est["area"] / np.pi))
+
+    def nose_pad(eye: np.ndarray, E: np.ndarray, Re: float) -> np.ndarray | None:
+        """the strongly convex core on the midline below the eyes and in front of them, frontmost first"""
+        comp, nc = components(m, (fine > p["nose_core"]) & ~eye)
+        best = None
+        for k in range(nc):
+            piece = comp == k
+            a = m.fa[piece].sum() / total
+            if not (0.0003 < a < 0.04 and np.abs(x[piece]).min() < 0.01 * S and z[piece].max() > E[2]):
+                continue
+            st = shape(m, piece)
+            if st["normal"][2] < 0.2 or st["centre"][1] > E[1] + 0.5 * Re:
+                continue
+            score = (z[piece].max() - lo[2]) / D + 0.5 * (st["centre"][1] - lo[1]) / (hi[1] - lo[1])
+            if best is None or score > best[0]:
+                best = (score, piece)
+        return None if best is None else best[1]
+
+    # the eyes are the best bowl with a nose pad below and in front of it (a pocket left between a drop ear and the
+    # cheek can be a deeper bowl than the sockets, decision 179); with none, the best bowl, the nose grown below
+    bowls.sort(key=lambda t: -t[0])
+    found = None
+    for rank, (_, pit, bowl) in enumerate(bowls):
+        eye, E, Re = eye_at(pit, bowl)
+        pad = nose_pad(eye, E, Re)
+        if pad is not None:
+            found = (eye, E, Re, pad)
+            if rank:
+                notes.append(f"eyes: the {rank} deeper bowl(s) have no nose pad below them; the next one has")
+            break
+    if found is None:
+        eye, E, Re = eye_at(*bowls[0][1:])
+        pad = None
     else:
-        core = best[1]
+        eye, E, Re, pad = found
+
+    # nose: that pad, grown to its rim
+    if pad is None:
+        notes.append("nose: no convex pad on the midline below the eyes; grown from the frontmost midline point")
+        midline = (np.abs(x) < 0.01 * S) & (y < E[1])   # not mid: that is the creases, for the muzzle below
+        core = np.zeros(m.nf, bool)
+        core[np.flatnonzero(midline)[np.argmax(z[midline])]] = True
+    else:
+        core = pad
     rn = max(float(np.sqrt(2 * m.fa[core].sum() / np.pi)), 0.01 * S)
     dn = geodesic(m, np.flatnonzero(core), 0.3 * S)
     ring = (dn > 1.5 * rn) & (dn < 1.5 * rn + 0.03 * S)

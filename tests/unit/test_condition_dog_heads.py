@@ -193,3 +193,20 @@ def test_a_passage_through_the_midline_is_found_and_a_solid_bridge_is_not():
     assert centres[:, 0].min() < 0 < centres[:, 0].max()
     assert C.passage(torus("y")) == []   # its loops cut off pieces of solid, not a passage's wall
     assert C.passage(cube()) == []
+
+
+def test_a_tunnel_that_is_no_passage_gets_a_symmetric_band_to_cut_out():
+    text = torus("y")   # a ring across the midline: genus 1, no passage
+    cuts = list(C.tunnel_bands(text, (0.3, 0.6)))
+    assert cuts, "the ring's tunnel can be cut out"
+    v, faces = C._faces(text)
+    for cut in cuts:
+        assert cut["openings"] == 2 and cut["kind"] in ("bridge", "hole") and cut["width_mm"] in (0.3, 0.6)
+        centres = np.round([v[faces[i]].mean(0) for i in cut["faces"]], 4)
+        mirrored = {tuple(c) for c in centres * [-1, 1, 1]}
+        assert mirrored == {tuple(c) for c in centres}, "the band is its own mirror image: the head stays symmetric"
+        left = [f for i, f in enumerate(faces) if i not in set(cut["faces"])]
+        assert len(left) < len(faces)
+    assert [c["width_mm"] for c in cuts[:2]] == [0.3, 0.6]   # one loop at each width before the next loop
+    assert C.tunnel_band(text, 0.3)["faces"] == cuts[0]["faces"]
+    assert list(C.tunnel_bands(cube())) == []
