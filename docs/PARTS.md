@@ -360,8 +360,9 @@ the seven colours, in that order; the Text Editor holds a note, "PetPop painting
   scaling in Object Mode, no applied transforms), and leave no modifiers or shape keys: `--take-paint` refuses a head
   with any of these, naming it. X mirror is on; if it was off, whichever side of a pair of vertices moved further is
   mirrored to the other, so a fix on one side reaches both.
-- **Rules** (decision 174): the muzzle and the nose are each one patch, with no strays or split-off pieces; the eyes,
-  the brows and the ears are a left and a right, never joined into one patch across the midline. A painting or
+- **Rules** (decisions 174 and 175): the muzzle and the nose are each exactly one patch, with no strays or split-off
+  pieces; the crest is none or one; the eyes, the brows and the ears are exactly one patch on each side, never joined
+  into one patch across the midline. Any patch counts, however small: a speck the brush left is a patch. A painting or
   edit that breaks one is not taken in: the message names the region and where (Blender's X, Y, Z, in mm), and the
   painting stays in `paint/` to fix. `--paint` lists the rules the head breaks as it stands, to fix while painting.
 - Save with Ctrl S.

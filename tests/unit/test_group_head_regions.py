@@ -514,3 +514,27 @@ def test_a_painting_whose_faces_no_longer_join_the_heads_vertices_as_they_did_is
     swapped = np.array([1, 0, 2, 3])                     # vertices 0 and 1 renumbered: mapped back, the same head
     assert B.same_corners(face, np.array([2, 0, 3, 1, 0, 2]), line, swapped, obj_faces)
     assert not B.same_corners(face, np.array([2, 0, 3, 1, 0, 2]), line, vertex, obj_faces)   # not mapped back
+
+
+def test_the_rules_count_the_patches_one_muzzle_one_nose_at_most_one_crest_one_eye_each_side(labelled):
+    m, lab, found = labelled
+    E = np.array(found["landmarks"]["eye_R"])
+    no_nose = lab.copy()
+    no_nose[lab == G.NOSE] = G.MUZZLE
+    assert "nose: there is none; paint one" in G.rule_breaks(m, no_nose)
+    two_crests = lab.copy()
+    two_crests[np.flatnonzero((lab == G.FACE) & (m.fc[:, 2] < -15))[:1]] = G.CREST
+    assert G.rule_breaks(m, two_crests)[0].startswith("crest is in 2 separate patches")
+    specks = lab.copy()                                   # a speck of eye on the cheek, mirrored: said once
+    for side in (-1, 1):
+        cheek = (lab == G.FACE) & (np.sign(m.fc[:, 0]) == side) & (m.fc[:, 2] > 5)
+        specks[np.flatnonzero(cheek)[np.argmin(np.linalg.norm(m.fc[cheek] - E * [side * -1, 1, 1] - [0, -6, 0],
+                                                                axis=1))]] = G.EYES
+    [eyes] = G.rule_breaks(m, specks)
+    assert eyes.startswith("eyes: 2 patches on each side, not one: besides the largest, ") and "at X ±" in eyes
+    one_side = lab.copy()
+    one_side[(lab == G.EYES) & (m.fc[:, 0] > 0)] = G.FACE  # an eye painted out
+    assert G.rule_breaks(m, one_side) == ["eyes: none on the X > 0 side; paint one"]
+    no_brows = lab.copy()
+    no_brows[lab == G.BROWS] = G.FACE
+    assert G.rule_breaks(m, no_brows) == ["brows: none on either side; paint one each side"]

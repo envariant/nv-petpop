@@ -597,7 +597,7 @@ def prepare_paint(breed: str, out: Path, open_it: bool = False) -> tuple[Path, b
 
 
 def rules_to_fix(folder: Path) -> list[str]:
-    """The rules (decision 174) a head's regions break as step 05 left it: what its painting must fix to be taken."""
+    """The rules (decisions 174, 175) a head's regions break as step 05 left it: what its painting must fix to be taken."""
     head = read_obj((folder / f"{folder.name}__head.obj").read_text())
     lab = np.asarray(json.loads((folder / "regions.json").read_text())["face_region"])
     return G.rule_breaks(G.Faces(head["v"], [[c[0] for c in f] for f in head["faces"]]), lab)
@@ -745,7 +745,7 @@ def main(argv: list[str] | None = None) -> int:
                       f"then --take-paint {b}", flush=True)
                 if fresh:
                     for line in rules_to_fix(out / b):
-                        print(f"    to fix (decision 174): {line}", flush=True)
+                        print(f"    to fix (decisions 174, 175): {line}", flush=True)
             except (ValueError, RuntimeError) as exc:
                 print(f"{b}: {exc}", flush=True)
                 bad += 1

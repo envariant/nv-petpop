@@ -42,8 +42,10 @@ Exact faces: turn on Face Selection Masking (the cube-face icon in the header, o
 A face takes the colour most of its corners have; on a tie it keeps its region.
 
 Rules (a painting that breaks one is not taken in; the message says where):
-- muzzle and nose: each one patch, no strays and no pieces split off;
-- eyes, brows and ears: a left and a right, never joined into one patch across the midline.
+- muzzle and nose: exactly one patch each, no strays and no pieces split off;
+- crest: none or one patch;
+- eyes, brows and ears: exactly one patch on each side, never joined into one patch across the midline.
+Any patch counts, however small (a speck left by the brush is a patch).
 
 The shape may be fixed too (blemishes): move vertices in Edit Mode or Sculpt Mode. Do not add or remove
 vertices or faces (no Dyntopo, Remesh, Subdivide or Decimate), do not move, turn or scale the object, and apply

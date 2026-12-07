@@ -955,3 +955,15 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    pieces (beagle, dandie dinmont, english pointer, german shorthaired pointer, löwchen, toy poodle, portuguese
    water dog), 4 joined eyes (affenpinscher, maltese, old english sheepdog, portuguese water dog) and 2 joined ears
    (cocker spaniel, maltipoo).
+
+175. **The rules count the patches (Nishant, 2026-12-07).** Decision 174 kept the muzzle and the nose from splitting
+   and the eyes, brows and ears from joining across the midline, but let a region be missing, or come in any number of
+   pieces on one side. Now the muzzle and the nose are exactly one patch each (none is a break), the crest at most one
+   (most breeds have none), and the eyes, the brows and the ears exactly two: one on each side of the midline, none
+   across it. Any patch counts, however small, as for the muzzle before: a speck the brush left behind is a slip to
+   fix, and the message names where it is. A break found on both sides at mirrored places is said once, with X as ±.
+   Checked as before: a hand edit or painting is refused before anything is written, `--paint` lists what a head
+   breaks as it stands, automatic labelling notes it. The heads already taken in are not re-checked; of the 29, 17
+   break the new count (mostly a second brow or eye patch, or a speck of ear), and 26 of the 100 still to paint break
+   a rule.
+

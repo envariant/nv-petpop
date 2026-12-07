@@ -342,36 +342,62 @@ def fill_holes(m: Faces, mask: np.ndarray, share: float) -> np.ndarray:
     return out
 
 
-ONE_PIECE = (MUZZLE, NOSE)       # decision 174: one patch over the whole head
-APART = (EYES, BROWS, EARS)      # a left and a right, never one patch across the midline
+ONE_PIECE = (MUZZLE, NOSE)       # decision 174, 175: exactly one patch over the whole head
+AT_MOST_ONE = (CREST,)           # decision 175: none (most breeds) or one
+PAIRED = (EYES, BROWS, EARS)     # decision 175: exactly two, one each side, never one patch across the midline
 
 
 def rule_breaks(m: Faces, lab: np.ndarray) -> list[str]:
-    """What a whole head's regions break of decision 174's rules: the muzzle and the nose are each one patch (joined
-    across edges, not at a corner); the eyes, the brows and the ears never run up to the midline from both sides into
-    one patch. One message a broken rule, naming where (Blender's frame, as the painting shows it: X, -Z, Y of the
-    OBJ, in mm), so it can be found and fixed."""
+    """What a whole head's regions break of decisions 174 and 175's rules: the muzzle and the nose are each exactly one
+    patch (joined across edges, not at a corner), the crest at most one; the eyes, the brows and the ears are exactly
+    two patches, one on each side of the midline, never one patch running across it. Any patch counts, however small.
+    One message a broken rule, naming where (Blender's frame, as the painting shows it: X, -Z, Y of the OBJ, in mm),
+    so it can be found and fixed."""
     out = []
 
-    def at(faces: np.ndarray) -> str:
+    def at(faces: np.ndarray, mirrored: bool = False) -> str:
         c = np.average(m.fc[faces], axis=0, weights=m.fa[faces])
-        return f"at X {c[0]:.1f} Y {-c[2]:.1f} Z {c[1]:.1f}"
+        return f"at X {'±' if mirrored else ''}{abs(c[0]) if mirrored else c[0]:.1f} Y {-c[2]:.1f} Z {c[1]:.1f}"
 
-    for k in ONE_PIECE:
+    def extra(comp: np.ndarray, ids: list[int], mirrored: bool = False) -> str:
+        """Every patch but the largest of ids: its share of the region and where it is (the first five)."""
+        areas = {c: m.fa[comp == c].sum() for c in ids}
+        total = sum(m.fa[comp >= 0]) or 1.0
+        order = sorted(ids, key=lambda c: -areas[c])
+        more = f"; and {len(order) - 6} more" if len(order) > 6 else ""
+        return "; ".join(f"{100 * areas[c] / total:.1f}% {at(np.flatnonzero(comp == c), mirrored)}"
+                         for c in order[1:6]) + more
+
+    for k in ONE_PIECE + AT_MOST_ONE:
         comp, n = components(m, lab == k)
-        if n > 1:
-            areas = np.bincount(comp[comp >= 0], weights=m.fa[comp >= 0], minlength=n)
-            order = np.argsort(-areas)
-            stray = "; ".join(f"{100 * areas[c] / areas.sum():.1f}% {at(np.flatnonzero(comp == c))}"
-                              for c in order[1:6])
-            out.append(f"{REGIONS[k]} is in {n} separate patches, not one: besides the largest, {stray}")
-    for k in APART:
+        if n == 0 and k in ONE_PIECE:
+            out.append(f"{REGIONS[k]}: there is none; paint one")
+        elif n > 1:
+            out.append(f"{REGIONS[k]} is in {n} separate patches, not one: besides the largest, "
+                       f"{extra(comp, list(range(n)))}")
+    for k in PAIRED:
         comp, n = components(m, lab == k)
+        sides: dict[str, list[int]] = {"X < 0": [], "X > 0": []}
         for c in range(n):
             mine = np.flatnonzero(comp == c)
             if (m.fc[mine, 0] < 0).any() and (m.fc[mine, 0] > 0).any():
                 middle = mine[np.abs(m.fc[mine, 0]) <= np.quantile(np.abs(m.fc[mine, 0]), 0.05)]
                 out.append(f"{REGIONS[k]}: one patch runs across the midline, joining left and right, {at(middle)}")
+            else:
+                sides["X < 0" if m.fc[mine, 0].mean() < 0 else "X > 0"].append(c)
+        crossed = len(sides["X < 0"]) + len(sides["X > 0"]) < n
+        said = {}
+        for side, ids in sides.items():
+            if len(ids) > 1:
+                said[side] = (f"{len(ids)} patches on the {side} side, not one: besides the largest, "
+                              f"{extra(comp, ids)}", f"{len(ids)} patches on each side, not one: besides the largest, "
+                              f"{extra(comp, ids, mirrored=True)}")
+            elif not ids and not crossed:
+                said[side] = (f"none on the {side} side; paint one", "none on either side; paint one each side")
+        if len(said) == 2 and said["X < 0"][1] == said["X > 0"][1]:   # mirrored, as a head should be: said once
+            out.append(f"{REGIONS[k]}: {said['X < 0'][1]}")
+        else:
+            out.extend(f"{REGIONS[k]}: {one}" for one, _ in said.values())
     return out
 
 
