@@ -924,3 +924,20 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    segmenter's views (`head_views.py`), now renders a shape-fixed head as fixed: the conditioned OBJ's face order,
    which its face maps and labels use, with step 05's positions and normals (decision 171 keeps the vertex order).
    `train` names any head fixed since its views were rendered.
+
+173. **Once every head is painted by hand, the segmenter and the votes are measured against the hand labels in a
+   shadow run (Nishant, 2026-12-07).** The hand-painted heads are the authored result (decision 172); the
+   segmenter's value is now for future heads. With every head painted there is no unseen head left to measure on, so
+   the measure is cross-validated: `head_views.py train --folds 5` deals the hand-painted heads into five folds in
+   name order (`segmenter_data.folds_of`), trains five models, each learning from every head but its fold's (the
+   holdout list plays no part), and keeps each model's last epoch, since choosing the best epoch on the heads it is
+   measured on would flatter it. `predict --folds 5` labels every head with the model that did not learn from it,
+   so the votes are out-of-fold too. Step 05 then labels every head from those votes in a shadow folder:
+   `--votes --ignore-edits --out DIR` labels the hand-edited heads afresh as if they were not, and refuses step
+   05's own folder, so the hand heads are never touched. `head_views.py score --shadow DIR` measures both the
+   segmenter's own labels and the vote-based ones against the hand labels (by area: the share of the surface
+   given the same region, and each region's IoU), into `views/eval/`. The order, when the painting is done:
+   render the views of the heads whose shape was fixed (`render --breed ...`; `train` names them), `dataset`,
+   `train --folds 5 --colour none` (the shape-only net, decision 167), `predict --folds 5`, `05_face_regions.py
+   --votes --ignore-edits --out var/imports/dog-heads/views/eval/05-votes --jobs 1`, `score --shadow` that folder.
+   A model for future heads is then trained once more on every head (`train --colour none`).

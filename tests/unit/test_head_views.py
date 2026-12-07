@@ -198,3 +198,42 @@ def test_a_head_fixed_by_hand_is_seen_as_fixed_in_the_conditioned_heads_face_ord
     assert H.unseen_fixes(["pug"], tmp_path / "views", tmp_path / "fr") == []
     regions(tmp_path, "akita")                                             # not edited: the conditioned head itself
     assert H.head_obj("akita", tmp_path / "views", tmp_path / "fr") == tmp_path / "04" / "akita" / "akita__head.obj"
+
+
+def test_cross_validation_measures_every_hand_labelled_head_once_by_a_model_that_did_not_learn_from_it():
+    import segmenter_data as D
+    hand = {"a", "b", "c", "d", "e", "f", "g"}
+    every = sorted(hand | {"x", "y"})                                       # x, y: not by hand; y excluded
+    config = {"exclude": ["y", "g"], "holdout": ["a", "x"]}
+    measured = []
+    for k in range(3):
+        learn, measure = D.split_fold(every, config, hand, 3, k)
+        assert not set(learn) & set(measure) and "y" not in learn and "x" in learn   # the holdout plays no part
+        assert "g" in learn or "g" in measure                               # by hand: never excluded
+        measured += measure
+    assert sorted(measured) == sorted(hand)
+    assert D.folds_of(hand, 3) == D.folds_of(sorted(hand, reverse=True), 3)   # the same deal on every run
+
+
+def test_the_hand_labels_are_the_truth_the_segmenter_and_the_vote_run_are_scored_against(tmp_path, monkeypatch):
+    source = tmp_path / "04"
+    for b in ("pug", "akita"):
+        (source / b).mkdir(parents=True)
+        (source / b / f"{b}__head.obj").write_text(
+            "v 0 0 0\nv 1 0 0\nv 1 1 0\nv 0 1 0\nv 2 0 0\nv 2 1 0\nv 3 0 0\nv 3 2 0\n"
+            "f 1 2 3 4\nf 2 5 6 3\nf 5 7 8 6\n")
+        (tmp_path / "views" / b).mkdir(parents=True)
+    monkeypatch.setattr(H, "SOURCE", source)
+    regions(tmp_path, "pug", edited={"file": "x.obj", "changed": "regions"})   # by hand: face, ears, eyes
+    regions(tmp_path, "akita")                                               # by the rules: not the truth
+    share = np.array([[0.1, 0.9], [0.8, 0.2], [0.7, 0.3]])                   # ears, face: the eyes face called ears
+    np.savez(tmp_path / "views" / "pug" / "votes.npz", regions=np.array(["ears", "face"]), share=share,
+             pixels=np.ones(3))
+    shadow = tmp_path / "shadow" / "pug"
+    shadow.mkdir(parents=True)
+    (shadow / "regions.json").write_text(json.dumps({"face_region": [6, 4, 0], "source_face": [0, 1, 2]}))
+    assert H.score(["akita", "pug"], tmp_path / "views", tmp_path / "shadow", tmp_path / "fr") == 0
+    rows = [json.loads(ln) for ln in (tmp_path / "views" / "eval" / "score.jsonl").read_text().splitlines()]
+    assert [r["breed_id"] for r in rows] == ["pug"]
+    assert rows[0]["votes"]["agree"] == 1.0
+    assert rows[0]["segmenter"]["agree"] == round(2 / 3.5, 4) and rows[0]["segmenter"]["iou"]["eyes"] == 0.0   # areas 1, 1, 1.5

@@ -36,3 +36,18 @@ def draws(of: np.ndarray, learn: list[str], hand: set[str], weight: int) -> np.n
     """One epoch's views, by index: each view of a hand-labelled head weight times, every other view once."""
     times = np.array([weight if b in hand else 1 for b in learn])[of]
     return np.repeat(np.arange(len(of)), times)
+
+
+def folds_of(hand: set[str] | list[str], folds: int) -> dict[str, int]:
+    """Cross-validation (decision 173): the hand-labelled heads dealt into folds in name order, every folds-th head to
+    the same fold, so each fold has a spread of breeds and the deal is the same on every run."""
+    return {b: k % folds for k, b in enumerate(sorted(hand))}
+
+
+def split_fold(every: list[str], config: dict, hand: set[str], folds: int, fold: int) -> tuple[list[str], list[str]]:
+    """One fold of the cross-validation: its hand-labelled heads measure; every other head teaches, as split() would
+    have it but for the holdout, which plays no part (each head is measured once, by the model that did not see it)."""
+    deal = folds_of(hand & set(every), folds)
+    measure = [b for b in every if deal.get(b) == fold]
+    learn = [b for b in every if b not in measure and (b not in config["exclude"] or b in hand)]
+    return learn, measure

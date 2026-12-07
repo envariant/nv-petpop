@@ -14,7 +14,9 @@ train   learns from every head but the config's exclude and holdout lists, measu
         epoch (each region's pixel IoU) and keeps the best: DIR/model.pt and DIR/meta.json (regions, channels, size,
         colour, the epochs' metrics). A head labelled by hand (the sample's edited) is trusted (decision 169): it
         teaches even if excluded, edited_weight (config, 4) times as often as the others; the holdout's
-        hand-labelled heads are measured apart too, and once there are any, they choose the best epoch. Views are mirrored at random (a region has no side). --colour texture (the
+        hand-labelled heads are measured apart too, and once there are any, they choose the best epoch. --folds K
+        --fold i: cross-validation (decision 173): fold i of the hand-labelled heads measures, every other head
+        teaches, the holdout plays no part, and the last epoch is kept (none is chosen on the heads it measures). Views are mirrored at random (a region has no side). --colour texture (the
         default) shows it the texture, left out of 30 % of the views so the shape alone has to tell; --colour none
         never shows it: the shape only, as a textureless render would, whatever the head is painted.
 predict writes, for every view of every head, one grey PNG per region at the view's full size (255 = surely that
@@ -35,7 +37,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from segmenter_data import by_hand, draws, load, split
+from segmenter_data import by_hand, draws, load, split, split_fold
 
 REGIONS = ("eyes", "nose", "brows", "muzzle", "ears", "crest", "face")
 CHANNELS = 7
@@ -140,7 +142,10 @@ def train(args) -> int:
     if args.heads:
         every = [b for b in every if b in args.heads.split(",")]
     hand = {b for b in every if by_hand(args.data, b)}
-    learn, holdout = split(every, config, hand)
+    if args.folds:
+        learn, holdout = split_fold(every, config, hand, args.folds, args.fold)
+    else:
+        learn, holdout = split(every, config, hand)
     if not learn or not holdout:
         raise SystemExit(f"nothing to {'learn from' if not learn else 'measure on'} in {args.data}")
     dev = device(args.mem_gb)
@@ -157,7 +162,8 @@ def train(args) -> int:
     args.out.mkdir(parents=True, exist_ok=True)
     meta = {"regions": REGIONS, "channels": CHANNELS, "size": int(x.shape[-1]), "width": args.width,
             "colour": args.colour,
-            "learn": learn, "holdout": holdout, "by_hand": sorted(hand & set(learn + holdout)), "epochs": []}
+            "learn": learn, "holdout": holdout, "by_hand": sorted(hand & set(learn + holdout)), "epochs": [],
+            **({"folds": args.folds, "fold": args.fold} if args.folds else {})}
     best, started = -1.0, time.monotonic()
     say(event="start", learn=len(learn), holdout=len(holdout), views=len(x), draws=len(pool),
         by_hand=len(hand & set(learn)), holdout_by_hand=int(len(set(np.array(holdout)[hof[tested]]))),
@@ -187,6 +193,8 @@ def train(args) -> int:
             row["hand_mean_iou"] = round(float(np.nanmean(list(row["hand_iou"].values()))), 4)
             mean = row["hand_mean_iou"]
         meta["epochs"].append(row)
+        if args.folds:   # cross-validation: the last epoch, not the best on the heads it is measured on
+            mean = float(epoch)
         if mean > best:
             best = mean
             torch.save(model.state_dict(), args.out / "model.pt")
@@ -235,6 +243,8 @@ def main(argv: list[str] | None = None) -> int:
     t.add_argument("--colour", choices=("texture", "none"), default="texture")
     t.add_argument("--max-minutes", type=float, default=60)
     t.add_argument("--heads", help="comma-separated: train and measure on these heads only (a smoke test)")
+    t.add_argument("--folds", type=int, default=0, help="cross-validation: the hand-labelled heads in this many folds")
+    t.add_argument("--fold", type=int, default=0, help="with --folds: the fold measured (the others teach)")
     p = sub.add_parser("predict")
     p.add_argument("--data", type=Path, required=True)
     p.add_argument("--model", type=Path, required=True)

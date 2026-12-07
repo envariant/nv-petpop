@@ -34,6 +34,8 @@ the GenAI host's venv (decision 167); `data/breeds/face_region_training.json` sa
 `--votes` labels from the segmenter's votes, the rules keeping eyes and nose (decision 168; `vote_keep` names what
 they keep). A head corrected by hand (`--take-edit`) teaches the segmenter as trusted, and in the holdout it is the
 measure that picks the model (decision 169). Step 05's `--paint` and `--take-paint` correct a head by painting its
-regions in Blender (`pipelines/blender/paint_regions.py`, decision 170).
+regions in Blender (`pipelines/blender/paint_regions.py`, decision 170). Once every head is painted, `train` and
+`predict --folds 5`, a shadow step 05 (`--votes --ignore-edits --out DIR`) and `head_views.py score --shadow DIR`
+measure the segmenter and the votes against the hand labels without touching them (decision 173).
 
 A new step gets the next number: a script `NN_name.py`, an entry in `steps.py`, a folder `NN-name/`.

@@ -696,6 +696,9 @@ def main(argv: list[str] | None = None) -> int:
                          "eyes and nose; a head without votes, or whose face_regions say votes: false, by the rules")
     ap.add_argument("--take-edit", nargs=2, action="append", default=[], metavar=("BREED", "FILE"),
                     help="take a head edited in Blender back in (repeatable); see above")
+    ap.add_argument("--ignore-edits", action="store_true",
+                    help="label the heads edited by hand afresh too, as if they were not (a shadow run to measure the "
+                         "labelling against them, decision 173); only with an --out other than step 05's own")
     ap.add_argument("--paint", action="append", default=[], metavar="BREED",
                     help="make a head ready to paint its regions in Blender, OUT/paint/<breed>.blend (repeatable)")
     ap.add_argument("--open", action="store_true", help="with --paint: open the painting in Blender")
@@ -704,6 +707,8 @@ def main(argv: list[str] | None = None) -> int:
                          "all: every painting in OUT/paint/)")
     args = ap.parse_args(argv)
     out = args.out.resolve()
+    if args.ignore_edits and out == DEFAULT_OUT.resolve():
+        ap.error("--ignore-edits would overwrite the heads edited by hand: give it its own --out")
     if args.paint:
         bad = 0
         for b in args.paint:
@@ -753,7 +758,8 @@ def main(argv: list[str] | None = None) -> int:
         raise SystemExit(f"no conditioned head for {sorted(unknown)} in {args.source}")
     params = overrides()
     out.mkdir(parents=True, exist_ok=True)
-    edited = [b for b in selected if (EDITS / f"{b}.obj").is_file()]   # taken in again, not relabelled
+    edited = [] if args.ignore_edits else [b for b in selected if (EDITS / f"{b}.obj").is_file()]   # taken in again,
+    # not relabelled
     if edited:
         print(f"{len(edited)} head(s) edited by hand are taken in again from {EDITS}: {', '.join(edited)}")
     selected = [b for b in selected if b not in edited]

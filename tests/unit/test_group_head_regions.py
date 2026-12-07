@@ -460,3 +460,8 @@ def test_a_painting_not_yet_taken_in_is_given_back_as_it_was_left_never_overwrit
     painting.write_bytes(b"half painted")
     assert B.prepare_paint("pug", tmp_path) == (painting, False)   # no head needed, no Blender run
     assert painting.read_bytes() == b"half painted"
+
+
+def test_a_shadow_run_that_ignores_the_hand_edits_may_not_write_over_them():
+    with pytest.raises(SystemExit):
+        B.main(["--ignore-edits"])

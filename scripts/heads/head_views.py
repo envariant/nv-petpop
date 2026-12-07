@@ -34,6 +34,10 @@ train    remakes the samples of heads whose labels changed since, then runs face
          even if excluded, and more often), the holdout measures it (its hand-labelled heads apart, decision 169);
          into var/imports/dog-heads/segmenter/.
 predict  the segmenter's masks for every view, OUT/masks/<breed>/, then project: OUT/<breed>/votes.npz.
+score    against the hand labels of every head painted or edited by hand (the truth; decision 173): the segmenter's
+         labels from its votes and, with --shadow DIR (a step 05 run made with --votes --ignore-edits --out DIR), the
+         vote-based labels; OUT/eval/score.jsonl and summary.json. train and predict --folds K cross-validate: K
+         models, each learning from every fold but one, and every head predicted by the model that did not see it.
 compare  every face takes the region its votes favour (a face no view shows, its neighbours'), against step 05 by
          area: OUT/<breed>/segmenter_labels.npy and compare.png (each view; step 05's labels; the segmenter's).
 
@@ -366,6 +370,65 @@ def compare(breeds: list[str], out: Path) -> int:
     return 0
 
 
+def fold_model(model: Path, k: int) -> Path:
+    return model / "folds" / f"fold_{k}"
+
+
+def fold_deal(data: Path, folds: int) -> dict[str, int]:
+    """The fold of every hand-labelled head, dealt as face_segmenter.py train --folds deals them."""
+    import segmenter_data as D
+    return D.folds_of({p.stem for p in data.glob("*.npz") if D.by_hand(data, p.stem)}, folds)
+
+
+def agreement(area: np.ndarray, lab: np.ndarray, truth: np.ndarray) -> dict:
+    """How far lab agrees with truth, by area: the share of the surface given the same region, and each region's
+    IoU (NaN where neither has it)."""
+    iou = {}
+    for k, name in enumerate(G.REGIONS):
+        u = area[(lab == k) | (truth == k)].sum()
+        iou[name] = round(float(area[(lab == k) & (truth == k)].sum() / u), 4) if u else float("nan")
+    return {"agree": round(float(area[lab == truth].sum() / area.sum()), 4), "iou": iou}
+
+
+def score(breeds: list[str], out: Path, shadow: Path | None, folder: Path = steps.FACE_REGIONS) -> int:
+    """The segmenter's labels (its votes, OUT/<breed>/votes.npz) and, given a shadow step 05 run, the vote-based
+    labels, each against the hand labels of every head painted or edited by hand (decision 173); never the other way
+    round: the hand labels are the truth. OUT/eval/score.jsonl and summary.json."""
+    rows = []
+    for b in breeds:
+        if not (folder / b / "regions.json").is_file() or edited_by_hand(b, folder) not in ("regions", "vertices"):
+            continue
+        truth = step05_labels(b, folder)
+        m = mesh(head_obj(b, out, folder))
+        row: dict = {"breed_id": b}
+        if (out / b / "votes.npz").is_file():
+            with np.load(out / b / "votes.npz") as z:
+                row["segmenter"] = agreement(m.fa, votes_to_labels(m, z["share"], list(z["regions"])), truth)
+        if shadow and (shadow / b / "regions.json").is_file():
+            row["votes"] = agreement(m.fa, step05_labels(b, shadow), truth)
+        rows.append(row)
+    if not rows:
+        print("no head painted or edited by hand to score against", flush=True)
+        return 1
+    summary = {"heads": len(rows)}
+    for method in ("segmenter", "votes"):
+        got = [r[method] for r in rows if method in r]
+        if got:
+            summary[method] = {
+                "heads": len(got), "agree_median": round(float(np.median([g["agree"] for g in got])), 4),
+                "iou_median": {k: round(float(np.nanmedian([g["iou"][k] for g in got])), 4)
+                               if any(not np.isnan(g["iou"][k]) for g in got) else None for k in G.REGIONS},
+                "worst": sorted(((g["agree"], r["breed_id"]) for r, g in zip([r for r in rows if method in r], got)))[:5]}
+            s = summary[method]
+            print(f"{method}: {s['heads']} heads, median {s['agree_median']:.1%} of the surface as painted; IoU median "
+                  + "  ".join(f"{k} {v:.2f}" for k, v in s["iou_median"].items() if v is not None)
+                  + "; furthest off: " + ", ".join(f"{b} {a:.0%}" for a, b in s["worst"]), flush=True)
+    (out / "eval").mkdir(parents=True, exist_ok=True)
+    (out / "eval" / "score.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+    (out / "eval" / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
+    return 0
+
+
 def face_areas(obj: Path) -> np.ndarray:
     """Every face's area, in the OBJ's order, read from the file."""
     return mesh(obj).fa
@@ -373,7 +436,8 @@ def face_areas(obj: Path) -> np.ndarray:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=("render", "project", "check", "dataset", "train", "predict", "compare"))
+    ap.add_argument("command", choices=("render", "project", "check", "dataset", "train", "predict", "compare",
+                                        "score"))
     ap.add_argument("--breed", action="append", default=[])
     ap.add_argument("--out", type=Path, default=OUT)
     ap.add_argument("--size", type=int, help="render: the views' size (512); dataset: the segmenter's (256)")
@@ -382,6 +446,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--epochs", type=int, default=40)
     ap.add_argument("--max-minutes", type=float, default=60)
     ap.add_argument("--heads", help="train: comma-separated, these heads only (a smoke test)")
+    ap.add_argument("--folds", type=int, default=0,
+                    help="train, predict: cross-validation over the hand-labelled heads in this many folds (5)")
+    ap.add_argument("--shadow", type=Path,
+                    help="score: a step 05 run's folder made with --votes --ignore-edits, scored too")
     ap.add_argument("--colour", choices=("texture", "none"), default="texture",
                     help="train: show the segmenter the texture, or the shape only")
     args = ap.parse_args(argv)
@@ -395,6 +463,8 @@ def main(argv: list[str] | None = None) -> int:
         return project(breeds, args.out, args.masks)
     if args.command == "dataset":
         return dataset(breeds, args.out, args.size or 256)
+    if args.command == "score":
+        return score(breeds, args.out, args.shadow)
     if args.command == "train":
         unseen = unseen_fixes(breeds, args.out)
         if unseen:
@@ -405,15 +475,34 @@ def main(argv: list[str] | None = None) -> int:
         if old:
             print(f"the labels of {len(old)} head(s) changed since their samples were made: making them again", flush=True)
             dataset(old, args.out, args.size or 256)
-        extra = ["--heads", args.heads] if args.heads else []
-        return run_segmenter(["train", "--data", str(args.out / "dataset"), "--config", str(TRAINING), "--out",
-                              str(args.model), "--epochs", str(args.epochs), "--max-minutes", str(args.max_minutes),
-                              "--colour", args.colour, *extra])
+        common = ["--data", str(args.out / "dataset"), "--config", str(TRAINING), "--epochs", str(args.epochs),
+                  "--max-minutes", str(args.max_minutes), "--colour", args.colour,
+                  *(["--heads", args.heads] if args.heads else [])]
+        if not args.folds:
+            return run_segmenter(["train", "--out", str(args.model), *common])
+        for k in range(args.folds):
+            print(f"fold {k + 1} of {args.folds}", flush=True)
+            code = run_segmenter(["train", "--out", str(fold_model(args.model, k)), "--folds", str(args.folds),
+                                  "--fold", str(k), *common])
+            if code:
+                return code
+        return 0
     if args.command == "predict":
         masks = args.masks or args.out / "masks"
-        code = run_segmenter(["predict", "--data", str(args.out / "dataset"), "--model", str(args.model), "--masks",
-                              str(masks), *[a for b in breeds for a in ("--breed", b)]])
-        return code or project(breeds, args.out, masks)
+        if not args.folds:
+            code = run_segmenter(["predict", "--data", str(args.out / "dataset"), "--model", str(args.model),
+                                  "--masks", str(masks), *[a for b in breeds for a in ("--breed", b)]])
+            return code or project(breeds, args.out, masks)
+        deal = fold_deal(args.out / "dataset", args.folds)
+        for k in range(args.folds):   # each head by the model that did not learn from it; one not by hand, fold 0's
+            mine = [b for b in breeds if deal.get(b, 0) == k]
+            if mine:
+                code = run_segmenter(["predict", "--data", str(args.out / "dataset"), "--model",
+                                      str(fold_model(args.model, k)), "--masks", str(masks),
+                                      *[a for b in mine for a in ("--breed", b)]])
+                if code:
+                    return code
+        return project(breeds, args.out, masks)
     if args.command == "compare":
         return compare(breeds, args.out)
     return check(breeds, args.out)
