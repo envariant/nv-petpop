@@ -643,3 +643,32 @@ def test_a_hand_shape_taken_in_is_tidied_and_the_kept_edit_holds_the_tidied_shap
     want[0] += (0.0, 0.0, 0.02)
     assert np.allclose(B.read_obj((folder / "toy__head.obj").read_text())["v"], want, atol=1e-5)
     assert np.allclose(B.read_obj((B.EDITS / "toy.obj").read_text())["v"], want, atol=1e-5)
+
+
+def test_a_hand_shape_follows_a_repair_that_renumbers_its_vertices(grouped, tmp_path, monkeypatch):
+    m, lab, source, folder = grouped
+    monkeypatch.setattr(B, "EDITS", tmp_path / "edits")
+    B.EDITS.mkdir()
+    faces = [f.tolist() for f in m.fv]
+    hand = m.co.copy()
+    hand[1] += (0.0, 0.5, 0.0)                     # the hand moved vertex 1
+    (B.EDITS / "toy.obj").write_text(B.with_groups(obj_text(hand, faces), lab.tolist())[0])
+    r = json.loads((folder / "regions.json").read_text())
+    r["edited"] = {"changed": "vertices"}
+    (folder / "regions.json").write_text(json.dumps(r))
+    # the repair (a doublet dissolved, the head mirrored again: decision 180) renumbered vertices and faces
+    order = np.arange(len(m.co))[::-1]             # new vertex j was old vertex order[j]
+    new_of = np.argsort(order)
+    repaired = tmp_path / "repaired" / "toy__head.obj"
+    repaired.parent.mkdir()
+    repaired.write_text(obj_text(m.co[order], [[int(new_of[c]) for c in f] for f in faces[::-1]]))
+    (repaired.parent / "repair.json").write_text(json.dumps(
+        {"faces": [m.nf, m.nf], "face_from": list(range(m.nf))[::-1], "head_sha": "r",
+         "vertex_from": order.tolist()}))
+    did = B.follow_repair("toy", repaired, folder.parent, tmp_path / "views")
+    assert did and "the hand's moves kept on 1 vertices" in did[0]
+    edit = B.read_obj((B.EDITS / "toy.obj").read_text())
+    assert np.allclose(edit["v"][new_of[1]], hand[1], atol=1e-5)
+    others = np.ones(len(m.co), bool)
+    others[new_of[1]] = False
+    assert np.allclose(edit["v"][others], m.co[order][others], atol=1e-5)

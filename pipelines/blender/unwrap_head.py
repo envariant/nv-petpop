@@ -14,7 +14,11 @@ turns the object, not the data, so the mesh data is in that frame.
    rearmost such face, wherever it is (on top of the head, at the side or under the jaw): the furthest back plane wins.
 2. The seam: the midline edges (both ends on X = 0) behind that plane (both ends at z <= z_cut), the one connected
    run that holds the rearmost point of the midline, from where the midline crosses the plane over the top, down the
-   back of the head, to where it crosses it underneath. Every other seam flag is cleared. Each ear is cut off at its
+   back of the head, to where it crosses it underneath. Every other seam flag is cleared. By default (--ears
+   attached, decision 178) that is the only seam: the head is one island, the ears in one piece with it, so artwork
+   runs on from the face onto the ears; every head is genus 0 (decision 179), so it lies flat without folds. With
+   --ears rim, each ear also gets a seam from the back seam across the nape to its root and along its rim to its tip,
+   opening it like a book. With --ears cut (decision 160, the old default), each ear is cut off at its
    root as well, along the border between step 05's ear faces and the rest (regions.json beside the OBJ), so ears are
    islands of their own: a hanging ear in one piece with the head folds over in the unwrap (decision 160). That
    border is smoothed first (clean_ears): step 05's follows the quad grid in notches and spikes, which made ragged
@@ -808,7 +812,7 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--margin", type=int, default=16, help="island margin and bake margin, in pixels")
     ap.add_argument("--iterations", type=int, default=10, help="Minimum Stretch iterations")
     ap.add_argument("--render", action="store_true")
-    ap.add_argument("--ears", choices=("cut", "attached", "rim"), default="cut",
+    ap.add_argument("--ears", choices=("cut", "attached", "rim"), default="attached",
                     help="cut: each ear its own two islands (decision 160); attached: one island, ears in one piece; "
                          "rim: one island, a seam along each ear's rim to its tip, joined to the back seam")
     args = ap.parse_args(argv)

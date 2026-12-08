@@ -49,3 +49,15 @@ def test_problem_faces_near_each_other_make_one_spot():
                     np.array([3, 3, 4]))
     assert [s["faces"] for s in found] == [2, 1]
     assert found[0]["region"] == "muzzle" and found[1]["kinds"] == {"needle": 1, "flipped": 1}
+
+
+def test_a_doublet_and_a_face_folded_over_are_degenerate():
+    assert not M.check(obj(CUBE_V, CUBE_F))["_faces"]["doublet"]
+    # a vertex (9) put in the middle of the edge 1-2, in both faces on it: on two edges only, a doublet
+    faces = [(1, 9, 2, 4, 3), (5, 7, 8, 6), (1, 5, 6, 2, 9), (3, 4, 8, 7), (1, 3, 7, 5), (2, 6, 8, 4)]
+    r = M.check(obj(CUBE_V + "v 0 0 0.5\n", faces))
+    assert r["genus"] == 0 and r["_faces"]["doublet"] == [0, 2] and {0, 2} <= set(r["_faces"]["degenerate"])
+    # a Z fold: the middle quad laid back over the first, the third laid back over it
+    z = "v 0 0 0\nv 1 0 0\nv 1 1 0\nv 0 1 0\nv 0 1 0.01\nv 0 0 0.01\nv 1 0 0.02\nv 1 1 0.02\n"
+    r = M.check(obj(z, [(1, 2, 3, 4), (3, 2, 6, 5), (5, 6, 7, 8)]))
+    assert r["_faces"]["folded"] == [1]

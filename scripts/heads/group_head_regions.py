@@ -710,17 +710,31 @@ def follow_repair(breed: str, source_obj: Path, out: Path, votes_dir: Path = VOT
             lab = np.full(before, -1)
             lab[np.asarray(r["source_face"], int)] = r["face_region"]
             text = source_obj.read_text()
-            if r.get("edited", {}).get("changed") == "vertices":
+            moved = r.get("edited", {}).get("changed") == "vertices"
+            vertex_from = rep.get("vertex_from")
+            if moved and (vertex_from is None or min(vertex_from) < 0):
                 raise ValueError(f"{breed}: its hand edit moved vertices; carry them over by painting it again")
             carried = np.where(face_from >= 0, lab[np.clip(face_from, 0, None)], -1)
-            faces = [[c[0] for c in f] for f in read_obj(text)["faces"]]
+            head = read_obj(text)
+            faces = [[c[0] for c in f] for f in head["faces"]]
             new = spread_labels(faces, carried)
+            note = ""
+            if moved:   # a repair that made no vertex (decision 180): the hand's moves follow their vertices
+                old_at = head["v"].copy()   # where each vertex was before the repair's tidy moved it
+                for i, x, y, z in tidied or []:
+                    old_at[i] = (x, y, z)
+                hand = read_obj(edit.read_text())["v"][np.asarray(vertex_from, int)]
+                by_hand = np.linalg.norm(hand - old_at, axis=1) > MOVED
+                pos = np.where(by_hand[:, None], hand, head["v"])
+                touched = np.linalg.norm(pos - head["v"], axis=1) > 0
+                text = with_positions(text, pos, smooth_normals(pos, head["faces"], head["vn"], touched))
+                note = f"; the hand's moves kept on {int(by_hand.sum())} vertices"
             (EDITS / "before-repair").mkdir(exist_ok=True)
             shutil.copy2(edit, EDITS / "before-repair" / f"{breed}.obj")
             edit.write_text(with_groups(text, new.tolist())[0])
             kept.write_text(json.dumps({"repair": rep_id, "faces": [before, after]}) + "\n")
             did.append(f"hand labels carried to {after} faces ({int((face_from < 0).sum())} new, labelled from "
-                       "their neighbours)")
+                       f"their neighbours){note}")
     return did
 
 

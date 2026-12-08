@@ -3,6 +3,7 @@
 colour into one new texture on the new UVs.
 
     python scripts/heads/06_unwrap.py [--breed beagle ...] [--jobs 4] [--size 2048] [--iterations 30] [--no-render]
+                                      [--ears attached|rim|cut]
     python scripts/heads/06_unwrap.py --sheets      # rebuild review.html and the contact sheets only, no Blender
     (the same as python scripts/heads/unwrap_heads.py ...)
 
@@ -239,7 +240,7 @@ def run_chunk(chunk: list[str], sources: dict[str, Path], out: Path, args, execu
               report) -> None:
     command = [str(executable), "--background", "--factory-startup", "--python-exit-code", "1", "--python",
                str(DRIVER), "--", "--work", str(out), "--size", str(args.size), "--margin", str(args.margin),
-               "--iterations", str(args.iterations)]
+               "--iterations", str(args.iterations), "--ears", args.ears]
     for breed in chunk:
         command += ["--head", f"{breed}={sources[breed]}"]
     if not args.no_render:
@@ -266,6 +267,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--size", type=int, default=2048, help="the baked texture's size in pixels")
     ap.add_argument("--margin", type=int, default=16, help="island and bake margin in pixels")
     ap.add_argument("--iterations", type=int, default=30, help="Minimum Stretch iterations")
+    ap.add_argument("--ears", choices=("attached", "rim", "cut"), default="attached",
+                    help="attached: one island, the back seam only (decision 178, the default); rim: one island, "
+                         "each ear opened along its rim; cut: each ear its own islands (decision 160)")
     ap.add_argument("--no-render", action="store_true", help="skip the review renders")
     ap.add_argument("--sheets", action="store_true", help="only rebuild review.html and the contact sheets")
     args = ap.parse_args(argv)

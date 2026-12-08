@@ -25,8 +25,9 @@ symmetric (pipelines/blender/repair_head_mesh.py, decision 176); its repair.json
 A passage right through the head (eye sockets open from one side to the other) is plugged the same way, its openings
 capped (decision 177), and every other tunnel (an ear fused to the cheek, a hole in an ear) is cut out along a band
 round its shortest loop and its mirror, the openings capped, until the head has none (genus 0, decision 179).
-Last, degenerate faces (needles, slivers) and faces that pass through each other are mended by moving vertices only,
-no face added or removed, the head kept symmetric (a tidy, decision 180).
+Doublets (a vertex on only two edges: two faces folded round it) are dissolved, their two faces merged. Last,
+degenerate faces (needles, slivers, faces folded over) and faces that pass through each other are mended by moving
+vertices only, no face added or removed, the head kept symmetric (a tidy, decision 180).
 --repair does only that to heads already filed. A breed already filed under passed/ or failed/ is skipped (resume),
 unless --force; --retry-failed redoes failed/.
 A head judged acceptable by eye although its seam fails the checks is listed under "conditioning" in
@@ -464,6 +465,29 @@ def face_map(before: str, after: str) -> list[int]:
     return [old.get(frozenset(int(same[c]) for c in f), -1) if all(same[c] >= 0 for c in f) else -1 for f in f1]
 
 
+def vertex_map(before: str, after: str) -> list[int]:
+    """For each vertex of the repaired head (after), the vertex of the head it was repaired from (before) within
+    0.0001 mm of it, or -1 for a new one: a hand edit's moves follow their vertices (decision 180)."""
+    from scipy.spatial import cKDTree
+    v0, v1 = _faces(before)[0], _faces(after)[0]
+    dist, near = cKDTree(v0).query(v1)
+    return np.where(dist < 1e-4, near, -1).astype(int).tolist()
+
+
+def doublets(text: str) -> int:
+    """How many vertices lie on only two edges (two faces wrapped round them, folded: decision 180)."""
+    v, faces = _faces(text)
+    _, canon = np.unique(v, axis=0, return_inverse=True)
+    canon = canon.ravel()
+    near: dict[int, set[int]] = {}
+    for f in faces:
+        f = [int(canon[c]) for c in f]
+        for a, b in zip(f, f[1:] + f[:1]):
+            near.setdefault(a, set()).add(b)
+            near.setdefault(b, set()).add(a)
+    return sum(len(s) <= 2 for s in near.values())
+
+
 def degenerate_faces(text: str) -> int:
     """How many faces check_meshes.py counts degenerate (a needle corner, a sliver, a zero-length edge)."""
     from check_meshes import check
@@ -530,6 +554,13 @@ def repair_head(breed: str, folder: Path, executable: Path, env: dict[str, str])
         if done is None or not after or not healthy(after):
             raise RuntimeError(f"{breed}: the mesh could not be closed ({after or tail})")
         did.update(loose_faces=done["loose_faces"], cut_faces=done["cut_faces"])
+        if done.get("doublets"):
+            did["doublets"] = done["doublets"]
+    elif doublets(current):   # a sound head with pleats: the repairer dissolves them (decision 180)
+        result, done, tail = _run_repairer(current, work, executable, env)
+        if done and result and healthy(defects(result)) and genus(result) == genus(current) \
+                and done["crossings"][1] <= done["crossings"][0]:
+            current, did["doublets"] = result, done["doublets"]
     plugged = []
     for _ in range(MAX_TUNNEL_CUTS):   # a passage first, then the other tunnels, each with its mirror image
         tunnels = genus(current)
@@ -569,6 +600,7 @@ def repair_head(breed: str, folder: Path, executable: Path, env: dict[str, str])
     if plugged:
         did["plugged"] = plugged
     face_from = face_map(text, current)   # before the tidy, which moves vertices but keeps every face in its place
+    vertex_from = vertex_map(text, current)
     tidied = tidy_head(current, work, executable, env)
     if tidied:
         current, did["tidied"] = tidied
@@ -583,9 +615,11 @@ def repair_head(breed: str, folder: Path, executable: Path, env: dict[str, str])
                "head_sha": hashlib.sha1(repaired.encode()).hexdigest()[:16]}
     earlier = folder / "repair.json"   # a repair of a repaired head: face_from is from the head it replaces
     if earlier.is_file():
-        summary["earlier"] = {k: x for k, x in json.loads(earlier.read_text()).items() if k != "face_from"}
+        summary["earlier"] = {k: x for k, x in json.loads(earlier.read_text()).items()
+                              if k not in ("face_from", "vertex_from")}
     path.write_text(repaired)
-    (folder / "repair.json").write_text(json.dumps({"breed_id": breed, **summary, "face_from": face_from}) + "\n")
+    (folder / "repair.json").write_text(json.dumps({"breed_id": breed, **summary, "face_from": face_from,
+                                                    "vertex_from": vertex_from}) + "\n")
     report = folder / "report.json"
     if report.is_file():
         r = json.loads(report.read_text())
@@ -671,6 +705,8 @@ def repair_note(fixed: dict[str, Any] | None) -> str:
     for p in fixed.get("plugged", []):
         said.append({"passage": "a passage through the head plugged", "bridge": "a bridge cut",
                      "hole": "a hole closed"}[p["kind"]] + f" ({p['caps']} openings capped)")
+    if fixed.get("doublets"):
+        said.append(f"{fixed['doublets']} doublets dissolved")
     if "tidied" in fixed:
         t = fixed["tidied"]
         said.append(f"tidied (degenerate faces {t['degenerate'][0]} to {t['degenerate'][1]}, crossing faces "

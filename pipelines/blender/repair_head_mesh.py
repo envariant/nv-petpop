@@ -23,6 +23,7 @@ opening's rim turns back sharper than TIP (a slot's end), its walls are welded s
 Writes OUT.obj (no materials: the caller restores the MTL lines) and prints one line "[repair] {json}" with what it
 did, the mesh's open and non-manifold edges and pieces after, and how many pairs of faces pass through each other
 before and after (crossings: a cap must not cut through the head). Exit 1 if it could not close the mesh.
+Before the mirror, every doublet (a vertex on only two edges) is dissolved, its two faces merged (decision 180).
 With --tidy (decision 180), it only mends degenerate faces (as check_meshes.py counts them) and faces that pass
 through each other, by moving vertices: no face or vertex is added, removed or renumbered, so the OBJ's faces stay
 in order and whatever later steps hold per face stays put. Spot by spot (see tidy), the X > 0 half mirrored from the
@@ -52,6 +53,7 @@ ITERATIONS = 10   # most rounds of relaxing a spot
 RINGS = (1, 2, 3, 4)   # rings of neighbours round a spot that a tidy may move, tried in turn
 SPOT = 1.0        # mm: problem faces this close are mended together
 PASSES = 4        # most passes over a head's problem spots
+FOLD = 150.0      # degrees: a face turned this far from most of its neighbours is folded over
 MOST = 0.5        # mm: a tidy moves no vertex further than this off the surface (along its normal)
 
 
@@ -279,12 +281,42 @@ def crossings(bm) -> int:
     return sum(1 for a, b in tree.overlap(tree) if a < b and not corners[a] & corners[b])
 
 
+def dissolve_doublets(bm) -> int:
+    """Every doublet (a vertex on only two edges, so two faces wrapped round it, folded onto each other: a pleat no
+    unwrap can lay flat) dissolved: its two faces merged into one, the vertex gone (decision 180). Returns how many."""
+    done = 0
+    while True:
+        v = next((v for v in bm.verts if len(v.link_edges) == 2 and len(v.link_faces) == 2
+                  and not all(len(f.verts) == 3 for f in v.link_faces)), None)
+        if v is None:
+            return done
+        bmesh.ops.dissolve_verts(bm, verts=[v])
+        done += 1
+
+
+def folded_faces(bm, faces=None) -> set:
+    """The faces turned more than FOLD degrees from most of their neighbours: folded over (as check_meshes.py)."""
+    from math import cos, radians
+    back = cos(radians(FOLD))
+    bm.normal_update()
+    out = set()
+    for f in (bm.faces if faces is None else faces):
+        near = [g for e in f.edges for g in e.link_faces if g is not f]
+        if len(near) >= 2 and 2 * sum(f.normal.dot(g.normal) < back for g in near) > len(near):
+            out.add(f)
+    return out
+
+
 def bad_faces(bm, faces=None) -> set:
     """The faces check_meshes.py counts degenerate: a corner under NEEDLE degrees, a sliver (area under SLIVER of its
-    longest edge squared, area as the Newell normal gives it) or an edge under ZERO mm."""
+    longest edge squared, area as the Newell normal gives it), an edge under ZERO mm, a face folded over, or one of a
+    doublet's two faces."""
     from math import cos, radians
-    limit, bad = cos(radians(NEEDLE)), set()
+    limit, bad = cos(radians(NEEDLE)), folded_faces(bm, faces)
     for f in (bm.faces if faces is None else faces):
+        if any(len(v.link_edges) <= 2 for v in f.verts):
+            bad.add(f)
+            continue
         P = [v.co for v in f.verts]
         c = sum(P, P[0] * 0) / len(P)
         n = sum((((P[k] - c).cross(P[(k + 1) % len(P)] - c)) for k in range(len(P))), P[0] * 0)
@@ -396,12 +428,14 @@ def tidy(bm) -> dict:
     partner = mirror_partners(bm)
     bm.normal_update()
     start = {v: (v.co.copy(), v.normal.copy()) for v in bm.verts}
+    find = {"crossing_faces": lambda bm, faces=None: crossing_faces(bm), "folded": folded_faces,
+            "degenerate": bad_faces}
     found = {"crossing_faces": [len(crossing_faces(bm))], "degenerate": [len(bad_faces(bm))]}
     mended = 0
     for _ in range(PASSES):   # again while a pass mends something: a spot half mended may go further
         was = mended
-        for kind, tangential in (("crossing_faces", False), ("degenerate", True)):
-            todo = crossing_faces(bm) if kind == "crossing_faces" else bad_faces(bm)
+        for kind, tangential in (("crossing_faces", False), ("folded", False), ("degenerate", True)):
+            todo = find[kind](bm)
             for seeds in spots(todo):
                 n_cross, n_bad = len(crossing_faces(bm)), len(bad_faces(bm))
                 before, before_bad = {v: v.co.copy() for v in bm.verts}, bad_faces(bm)
@@ -411,7 +445,7 @@ def tidy(bm) -> dict:
                                                                         for f in partner[v].link_faces}
                     for _ in range(ITERATIONS):
                         relax(bm, verts, tangential, partner)
-                        left = (near & crossing_faces(bm)) if kind == "crossing_faces" else bad_faces(bm, near)
+                        left = (near & crossing_faces(bm)) if kind == "crossing_faces" else find[kind](bm, near)
                         if not left:
                             break
                     for _ in range(ITERATIONS if not tangential else 0):   # the slivers smoothing made, evened out
@@ -500,6 +534,7 @@ def main(argv):
     done = {"vertices": [len(bm.verts)], "faces": [len(bm.faces)], **repair(bm)}
     if plugged:
         done["plugged"] = plugged
+    done["doublets"] = dissolve_doublets(bm)
     symmetrise(bm)
     done["after"] = health(bm)
     bm.verts.index_update()

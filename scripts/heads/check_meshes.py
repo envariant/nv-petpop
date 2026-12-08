@@ -8,7 +8,9 @@ mesh-check.md. For each head:
                and tunnels (genus): a head should be one closed surface, genus 0 (decisions 176, 177, 179)
   flipped      faces wound against a neighbour (an edge both use the same way round)
   degenerate   faces with a repeated corner, a zero-length edge (under ZERO mm), a needle corner (sharper than
-               SHARP degrees) or no width (a sliver: its area under SLIVER of its longest edge squared)
+               SHARP degrees) or no width (a sliver: its area under SLIVER of its longest edge squared), faces
+               folded over (turned more than FOLD degrees from most of their neighbours), and the two faces of a
+               doublet (a vertex on only two edges): pleats no unwrap can lay flat (decision 180)
   crossings    pairs of faces that pass through each other (pipelines/blender/mesh_crossings.py; --no-crossings skips)
 and, noted but not failed: small faces (under SMALL of the head's median face: fine if well shaped, as a small cap's
 are), flat corners (flatter than 180 - SHARP degrees: a quad that is a triangle), creases (neighbouring faces turned
@@ -37,6 +39,7 @@ SMALL = 0.02      # of the head's median face area
 SHARP = 5.0       # degrees
 SLIVER = 0.05     # area over the longest edge squared (a square's is 1)
 CREASE = 120.0    # degrees between neighbouring faces' normals
+FOLD = 150.0      # degrees: a face turned this far from most of its neighbours is folded over
 SPOT = 1.0        # mm
 DEFECTS = ("open", "non_manifold", "flipped", "degenerate", "crossings")   # what spots are made of
 CROSSER = steps.ROOT / "pipelines" / "blender" / "mesh_crossings.py"
@@ -68,7 +71,7 @@ def check(text: str) -> dict[str, Any]:
     co = np.zeros((nv, 3))
     co[canon] = v
     centre = np.array([co[p].mean(0) for p in f])
-    normal, area, bad = [], [], {k: set() for k in ("repeated", "zero_edge", "needle", "sliver")}
+    normal, area, bad = [], [], {k: set() for k in ("repeated", "zero_edge", "needle", "sliver", "folded")}
     flat = set()
     for i, p in enumerate(f):
         P = co[p]
@@ -118,6 +121,22 @@ def check(text: str) -> dict[str, Any]:
     pieces = len({find(i) for i in range(len(f))})
     closed = not open_ and not nonmanifold
     genus = (2 * pieces - (nv - len(edges) + len(f))) // 2 if closed else None
+    back = np.cos(np.radians(FOLD))
+    near: dict[int, list[int]] = {}
+    around: dict[int, set[int]] = {}
+    for (a, b), fs in edges.items():
+        around.setdefault(a, set()).add(b)
+        around.setdefault(b, set()).add(a)
+        if len(fs) == 2:
+            (i, _), (j, _) = fs
+            near.setdefault(i, []).append(j)
+            near.setdefault(j, []).append(i)
+    for i, js in near.items():   # turned back against most of its neighbours: a face folded over (a pleat)
+        if len(js) >= 2 and sum(normal[i] @ normal[j] < back for j in js) * 2 > len(js):
+            bad["folded"].add(i)
+    rim = {x for (a, b), fs in edges.items() if len(fs) != 2 for x in (a, b)}   # on an open or odd edge
+    doublets = {a for a, nb in around.items() if len(nb) <= 2 and a not in rim}   # two faces wrapped round it
+    bad["doublet"] = {i for i, p in enumerate(f) if doublets & set(p)}
     from scipy.spatial import cKDTree
     d, _ = cKDTree(v).query(v * [-1, 1, 1])
     degenerate = set().union(*bad.values())

@@ -161,6 +161,17 @@ def test_each_repaired_face_is_traced_to_the_face_it_was_and_a_new_one_to_none()
     assert C.face_map(before, after) == [2, 1, 3, 4, -1, -1, 6]   # face 0 is the sliver, listed first
 
 
+def test_each_repaired_vertex_is_traced_to_the_vertex_it_was_and_doublets_are_counted():
+    before = cube()
+    v = [f"v {x} {y} {z}" for x in (0, 1) for y in (0, 1) for z in (0, 1)][::-1] + ["v 9 9 9"]
+    after = "\n".join(v) + "\nf 1 2 3\n"
+    assert C.vertex_map(before, after) == [7, 6, 5, 4, 3, 2, 1, 0, -1]
+    assert C.doublets(cube()) == 0
+    pleat = "".join(f"v {x} {y} {z}\n" for x in (0, 1) for y in (0, 1) for z in (0, 1)) + "v 0 0 0.5\n"
+    faces = [(1, 9, 2, 4, 3), (5, 7, 8, 6), (1, 5, 6, 2, 9), (3, 4, 8, 7), (1, 3, 7, 5), (2, 6, 8, 4)]
+    assert C.doublets(pleat + "".join("f " + " ".join(map(str, f)) + "\n" for f in faces)) == 1
+
+
 def test_a_tidy_that_only_moves_vertices_keeps_every_face():
     before = cube()
     moved = before.replace("v 1 1 1", "v 1.02 0.98 1.01")   # the same faces, one corner moved (decision 180)

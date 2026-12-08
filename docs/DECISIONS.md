@@ -1097,3 +1097,21 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    regions.json's "edited" says what it mended under "tidied". Of the six hand-shaped heads only the cockapoo had
    anything to mend (10 crossing faces and 2 degenerate ones, none left, the surface moved at most 0.07 mm); the
    other five were clean. Their earlier step 05 heads and edits are in 05-face-regions/before-tidy/.
+
+181. **Step 06 unwraps every head as one island, ears attached; step 04 dissolves doublets and unfolds folded faces
+   (Nishant, 2026-12-08).** With every head genus 0 (decisions 179, 180) the one-island unwrap of decision 178 lies
+   flat: on the beagle, cocker, springer, basset, pug and chihuahua the flipped faces fell from 600-800 to 0-4.
+   Nishant chose `--ears attached` (the back seam only, no seam on an ear) over `rim` (each ear opened along its rim),
+   though rim seams stretch far less (1.6 to 5.5 % of the area off the mean texel density against 9 to 28 %); it is
+   now step 06's default, `cut` (decision 160) kept as an option, and the earlier output with ears cut is in
+   06-unwrapped-ears-cut/. All 129 heads unwrapped, 86 with no flipped face; but on five (norwich terrier, shih tzu,
+   maltese, lakeland, schipperke) Minimum Stretch threw a few faces to a point or to the edge of the layout, which
+   the overlap check refused, so two fell back to Angle Based (norwich's face shrank to a speck). The faces were
+   doublets: a vertex on only two edges, the two faces round it folded onto each other, a pleat no unwrap can lay
+   flat. 88 such vertices were in 30 of the conditioned heads, from the sculpts (the backups have them too). Step
+   04's repairer now dissolves every doublet (its two edges joined, its faces keeping their numbers but one corner
+   fewer) before the head is mirrored, and `repair_head` runs it on a sound head that has any; the tidy gains a pass
+   for faces folded over (turned more than 150 degrees from most of their neighbours), smoothed open like crossing
+   faces. `check_meshes.py` counts both as degenerate. repair.json now also maps each vertex to the one it was
+   (vertex_from), so a hand edit that moved vertices follows a repair that renumbers them: each vertex the hand moved
+   keeps the hand's position on the repaired mesh, every other takes the repair's.
