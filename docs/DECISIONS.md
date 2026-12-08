@@ -1115,3 +1115,23 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    faces. `check_meshes.py` counts both as degenerate. repair.json now also maps each vertex to the one it was
    (vertex_from), so a hand edit that moved vertices follows a repair that renumbers them: each vertex the hand moved
    keeps the hand's position on the repaired mesh, every other takes the repair's.
+
+182. **Step 04's filed heads were rebuilt from step 05 after they were lost (Nishant, 2026-12-08).** During the
+   doublet batch of decision 181, 04-conditioned/passed/ and its backups (before-tidy, before-redo, before-tunnels,
+   before-repair) disappeared from the disk, outside the pipeline, and could not be got back. passed/ was rebuilt:
+   the 30 heads of the batch from the copy taken just before it (04-conditioned/before-doublets/), every other from
+   step 05's head, which holds the same vertices, normals and UVs with its faces gathered by region: the region
+   groups dropped and the faces put back in step 04's order by regions.json's source_face, with the MTL and
+   textures; grouped again by step 05's labels, each rebuilt head gives step 05's OBJ byte for byte. report.json is
+   rebuilt from 04-conditioned/results.jsonl, so it no longer lists every conditioning attempt, and the repair
+   history (repair.json) of the earlier decisions is gone; what step 05 holds is unaffected. Where a hand edit had
+   moved vertices (cockapoo, old English sheepdog, pug, shiba inu, silky terrier, smooth fox terrier), the rebuilt
+   conditioned head is the hand's shape, since the sculpt's own was only in the lost folder; their next take-in
+   sees no moved vertex and records the edit as one of regions. A copy of the rebuilt folder is in
+   04-conditioned/rebuilt/.
+   After the doublet batch ran on the rebuilt heads (no doublet or crossing left, no unwrap on Angle Based, no stray
+   island), the superseded data was cleared at Nishant's request: the ears-cut unwrap (06-unwrapped-ears-cut), the
+   segmenter experiments' masks, dataset and per-head predictions, the 2026-12-07 paint backups, the old edit copies
+   in edits/before-repair (its .json files, which record the repair each edit has followed, are kept), the batch
+   backups, and the per-head view renders (views/<breed>/view_NN.png, __faces.npy, __geom.npy; each head's votes.npz
+   is kept): `head_views.py render` makes the renders again when the segmenter is retrained.
