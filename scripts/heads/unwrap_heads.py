@@ -2,7 +2,7 @@
 """Step 06, unwrap: cut every head's seam at the back, unwrap it with minimum stretch and bake its artwork's diffuse
 colour into one new texture on the new UVs.
 
-    python scripts/heads/06_unwrap.py [--breed beagle ...] [--jobs 4] [--size 2048] [--iterations 30] [--no-render]
+    python scripts/heads/06_unwrap.py [--breed beagle ...] [--jobs 4] [--size 2048] [--iterations 100] [--no-render]
                                       [--ears attached|rim|cut]
     python scripts/heads/06_unwrap.py --sheets      # rebuild review.html and the contact sheets only, no Blender
     (the same as python scripts/heads/unwrap_heads.py ...)
@@ -266,7 +266,7 @@ def main(argv: list[str] | None = None) -> int:
                     help="Blender processes at once")
     ap.add_argument("--size", type=int, default=2048, help="the baked texture's size in pixels")
     ap.add_argument("--margin", type=int, default=16, help="island and bake margin in pixels")
-    ap.add_argument("--iterations", type=int, default=30, help="Minimum Stretch iterations")
+    ap.add_argument("--iterations", type=int, default=100, help="Minimum Stretch iterations (decision 183)")
     ap.add_argument("--ears", choices=("attached", "rim", "cut"), default="attached",
                     help="attached: one island, the back seam only (decision 178, the default); rim: one island, "
                          "each ear opened along its rim; cut: each ear its own islands (decision 160)")

@@ -32,6 +32,9 @@ turns the object, not the data, so the mesh data is in that frame.
    10 iterations, then Angle Based, keeping the first acceptable layout (nothing collapsed, under half the surface
    off the mean texel density by more than two, at most 25 flipped faces) or else the best; then
    the layout stood up (the face's midline vertical, the top of the head up), packed with a margin and centred.
+   Then untangled (decision 183): each flipped triangle's neighbourhood is laid out again in the UVs alone, a Tutte
+   patch with its rim held or, where that still folds, each UV moved on its own into its kernel, until none is
+   flipped; the island's edge never moves, so nothing can overlap.
    Reported per face (the heads are quads; each is measured on its two triangles): the stretch from the Jacobian
    (singular values s1 >= s2), the angle stretch s1/s2 and the area scale s1*s2 against the head's mean, as
    percentiles, and the faces flipped.
@@ -517,6 +520,183 @@ def stand_up(me, layer: str, seam_path: list[int]) -> float:
     return math.degrees(angle)
 
 
+UNTANGLE_RINGS = (2, 3, 4, 6, 8, 12, 16, 24, 32)   # how far round a fold a patch's UVs are set free, tried in turn
+UNTANGLE_MOST = 4000          # the most UVs a patch sets free at once (a dense solve)
+UNTANGLE_AREA = 1e-12         # the least twice-area of a moved UV triangle: edges ~1e-6, clear of float32 rounding
+UNTANGLE_SWEEP_RINGS = (1, 2, 4, 8)   # how far round the folds still left the one-at-a-time sweeps reach
+UNTANGLE_SWEEPS = 30          # sweeps per reach
+UNTANGLE_CLEAR = 1e-7         # how far a swept UV keeps off each line it must stay to one side of (float32 is ~3e-8)
+
+
+def untangle_uv(co: np.ndarray, loop_v: np.ndarray, uv: np.ndarray, tri: np.ndarray) -> tuple[np.ndarray, dict]:
+    """Unfold a layout's flipped triangles; the island's edge never moves. The UVs are joined where loops share a
+    vertex and a UV (not across the seam). First, each flipped triangle gets a patch, the triangles within a few rings
+    of it, whose inner UVs are placed again as a Tutte embedding (each the weighted mean of its neighbours, with
+    mean-value weights from the 3D corner angles), the patch's rim held where it is; a patch that still folds grows
+    and is tried again. Where the rim is too far from convex for that (a layout squeezed hard, near the seam's ends
+    or round a pinched vertex), each inner UV near a fold is then moved on its own to the middle of its kernel, the
+    region where every triangle round it lies the right way up, sweep after sweep, the region growing. A move never
+    turns a triangle over, so the folds only go; with the edge fixed and nothing turned over, the island cannot lie
+    over itself. co: vertex positions; loop_v: each loop's vertex; uv: each loop's UV; tri: Blender's loop
+    triangles (loops). Returns the new loop UVs and a report."""
+    key = np.c_[loop_v, np.round(uv * 1e7).astype(np.int64)]
+    _, at, uvv = np.unique(key, axis=0, return_index=True, return_inverse=True)
+    uvv = uvv.ravel()
+    pos = uv[at].astype(np.float64).copy()
+    T = uvv[tri]                                                   # triangles over the joined UVs
+    P = co[loop_v[tri]]                                            # their 3D corners
+    n = len(pos)
+
+    def signed(t):
+        a, b, c = pos[t[:, 0]], pos[t[:, 1]], pos[t[:, 2]]
+        return (b[:, 0] - a[:, 0]) * (c[:, 1] - a[:, 1]) - (b[:, 1] - a[:, 1]) * (c[:, 0] - a[:, 0])
+
+    sign = 1.0 if signed(T).sum() >= 0 else -1.0                   # the layout may be laid out mirrored
+    flipped = np.flatnonzero(sign * signed(T) < 0)
+    report = {"flipped_triangles_before": int(len(flipped)), "patches": [], "swept": 0}
+    if not len(flipped):
+        report["flipped_triangles_after"] = 0
+        return uv, report
+    edges = np.sort(np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]), axis=1)
+    ue, count = np.unique(edges, axis=0, return_counts=True)
+    rim = np.zeros(n, bool)
+    rim[ue[count == 1].ravel()] = True                             # the island's edge: never moved
+    degree = np.bincount(T.ravel(), minlength=n)
+    by_uv = np.argsort(T.ravel(), kind="stable")
+    by_uv_start = np.searchsorted(T.ravel()[by_uv], np.arange(n + 1))
+    # mean-value weights, per triangle corner: tan(angle / 2) over the length of each edge leaving that corner
+    I, J, W = [], [], []
+    for c in range(3):
+        a, b, d = P[:, c], P[:, (c + 1) % 3], P[:, (c + 2) % 3]
+        u, v = b - a, d - a
+        lu, lv = np.linalg.norm(u, axis=1), np.linalg.norm(v, axis=1)
+        cos = np.einsum("ij,ij->i", u, v) / np.maximum(lu * lv, 1e-30)
+        half = np.tan(np.clip(np.arccos(np.clip(cos, -1, 1)), 1e-3, math.pi - 1e-2) / 2)
+        I += [T[:, c], T[:, c]]
+        J += [T[:, (c + 1) % 3], T[:, (c + 2) % 3]]
+        W += [half / np.maximum(lu, 1e-9), half / np.maximum(lv, 1e-9)]
+    I, J, W = np.stack(I, 1), np.stack(J, 1), np.stack(W, 1)      # per triangle: its six (from, to, weight)
+
+    def place(free, patch) -> bool:
+        """Tutte: the free UVs as the weighted mean of their neighbours across the patch; kept only if every
+        triangle that moved lies the right way up, else put back."""
+        idx = -np.ones(n, np.int64)
+        idx[free] = np.arange(len(free))
+        i, j, w = I[patch].ravel(), J[patch].ravel(), W[patch].ravel()
+        keep = idx[i] >= 0
+        i, j, w = idx[i[keep]], j[keep], w[keep]
+        A = np.zeros((len(free), len(free)))
+        np.add.at(A, (i, i), w)
+        inner = idx[j] >= 0
+        np.add.at(A, (i[inner], idx[j[inner]]), -w[inner])
+        rhs = np.zeros((len(free), 2))
+        np.add.at(rhs, i[~inner], w[~inner, None] * pos[j[~inner]])
+        try:
+            placed = np.linalg.solve(A, rhs)
+        except np.linalg.LinAlgError:
+            return False
+        if not np.isfinite(placed).all():
+            return False
+        was = pos[free].copy()
+        pos[free] = placed.astype(np.float32)   # as Blender keeps them: the check must hold after rounding
+        moving = np.zeros(n, bool)
+        moving[free] = True
+        if (sign * signed(T[moving[T].any(1)]) > UNTANGLE_AREA).all():
+            return True
+        pos[free] = was
+        return False
+
+    for t0 in flipped:
+        if sign * signed(T[[t0]])[0] >= 0:   # a patch round an earlier fold has seen to it
+            continue
+        inside = np.zeros(n, bool)
+        inside[T[t0]] = True
+        grown = 0
+        for rings in UNTANGLE_RINGS:
+            for _ in range(rings - grown):
+                inside[T[inside[T].any(1)].ravel()] = True
+            grown = rings
+            patch = np.flatnonzero(inside[T].any(1))
+            whole = np.bincount(T[patch].ravel(), minlength=n) == degree   # every triangle round it is in the patch
+            free = np.flatnonzero(inside & whole & ~rim)
+            if 0 < len(free) <= UNTANGLE_MOST and place(free, patch):
+                report["patches"].append({"rings": rings, "moved": int(len(free))})
+                break
+    flipped = np.flatnonzero(sign * signed(T) < 0)
+    for rings in UNTANGLE_SWEEP_RINGS:
+        if not len(flipped):
+            break
+        near = np.zeros(n, bool)
+        near[T[flipped].ravel()] = True
+        for _ in range(rings):
+            near[T[near[T].any(1)].ravel()] = True
+        for _ in range(UNTANGLE_SWEEPS):
+            for v in np.flatnonzero(near & ~rim):
+                spot = kernel_middle(pos, T[by_uv[by_uv_start[v]:by_uv_start[v + 1]] // 3], v, sign)
+                if spot is not None:
+                    pos[v] = spot.astype(np.float32)
+                    report["swept"] += 1
+            flipped = np.flatnonzero(sign * signed(T) < 0)
+            if not len(flipped):
+                break
+    report["flipped_triangles_after"] = int(len(flipped))
+    return pos[uvv].astype(uv.dtype), report
+
+
+def kernel_middle(pos: np.ndarray, tris: np.ndarray, v: int, sign: float) -> np.ndarray | None:
+    """The middle (area centroid) of the region where UV v can sit with every triangle round it the right way up,
+    UNTANGLE_CLEAR off each line it must keep to one side of; None when there is no such region. The region is the
+    box round its neighbours clipped by one half-plane per triangle; it holds v's place unless v is in a fold, and a
+    move to anywhere in it turns none of v's triangles over."""
+    lines = []
+    for t in tris:
+        k = int(np.flatnonzero(t == v)[0])
+        a, b = pos[t[(k + 1) % 3]], pos[t[(k + 2) % 3]]
+        lines.append((a, b) if sign > 0 else (b, a))   # v must lie to the left of a -> b
+    ring = np.array([p for line in lines for p in line])
+    lo, hi = ring.min(0), ring.max(0)
+    poly = [np.array(p) for p in ((lo[0], lo[1]), (hi[0], lo[1]), (hi[0], hi[1]), (lo[0], hi[1]))]
+    for a, b in lines:
+        d = b - a
+        length = float(np.hypot(*d))
+        if length < 1e-12:
+            return None
+        side = [(d[0] * (p[1] - a[1]) - d[1] * (p[0] - a[0])) / length - UNTANGLE_CLEAR for p in poly]
+        out = []
+        for i in range(len(poly)):
+            j = (i + 1) % len(poly)
+            if side[i] >= 0:
+                out.append(poly[i])
+            if (side[i] >= 0) != (side[j] >= 0):
+                out.append(poly[i] + (poly[j] - poly[i]) * (side[i] / (side[i] - side[j])))
+        poly = out
+        if len(poly) < 3:
+            return None
+    x, y = np.array(poly).T
+    cross = x * np.roll(y, -1) - np.roll(x, -1) * y
+    area = cross.sum() / 2
+    if abs(area) < 1e-18:
+        return None
+    return np.array([((x + np.roll(x, -1)) * cross).sum(), ((y + np.roll(y, -1)) * cross).sum()]) / (6 * area)
+
+
+def untangle(me, layer: str) -> dict:
+    """untangle_uv on a mesh's UV map, in place."""
+    me.calc_loop_triangles()
+    tri = np.empty(len(me.loop_triangles) * 3, np.int32)
+    me.loop_triangles.foreach_get("loops", tri)
+    loop_v = np.empty(len(me.loops), np.int32)
+    me.loops.foreach_get("vertex_index", loop_v)
+    co = np.empty(len(me.vertices) * 3)
+    me.vertices.foreach_get("co", co)
+    uv = np.empty(len(me.loops) * 2)
+    me.uv_layers[layer].data.foreach_get("uv", uv)
+    start = time.monotonic()
+    new, report = untangle_uv(co.reshape(-1, 3), loop_v, uv.reshape(-1, 2), tri.reshape(-1, 3))
+    me.uv_layers[layer].data.foreach_set("uv", new.ravel())
+    return {**report, "seconds": round(time.monotonic() - start, 2)}
+
+
 def stretch(me, layer: str) -> dict:
     """The UV map's stretch, per face: each face is measured on the triangles Blender splits it into (a quad's two),
     from their Jacobians: angle stretch s1/s2 and area scale s1*s2 (against the mean), as percentiles over those
@@ -739,10 +919,14 @@ def unwrap_one(breed: str, path: Path, folder: Path, size: int, margin: int, do_
     me.uv_layers.active = me.uv_layers[new_uv]
     attempts, best = [], None
     for method, options in unwrap_attempts(iterations):
-        uv, turned = unwrap_with(me, new_uv, path_v, method, options, margin / size)
+        _, turned = unwrap_with(me, new_uv, path_v, method, options, margin / size)
+        untangled = untangle(me, new_uv)
+        uv = np.empty(len(me.loops) * 2, np.float32)
+        me.uv_layers[new_uv].data.foreach_get("uv", uv)
+        uv = uv.reshape(-1, 2)
         measured = stretch(me, new_uv)
         measured["overlap"] = overlap(me, new_uv)
-        attempt = {"method": method, **options, "turned": turned, "stretch": measured}
+        attempt = {"method": method, **options, "turned": turned, "untangled": untangled, "stretch": measured}
         attempts.append(attempt)
         if best is None or attempt_score(attempt) < attempt_score(best[0]):
             best = (attempt, uv)

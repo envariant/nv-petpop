@@ -143,3 +143,52 @@ def test_a_blur_counts_only_the_faces_it_is_told_to():
     inside = H.blur(np.where(weight, -1.0, 5.0), loops, weight, steps=2)
     assert np.allclose(inside[weight], -1)   # the faces outside do not count
     assert inside[0] == 5                     # and one out of reach of them keeps its own value
+
+
+def triangle_grid(n: int):
+    """An n x n grid of vertices split into triangles, laid out flat with UVs equal to positions over n: the driver's
+    arrays for untangle_uv, one loop per triangle corner."""
+    co = np.array([[x, y, 0.0] for y in range(n) for x in range(n)])
+    tris = [t for y in range(n - 1) for x in range(n - 1) for a in [y * n + x]
+            for t in ((a, a + 1, a + n + 1), (a, a + n + 1, a + n))]
+    loop_v = np.array(tris).ravel()
+    return co, loop_v, co[loop_v, :2] / n, np.arange(len(loop_v)).reshape(-1, 3)
+
+
+def flipped_count(uv, tri) -> int:
+    q = uv[tri]
+    a = (q[:, 1, 0] - q[:, 0, 0]) * (q[:, 2, 1] - q[:, 0, 1]) - (q[:, 1, 1] - q[:, 0, 1]) * (q[:, 2, 0] - q[:, 0, 0])
+    return int((a < 0).sum())
+
+
+def test_a_fold_in_the_layout_is_unfolded_and_the_islands_edge_and_the_rest_stay_put():
+    n = 12
+    co, loop_v, uv, tri = triangle_grid(n)
+    dragged = {3 * n + 3: (2.5, 1.6), 7 * n + 8: (-1.7, -2.2)}
+    for v, d in dragged.items():
+        uv[loop_v == v] += np.array(d) / n
+    assert flipped_count(uv, tri) > 0
+    new, report = H.untangle_uv(co, loop_v, uv, tri)
+    assert flipped_count(new, tri) == 0 and report["flipped_triangles_after"] == 0
+    edge = np.isin(loop_v, [v for v in range(n * n) if v % n in (0, n - 1) or v // n in (0, n - 1)])
+    assert np.array_equal(new[edge], uv[edge])                       # the island's edge never moves
+    far = np.isin(loop_v, [v for v in range(n * n) if abs(v % n - 9) + abs(v // n - 1) <= 1])
+    assert np.array_equal(new[far], uv[far])                          # nor does anything away from the folds
+    assert np.allclose(new[loop_v == 3 * n + 3][0], [3 / n, 3 / n], atol=1e-6)   # flat grid: back where it was
+
+
+def test_a_layout_with_no_fold_is_returned_as_it_is():
+    co, loop_v, uv, tri = triangle_grid(5)
+    new, report = H.untangle_uv(co, loop_v, uv, tri)
+    assert new is uv and report["flipped_triangles_before"] == report["flipped_triangles_after"] == 0
+
+
+def test_a_uv_outside_its_kernel_is_moved_into_it():
+    pos = np.array([[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0], [3.0, 3.0]])   # 4: the centre, dragged far out
+    tris = np.array([[0, 1, 4], [1, 2, 4], [2, 3, 4], [3, 0, 4]])
+    spot = H.kernel_middle(pos, tris, 4, 1.0)
+    assert spot is not None and np.allclose(spot, [0.5, 0.5], atol=1e-6)
+    pos[4] = spot
+    assert flipped_count(pos, tris) == 0
+    # two triangles that want it on opposite sides of the same line: nowhere to go, so it stays
+    assert H.kernel_middle(pos, np.array([[0, 1, 4], [1, 0, 4]]), 4, 1.0) is None

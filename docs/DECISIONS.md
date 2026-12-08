@@ -1022,6 +1022,9 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    with rim seams (89 to 32 % and 82 to 30 % off density) but keep about 600 to 800 flipped faces at the mouth
    corners: their meshes have tunnels (decision 177), which no seam tree can flatten. Minimum Stretch gives the same
    layout at 100 iterations as at 10.
+   These shared UV templates replace the border-collie topology template of decision 163 (Nishant, 2026-12-08):
+   every head keeps its own mesh (decision 116) and only its UVs move. Where the regions lie in each head's unwrap is
+   measured first, and the threshold for sharing a template is chosen from that.
 
 179. **Every other tunnel in a head is cut out in step 04: no head keeps one (Nishant, 2026-12-08).** After the toy fox
    terrier (decision 177), ten heads still had genus 2: one tunnel on each side, where a drop ear lies fused against
@@ -1135,3 +1138,24 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    in edits/before-repair (its .json files, which record the repair each edit has followed, are kept), the batch
    backups, and the per-head view renders (views/<breed>/view_NN.png, __faces.npy, __geom.npy; each head's votes.npz
    is kept): `head_views.py render` makes the renders again when the segmenter is retrained.
+
+183. **Step 06 runs Minimum Stretch for 100 iterations and unfolds every flipped triangle that is left (2026-12-08).**
+   After decision 181, 38 heads still had flipped faces (boxer 18, lakeland 14, maltipoo 9) and boxer's layout had a
+   spike at each end of the back seam: 38 faces of about 0.03 mm2 next to the seam's ends were laid out up to 1,000
+   times the head's mean density and took 11 % of the layout (springer, the next worst, 1.2 %). That was Minimum
+   Stretch stopping short: at 30 iterations it had not pulled the seam's ends in; at 100 none of the layout is on
+   faces more than 20 times the mean (boxer's area off the mean density by more than two falls from 19 to 12 %),
+   and 300 adds nothing. 100 is the new default (about 70 s a head instead of 26). The flipped faces stay at 100
+   iterations: they come from badly shaped quads (most flips lie within two rings of a corner of 160 degrees or
+   more, one of 20 or less, or a vertex whose corners add to 250 degrees or less: boxer's ear has vertices at 70 and
+   133) and from the squeezed layout next to the seam's ends. Each unwrap now ends with an untangle in the UVs alone
+   (`untangle_uv`): every flipped triangle (on Blender's own split of each quad, as the stretch counts them) gets a
+   patch within 2 to 32 rings of it whose inner UVs are placed again as a Tutte embedding with mean-value weights
+   from the 3D corner angles, the patch's rim held; where the rim is too far from convex for that, each inner UV near
+   a fold is moved on its own to the middle of its kernel (where every triangle round it is the right way up),
+   sweep after sweep. A move never turns a triangle over and the island's edge never moves, so the layout cannot lie
+   over itself and packing and margins hold; every check is made on the UVs rounded to 32 bits, as Blender keeps
+   them. Offline on the 55 heads with flips in their current layouts, every flipped triangle (226) unfolds, 18 s in
+   all; boxer in Blender: no flipped face, no overlap, the seam's spikes gone, 3.7 s of untangle. No mesh changes.
+   Mending the badly shaped quads in step 04 (vertex moves only, mirrored, so faces, genus and symmetry stay; Nishant
+   agreed to that) would give those spots better texel density, but is not needed for zero flips.
