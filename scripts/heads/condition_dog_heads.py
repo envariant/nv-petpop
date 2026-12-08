@@ -25,6 +25,8 @@ symmetric (pipelines/blender/repair_head_mesh.py, decision 176); its repair.json
 A passage right through the head (eye sockets open from one side to the other) is plugged the same way, its openings
 capped (decision 177), and every other tunnel (an ear fused to the cheek, a hole in an ear) is cut out along a band
 round its shortest loop and its mirror, the openings capped, until the head has none (genus 0, decision 179).
+Last, degenerate faces (needles, slivers) and faces that pass through each other are mended by moving vertices only,
+no face added or removed, the head kept symmetric (a tidy, decision 180).
 --repair does only that to heads already filed. A breed already filed under passed/ or failed/ is skipped (resume),
 unless --force; --retry-failed redoes failed/.
 A head judged acceptable by eye although its seam fails the checks is listed under "conditioning" in
@@ -35,6 +37,7 @@ Exit 0 when every selected breed passed, 1 otherwise.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import shutil
@@ -60,7 +63,8 @@ CONDITIONER = Path(__file__).resolve().parent / "adaptive_symmetry_conditioner.p
 DEFAULT_SOURCE = steps.ORIENTED
 DEFAULT_OUT = steps.CONDITIONED
 MAX_TUNNEL_CUTS = 4
-BAND_WIDTHS = (0.5, 0.8, 1.2, 1.6)   # mm each side of a tunnel's loop (decision 179)
+PASSAGE_DOMES = (0.25, 0.1, 0.0)   # a passage's caps: domed like eyes, lower where the dome would cross the head
+BAND_WIDTHS = (0.3, 0.5, 0.8, 1.2)   # mm each side of a tunnel's loop (decisions 179, 180)
 DEFAULT_ATTEMPTS = "NEGATIVE:2,POSITIVE:2,NEGATIVE:4,POSITIVE:4,NEGATIVE:6,POSITIVE:6"
 
 
@@ -332,16 +336,18 @@ def _euler(faces: list[list[int]], canon: np.ndarray, which: np.ndarray) -> int:
     return len(verts) - len(edges) + len(which)
 
 
-def tunnel_bands(text: str, widths: tuple[float, ...] = (0.5,), most: int = 4, apart: float = 2.0,
-                 samples: int = 60) -> Iterator[dict[str, Any]]:
+def tunnel_bands(text: str, widths: tuple[float, ...] = (0.5,), most: int = 8, apart: float = 0.6,
+                 samples: int = 60, kinds: tuple[str, ...] = ("hole", "bridge")) -> Iterator[dict[str, Any]]:
     """Where a tunnel that does not run through the head could be cut (decision 179), best first: the faces of a
     band about width mm each side of one of its loops and of that loop's mirror image (x -> -x), so the head stays
     symmetric. Taking the band out and capping each opening it leaves (repair_head_mesh.py --plug) cuts a bridge (an
     ear fused to the cheek: the loop runs round the bridge, its middle inside the solid), leaving a gap of about
     2 * width, or closes a hole (the loop runs round the hole, its middle in air). A band must come out leaving the
-    head in one piece with two openings per loop. Loops are taken shortest first, up to most of them that lie apart
-    (a loop of the same kind whose middle lies within apart mm of one taken, or of its mirror, is the same cut), each
-    at every width in turn. Yields {"faces", "loop_mm", "kind": "bridge" or "hole", "centre", "openings", "width_mm"};
+    head in one piece with two openings per loop, and its edge is rounded (a face beside it on two sides or more is
+    taken in), so no cap has a notch in its rim. Loops are taken by kind in the order kinds gives (holes first: a
+    hole closed is hidden, a bridge cut can show where it reached the surface, decision 180), shortest first, up to
+    most of each kind that lie apart (a loop of the same kind whose middle lies within apart mm of one taken, or of
+    its mirror, is the same cut), each at every width in turn. Yields {"faces", "loop_mm", "kind": "bridge" or "hole", "centre", "openings", "width_mm"};
     nothing for a head with no tunnel."""
     import scipy.sparse as sp
     from scipy.sparse.csgraph import connected_components, dijkstra
@@ -355,6 +361,12 @@ def tunnel_bands(text: str, widths: tuple[float, ...] = (0.5,), most: int = 4, a
     def band_of(loop: list[int], mirror: list[int], width: float) -> tuple[np.ndarray, int] | None:
         near = dijkstra(t["graph"], indices=sorted(set(loop) | set(mirror)), min_only=True, limit=width)
         band = np.array([bool(np.isfinite(near[canon[f]]).any()) for f in faces])
+        for _ in range(4):   # its edge rounded: a face beside it on two or more sides is taken in (no notches)
+            beside = np.bincount(np.r_[ef[band[ef[:, 1]] & ~band[ef[:, 0]], 0], ef[band[ef[:, 0]] & ~band[ef[:, 1]], 1]],
+                                 minlength=nf)
+            if not (beside >= 2).any():
+                break
+            band |= beside >= 2
         pairs = ef[~band[ef].any(1)]
         adj = sp.coo_matrix((np.ones(len(pairs)), (pairs[:, 0], pairs[:, 1])), (nf, nf))
         _, piece = connected_components(adj, directed=False)
@@ -382,26 +394,31 @@ def tunnel_bands(text: str, widths: tuple[float, ...] = (0.5,), most: int = 4, a
             return None   # each band, an annulus, leaves two openings, and takes one tunnel away
         return band, openings
 
-    for length, loop in t["loops"]:
-        if len(taken) >= most:
-            return
-        mirror = _mirror(t, loop)
-        if mirror is None:
-            continue
-        centre = co[loop].mean(0)
-        if not band_of(loop, mirror, widths[0]):
-            continue
-        kind = "bridge" if _inside(centre, v, faces) else "hole"
-        if any(k == kind and min(np.linalg.norm(c - centre), np.linalg.norm(c * [-1, 1, 1] - centre)) < apart
-               for k, c in taken):
-            continue
-        taken.append((kind, centre))
-        for width in widths:
-            found = band_of(loop, mirror, width)
-            if found:
-                yield {"faces": np.flatnonzero(found[0]).tolist(), "loop_mm": round(length, 2),
-                       "openings": found[1], "kind": kind, "centre": [round(float(x), 2) for x in centre],
-                       "width_mm": width}
+    kind_of: dict[int, str] = {}
+    for wanted in kinds:
+        for n, (length, loop) in enumerate(t["loops"]):
+            if sum(k == wanted for k, _ in taken) >= most:
+                break
+            mirror = _mirror(t, loop)
+            if mirror is None:
+                continue
+            centre = co[loop].mean(0)
+            if n not in kind_of:
+                kind_of[n] = "bridge" if _inside(centre, v, faces) else "hole"
+            kind = kind_of[n]
+            if kind != wanted or any(k == kind and min(np.linalg.norm(c - centre),
+                                                         np.linalg.norm(c * [-1, 1, 1] - centre)) < apart
+                                     for k, c in taken):
+                continue
+            if not any(band_of(loop, mirror, w) for w in widths[:1]):
+                continue
+            taken.append((kind, centre))
+            for width in widths:
+                found = band_of(loop, mirror, width)
+                if found:
+                    yield {"faces": np.flatnonzero(found[0]).tolist(), "loop_mm": round(length, 2),
+                           "openings": found[1], "kind": kind, "centre": [round(float(x), 2) for x in centre],
+                           "width_mm": width}
 
 
 def tunnel_band(text: str, width: float = 0.5, samples: int = 60) -> dict[str, Any] | None:
@@ -432,10 +449,13 @@ def _inside(point: np.ndarray, v: np.ndarray, faces: list[list[int]], rays: int 
 
 def face_map(before: str, after: str) -> list[int]:
     """For each face of the repaired head (after), the face of the head it was repaired from (before) with the same
-    corners, or -1 for a face the repair made. A corner is matched to the vertex within 0.0001 mm of it."""
+    corners, or -1 for a face the repair made. A corner is matched to the vertex within 0.0001 mm of it; a head whose
+    faces are the same corners in the same order (a tidy only moves vertices: decision 180) keeps every face."""
     from scipy.spatial import cKDTree
     v0, f0 = _faces(before)
     v1, f1 = _faces(after)
+    if len(v0) == len(v1) and f0 == f1:
+        return list(range(len(f1)))
     _, canon = np.unique(v0, axis=0, return_inverse=True)
     canon = canon.ravel()
     dist, near = cKDTree(v0).query(v1)
@@ -444,8 +464,15 @@ def face_map(before: str, after: str) -> list[int]:
     return [old.get(frozenset(int(same[c]) for c in f), -1) if all(same[c] >= 0 for c in f) else -1 for f in f1]
 
 
+def degenerate_faces(text: str) -> int:
+    """How many faces check_meshes.py counts degenerate (a needle corner, a sliver, a zero-length edge)."""
+    from check_meshes import check
+    return len(check(text)["_faces"]["degenerate"])
+
+
 def _run_repairer(text: str, work: Path, executable: Path, env: dict[str, str],
-                  lining: list[int] | None = None, dome: float | None = None) -> tuple[str, dict[str, Any] | None, str]:
+                  lining: list[int] | None = None, dome: float | None = None,
+                  fill: str = "grid", tidy: bool = False) -> tuple[str, dict[str, Any] | None, str]:
     """repair_head_mesh.py on an OBJ's text: (the repaired OBJ's text without materials, its report, the log's tail)."""
     source, out, plug = (work.with_name(work.stem + s) for s in ("__in.obj", "__out.obj", "__plug.json"))
     source.write_text(text)
@@ -453,7 +480,9 @@ def _run_repairer(text: str, work: Path, executable: Path, env: dict[str, str],
                str(REPAIRER), "--", "--input", str(source), "--output", str(out)]
     if lining:
         plug.write_text(json.dumps(lining))
-        command += ["--plug", str(plug)] + ([] if dome is None else ["--dome", str(dome)])
+        command += ["--plug", str(plug), "--fill", fill] + ([] if dome is None else ["--dome", str(dome)])
+    if tidy:
+        command.append("--tidy")
     try:
         proc = subprocess.run(command, capture_output=True, text=True, env=env)
         line = next((ln for ln in proc.stdout.splitlines() if ln.startswith("[repair] {")), None)
@@ -464,6 +493,24 @@ def _run_repairer(text: str, work: Path, executable: Path, env: dict[str, str],
             f.unlink(missing_ok=True)
     tail = " | ".join([ln for ln in (proc.stdout + proc.stderr).splitlines() if ln.strip()][-3:])
     return repaired, done, tail
+
+
+def tidy_head(text: str, work: Path, executable: Path,
+              env: dict[str, str]) -> tuple[str, dict[str, Any]] | None:
+    """The head with its degenerate and crossing faces mended by moving vertices (repair_head_mesh.py --tidy), and
+    what the tidy did; None if it mended nothing, or would change a face or add a degenerate one."""
+    result, done, _ = _run_repairer(text, work, executable, env, tidy=True)
+    if not done or not result or _faces(result)[1] != _faces(text)[1] or not healthy(defects(result)):
+        return None
+    t = done["tidy"]
+    fewer = t["degenerate"][1] < t["degenerate"][0] or t["crossing_faces"][1] < t["crossing_faces"][0]
+    if not fewer or degenerate_faces(result) > degenerate_faces(text):
+        return None
+    v0, v1 = _faces(text)[0], _faces(result)[0]
+    moved = np.flatnonzero(np.linalg.norm(v1 - v0, axis=1) > 1e-5)   # not the export's rounding (32-bit floats)
+    # where each vertex the tidy moved was, so a hand edit that moved vertices too can keep its own (decision 180)
+    t["moved_from"] = [[int(i), *map(float, v0[i])] for i in moved]
+    return result, t
 
 
 def repair_head(breed: str, folder: Path, executable: Path, env: dict[str, str]) -> dict[str, Any] | None:
@@ -490,11 +537,14 @@ def repair_head(breed: str, folder: Path, executable: Path, env: dict[str, str])
             break
         lining = passage(current)
         cuts = iter([{"kind": "passage", "faces": lining}]) if lining else tunnel_bands(current, BAND_WIDTHS)
-        tried = []
-        for cut in cuts:   # the next band (wider, or round another loop) till one's caps cross nothing
-            result, done, tail = _run_repairer(current, work, executable, env, cut["faces"],
-                                               None if lining else 0.0)   # eyes domed, bands flat
-            said = f"{cut['kind']} {cut.get('loop_mm', '')} mm, band {cut.get('width_mm', '')} mm"
+        tried, degenerate_before = [], degenerate_faces(current)
+        # eyes domed (lower if the dome crosses the head), a band's caps flat: zipped shut where an opening is a slot,
+        # then every opening zipped
+        ways = [(d, "grid") for d in PASSAGE_DOMES] if lining else [(0.0, "auto"), (0.0, "zip")]
+        attempts = ((cut, dome, fill) for cut in cuts for dome, fill in ways)
+        for cut, dome, fill in attempts:   # the next way, band (wider, or round another loop), till one is clean
+            result, done, tail = _run_repairer(current, work, executable, env, cut["faces"], dome, fill)
+            said = f"{cut['kind']} {cut.get('loop_mm', '')} mm, band {cut.get('width_mm', '')} mm, {fill} {dome}"
             if done is None or not result or not healthy(defects(result)) or genus(result) >= tunnels:
                 tried.append(f"{said}: not plugged ({tail})")
                 continue
@@ -502,6 +552,11 @@ def repair_head(breed: str, folder: Path, executable: Path, env: dict[str, str])
                 tried.append(f"{said}: its caps cross the head ({done['crossings'][1] - done['crossings'][0]} "
                              "face pairs)")
                 continue
+            made = degenerate_faces(result) - degenerate_before
+            if made > 0:
+                tried.append(f"{said}: {made} degenerate faces")
+                continue
+            cut = {**cut, "fill": fill, "dome": dome}
             break
         else:
             raise RuntimeError(f"{breed}: {tunnels} tunnel(s) left that could not be cut out cleanly: "
@@ -513,15 +568,22 @@ def repair_head(breed: str, folder: Path, executable: Path, env: dict[str, str])
         raise RuntimeError(f"{breed}: still {genus(current)} tunnel(s) after {MAX_TUNNEL_CUTS} cuts")
     if plugged:
         did["plugged"] = plugged
+    face_from = face_map(text, current)   # before the tidy, which moves vertices but keeps every face in its place
+    tidied = tidy_head(current, work, executable, env)
+    if tidied:
+        current, did["tidied"] = tidied
     if not did:
         return None
     repaired = with_material(current, text, f"{stem(breed)}.mtl")
-    face_from = face_map(text, repaired)
     summary = {"before": {**found, "genus": genus(text) if healthy(found) else None},
                "after": {**defects(repaired), "genus": genus(repaired)},
                "faces": [len(_faces(text)[1]), len(face_from)], **did,
                "new_faces": sum(f < 0 for f in face_from),
-               "faces_gone": len(_faces(text)[1]) - len({f for f in face_from if f >= 0})}
+               "faces_gone": len(_faces(text)[1]) - len({f for f in face_from if f >= 0}),
+               "head_sha": hashlib.sha1(repaired.encode()).hexdigest()[:16]}
+    earlier = folder / "repair.json"   # a repair of a repaired head: face_from is from the head it replaces
+    if earlier.is_file():
+        summary["earlier"] = {k: x for k, x in json.loads(earlier.read_text()).items() if k != "face_from"}
     path.write_text(repaired)
     (folder / "repair.json").write_text(json.dumps({"breed_id": breed, **summary, "face_from": face_from}) + "\n")
     report = folder / "report.json"
@@ -609,6 +671,11 @@ def repair_note(fixed: dict[str, Any] | None) -> str:
     for p in fixed.get("plugged", []):
         said.append({"passage": "a passage through the head plugged", "bridge": "a bridge cut",
                      "hole": "a hole closed"}[p["kind"]] + f" ({p['caps']} openings capped)")
+    if "tidied" in fixed:
+        t = fixed["tidied"]
+        said.append(f"tidied (degenerate faces {t['degenerate'][0]} to {t['degenerate'][1]}, crossing faces "
+                    f"{t['crossing_faces'][0]} to {t['crossing_faces'][1]}, vertices moved up to "
+                    f"{t['most_moved_mm']} mm)")
     return f"; {' and '.join(said)}: {fixed['faces_gone']} faces gone, {fixed['new_faces']} new"
 
 

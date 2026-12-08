@@ -1051,3 +1051,43 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    it, falling back to the best bowl as before; of all 129 heads only the springer uses this, and it gets its nose
    back, but its eyes stay in the pocket: they are left to its painting. (The name of the midline mask in the nose's
    fallback no longer shadows the crease measure the muzzle uses, which had stopped the springer with a TypeError.)
+
+180. **Every conditioned head is checked for holes and bad faces, tunnel caps are zipped shut, and step 04 tidies
+   degenerate and crossing faces by moving vertices only (Nishant, 2026-12-08).** Nishant saw specks on the shih tzu's
+   muzzle side: decision 179's bridge cut left a notch where it reached the surface; the wheaten's showed at the stop.
+   He asked for every mesh to be analysed for degenerate faces and holes. `scripts/heads/check_meshes.py` audits each
+   conditioned head (04-conditioned/mesh-check.json and .md): open and non-manifold edges, pieces and genus; flipped
+   faces; degenerate faces (a corner under 5 degrees, a sliver with less area than 0.05 of its longest edge squared,
+   an edge under 0.00001 mm); pairs of faces that pass through each other (`pipelines/blender/mesh_crossings.py`, a
+   BVH of the mesh against itself); and, noted only, small faces, flat corners, creases and non-quads. Problems
+   within 1 mm make a spot, named by its step 05 region. Of 129 heads none had a hole, a tunnel or a flipped face;
+   244 faces in 56 heads were degenerate and 137 pairs in 16 heads crossed. 38 of the degenerate faces and 12 of the
+   crossings were decision 179's caps. So the tunnel cuts were redone: a hole is tried before a bridge (a bridge cut
+   leaves a nick in the surface); a band is rounded out (faces with two or more sides on it join it); an opening
+   narrower than 0.4 of its length (with `--fill auto`), or every opening (`--fill zip`), is zipped shut, its two
+   sides joined in quads along a seam relaxed down its middle, which stays between a slot's walls where a membrane
+   bulged into them; where a rim turns back sharper than 20 degrees its two sides are welded first; and a cut is
+   refused if it adds a degenerate face as well as a crossing. Bands are 0.3, 0.5, 0.8 and 1.2 mm wide. The toy fox
+   terrier's eye caps, which crossed the sockets' walls, are flat (dome 0). All eleven heads now close a hole
+   (none cuts a bridge), are genus 0, and add no crossing or degenerate face; the wheaten keeps a few small jags deep
+   in the V between its brow tufts and the cavalier a small tab deep in the gap between ear and cheek. The repair
+   now marks every face smooth, so the OBJ has one "s 1" and only faces after it (step 05 refuses a smoothing switch
+   among the faces). A repair of a repaired head maps its faces to the head it replaces, and repair.json keeps the
+   earlier repair under "earlier"; the heads before the redo are in 04-conditioned/before-redo/.
+   Nishant asked for the sculpts' own defects to be fixed in conditioning too. The last thing step 04's repair does
+   is a tidy (`repair_head_mesh.py --tidy`) that moves vertices only, so every face keeps its number and its labels,
+   votes and paint stay put: problem faces are grouped into spots (within 1 mm, a face with its mirror image); a
+   spot of crossing faces is smoothed (which opens a fold and draws apart two bumps pressed together), then relaxed
+   along the surface to even out the slivers that made; a spot of degenerate faces is relaxed along the surface;
+   each with one ring of neighbours, then up to four, ten rounds at most, stopping when the spot is clean; the head
+   stays exactly mirrored. A spot's mending is kept only if it leaves fewer problem faces, adds none of either kind
+   anywhere, and moves the surface (along its normal) no more than 0.5 mm; passes repeat while one mends something.
+   On the worst heads it took the shih tzu from 20 degenerate faces and 30 crossing faces to none, the havanese,
+   schipperke, norwich terrier and cockapoo to no crossing face, moving the surface at most 0.22 mm; what it leaves
+   are thin strips in tight corners (the wheaten's ear base, the affenpinscher's ear tips) where relaxing either does
+   nothing or pushes faces into each other. A tidy keeps every face, so `face_map` returns each face as itself when
+   the faces are unchanged, and repair.json carries the head's hash (head_sha), which tells a tidy from an earlier
+   repair with the same faces when step 05 follows it. It also lists where each vertex it moved was (moved_from):
+   six heads have hand edits that moved vertices (pug, cockapoo, maltese, silky terrier, old English sheepdog, shiba
+   inu), and the hand's shape is authoritative, so `--follow-repair` keeps every vertex the hand moved where the hand
+   put it and takes the tidy's move on every other.

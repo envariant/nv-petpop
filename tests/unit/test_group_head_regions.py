@@ -583,3 +583,33 @@ def test_a_repair_carries_the_hand_labels_and_the_votes_over_to_the_repaired_fac
     old[np.asarray(r["source_face"])] = r["face_region"]
     assert all(corners[frozenset(faces[i])] == old[i] for i in range(1, nf))   # every kept face keeps its label
     assert B.follow_repair("toy", repaired, folder.parent, votes) == []       # once only
+
+
+def test_a_tidy_under_a_hand_edit_that_moved_vertices_keeps_the_hand_moves(grouped, tmp_path, monkeypatch):
+    m, lab, source, folder = grouped
+    monkeypatch.setattr(B, "EDITS", tmp_path / "edits")
+    B.EDITS.mkdir()
+    faces = [f.tolist() for f in m.fv]
+    hand = m.co.copy()
+    hand[1] += (0.0, 0.5, 0.0)                     # the hand moved vertex 1
+    (B.EDITS / "toy.obj").write_text(B.with_groups(obj_text(hand, faces), lab.tolist())[0])
+    r = json.loads((folder / "regions.json").read_text())
+    r["edited"] = {"changed": "vertices"}
+    (folder / "regions.json").write_text(json.dumps(r))
+    tidy = m.co.copy()
+    tidy[0] += (0.01, 0.0, 0.0)                    # the tidy (decision 180) moved vertices 0 and 1
+    tidy[1] += (0.0, 0.0, 0.01)
+    repaired = tmp_path / "repaired" / "toy__head.obj"
+    repaired.parent.mkdir()
+    repaired.write_text(obj_text(tidy, faces))
+    moved_from = [[i, *map(float, m.co[i])] for i in (0, 1)]
+    (repaired.parent / "repair.json").write_text(json.dumps(
+        {"faces": [m.nf, m.nf], "face_from": list(range(m.nf)), "head_sha": "t",
+         "tidied": {"moved_from": moved_from}}))
+    did = B.follow_repair("toy", repaired, folder.parent, tmp_path / "views")
+    assert did and "hand-moved shape kept" in did[0]
+    v = B.read_obj((B.EDITS / "toy.obj").read_text())["v"]
+    assert np.allclose(v[0], tidy[0], atol=1e-5)   # not moved by hand: the tidy's move
+    assert np.allclose(v[1], hand[1], atol=1e-5)   # moved by hand: the hand's
+    assert np.allclose(v[2:], m.co[2:], atol=1e-5)
+    assert B.follow_repair("toy", repaired, folder.parent, tmp_path / "views") == []   # once only

@@ -633,7 +633,8 @@ def follow_repair(breed: str, source_obj: Path, out: Path, votes_dir: Path = VOT
     rep = json.loads((source_obj.parent / "repair.json").read_text())
     face_from = np.asarray(rep["face_from"], int)
     before, after = rep["faces"]
-    rep_id = hashlib.sha1(face_from.tobytes()).hexdigest()[:16]   # which repair a file has followed
+    # which repair a file has followed; a tidy keeps every face, so its head's own hash tells it apart (decision 180)
+    rep_id = hashlib.sha1(face_from.tobytes() + rep.get("head_sha", "").encode()).hexdigest()[:16]
     did = []
     votes = votes_dir / breed / "votes.npz"
     if votes.is_file():
@@ -654,7 +655,23 @@ def follow_repair(breed: str, source_obj: Path, out: Path, votes_dir: Path = VOT
     followed = json.loads(kept.read_text()).get("repair") if kept.is_file() else None
     if edit.is_file() and regions.is_file() and followed != rep_id:
         r = json.loads(regions.read_text())
-        if len(r["face_region"]) == before:
+        tidied = (rep.get("tidied") or {}).get("moved_from")
+        if (tidied is not None and before == after and np.array_equal(face_from, np.arange(after))
+                and r.get("edited", {}).get("changed") == "vertices"):
+            # a tidy (decision 180) under a hand edit that moved vertices: the edit keeps every vertex it moved, and
+            # takes the tidy's move on every other
+            e, head = read_obj(edit.read_text()), read_obj(source_obj.read_text())
+            pos = e["v"].copy()
+            for i, x, y, z in tidied:
+                if np.linalg.norm(pos[i] - (x, y, z)) <= MOVED:
+                    pos[i] = head["v"][i]
+            touched = np.linalg.norm(pos - e["v"], axis=1) > 0
+            (EDITS / "before-repair").mkdir(exist_ok=True)
+            shutil.copy2(edit, EDITS / "before-repair" / f"{breed}.obj")
+            edit.write_text(with_positions(edit.read_text(), pos, smooth_normals(pos, e["faces"], e["vn"], touched)))
+            kept.write_text(json.dumps({"repair": rep_id, "faces": [before, after]}) + "\n")
+            did.append(f"hand-moved shape kept; the tidy's moves taken on {int(touched.sum())} vertices it left")
+        elif len(r["face_region"]) == before:
             if r.get("source_face") is None or r.get("edited", {}).get("changed") == "shape":
                 raise ValueError(f"{breed}: its hand edit reshaped the head, so its faces cannot follow the repair: "
                                  "paint it again from the repaired head")

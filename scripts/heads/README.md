@@ -43,6 +43,10 @@ Step 04 closes the hair-thin cracks and loose slivers conditioning can leave, ke
 (decision 176). The same repair plugs a passage right through a head (eye sockets open from one side to the other),
 capping its openings (decision 177), and cuts out every other tunnel (an ear fused to the cheek, a hole by an
 ear) along a band round one of its loops and its mirror, capping the openings flat, so that every head is genus 0
-(decision 179); a cut whose caps would pass through the head is refused and a wider band or another loop tried.
+(decision 179); a cut whose caps would pass through the head is refused and a wider band or another loop tried. Last
+it tidies the head: degenerate faces (needles, slivers) and faces that pass through each other are mended by moving
+vertices only, so every face keeps its place and its labels; a hand edit's own moves are kept (decision 180).
+`check_meshes.py` audits every conditioned head for holes, tunnels, flipped, degenerate and crossing faces and
+writes `04-conditioned/mesh-check.md`, each problem placed in its spot and face region.
 
 A new step gets the next number: a script `NN_name.py`, an entry in `steps.py`, a folder `NN-name/`.

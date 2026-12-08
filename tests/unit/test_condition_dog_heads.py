@@ -161,6 +161,12 @@ def test_each_repaired_face_is_traced_to_the_face_it_was_and_a_new_one_to_none()
     assert C.face_map(before, after) == [2, 1, 3, 4, -1, -1, 6]   # face 0 is the sliver, listed first
 
 
+def test_a_tidy_that_only_moves_vertices_keeps_every_face():
+    before = cube()
+    moved = before.replace("v 1 1 1", "v 1.02 0.98 1.01")   # the same faces, one corner moved (decision 180)
+    assert moved != before and C.face_map(before, moved) == list(range(6))
+
+
 def torus(axis: str, nu: int = 24, nw: int = 12, big: float = 3.0, small: float = 1.0) -> str:
     """A quad torus, symmetric about X = 0. axis "x": its hole runs along X, through the midline (a passage, like
     eye sockets open from one side to the other); axis "y": its ring crosses the midline (a solid bridge)."""
