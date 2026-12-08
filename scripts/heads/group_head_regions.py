@@ -61,7 +61,8 @@ its mirror, colours and palette whatever mode it was saved in. Once
 taken in, --paint starts a new file from the head as it now stands, fixes and regions included. The shape can be fixed in the same file
 (decision 171): vertices moved in Edit or Sculpt Mode, none added or removed. The moves are kept mirrored (of a vertex
 and its twin, the one that moved further wins), and the head's own OBJ is rewritten with them: the same vertices,
-faces, UVs, material and textures, the normals made again round the moves. --take-paint all takes in every painting
+faces, UVs, material and textures, the normals made again round the moves, then tidied as step 04 tidies a head
+(degenerate and crossing faces mended by moving vertices, decision 180). --take-paint all takes in every painting
 in paint/.
 
 A breed whose labelling needs a nudge gets parameter overrides under "face_regions" in
@@ -99,6 +100,7 @@ DEFAULT_SOURCE = steps.CONDITIONED / "passed"
 DEFAULT_OUT = steps.FACE_REGIONS
 EDITS = steps.FACE_REGION_EDITS
 PAINTER = ROOT / "pipelines" / "blender" / "paint_regions.py"
+TIDY_SHAPES = True   # a hand edit that moved vertices is tidied as step 04 tidies a head (decision 180)
 MOVED = 1e-4    # mm: a vertex further than this from where it was has been moved (Blender keeps 32-bit floats)
 BLENDED = 0.1   # a painted corner further than this (sRGB, 0..1) from every region's colour is a blend: it does not count
 VOTES = steps.WORK / "views"   # scripts/heads/head_views.py: every head's views and the segmenter's votes
@@ -326,6 +328,28 @@ def _mirror_notes(co: np.ndarray, polys: list[list[int]], lab: np.ndarray) -> li
     return notes
 
 
+def tidy_shape(text: str) -> tuple[str, dict[str, Any]] | None:
+    """A head OBJ (the conditioned head's lines, the hand's positions) with its degenerate faces and faces that pass
+    through each other mended by moving vertices (condition_dog_heads.tidy_head, decision 180): the OBJ with the
+    tidied positions and their normals made again, and what the tidy did; None if it mended nothing (or there is
+    no Blender)."""
+    import tempfile
+    from condition_dog_heads import blender, tidy_head
+    try:
+        executable, env = blender()
+    except SystemExit:
+        return None
+    with tempfile.TemporaryDirectory() as tmp:
+        done = tidy_head(text, Path(tmp) / "shape", executable, env)
+    if not done:
+        return None
+    result, said = done
+    head, pos = read_obj(text), read_obj(result)["v"]
+    touched = np.linalg.norm(pos - head["v"], axis=1) > 0
+    normals = smooth_normals(pos, head["faces"], head["vn"], touched)
+    return with_positions(text, pos, normals), {k: x for k, x in said.items() if k != "moved_from"}
+
+
 def take_edit(breed: str, edited_path: Path, source_obj: Path, folder: Path) -> dict[str, Any]:
     """Rewrite folder (a breed's face-regions folder) from a head edited in Blender; see the module docstring. Returns
     the new regions.json, without renders. Raises ValueError, naming the problem, for an edit it cannot take."""
@@ -374,6 +398,10 @@ def take_edit(breed: str, edited_path: Path, source_obj: Path, folder: Path) -> 
             normals = edit["vn"] if len(edit["vn"]) == len(src["vn"]) else \
                 smooth_normals(edit["v"], src["faces"], src["vn"], touched)   # written otherwise: made again
             source_text = with_positions(source_text, edit["v"], normals)
+            tidied = tidy_shape(source_text) if TIDY_SHAPES else None
+            if tidied:   # the hand's shape, its degenerate and crossing faces mended (decision 180)
+                source_text, meta["edited"]["tidied"] = tidied
+                edit["v"] = read_obj(source_text)["v"]
     if match is None and len(edit["faces"]) == len(src["faces"]) and float(dist.max()) < 1e-4:
         match = [source_faces.get(frozenset(snapped[c[0]] for c in f)) for f in edit["faces"]]
         if None in match or len(set(match)) != len(match):
@@ -467,6 +495,10 @@ def take_edits(pairs: list[tuple[str, Path]], sources: dict[str, Path], out: Pat
                 shutil.copy2(path, kept)
                 regions["edited"]["file"] = str(kept)
                 (out / breed / "regions.json").write_text(json.dumps(regions) + "\n")
+            if regions["edited"].get("tidied"):   # the kept edit holds the tidied shape too, vertex for vertex
+                e, pos = read_obj(kept.read_text()), read_obj((out / breed / f"{breed}__head.obj").read_text())["v"]
+                touched = np.linalg.norm(pos - e["v"], axis=1) > 0
+                kept.write_text(with_positions(kept.read_text(), pos, smooth_normals(pos, e["faces"], e["vn"], touched)))
             taken.append(breed)
             results.append({k: v for k, v in regions.items() if k not in ("face_region", "source_face")})
         except (ValueError, OSError) as exc:

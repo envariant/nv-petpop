@@ -1091,3 +1091,9 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    six heads have hand edits that moved vertices (pug, cockapoo, maltese, silky terrier, old English sheepdog, shiba
    inu), and the hand's shape is authoritative, so `--follow-repair` keeps every vertex the hand moved where the hand
    put it and takes the tidy's move on every other.
+   The hand's shape gets the same tidy: when step 05 takes in an edit that moved vertices (a painting's shape
+   fixes or a --take-edit), `group_head_regions.tidy_shape` tidies the hand's shape (the conditioned head's faces,
+   the hand's positions) and keeps the tidied positions, in step 05's head and in the kept edit under edits/, and
+   regions.json's "edited" says what it mended under "tidied". Of the six hand-shaped heads only the cockapoo had
+   anything to mend (10 crossing faces and 2 degenerate ones, none left, the surface moved at most 0.07 mm); the
+   other five were clean. Their earlier step 05 heads and edits are in 05-face-regions/before-tidy/.

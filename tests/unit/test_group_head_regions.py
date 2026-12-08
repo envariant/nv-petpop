@@ -18,6 +18,12 @@ import group_head_regions as B  # noqa: E402
 import head_face_regions as G  # noqa: E402
 
 
+@pytest.fixture(autouse=True)
+def no_blender_tidy(monkeypatch):
+    """No Blender in the unit tests: a hand shape is not tidied (decision 180) unless a test says how."""
+    monkeypatch.setattr(B, "TIDY_SHAPES", False)
+
+
 def synthetic_head(topknot: bool = True) -> G.Faces:
     """A 20 mm sphere in the head frame (Y up, Z front) with a nose pad, two eye sockets, two steep-sided ear lobes at
     the top of the sides and, optionally, a topknot: every feature mirrored about X = 0."""
@@ -613,3 +619,27 @@ def test_a_tidy_under_a_hand_edit_that_moved_vertices_keeps_the_hand_moves(group
     assert np.allclose(v[1], hand[1], atol=1e-5)   # moved by hand: the hand's
     assert np.allclose(v[2:], m.co[2:], atol=1e-5)
     assert B.follow_repair("toy", repaired, folder.parent, tmp_path / "views") == []   # once only
+
+
+def test_a_hand_shape_taken_in_is_tidied_and_the_kept_edit_holds_the_tidied_shape(grouped, tmp_path, monkeypatch):
+    m, lab, source, folder = grouped
+    monkeypatch.setattr(B, "EDITS", tmp_path / "edits")
+    monkeypatch.setattr(B, "TIDY_SHAPES", True)
+
+    def tidy(text):   # stands in for the Blender tidy: vertex 0 moved a little
+        head = B.read_obj(text)
+        pos = head["v"].copy()
+        pos[0] += (0.0, 0.0, 0.02)
+        return B.with_positions(text, pos, head["vn"]), {"crossing_faces": [2, 0], "degenerate": [0, 0]}
+    monkeypatch.setattr(B, "tidy_shape", tidy)
+    grouped_obj = B.read_obj((folder / "toy__head.obj").read_text())
+    co = grouped_obj["v"].copy()
+    co[co[:, 2] > 21, 2] += 1.0                    # the hand's move
+    edited = tmp_path / "edited.obj"
+    edited.write_text(obj_text(co, [[c[0] for c in f] for f in grouped_obj["faces"]]))
+    [r] = B.take_edits([("toy", edited)], {"toy": source}, folder.parent, render=False)
+    assert r["edited"]["tidied"]["crossing_faces"] == [2, 0]
+    want = co.copy()
+    want[0] += (0.0, 0.0, 0.02)
+    assert np.allclose(B.read_obj((folder / "toy__head.obj").read_text())["v"], want, atol=1e-5)
+    assert np.allclose(B.read_obj((B.EDITS / "toy.obj").read_text())["v"], want, atol=1e-5)
