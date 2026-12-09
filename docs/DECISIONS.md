@@ -1191,3 +1191,23 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    edges: basset, beagle, bloodhound, both cockers, English toy spaniel, springer, havanese, lhasa apso), brows
    touching eyes on five (4 to 36 edges), the nose touching face on two, the muzzle on the seam on three, and brows
    touching ears, crest or muzzle on one each; listed in 06-unwrapped/templates/topology.json.
+
+185. **A hand-moved head's normals are made again round the moves, never copied from the editor's file
+   (2026-12-09).** Taking in a hand-shaped head with as many vertices, normals and faces as the head copied the edit's
+   vn lines over the head's line for line. An editor numbers its normals in its own order while the head's faces keep
+   the head's numbers, so the copied normals landed on the wrong vertices: old_english_sheepdog (54% of its corners
+   more than 60 degrees off their face), pug (67%) and cockapoo (2.4%), at steps 04, 05 and 06 alike, while the
+   geometry, the regions and the review sheets (which shade from the faces) were right. Blender 5.1 keeps an OBJ's
+   normals as custom normals, so the paintings made from those heads showed the broken shading. Now
+   `take_edit` makes the normals again from the moved positions (`smooth_normals`), as the tidy already did; the
+   three heads' vn lines were made again at steps 04, 05 and 06, in their kept edits and in the views' copies (and
+   shiba_inu's stale views copy), only vn lines changing; every head's normals now agree with its faces (at most
+   0.02% off, on sharp creases). The painter (`paint_regions.py`) drops the imported custom normals when it makes a
+   painting and every time one is opened, so a painting is shaded from its faces as they are, also after a vertex is
+   moved; it never reads normals back.
+
+186. **A head keeps only its colour texture (Nishant, 2026-12-09).** Normal, bump, metallic and roughness maps are
+   not used for any head. From step 04 on a head's MTL keeps its colour map (`map_Kd`) and no other texture line, and
+   only that image is copied (`condition_dog_heads.copy_colour_material`, used by steps 04 and 05; step 06 already
+   bakes the colour alone). The 770 maps already at steps 04 and 05 were deleted (0.36 GB) and their 258 MTLs
+   rewritten; step 03 keeps the supplied files as supplied. The import still accepts a ZIP with those maps.

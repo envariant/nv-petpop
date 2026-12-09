@@ -9,7 +9,8 @@ prepare  imports step 05's grouped OBJ as one mesh and colours every face with i
          region order, sRGB), so only the mistakes need paint. Each face keeps its line in the OBJ
          ("petpop_face") and its region before painting ("petpop_before"), each vertex its line ("petpop_vertex").
          Blender keeps the OBJ's vertex order and puts the axis turn on the object, so the mesh's own coordinates
-         are the OBJ's. The file opens in Vertex Paint with
+         are the OBJ's. The OBJ's normals are not kept (the head is shaded from its faces). The file opens in
+         Vertex Paint with
          X mirror on, the solid view showing the colours, a palette of the regions, and a note on how to paint.
 read     writes the painted colours: rgb (corners x 3, 0..1 sRGB), face (each corner's face), per face its
          petpop_face and petpop_before, and the vertices' positions as they now are (co, in the OBJ's frame) with
@@ -127,6 +128,7 @@ def ready(obj: bpy.types.Object) -> dict:
         me.color_attributes.active_color = paint
         me.color_attributes.render_color_index = me.color_attributes.active_color_index
     me.use_mirror_x = True
+    cleared = clear_custom_normals(obj)
     if obj.mode != 'VERTEX_PAINT':
         bpy.ops.object.mode_set(mode='VERTEX_PAINT')
     palette = bpy.data.palettes.get("PetPop regions")
@@ -144,7 +146,21 @@ def ready(obj: bpy.types.Object) -> dict:
                     space.shading.color_type = 'VERTEX'
     return {"head": obj.name, "mode": obj.mode, "mirror": me.use_mirror_x,
             "colours": me.color_attributes.active_color.name if me.color_attributes.active_color else None,
-            "palette": palette.name if palette else None}
+            "palette": palette.name if palette else None, "custom_normals_cleared": cleared}
+
+
+def clear_custom_normals(obj: bpy.types.Object) -> bool:
+    """Drop the normals the OBJ importer kept as custom normals, so the head is shaded from its faces as they are:
+    an OBJ's stored normals can be wrong (decision 185), and they would not follow a vertex moved by hand. The
+    painting never reads normals back. True if there were any."""
+    if not getattr(obj.data, "has_custom_normals", False):
+        return False
+    if obj.mode != 'OBJECT':
+        bpy.ops.object.mode_set(mode='OBJECT')
+    with bpy.context.temp_override(object=obj, active_object=obj, selected_objects=[obj],
+                                   selected_editable_objects=[obj]):
+        bpy.ops.mesh.customdata_custom_splitnormals_clear()
+    return True
 
 
 def read(out: Path) -> dict:

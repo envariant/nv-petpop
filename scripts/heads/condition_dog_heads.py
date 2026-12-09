@@ -13,7 +13,8 @@ library's placement, symmetry plane X = 0):
  2. the result is filed and printed at once.
 
 Output (default var/imports/dog-heads/04-conditioned/):
-    passed/<breed>/     <breed>__head.obj (conditioned, mirrored, welded; quads), its MTL and textures, report.json
+    passed/<breed>/     <breed>__head.obj (conditioned, mirrored, welded; quads), its MTL and colour texture (no normal,
+                        metallic or roughness maps: decision 186), report.json
     failed/<breed>/     <breed>__head_best.obj and .blend (the best attempt; in the .blend the failing seam vertices
                         are selected: Tab into Edit Mode), <breed>__head_oriented.obj (to start over by hand), the
                         MTL and textures, report.json with every attempt's verdict
@@ -112,9 +113,36 @@ def stem(breed: str) -> str:
     return f"{breed}__head"
 
 
-def side_files(oriented: Path, breed: str) -> list[Path]:
-    """The MTL and textures that go with a head's OBJ."""
-    return [p for p in sorted(oriented.iterdir()) if p.is_file() and p.name != f"{stem(breed)}.obj"]
+COLOUR_MAP = "map_kd"   # the one texture a head keeps: its colour; normal, bump, metallic and roughness maps are dropped
+MTL_MAPS = ("map_", "bump", "norm", "disp", "decal", "refl")   # MTL keywords that name a texture
+
+
+def colour_only_mtl(text: str) -> tuple[str, list[str]]:
+    """An MTL with every texture line but map_Kd dropped (decision 186), and the files its map_Kd lines name."""
+    lines, kept = [], []
+    for ln in text.splitlines():
+        word = ln.split(None, 1)[0].lower() if ln.strip() else ""
+        if word.startswith(MTL_MAPS):
+            if word != COLOUR_MAP:
+                continue
+            kept.append(ln.split()[-1])
+        lines.append(ln)
+    return "\n".join(lines) + "\n", kept
+
+
+def copy_colour_material(source: Path, folder: Path) -> list[str]:
+    """Every MTL in source written into folder with only its colour texture, and those textures copied (decision
+    186); the files written."""
+    written = []
+    for mtl in sorted(source.glob("*.mtl")):
+        text, textures = colour_only_mtl(mtl.read_text())
+        (folder / mtl.name).write_text(text)
+        written.append(mtl.name)
+        for name in textures:
+            if (source / name).is_file():
+                shutil.copy2(source / name, folder / name)
+                written.append(name)
+    return written
 
 
 def with_material(obj_text: str, source_obj: str, mtl_name: str) -> str:
@@ -137,8 +165,7 @@ def file_result(breed: str, out: Path, oriented: Path, work: Path, result: dict[
     folder.mkdir(parents=True)
     mtl = f"{stem(breed)}.mtl"
     source_obj = (oriented / f"{stem(breed)}.obj").read_text()
-    for p in side_files(oriented, breed):
-        shutil.copy2(p, folder / p.name)
+    copy_colour_material(oriented, folder)
     if status == "passed":
         made = work / f"{stem(breed)}.obj"
         if not made.is_file():   # accepted by hand: the best attempt is the result

@@ -18,7 +18,7 @@ scripts/heads/condition_dog_heads.py files them (Y up, Z front, mirrored about X
 Output (default var/imports/dog-heads/05-face-regions/), per breed:
     <breed>__head.obj      the conditioned OBJ with its faces gathered into one "g <region>" block per region;
                            vertices, UVs, normals and every face's indices are the input's, only the face order changes
-    <breed>__head.mtl and the textures, copied
+    <breed>__head.mtl and its colour texture, copied (no normal, metallic or roughness maps: decision 186)
     regions.json           region names, face_region (one region index per face of the grouped OBJ, in its order),
                            source_face (that face's index in the conditioned OBJ), landmarks, each region's share of
                            the surface, notes
@@ -90,6 +90,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(ROOT / "pipelines" / "blender"))
 
 import import_dog_heads as I  # noqa: E402
+from condition_dog_heads import copy_colour_material  # noqa: E402
 import sheets  # noqa: E402
 import ear_profiles  # noqa: E402
 import steps  # noqa: E402
@@ -157,9 +158,7 @@ def file_result(result: dict[str, Any], source_obj: Path, folder: Path) -> dict[
     regions["face_region"] = [regions["face_region"][i] for i in order]   # in the grouped OBJ's face order
     regions["source_face"] = order                                         # that face's index in the conditioned OBJ
     (folder / "regions.json").write_text(json.dumps(regions) + "\n")
-    for p in source_obj.parent.iterdir():
-        if p.is_file() and p.suffix.lower() in (".mtl", ".png", ".jpg", ".jpeg"):
-            shutil.copy2(p, folder / p.name)
+    copy_colour_material(source_obj.parent, folder)
     return result
 
 
@@ -395,8 +394,9 @@ def take_edit(breed: str, edited_path: Path, source_obj: Path, folder: Path) -> 
         elif float(np.abs(edit["v"] - src["v"]).max()) > MOVED:
             moved = True
             touched = np.linalg.norm(edit["v"] - src["v"], axis=1) > MOVED
-            normals = edit["vn"] if len(edit["vn"]) == len(src["vn"]) else \
-                smooth_normals(edit["v"], src["faces"], src["vn"], touched)   # written otherwise: made again
+            # made again round the moves: an editor's normals cannot be copied over line for line, since it numbers
+            # them in its own order and the head's faces keep the head's numbers (that scrambled them, decision 185)
+            normals = smooth_normals(edit["v"], src["faces"], src["vn"], touched)
             source_text = with_positions(source_text, edit["v"], normals)
             tidied = tidy_shape(source_text) if TIDY_SHAPES else None
             if tidied:   # the hand's shape, its degenerate and crossing faces mended (decision 180)
@@ -451,10 +451,8 @@ def take_edit(breed: str, edited_path: Path, source_obj: Path, folder: Path) -> 
     meta["notes"] = meta.get("notes", []) + _mirror_notes(co, polys, lab)
     meta["faces"] = len(polys)
     (folder / source_obj.name).write_text(text)
-    for p in source_obj.parent.iterdir():
-        if p.is_file() and p.suffix.lower() in (".mtl", ".png", ".jpg", ".jpeg"):
-            shutil.copy2(p, folder / p.name)
-    for view in VIEWS:   # the review renders, made again; never the textures (<breed>__head_normal.png)
+    copy_colour_material(source_obj.parent, folder)
+    for view in VIEWS:   # the review renders, made again
         (folder / f"{breed}__{view}.png").unlink(missing_ok=True)
     regions = {**meta, "face_region": lab.tolist()}
     (folder / "regions.json").write_text(json.dumps(regions) + "\n")

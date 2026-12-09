@@ -306,15 +306,19 @@ def test_an_edit_that_only_moves_faces_between_regions_regroups_the_conditioned_
     m, lab, source, folder = grouped
     lab = lab.copy()
     lab[(m.fc[:, 1] > 15) & (lab == G.FACE)] = G.CREST   # a bigger crest, by hand
-    (source.parent / "toy__head_normal.png").write_bytes(b"normal map")
+    (source.parent / "toy__head.mtl").write_text("newmtl skin\nmap_Kd toy__head_basecolor.jpg\n"
+                                                 "norm toy__head_normal.png\nmap_Pm toy__head_metallic.jpg\n")
+    for name in ("toy__head_basecolor.jpg", "toy__head_normal.png", "toy__head_metallic.jpg"):
+        (source.parent / name).write_bytes(name.encode())
     (folder / "toy__front.png").write_bytes(b"old render")
     edited = tmp_path / "edited.obj"
     edited.write_text(obj_text(m.co, [f.tolist() for f in m.fv], [G.REGIONS[k] for k in lab]))
     regions = B.take_edit("toy", edited, source, folder)
     assert regions["edited"]["changed"] == "regions" and regions["notes"] == []
     assert np.array_equal(np.asarray(regions["face_region"]), lab[regions["source_face"]])
-    assert (folder / "toy__head.mtl").is_file()
-    assert (folder / "toy__head_normal.png").read_bytes() == b"normal map"   # a texture, not a render to remake
+    assert (folder / "toy__head.mtl").read_text() == "newmtl skin\nmap_Kd toy__head_basecolor.jpg\n"
+    assert (folder / "toy__head_basecolor.jpg").is_file()   # the colour texture; no normal or metallic map (decision 186)
+    assert not (folder / "toy__head_normal.png").exists() and not (folder / "toy__head_metallic.jpg").exists()
     assert not (folder / "toy__front.png").exists()
     expected, _ = B.with_groups(source.read_text(), lab.tolist())
     assert (folder / "toy__head.obj").read_text() == expected   # exactly what a labelling run writes
@@ -643,6 +647,58 @@ def test_a_hand_shape_taken_in_is_tidied_and_the_kept_edit_holds_the_tidied_shap
     want[0] += (0.0, 0.0, 0.02)
     assert np.allclose(B.read_obj((folder / "toy__head.obj").read_text())["v"], want, atol=1e-5)
     assert np.allclose(B.read_obj((B.EDITS / "toy.obj").read_text())["v"], want, atol=1e-5)
+
+
+def obj_with_normals(co, polys, normal_of) -> str:
+    """An OBJ with one normal per vertex, written in the order normal_of gives (vertex i uses vn normal_of[i])."""
+    corners = [(f, i) for f in polys for i in f]
+    face_n = np.zeros((len(co), 3))
+    for f in polys:
+        p = co[f]
+        n = sum(np.cross(p[j] - p[0], p[j + 1] - p[0]) for j in range(1, len(f) - 1))
+        face_n[f] += n
+    face_n /= np.linalg.norm(face_n, axis=1, keepdims=True)
+    lines = ["mtllib h.mtl", "o h"] + [f"v {x:.6f} {y:.6f} {z:.6f}" for x, y, z in co]
+    by_line = np.empty_like(face_n)
+    by_line[normal_of] = face_n
+    lines += [f"vn {x:.4f} {y:.4f} {z:.4f}" for x, y, z in by_line] + ["usemtl skin", "s 1"]
+    lines += ["f " + " ".join(f"{i + 1}//{normal_of[i] + 1}" for i in f) for f in polys]
+    return "\n".join(lines) + "\n"
+
+
+def corner_normals_agree(text: str) -> float:
+    """The share of face corners whose stored normal is within 60 degrees of their face's normal."""
+    head = B.read_obj(text)
+    vn = np.array([[float(x) for x in ln.split()[1:4]] for ln in text.splitlines() if ln.startswith("vn ")])
+    good = total = 0
+    for f in head["faces"]:
+        p = head["v"][[c[0] for c in f]]
+        n = sum(np.cross(p[j] - p[0], p[j + 1] - p[0]) for j in range(1, len(f) - 1))
+        n /= np.linalg.norm(n)
+        for c in f:
+            total += 1
+            good += float(np.dot(n, vn[int(c[2]) - 1])) > 0.5
+    return good / total
+
+
+def test_a_hand_shape_from_an_editor_that_numbers_its_normals_its_own_way_keeps_true_normals(grouped, tmp_path,
+                                                                                           monkeypatch):
+    m, lab, source, folder = grouped
+    monkeypatch.setattr(B, "EDITS", tmp_path / "edits")
+    polys = [f.tolist() for f in m.fv]
+    n = len(m.co)
+    source.write_text(obj_with_normals(m.co, polys, np.arange(n)))          # the head: normal i for vertex i
+    text, _ = B.with_groups(source.read_text(), lab.tolist())
+    (folder / "toy__head.obj").write_text(text)
+    in_groups = [[c[0] for c in f] for f in B.read_obj(text)["faces"]]      # the grouped head's faces, in its order
+    co = m.co.copy()
+    co[co[:, 2] > 21, 2] += 1.0                                              # the hand's move
+    edited = tmp_path / "edited.obj"
+    edited.write_text(obj_with_normals(co, in_groups, np.arange(n)[::-1]))  # as many normals, in another order
+    [result] = B.take_edits([("toy", edited)], {"toy": source}, folder.parent, render=False)
+    assert result["status"] == "labelled", result
+    assert result["edited"]["changed"] == "vertices"
+    assert corner_normals_agree((folder / "toy__head.obj").read_text()) > 0.99
 
 
 def test_a_hand_shape_follows_a_repair_that_renumbers_its_vertices(grouped, tmp_path, monkeypatch):

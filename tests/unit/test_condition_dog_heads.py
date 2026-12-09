@@ -27,9 +27,31 @@ def oriented(tmp_path: Path) -> Path:
     folder = tmp_path / "out" / "oriented" / "beagle"
     folder.mkdir(parents=True)
     (folder / "beagle__head.obj").write_text(SOURCE_OBJ)
-    (folder / "beagle__head.mtl").write_text("newmtl tripo_mat\nmap_Kd beagle__head_basecolor.jpg\n")
-    (folder / "beagle__head_basecolor.jpg").write_bytes(b"jpg")
+    (folder / "beagle__head.mtl").write_text(SOURCE_MTL)
+    for role, ext in (("basecolor", "jpg"), ("normal", "png"), ("metallic", "jpg"), ("roughness", "jpg")):
+        (folder / f"beagle__head_{role}.{ext}").write_bytes(ext.encode())
     return folder
+
+
+SOURCE_MTL = """# File produced by Tripo
+newmtl tripo_mat
+Kd 0.8 0.8 0.8
+illum 2
+map_Kd beagle__head_basecolor.jpg
+map_Kn beagle__head_normal.png
+norm beagle__head_normal.png
+map_Bump -bm 1.000000 beagle__head_normal.png
+bump -bm 1.000000 beagle__head_normal.png
+map_Pr beagle__head_roughness.jpg
+map_Pm beagle__head_metallic.jpg
+"""
+
+
+def test_a_heads_material_keeps_only_its_colour_texture():
+    text, textures = C.colour_only_mtl(SOURCE_MTL)
+    assert textures == ["beagle__head_basecolor.jpg"]
+    assert text.splitlines() == ["# File produced by Tripo", "newmtl tripo_mat", "Kd 0.8 0.8 0.8", "illum 2",
+                                 "map_Kd beagle__head_basecolor.jpg"]
 
 
 def test_attempts_parse_in_order_and_refuse_nonsense():
@@ -48,7 +70,7 @@ def test_the_source_material_is_put_back_on_blenders_obj():
     assert "f 1//1 2//1 3//1 4//1" in lines  # the quad, untouched
 
 
-def test_a_pass_is_filed_with_its_mtl_and_textures(tmp_path: Path):
+def test_a_pass_is_filed_with_its_mtl_and_colour_texture_only(tmp_path: Path):
     src = oriented(tmp_path)
     work = tmp_path / "work"
     work.mkdir()
@@ -58,6 +80,7 @@ def test_a_pass_is_filed_with_its_mtl_and_textures(tmp_path: Path):
     assert sorted(p.name for p in folder.iterdir()) == ["beagle__head.mtl", "beagle__head.obj",
                                                          "beagle__head_basecolor.jpg", "report.json"]
     assert json.loads((folder / "report.json").read_text())["breed_id"] == "beagle"
+    assert (folder / "beagle__head.mtl").read_text() == C.colour_only_mtl(SOURCE_MTL)[0]
 
 
 def test_a_failure_is_filed_with_the_best_attempt_and_the_untreated_head(tmp_path: Path):
