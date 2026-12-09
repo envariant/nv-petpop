@@ -1224,10 +1224,3 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    correction ratio to 0.8–2.0, and stages a copy for Blender: the supplied colour maps, ZIPs and 03-oriented stay
    untouched. It is a conservative approximation, not a learned intrinsic-image recovery; review renders and the
    bake check remain mandatory.
-   Addendum (2026-12-09): the 18 listed heads plus the repainted heads were rebaked with the conservative pass, 26
-   unique heads in all. Every one has zero flipped faces and zero measured overlap; the bake checks are at most
-   6/255 p95, and the correction ratio is clamped to 0.8–2.0 after resizing as well. The 129-head regroup still
-   gives 14 templates. Repainting reduced the topology exceptions from 21 heads to 13: nine retain the physical
-   ears–muzzle contact, four have brows touching eyes, and one has the muzzle on the seam (beagle has both of the
-   first two). Those contacts are left for the remap rules / a dedicated ears–muzzle variant, not silently changed
-   in the source meshes.
