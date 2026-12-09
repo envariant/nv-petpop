@@ -1025,6 +1025,11 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    These shared UV templates replace the border-collie topology template of decision 163 (Nishant, 2026-12-08):
    every head keeps its own mesh (decision 116) and only its UVs move. Where the regions lie in each head's unwrap is
    measured first, and the threshold for sharing a template is chosen from that.
+   How a template is used (Nishant, 2026-12-09): the heads are grouped by where their regions lie in the unwrap;
+   each group has a representative, the head whose layout is closest to the group's; that representative is itself
+   remapped to a simpler, geometric master layout for the group (regions as plain shapes in set places); every head
+   in the group, the representative included, then has its UVs remapped onto that master and its artwork baked
+   again onto them. Artwork is authored once per master and fits every head of the group.
 
 179. **Every other tunnel in a head is cut out in step 04: no head keeps one (Nishant, 2026-12-08).** After the toy fox
    terrier (decision 177), ten heads still had genus 2: one tunnel on each side, where a drop ear lies fused against
