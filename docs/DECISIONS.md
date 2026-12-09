@@ -1211,3 +1211,14 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    only that image is copied (`condition_dog_heads.copy_colour_material`, used by steps 04 and 05; step 06 already
    bakes the colour alone). The 770 maps already at steps 04 and 05 were deleted (0.36 GB) and their 258 MTLs
    rewritten; step 03 keeps the supplied files as supplied. The import still accepts a ZIP with those maps.
+
+187. **The final head bake uses flat colour artwork; Tripo's baked-in lighting must be removed first (Nishant,
+   2026-12-09).** Nishant identified petit_brabancon, russian_toy, manchester_terrier, springer_spaniel,
+   smooth_fox_terrier, affenpinscher, beagle, cocker_spaniel, cocker_spaniel_american, english_toy_terrier,
+   griffon_belge, hairless_dog, lakeland_terrier, norwegian_lundehund, norwich_terrier, phalene, toy_fox_terrier
+   and wire_fox_terrier as having excessive lighting; there may be more. Step 06's emission bake is deliberately a
+   faithful copy, so it does not remove that lighting. No de-lighting model is installed on the available GenAI
+   services, and the local normal-, atlas- and colour-filter prototypes either left shadows or damaged markings;
+   none is accepted. Keep the supplied colour maps unchanged and treat bakes of the listed heads as provisional
+   until flat replacement maps or a proper de-lighting stage are available. The supplied ZIPs and 03-oriented stay
+   untouched.
