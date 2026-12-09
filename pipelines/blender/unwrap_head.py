@@ -40,8 +40,9 @@ turns the object, not the data, so the mesh data is in that frame.
    percentiles, and the faces flipped.
 4. Bake: the artwork's base colour (map_Kd) through the original UVs into an Emission shader, baked with Cycles
    (type EMIT, one sample: the texel colour with no light or shading) into a new image on the new UVs, the margin
-   extended. Only the diffuse colour is kept: no metallic, roughness or normal map. Checked by sampling triangles at
-   random: the original texture at the old UVs against the baked one at the new.
+   extended. unwrap_heads.py normally stages a conservatively de-lit copy of that map first (decision 187); this
+   driver bakes exactly the map it receives. Only the diffuse colour is kept: no metallic, roughness or normal map.
+   Checked by sampling triangles at random: the original texture at the old UVs against the baked one at the new.
 
 Writes per head, in <work>/<breed>/: <breed>__head_basecolor.png (the baked texture), uv.npz (every face corner's new
 UV in Blender's loop order, with each loop's vertex), regions.json (step 05's with the ears as cut) and unwrap.json
