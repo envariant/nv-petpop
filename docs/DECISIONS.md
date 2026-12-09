@@ -1220,3 +1220,12 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    coat-colour groups, edge-aware smoothing of the value channel, eyes and noses spared) and rebaked on 26 heads.
    Nishant judged the results bad and rejected it: the pass and its option were removed, and the 26 heads were
    baked again from their colour maps as supplied. Step 06's emission bake stays a faithful copy of map_Kd.
+
+188. **UV template groups: an exact cover, and a floating crest is its own variant (Nishant, 2026-12-09).** The
+   greedy cover of decision 184 picked representatives one at a time and could need more than the fewest: it made
+   border_collie a representative to take in russian_toy, though seven of its eight heads lay within k of the
+   australian_shepherd. `uv_template_groups.cover` is now an exact set cover (a small integer program, scipy's
+   `milp`): the fewest representatives that put every head within k = 2 of one, and among those the ones whose heads
+   lie nearest them. A head's topology variant also says whether its crest reaches the island's edge (a cap over the
+   top of the head) or floats, ringed by face (a topknot: havanese, bernedoodle, maltese, lhasa_apso): the two cannot
+   share a template. The 129 heads fall into 15 groups (six without a crest, nine with one, six of them single heads).

@@ -43,3 +43,31 @@ def test_topology_reads_contacts_edges_and_breaks():
     t = G.topology(faces, lab, names)
     assert "ears-muzzle" in t["touch"] and any(b.startswith("ears-muzzle") for b in t["breaks"])
     assert any(b.startswith("muzzle on the edge") for b in t["breaks"])
+
+
+def test_the_cover_is_the_fewest_where_a_greedy_pick_would_need_more():
+    # r1 reaches the most heads (r2, u1..u4), so a greedy cover takes it first and then needs two more for u5 and r3,
+    # u6; r2 (r1, u1, u2, u5) with r3 (u3, u4, u6) covers everyone with two
+    heads = ["r1", "r2", "r3", "u1", "u2", "u3", "u4", "u5", "u6"]
+    near = {("r1", "r2"), ("r1", "u1"), ("r1", "u2"), ("r1", "u3"), ("r1", "u4"), ("r2", "u1"), ("r2", "u2"),
+            ("r2", "u5"), ("r3", "u3"), ("r3", "u4"), ("r3", "u6")}
+    D = np.full((9, 9), 5.0)
+    np.fill_diagonal(D, 0.0)
+    for a, b in near:
+        D[heads.index(a), heads.index(b)] = D[heads.index(b), heads.index(a)] = 0.5
+    groups = G.cover(D, 1.0)
+    assert sorted(heads[r] for r in groups) == ["r2", "r3"]
+    assert sorted(h for hs in groups.values() for h in hs) == list(range(9))
+    assert all(hs[0] == r for r, hs in groups.items())
+
+
+def test_a_crest_ringed_by_face_is_its_own_variant():
+    # a 6 x 6 grid of quads, face all round; a 2 x 2 crest in the middle floats, one along the top reaches the edge
+    n = 6
+    faces = [[r * 7 + c, r * 7 + c + 1, (r + 1) * 7 + c + 1, (r + 1) * 7 + c] for r in range(n) for c in range(n)]
+    lab = np.zeros((n, n), int)
+    lab[2:4, 2:4] = 1
+    assert G.topology(faces, lab.ravel(), ["face", "crest"])["variant"] == "floating crest, ears apart"
+    lab = np.zeros((n, n), int)
+    lab[0:2, 1:5] = 1
+    assert G.topology(faces, lab.ravel(), ["face", "crest"])["variant"] == "crest, ears apart"

@@ -15,13 +15,14 @@ Each head's region topology in the unwrap is read too: which regions share a bor
 and which reach the island's edge. Every template keeps the same rules (ALLOWED): eyes and brows are each ringed by
 face alone, the nose lies inside the muzzle, the muzzle touches only face and nose, the ears touch face (and the
 crest, where a head has its ears on it), and only face and crest reach the island's edge. A head's topology variant
-is whether it has a crest and, if so, whether its ears touch it; a contact outside ALLOWED is listed as a break, to
-be repainted or left to the template's remap.
+is whether it has a crest and, if so, whether its ears touch it and whether it reaches the island's edge (a cap over
+the top of the head) or floats, ringed by face (a topknot); a contact outside ALLOWED is listed as a break, to be
+repainted or left to the template's remap.
 
 Two heads can share a template when they have the same variant and every feature (FEATURES) lies within k standard
-deviations, taken over all the heads, of the other's. A greedy cover picks the fewest
-representatives that put every head within k of one, each pick the head that brings in the most heads not yet in a
-group; each head then joins the representative nearest it (the largest feature difference, in standard deviations).
+deviations, taken over all the heads, of the other's. An exact cover (a small integer program) picks the fewest
+representatives that put every head within k of one and, among those, the ones that keep the heads nearest; each head
+joins the representative nearest it (the largest feature difference, in standard deviations).
 
 Output (default 06-unwrapped/templates/): features.json (every head's measures), topology.json (every head's
 contacts, edge regions, variant and breaks), groups.json (the representatives and their heads and variant, the
@@ -110,7 +111,9 @@ def topology(faces: list[list[int]], face_region: np.ndarray, names: list[str]) 
     pairs = {p: n for p, n in touch.items() if n >= MIN_EDGES}
     rims = sorted(r for r, n in edge.items() if n >= MIN_EDGES)
     crest = ("crest", "face") in pairs
-    variant = ("crest, ears on it" if ("crest", "ears") in pairs else "crest, ears apart") if crest else "no crest"
+    variant = "no crest"
+    if crest:
+        variant = ("crest" if "crest" in rims else "floating crest") + (", ears on it" if ("crest", "ears") in pairs else ", ears apart")
     breaks = [f"{a}-{b} ({n} edges)" for (a, b), n in sorted(pairs.items()) if (a, b) not in ALLOWED]
     breaks += [f"{r} on the edge ({edge[r]} edges)" for r in rims if r not in ON_EDGE]
     return {"touch": {f"{a}-{b}": n for (a, b), n in sorted(pairs.items())}, "edge": rims, "variant": variant,
@@ -132,18 +135,37 @@ def distances(features: dict[str, dict[str, float]], keys: list[str] = FEATURES,
 
 
 def cover(D: np.ndarray, k: float) -> dict[int, list[int]]:
-    """Representative -> its heads (the representative first): the fewest, greedily, that put every head within k."""
-    left, reps = set(range(len(D))), []
-    while left:
-        ins = list(left)
-        best = max(range(len(D)), key=lambda r: ((D[r, ins] <= k).sum(), -D[r, ins].mean(), -r))
-        reps.append(best)
-        left -= {h for h in ins if D[best, h] <= k}
+    """Representative -> its heads (the representative first): the fewest representatives that put every head within
+    k of one (an exact set cover, not a greedy one, which can need more), and among those the ones whose heads lie
+    nearest them (the sum of each head's distance to its representative); each head joins the nearest."""
+    from scipy.optimize import Bounds, LinearConstraint, milp
+    from scipy.sparse import lil_matrix
+    n = len(D)
+    pairs = [(r, h) for r in range(n) for h in range(n) if D[r, h] <= k]   # head h may join representative r
+    nv = n + len(pairs)                                                     # y_r, then x_rh
+    eps = 0.5 / (n * max(k, 1e-9))                  # all the distances together weigh less than one representative
+    c = np.r_[np.ones(n), [eps * D[r, h] for r, h in pairs]]
+    A = lil_matrix((n + len(pairs) + n, nv))
+    for i, (r, h) in enumerate(pairs):
+        A[h, n + i] = 1                          # each head joins exactly one representative
+        A[n + i, n + i] = 1                      # and only one that is picked: x_rh - y_r <= 0
+        A[n + i, r] = -1
+        if r == h:
+            A[n + len(pairs) + r, n + i] = 1     # a representative is in its own group: x_rr - y_r >= 0
+            A[n + len(pairs) + r, r] = -1
+    lo = np.r_[np.ones(n), np.full(len(pairs), -np.inf), np.zeros(n)]
+    hi = np.r_[np.ones(n), np.zeros(len(pairs)), np.full(n, np.inf)]
+    res = milp(c, constraints=LinearConstraint(A.tocsr(), lo, hi), integrality=np.ones(nv), bounds=Bounds(0, 1),
+               options={"mip_rel_gap": 0, "time_limit": 300})
+    if not res.success:
+        raise RuntimeError(f"the cover's integer program failed: {res.message}")
+    x = np.round(res.x).astype(int)
+    reps = [r for r in range(n) if x[r]]
     groups: dict[int, list[int]] = {r: [r] for r in reps}
-    for h in range(len(D)):
-        if h not in groups:
-            groups[min(reps, key=lambda r: (D[r, h], r))].append(h)
-    return dict(sorted(groups.items(), key=lambda g: -len(g[1])))
+    for i, (r, h) in enumerate(pairs):
+        if x[n + i] and h != r:
+            groups[r].append(h)
+    return dict(sorted(groups.items(), key=lambda g: (-len(g[1]), g[0])))
 
 
 def sheet(groups: dict[str, list[str]], source: Path, out: Path, tile: int = 150, per_row: int = 14) -> None:
