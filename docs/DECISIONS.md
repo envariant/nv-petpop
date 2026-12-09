@@ -1218,9 +1218,7 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    griffon_belge, hairless_dog, lakeland_terrier, norwegian_lundehund, norwich_terrier, phalene, toy_fox_terrier
    and wire_fox_terrier as having excessive lighting; there may be more. Step 06's emission bake is deliberately a
    faithful copy, so it does not remove that lighting. No de-lighting model is installed on the available GenAI
-   services. The accepted local pass (`delight_head_textures.py`, on by default in step 06; `--no-delight` opts out)
-   reduces broad value gradients using soft hue/saturation coat groups and edge-aware smoothing, with only 12% of the
-   correction on eyes and noses and 40% on brows. It preserves the input resolution and fine detail, clamps the
-   correction ratio to 0.8–2.0, and stages a copy for Blender: the supplied colour maps, ZIPs and 03-oriented stay
-   untouched. It is a conservative approximation, not a learned intrinsic-image recovery; review renders and the
-   bake check remain mandatory.
+   services, and the local normal-, atlas- and colour-filter prototypes either left shadows or damaged markings;
+   none is accepted. Keep the supplied colour maps unchanged and treat bakes of the listed heads as provisional
+   until flat replacement maps or a proper de-lighting stage are available. The supplied ZIPs and 03-oriented stay
+   untouched.

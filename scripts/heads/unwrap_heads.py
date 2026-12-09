@@ -3,7 +3,7 @@
 colour into one new texture on the new UVs.
 
     python scripts/heads/06_unwrap.py [--breed beagle ...] [--jobs 4] [--size 2048] [--iterations 100] [--no-render]
-                                      [--ears attached|rim|cut] [--no-delight]
+                                      [--ears attached|rim|cut]
     python scripts/heads/06_unwrap.py --sheets      # rebuild review.html and the contact sheets only, no Blender
     (the same as python scripts/heads/unwrap_heads.py ...)
 
@@ -11,9 +11,7 @@ Input (default var/imports/dog-heads/05-face-regions/): <breed>/<breed>__head.ob
 MTL and textures. Blender (pipelines/blender/unwrap_head.py, which describes each rule) finds the frontal plane through
 the rearmost face seen from the front, marks the midline edges behind it as the seam, unwraps with Minimum Stretch,
 stands the layout up (the face's midline vertical, the top of the head up), packs it, and bakes the base colour
-(map_Kd) through the old UVs into a new texture on the new ones. By default a conservative de-lighting pass
-(delight_head_textures.py, decision 187) first stages a copy of the colour map with broad lighting reduced; the source
-artwork is unchanged. --no-delight keeps the old faithful-copy behaviour. Only the diffuse colour is kept: metallic,
+(map_Kd) through the old UVs into a new texture on the new ones. Only the diffuse colour is kept: metallic,
 roughness and normal maps are not carried on.
 
 Output (default var/imports/dog-heads/06-unwrapped/), per breed:
@@ -273,8 +271,6 @@ def main(argv: list[str] | None = None) -> int:
                     help="attached: one island, the back seam only (decision 178, the default); rim: one island, "
                          "each ear opened along its rim; cut: each ear its own islands (decision 160)")
     ap.add_argument("--no-render", action="store_true", help="skip the review renders")
-    ap.add_argument("--no-delight", action="store_true", help="bake the source colour as supplied (default: flatten "
-                    "broad lighting in a staged copy, decision 187)")
     ap.add_argument("--sheets", action="store_true", help="only rebuild review.html and the contact sheets")
     args = ap.parse_args(argv)
     out = args.out.resolve()
@@ -301,16 +297,6 @@ def main(argv: list[str] | None = None) -> int:
         shutil.rmtree(out / breed, ignore_errors=True)
     from condition_dog_heads import blender
     executable, env = blender()
-    driver_sources = sources
-    delight_reports: dict[str, dict[str, Any]] = {}
-    staging = out / ".delight"
-    if not args.no_delight:
-        from delight_head_textures import stage_head
-        shutil.rmtree(staging, ignore_errors=True)   # only this run's generated staging files
-        driver_sources = dict(sources)
-        for breed in selected:
-            driver_sources[breed], delight_reports[breed] = stage_head(breed, sources[breed], staging)
-        print(f"de-lit {len(selected)} colour texture(s) in a staging folder; source artwork is unchanged", flush=True)
     jobs = max(1, min(args.jobs, len(selected)))
     chunks = [c for c in (selected[i::jobs] for i in range(jobs)) if c]
     print(f"{len(selected)} heads to unwrap with {jobs} Blender process(es). Output: {out}", flush=True)
@@ -321,8 +307,6 @@ def main(argv: list[str] | None = None) -> int:
     def report(result: dict[str, Any]) -> None:
         with lock:
             try:
-                if result["breed_id"] in delight_reports:
-                    result["delight"] = delight_reports[result["breed_id"]]
                 result = file_result(result, sources[result["breed_id"]], out / result["breed_id"])
             except Exception as exc:  # a bug in filing one head must not stop the others
                 result = {**result, "status": "failed", "error": f"filing: {type(exc).__name__}: {exc}"}
@@ -331,13 +315,12 @@ def main(argv: list[str] | None = None) -> int:
             with log.open("a") as fh:
                 fh.write(json.dumps(result) + "\n")
 
-    threads = [threading.Thread(target=run_chunk, args=(c, driver_sources, out, args, executable, env, report))
+    threads = [threading.Thread(target=run_chunk, args=(c, sources, out, args, executable, env, report))
                for c in chunks]
     for t in threads:
         t.start()
     for t in threads:
         t.join()
-    shutil.rmtree(staging, ignore_errors=True)   # the staged OBJ/MTL/texture copies are not deliverables
     every = everything(out)
     pages = write_review(out, every)
     failed_now = sorted(r["breed_id"] for r in results if r["status"] != "unwrapped")
@@ -345,8 +328,7 @@ def main(argv: list[str] | None = None) -> int:
                "unwrapped": sum(r["status"] == "unwrapped" for r in every),
                "failed": sorted(r["breed_id"] for r in every if r["status"] != "unwrapped"),
                "with_notes": {r["breed_id"]: r["notes"] for r in every if r.get("notes")},
-               "settings": {"size": args.size, "margin": args.margin, "iterations": args.iterations,
-                            "delight": not args.no_delight},
+               "settings": {"size": args.size, "margin": args.margin, "iterations": args.iterations},
                "this_run": {"heads": len(results), "failed": failed_now,
                             "minutes": round((time.monotonic() - started) / 60, 1)},
                "contact_sheets": len(pages)}

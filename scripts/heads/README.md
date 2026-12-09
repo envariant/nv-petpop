@@ -23,8 +23,7 @@ make heads-status | make heads-04 ARGS="--breed pug" | make heads STEP=3-5
 The rest of this folder is what the steps run, under their own names: `import_dog_heads.py` (the ZIP intake, and the
 library's import, commit and package), `condition_dog_heads.py` and `adaptive_symmetry_conditioner.py` (step 04),
 `group_head_regions.py` (step 05, with `--sheets` and `--take-edit`), `unwrap_heads.py` (step 06), `sheets.py` (the
-contact sheets) and `steps.py`, the one list of steps and folders. `delight_head_textures.py` is step 06's conservative
-colour de-lighting preprocessor (decision 187); it stages corrected copies and never changes the supplied artwork.
+contact sheets) and `steps.py`, the one list of steps and folders.
 `uv_template_groups.py` groups the unwrapped heads by where their regions lie in the unwrap, the heads of a group to
 share one UV template (decision 184), into `06-unwrapped/templates/`.
 `fit_template.py` is a prototype, not yet a step: it fits the border collie (the shared head template) to a head by
