@@ -1179,3 +1179,15 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    the ears' shape, centroids and share alone put drop and erect ears together (dachshund with the German shepherd).
    Next, per decision 178: each representative simplified to a geometric master, every head of its group remapped
    onto it and its artwork baked again.
+   Addendum (Nishant, 2026-12-09): a template must keep the regions' relations, which regions share a border and
+   which are kept apart by face, and every head of a group must have the same ones. Read on all 129 layouts, every
+   head has two eyes, two brows, two ears, one nose and one muzzle; every region touches face, the nose lies inside
+   the muzzle, and only face and crest reach the island's edge. The rules every template keeps
+   (`uv_template_groups.ALLOWED`): eyes and brows ringed by face alone; the nose inside the muzzle; the muzzle
+   touching face and nose only; the ears touching face, and the crest where a head has its ears on it. A head's
+   variant (no crest; crest, ears on it; crest, ears apart) is now a hard key in the grouping like the crest was:
+   the crest groups split (in maltese's, six heads have their ears on the crest and maltese and bernedoodle do not),
+   giving 14 templates. 21 heads break a rule: ears touching the muzzle on nine drop-eared heads (52 to 162 UV
+   edges: basset, beagle, bloodhound, both cockers, English toy spaniel, springer, havanese, lhasa apso), brows
+   touching eyes on five (4 to 36 edges), the nose touching face on two, the muzzle on the seam on three, and brows
+   touching ears, crest or muzzle on one each; listed in 06-unwrapped/templates/topology.json.

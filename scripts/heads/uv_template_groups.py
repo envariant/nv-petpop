@@ -11,13 +11,21 @@ paired regions, eyes, brows and ears, with one side mirrored onto the other), an
 the layout and their shape in it (the spread along and across their longest direction, and the angle it lies at),
 which tells a hanging ear from an upright one.
 
-Two heads can share a template when every feature (FEATURES) lies within k standard deviations, taken over all the
-heads, of the other's; a head with a crest shares only with one that has a crest. A greedy cover picks the fewest
+Each head's region topology in the unwrap is read too: which regions share a border (at least MIN_EDGES UV edges)
+and which reach the island's edge. Every template keeps the same rules (ALLOWED): eyes and brows are each ringed by
+face alone, the nose lies inside the muzzle, the muzzle touches only face and nose, the ears touch face (and the
+crest, where a head has its ears on it), and only face and crest reach the island's edge. A head's topology variant
+is whether it has a crest and, if so, whether its ears touch it; a contact outside ALLOWED is listed as a break, to
+be repainted or left to the template's remap.
+
+Two heads can share a template when they have the same variant and every feature (FEATURES) lies within k standard
+deviations, taken over all the heads, of the other's. A greedy cover picks the fewest
 representatives that put every head within k of one, each pick the head that brings in the most heads not yet in a
 group; each head then joins the representative nearest it (the largest feature difference, in standard deviations).
 
-Output (default 06-unwrapped/templates/): features.json (every head's measures), groups.json (the representatives
-and their heads, the features and k) and groups.png (one row per group, the representative outlined, each head its
+Output (default 06-unwrapped/templates/): features.json (every head's measures), topology.json (every head's
+contacts, edge regions, variant and breaks), groups.json (the representatives and their heads and variant, the
+features and k) and groups.png (one row per group, the representative outlined, each head its
 step 06 picture: the baked texture tinted by region, as laid out).
 """
 from __future__ import annotations
@@ -37,6 +45,10 @@ DEFAULT_SOURCE = steps.UNWRAPPED
 FEATURES = ["eyes_x", "eyes_y", "nose_y", "muzzle_y", "brows_y", "ears_x", "ears_y", "ears_share", "ears_long",
             "ears_wide", "ears_angle"]
 PAIRED = ("eyes", "ears", "brows")
+MIN_EDGES = 3   # UV edges two regions must share to count as touching
+ALLOWED = {("eyes", "face"), ("brows", "face"), ("ears", "face"), ("face", "muzzle"), ("muzzle", "nose"),
+           ("crest", "face"), ("crest", "ears")}
+ON_EDGE = {"face", "crest"}   # the only regions that may reach the island's edge (the back seam)
 
 
 def read_layout(obj: Path) -> tuple[np.ndarray, list[list[int]]]:
@@ -82,16 +94,40 @@ def measure(uv: np.ndarray, faces: list[list[int]], face_region: np.ndarray, nam
     return feats
 
 
-def distances(features: dict[str, dict[str, float]], keys: list[str] = FEATURES) -> tuple[list[str], np.ndarray]:
-    """The heads, and between every two the largest feature difference in standard deviations (inf between a head
-    with a crest and one without)."""
+def topology(faces: list[list[int]], face_region: np.ndarray, names: list[str]) -> dict:
+    """Which regions share a border in the layout, which reach its edge, the head's variant and its breaks."""
+    from collections import Counter, defaultdict
+    by_edge = defaultdict(list)
+    for k, f in enumerate(faces):
+        for i in range(len(f)):
+            by_edge[tuple(sorted((f[i], f[(i + 1) % len(f)])))].append(k)
+    touch, edge = Counter(), Counter()
+    for fs in by_edge.values():
+        if len(fs) == 1:
+            edge[names[face_region[fs[0]]]] += 1
+        elif len(fs) == 2 and face_region[fs[0]] != face_region[fs[1]]:
+            touch[tuple(sorted((names[face_region[fs[0]]], names[face_region[fs[1]]])))] += 1
+    pairs = {p: n for p, n in touch.items() if n >= MIN_EDGES}
+    rims = sorted(r for r, n in edge.items() if n >= MIN_EDGES)
+    crest = ("crest", "face") in pairs
+    variant = ("crest, ears on it" if ("crest", "ears") in pairs else "crest, ears apart") if crest else "no crest"
+    breaks = [f"{a}-{b} ({n} edges)" for (a, b), n in sorted(pairs.items()) if (a, b) not in ALLOWED]
+    breaks += [f"{r} on the edge ({edge[r]} edges)" for r in rims if r not in ON_EDGE]
+    return {"touch": {f"{a}-{b}": n for (a, b), n in sorted(pairs.items())}, "edge": rims, "variant": variant,
+            "breaks": breaks}
+
+
+def distances(features: dict[str, dict[str, float]], keys: list[str] = FEATURES,
+              variant: dict[str, str] | None = None) -> tuple[list[str], np.ndarray]:
+    """The heads, and between every two the largest feature difference in standard deviations (inf between heads
+    of different variants; without variants given, between a head with a crest and one without)."""
     names = sorted(features)
     X = np.array([[features[b][k] for k in keys] for b in names])
     sd = X.std(0)
     Z = (X - X.mean(0)) / np.where(sd > 0, sd, 1)
     D = np.abs(Z[:, None] - Z[None]).max(2)
-    crest = np.array(["crest_y" in features[b] for b in names])
-    D[crest[:, None] != crest[None]] = np.inf
+    kind = np.array([variant[b] if variant else str("crest_y" in features[b]) for b in names])
+    D[kind[:, None] != kind[None]] = np.inf
     return names, D
 
 
@@ -136,19 +172,28 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--k", type=float, default=2.0, help="standard deviations (decision 184: 2)")
     args = ap.parse_args(argv)
     out = args.out or args.source / "templates"
-    features = {}
+    features, topo = {}, {}
     for d in sorted(p for p in args.source.iterdir() if (p / "regions.json").is_file()):
         regions = json.loads((d / "regions.json").read_text())
         uv, faces = read_layout(d / f"{d.name}__head.obj")
-        features[d.name] = measure(uv, faces, np.asarray(regions["face_region"]), regions["regions"])
-    names, D = distances(features)
+        face_region = np.asarray(regions["face_region"])
+        features[d.name] = measure(uv, faces, face_region, regions["regions"])
+        topo[d.name] = topology(faces, face_region, regions["regions"])
+    names, D = distances(features, variant={b: t["variant"] for b, t in topo.items()})
     groups = {names[r]: [names[h] for h in hs] for r, hs in cover(D, args.k).items()}
     out.mkdir(parents=True, exist_ok=True)
     (out / "features.json").write_text(json.dumps(features, indent=1) + "\n")
-    (out / "groups.json").write_text(json.dumps({"k": args.k, "features": FEATURES, "groups": groups}, indent=1) + "\n")
+    (out / "topology.json").write_text(json.dumps(topo, indent=1) + "\n")
+    (out / "groups.json").write_text(json.dumps({
+        "k": args.k, "features": FEATURES, "allowed": sorted(f"{a}-{b}" for a, b in ALLOWED),
+        "groups": groups, "variant": {r: topo[r]["variant"] for r in groups}}, indent=1) + "\n")
     sheet(groups, args.source, out / "groups.png")
     for rep, heads in groups.items():
-        print(f"{rep} ({len(heads)}): {', '.join(heads[1:])}")
+        print(f"{rep} ({len(heads)}, {topo[rep]['variant']}): {', '.join(heads[1:])}")
+    broken = {b: t["breaks"] for b, t in topo.items() if t["breaks"]}
+    print(f"{len(broken)} heads break the rules:")
+    for b, why in broken.items():
+        print(f"  {b}: {'; '.join(why)}")
     print(f"{len(features)} heads, {len(groups)} templates at k = {args.k}: {out / 'groups.json'}")
     return 0
 

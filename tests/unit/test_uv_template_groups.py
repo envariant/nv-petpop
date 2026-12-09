@@ -27,3 +27,19 @@ def test_heads_group_within_k_and_a_crest_only_with_a_crest():
     groups = {names[r]: sorted(names[h] for h in hs) for r, hs in G.cover(D, 0.5).items()}
     assert sorted(map(sorted, groups.values())) == [["h0", "h1", "h2"], ["h3", "h4"], ["h5"]]
     assert all(r in hs for r, hs in groups.items())
+
+
+def test_topology_reads_contacts_edges_and_breaks():
+    # a 4 x 1 strip of quads: ears | face | muzzle | nose; every region on the strip's edge
+    faces = [[i, i + 1, i + 6, i + 5] for i in range(4)]
+    names = ["face", "ears", "muzzle", "nose"]
+    t = G.topology(faces, np.array([1, 0, 2, 3]), names)
+    assert t["variant"] == "no crest"
+    assert t["touch"] == {}                                   # one shared edge each: under MIN_EDGES
+    # a taller strip, so the contacts count: ears touching the muzzle is a break, and so is a muzzle on the edge
+    n = 6
+    faces = [[r * 5 + c, r * 5 + c + 1, (r + 1) * 5 + c + 1, (r + 1) * 5 + c] for r in range(n) for c in range(4)]
+    lab = np.array([[1, 0, 2, 2], [1, 1, 2, 2], [1, 1, 2, 2], [1, 1, 2, 2], [1, 1, 2, 2], [1, 0, 2, 2]]).ravel()
+    t = G.topology(faces, lab, names)
+    assert "ears-muzzle" in t["touch"] and any(b.startswith("ears-muzzle") for b in t["breaks"])
+    assert any(b.startswith("muzzle on the edge") for b in t["breaks"])
