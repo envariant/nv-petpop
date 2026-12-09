@@ -1164,3 +1164,18 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    all; boxer in Blender: no flipped face, no overlap, the seam's spikes gone, 3.7 s of untangle. No mesh changes.
    Mending the badly shaped quads in step 04 (vertex moves only, mirrored, so faces, genus and symmetry stay; Nishant
    agreed to that) would give those spots better texel density, but is not needed for zero flips.
+
+184. **The 129 heads share 12 UV templates: heads whose regions lie within two standard deviations of one another
+   in the unwrap (Nishant, 2026-12-09).** Measured on step 06's layouts (decision 183), all 129 heads painted and
+   unwrapped (`scripts/heads/uv_template_groups.py`): in a common frame (the layout stood up, the origin at the
+   island's centroid, the unit the square root of its area), the centroids of the eyes, nose, muzzle, brows and ears
+   (the paired ones mirrored onto one side), the ears' share of the layout and their shape in it (spread along and
+   across, and the angle they lie at). The ears vary most (height 0.11, share 0.10 of the unit), then the nose and
+   muzzle height (0.07). Two heads share a template when every feature is within k standard deviations (over all
+   heads) of the other's, a crest only with a crest; a greedy cover picks the fewest representatives. k = 1.5 gives
+   18 templates, 2 gives 12, 2.5 gives 7; at 2.5 heads with hanging ears (cavalier, dachshund) join heads without,
+   which the ear shape had kept apart, so 2 was chosen, keeping the two single heads (chinese_crested, fu_quan) as
+   templates of their own rather than folding them into the crest groups. Representatives (heads): australian_shepherd (42); husky (21); beagle (15); dachshund (15); bolognese (11); maltese (8); border_collie (7); lowchen (4); australian_terrier (2); phalene (2); chinese_crested (1); fu_quan (1). Without
+   the ears' shape, centroids and share alone put drop and erect ears together (dachshund with the German shepherd).
+   Next, per decision 178: each representative simplified to a geometric master, every head of its group remapped
+   onto it and its artwork baked again.

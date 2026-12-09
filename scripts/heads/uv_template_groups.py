@@ -1,0 +1,157 @@
+#!/usr/bin/env python3
+"""Group the unwrapped heads by where their regions lie in the unwrap: the heads of a group share one UV template
+(decisions 178 and 184).
+
+    python scripts/heads/uv_template_groups.py [--k 2.0] [--source DIR] [--out DIR]
+
+Input (default var/imports/dog-heads/06-unwrapped/): every <breed>/<breed>__head.obj with its regions.json.
+Each head is measured in a common frame: the layout as step 06 stands it up (midline vertical, top up), the origin at
+the island's area centroid, the unit the square root of its UV area. Per region, the UV-area-weighted centroid (the
+paired regions, eyes, brows and ears, with one side mirrored onto the other), and for the ears also their share of
+the layout and their shape in it (the spread along and across their longest direction, and the angle it lies at),
+which tells a hanging ear from an upright one.
+
+Two heads can share a template when every feature (FEATURES) lies within k standard deviations, taken over all the
+heads, of the other's; a head with a crest shares only with one that has a crest. A greedy cover picks the fewest
+representatives that put every head within k of one, each pick the head that brings in the most heads not yet in a
+group; each head then joins the representative nearest it (the largest feature difference, in standard deviations).
+
+Output (default 06-unwrapped/templates/): features.json (every head's measures), groups.json (the representatives
+and their heads, the features and k) and groups.png (one row per group, the representative outlined, each head its
+step 06 picture: the baked texture tinted by region, as laid out).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import steps  # noqa: E402
+
+DEFAULT_SOURCE = steps.UNWRAPPED
+FEATURES = ["eyes_x", "eyes_y", "nose_y", "muzzle_y", "brows_y", "ears_x", "ears_y", "ears_share", "ears_long",
+            "ears_wide", "ears_angle"]
+PAIRED = ("eyes", "ears", "brows")
+
+
+def read_layout(obj: Path) -> tuple[np.ndarray, list[list[int]]]:
+    """An OBJ's UVs and each face's UV indices."""
+    uv, faces = [], []
+    for ln in obj.read_text().splitlines():
+        if ln.startswith("vt "):
+            uv.append(ln.split()[1:3])
+        elif ln.startswith("f "):
+            faces.append([int(a.split("/")[1]) - 1 for a in ln.split()[1:]])
+    return np.array(uv, float), faces
+
+
+def measure(uv: np.ndarray, faces: list[list[int]], face_region: np.ndarray, names: list[str]) -> dict[str, float]:
+    """One head's features (see the module's docstring)."""
+    area, centre = np.zeros(len(faces)), np.zeros((len(faces), 2))
+    for k, f in enumerate(faces):
+        p = uv[f]
+        for j in range(1, len(f) - 1):
+            a = 0.5 * abs((p[j, 0] - p[0, 0]) * (p[j + 1, 1] - p[0, 1]) - (p[j, 1] - p[0, 1]) * (p[j + 1, 0] - p[0, 0]))
+            area[k] += a
+            centre[k] += a * (p[0] + p[j] + p[j + 1]) / 3
+        centre[k] /= max(area[k], 1e-30)
+    total = area.sum()
+    xy = (centre - (centre * area[:, None]).sum(0) / total) / np.sqrt(total)
+    feats = {"island_w": float(np.ptp(uv[:, 0]) / np.sqrt(total)), "island_h": float(np.ptp(uv[:, 1]) / np.sqrt(total))}
+    for r, name in enumerate(names):
+        m = face_region == r
+        feats[f"{name}_share"] = float(area[m].sum() / total)
+        if area[m].sum() < 1e-12:
+            continue
+        w = area[m] / area[m].sum()
+        p = xy[m].copy()
+        p[:, 0] = np.abs(p[:, 0])   # one side mirrored onto the other; an unpaired region's distance off the midline
+        feats[f"{name}_y"] = float((p[:, 1] * w).sum())
+        if name != "face":
+            feats[f"{name}_x"] = float((p[:, 0] * w).sum())
+        if name == "ears":
+            q = p - (p * w[:, None]).sum(0)
+            ev, vec = np.linalg.eigh((q * w[:, None]).T @ q)
+            feats["ears_long"], feats["ears_wide"] = float(np.sqrt(ev[1])), float(np.sqrt(max(ev[0], 0.0)))
+            feats["ears_angle"] = float(np.degrees(np.arctan2(vec[1, 1], vec[0, 1])) % 180)   # 90: up and down
+    return feats
+
+
+def distances(features: dict[str, dict[str, float]], keys: list[str] = FEATURES) -> tuple[list[str], np.ndarray]:
+    """The heads, and between every two the largest feature difference in standard deviations (inf between a head
+    with a crest and one without)."""
+    names = sorted(features)
+    X = np.array([[features[b][k] for k in keys] for b in names])
+    sd = X.std(0)
+    Z = (X - X.mean(0)) / np.where(sd > 0, sd, 1)
+    D = np.abs(Z[:, None] - Z[None]).max(2)
+    crest = np.array(["crest_y" in features[b] for b in names])
+    D[crest[:, None] != crest[None]] = np.inf
+    return names, D
+
+
+def cover(D: np.ndarray, k: float) -> dict[int, list[int]]:
+    """Representative -> its heads (the representative first): the fewest, greedily, that put every head within k."""
+    left, reps = set(range(len(D))), []
+    while left:
+        ins = list(left)
+        best = max(range(len(D)), key=lambda r: ((D[r, ins] <= k).sum(), -D[r, ins].mean(), -r))
+        reps.append(best)
+        left -= {h for h in ins if D[best, h] <= k}
+    groups: dict[int, list[int]] = {r: [r] for r in reps}
+    for h in range(len(D)):
+        if h not in groups:
+            groups[min(reps, key=lambda r: (D[r, h], r))].append(h)
+    return dict(sorted(groups.items(), key=lambda g: -len(g[1])))
+
+
+def sheet(groups: dict[str, list[str]], source: Path, out: Path, tile: int = 150, per_row: int = 14) -> None:
+    from PIL import Image, ImageDraw
+    lines = [(hs[i:i + per_row]) for hs in groups.values() for i in range(0, len(hs), per_row)]
+    img = Image.new("RGB", (tile * per_row + 10, len(lines) * (tile + 18) + 10), (30, 30, 30))
+    draw = ImageDraw.Draw(img)
+    reps = set(groups)
+    for row, heads in enumerate(lines):
+        y = 5 + row * (tile + 18)
+        for col, b in enumerate(heads):
+            x = 5 + col * tile
+            pic = source / b / f"{b}__uv.png"
+            if pic.is_file():
+                img.paste(Image.open(pic).convert("RGB").resize((tile - 4, tile - 4)), (x + 2, y + 2))
+            if b in reps:
+                draw.rectangle([x, y, x + tile - 1, y + tile - 1], outline=(255, 220, 0), width=3)
+            draw.text((x + 3, y + tile + 2), b[:22], fill=(220, 220, 220))
+    img.save(out)
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--source", type=Path, default=DEFAULT_SOURCE)
+    ap.add_argument("--out", type=Path, default=None, help="default: SOURCE/templates")
+    ap.add_argument("--k", type=float, default=2.0, help="standard deviations (decision 184: 2)")
+    args = ap.parse_args(argv)
+    out = args.out or args.source / "templates"
+    features = {}
+    for d in sorted(p for p in args.source.iterdir() if (p / "regions.json").is_file()):
+        regions = json.loads((d / "regions.json").read_text())
+        uv, faces = read_layout(d / f"{d.name}__head.obj")
+        features[d.name] = measure(uv, faces, np.asarray(regions["face_region"]), regions["regions"])
+    names, D = distances(features)
+    groups = {names[r]: [names[h] for h in hs] for r, hs in cover(D, args.k).items()}
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "features.json").write_text(json.dumps(features, indent=1) + "\n")
+    (out / "groups.json").write_text(json.dumps({"k": args.k, "features": FEATURES, "groups": groups}, indent=1) + "\n")
+    sheet(groups, args.source, out / "groups.png")
+    for rep, heads in groups.items():
+        print(f"{rep} ({len(heads)}): {', '.join(heads[1:])}")
+    print(f"{len(features)} heads, {len(groups)} templates at k = {args.k}: {out / 'groups.json'}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
