@@ -45,6 +45,7 @@ test-py:
 	PETPOP_MOCK_SPEED=0 $(PY) -m pytest
 
 test-web:
+	npx vitest run packages/   # the shared scene code, the artwork's byte-for-byte parity with print among it
 	for a in $(KIOSK) $(STUDIO); do (cd $$a && npx vitest run && npm run -s typecheck) || exit 1; done
 
 openapi: ## regenerate data/schema/openapi.json and the TypeScript client (packages/core)

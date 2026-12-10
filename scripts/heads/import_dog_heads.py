@@ -564,7 +564,8 @@ def package(apply: bool) -> dict[str, Any]:
     from petpop_library import release
 
     studio = StudioLibrary(s, lib.db, lib.store, None, s.secret)
-    info = studio.create_release("dog", m.StaffUser(username="head-library-import", role="admin"), kits=kits, masks=masks)
+    info = studio.create_release("dog", m.StaffUser(username="head-library-import", role="admin"), kits=kits, masks=masks,
+                                 maps=lib.release_maps("dog"))
     bundle = lib.store.get(f"releases/dog/{info.release_version}.tar")
     manifest, files = release.read(bundle)
     result.update(action="released", release_version=info.release_version, sha256=_sha(bundle), bytes=len(bundle),

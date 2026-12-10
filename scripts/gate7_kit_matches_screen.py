@@ -30,7 +30,7 @@ def main(out_dir: str) -> int:
 
     rel = Mem(manifest, Path("."))
     kit = rel.kit(comp["breed_id"])
-    server = kit_figure.slot_tiles(comp["species"], kit, comp, None, rel.file, rel.mask_file, size)
+    server = kit_figure.slot_tiles(comp["species"], kit, comp, None, rel.file, rel.mask_file, size, rel.artwork_mask)
     ok = set(server) == set(baked["tiles"]) and comp.get("stamps") and comp.get("shells")
     worst, exact = 0, []
     for slot, (key, img) in server.items():

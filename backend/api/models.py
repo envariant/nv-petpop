@@ -19,7 +19,9 @@ head alone as a bust, priced by its own line (decision 150); 3.23.0 gives each p
 its masks' URLs, and removes a mask, so Studio shows and curates a bust's colour regions (decision 152); 3.23.1 marks
 uploaded files `format: binary` as well as by media type, as the pinned FastAPI writes them (no change on the wire);
 3.24.0 gives a texture a colour per marking, `colours`, so a head's artwork options (brows, ears, eye patches, muzzle,
-crest, blaze) each take their own colour (decision 194)."""
+crest, blaze) each take their own colour (decision 194); 3.25.0 gives a texture `sizes`, an artwork's size from 0 to 1,
+and a kit its head templates' vector maps (`map_urls`) and the artworks drawn on them (`artworks`), so the kiosk and
+Studio draw each artwork at its size as the print does (decision 196)."""
 from __future__ import annotations
 
 from datetime import datetime
@@ -27,7 +29,7 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, WithJsonSchema
 
-API_VERSION = "3.24.0"
+API_VERSION = "3.25.0"
 
 # Placeholders swapped for $refs to the JSON-Schema-derived components in contract.contract_openapi().
 PetSpec = Annotated[dict[str, Any], WithJsonSchema({"type": "object", "x-petpop-ref": "PetSpec"})]
@@ -880,6 +882,9 @@ class BreedTexture(_M):
     colours: dict[Annotated[str, Field(pattern=r"^[a-z0-9_]{1,40}$")], TextureColour] = Field(
         {}, max_length=20, description="A marking's own colour, by its mask's name; a marking not named here is painted "
                                        "in the secondary colour (decision 194).")
+    sizes: dict[Annotated[str, Field(pattern=r"^[a-z0-9_]{1,40}$")], Annotated[float, Field(ge=0, le=1)]] = Field(
+        {}, max_length=20, description="An artwork's size, 0 to 1, by its name; one not named here is drawn at its "
+                                       "default size (decision 196).")
 
 
 class PartKit(_M):
@@ -903,6 +908,10 @@ class PartKit(_M):
     notes: list[str] = []
     masks: dict[str, list[str]] = Field({}, description="Per texture template this kit's parts use, the masks uploaded for it.")
     mask_urls: dict[str, dict[str, str]] = Field({}, description="The same masks' PNGs (signed URLs), per template and name (decision 152).")
+    map_urls: dict[str, str] = Field({}, description="Per head template, its vector map (a signed URL to its JSON), what "
+                                                     "the artworks are drawn on (decision 196).")
+    artworks: list[dict[str, Any]] = Field([], description="The artworks a kit's head may offer (data/artwork), each drawn "
+                                                           "on a template's vector map at its size (decision 196).")
     scope: Literal["figure", "head"] = Field("figure", description=(
         "How the kit commits (decision 150): 'head' while the breed has only head parts (its head alone, a bust), "
         "'figure' once it has body parts too."))

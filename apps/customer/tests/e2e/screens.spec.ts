@@ -113,7 +113,7 @@ test('4b design: a breed with a part kit is a figure of parts: shape, markings, 
   await expect(page.getByText('Goldie is on the way!')).toBeVisible();
 });
 
-test('4c design: a head-only kit is a bust: its colours alone (coat, markings, eyes, nose), priced as a bust, ordered', async ({ page }) => {
+test('4c design: a head-only kit is a bust: its colours alone (coat, markings, eyes, nose) and an artwork drawn at its size, priced as a bust, ordered', async ({ page }) => {
   await page.goto('/');
   await page.getByTestId('attract').tap();
   await page.getByTestId('species-dog').tap();
@@ -130,7 +130,16 @@ test('4c design: a head-only kit is a bust: its colours alone (coat, markings, e
   for (const t of ['shape', 'paint', 'extras']) await expect(page.getByTestId(`tab-${t}`)).toHaveCount(0);
   // the head's regions (decision 151): coat, markings and a third colour, eyes, nose; the markings are always on
   for (const id of ['kit-coat', 'kit-secondary', 'kit-tertiary', 'kit-eyes', 'kit-nose']) await expect(page.getByTestId(id).first()).toBeVisible();
-  await expect(page.getByTestId('kit-markings')).toHaveCount(0);
+  // its artwork (decision 196): brows, off by default; on, it has its own colour and a size, drawn here as it prints
+  await expect(page.locator('[data-testid^="kit-marking-"]')).toHaveCount(1);
+  await expect(page.getByTestId('kit-size-brows')).toHaveCount(0);
+  await page.getByTestId('kit-marking-brows').tap();
+  await expect(page.getByTestId('kit-marking-brows')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('kit-size-brows')).toHaveValue('0.45'); // the artwork's default size
+  await page.getByTestId('kit-size-brows').fill('0.8');
+  await expect(page.getByTestId('kit-size-brows')).toHaveValue('0.8');
+  await page.locator('[data-testid^="kit-colour-brows-"]').nth(3).tap();
+  await expect(view).toHaveAttribute('data-ready', 'true');
   await page.locator('[data-testid^="kit-coat-"]').nth(2).tap();
   await page.locator('[data-testid^="kit-secondary-"]').nth(4).tap();
   await page.locator('[data-testid^="kit-eyes-"]').nth(1).tap();

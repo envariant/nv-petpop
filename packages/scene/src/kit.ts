@@ -3,10 +3,13 @@
 // petpop_library/composition.py (check_kit, sample_kit) and petpop_library/kit_figure.py (variants_for, mask_layers);
 // the painting itself is kitPaint.ts.
 import * as THREE from 'three';
+import type { Artwork } from './artwork';
 import { SLOTS, SLOT_KIND, placement, type AttachmentData, type JointData, type Kind, type PoseData, type Slot, type SocketOffset, type Vec3 } from './parts';
 
 export interface KitColour { name?: string | null; hex: string }
-export interface KitTexture { base: KitColour; secondary?: KitColour | null; tertiary?: KitColour | null; pattern?: string | null; markings: string[]; colours?: Record<string, KitColour> }
+export interface KitTexture { base: KitColour; secondary?: KitColour | null; tertiary?: KitColour | null; pattern?: string | null; markings: string[]; colours?: Record<string, KitColour>;
+  /** An artwork's size, 0 to 1, by name (decision 196); one not named is drawn at its default. */
+  sizes?: Record<string, number> }
 export interface KitPreset { preset_id: string; label: string; stretch: Vec3; sockets?: Partial<Record<Slot, SocketOffset>> }
 export interface KitPart {
   part_id: string; kind: Kind; variant: string; label: string; mesh: { file: string; sha256: string; tris: number }; uv_layout?: string;
@@ -21,7 +24,12 @@ export interface Kit {
 }
 export interface KitMask { uv_layout: string; name: string; file: string }
 export interface KitShellItem { id: string; name: string; socket: string; kind: string; mesh: string; default_colour: string; thumbnail: string }
-export interface KitManifest { release_version: string; species: 'dog' | 'cat'; kits?: Kit[]; masks?: KitMask[]; shell_parts?: KitShellItem[] }
+/** A head template's vector map (release 3.2, decision 196): what its artworks are drawn on. */
+export interface KitMap { uv_layout: string; file: string }
+export interface KitManifest {
+  release_version: string; species: 'dog' | 'cat'; kits?: Kit[]; masks?: KitMask[]; shell_parts?: KitShellItem[];
+  maps?: KitMap[]; artworks?: Artwork[];
+}
 /** A spot or brush dab on one part, in that part's own frame (mm, before it is stretched and placed), decision 139. */
 export interface KitCompositionStamp { slot: Slot | 'torso'; p: [number, number, number]; r: number; colour: string }
 /** Composition 3.0 or 3.1 (data/schema/composition3.schema.json): 3.1 names its form; a bust has its head variant
@@ -39,9 +47,19 @@ export const isBust = (c: KitComposition): boolean => c.form === 'bust';
 export const EYE = 'eye';
 export const NOSE = 'nose';
 
-/** A texture's own marking colours (decision 194), copied, or nothing when it has none. */
-export const ownColours = (t: KitTexture): { colours?: Record<string, KitColour> } =>
-  t.colours && Object.keys(t.colours).length ? { colours: Object.fromEntries(Object.entries(t.colours).map(([k, v]) => [k, { ...v }])) } : {};
+/** A texture's own marking colours (decision 194) and artwork sizes (decision 196), copied, or nothing when it has none. */
+export const ownColours = (t: KitTexture): { colours?: Record<string, KitColour>; sizes?: Record<string, number> } => ({
+  ...(t.colours && Object.keys(t.colours).length ? { colours: Object.fromEntries(Object.entries(t.colours).map(([k, v]) => [k, { ...v }])) } : {}),
+  ...(t.sizes && Object.keys(t.sizes).length ? { sizes: { ...t.sizes } } : {}),
+});
+
+/** The artwork of this name a kit's head template can draw (decision 196): the release has the template's map and the
+ *  artwork. Both the kiosk and the print draw then (Release.artwork_mask); otherwise the mask file paints it. */
+export const artworkOf = (m: KitManifest, layout: string, name: string): { art: Artwork; map: KitMap } | null => {
+  const map = m.maps?.find((x) => x.uv_layout === layout);
+  const art = map && m.artworks?.find((a) => a.name === name);
+  return map && art ? { art, map } : null;
+};
 
 /** The composition a customer starts from: the kit's defaults, the standard shape, the default pose, the breed's
  *  texture; for a head-only kit, a bust of its default head (sample_kit). */

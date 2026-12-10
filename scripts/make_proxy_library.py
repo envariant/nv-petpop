@@ -46,7 +46,11 @@ KIT_TEXTURE = {"base": {"name": "yellow", "hex": "#E2B76E"}, "secondary": {"name
                "pattern": "solid", "markings": ["white_chest"]}
 BUST_BREED = "shiba_inu"
 BUST_TEXTURE = {"base": {"name": "tan", "hex": "#B8763A"}, "secondary": {"name": "white", "hex": "#F4EFE6"},
-                "tertiary": {"name": "black", "hex": "#1E1B1A"}, "pattern": "markings", "markings": []}
+                "tertiary": {"name": "black", "hex": "#1E1B1A"}, "pattern": "markings", "markings": [],
+                "colours": {"brows": {"name": None, "hex": "#C47832"}}}
+# the bust's vector map, for drawing its artwork at the customer's size (decision 196): a real step 07 map standing in,
+# as the proxy head has no map of its own, so the brows land where the beagle's would on its UVs
+BUST_MAP = ROOT / "fixtures" / "artwork" / "beagle.map.json"
 SHELLS = [("collar", "Collar", "neck", "#DD3333"), ("bandana", "Bandana", "neck", "#3366CC"), ("bow", "Bow", "head", "#E04A8A"),
           ("hat", "Party hat", "head", "#F2C230"), ("glasses", "Glasses", "face", "#1E1B1A")]
 REGION_SLOTS = {"ears": ["ears.shape", "ears.size"], "tail": ["tail.type", "tail.length"], "muzzle": ["head.muzzle_length", "head.brachycephalic"],
@@ -157,21 +161,27 @@ def build(species: str) -> Path:
                                "coverage": {"min": p.coverage[0], "max": p.coverage[1], "default": p.coverage[2]},
                                "tags": [f"marking:{p.id}"], "version": 1, "thumbnail": f"thumbs/pattern_{p.id}.png"})
 
-    kits, kit_masks = [], []
+    kits, kit_masks, maps, artworks = [], [], [], []
     if species == "dog":
         from petpop_library.packer import kit_files  # noqa: PLC0415
 
         store, kit_doc, mask_rows = proxy_kit()
-        bust_store, bust_doc, bust_masks = proxy_bust_kit()
+        bust_store, bust_doc, bust_masks, bust_maps = proxy_bust_kit()
         stores = {**{m["key"]: store for m in mask_rows}, **{m["key"]: bust_store for m in bust_masks},
                   **{p["mesh"]["file"]: store for p in kit_doc["parts"]}, **{p["mesh"]["file"]: bust_store for p in bust_doc["parts"]}}
         kits, kit_masks, kfiles = kit_files([{"label": "Labrador Retriever", "doc": kit_doc}, {"label": "Shiba Inu", "doc": bust_doc}],
                                             mask_rows + bust_masks, lambda key: stores[key].get(key))
         files.update(kfiles)
+        from petpop_library import artwork as AW  # noqa: PLC0415
+
+        for mp in bust_maps:
+            maps.append({"uv_layout": mp["uv_layout"], "file": f"maps/{mp['uv_layout']}.json"})
+            files[maps[-1]["file"]] = bust_store.get(mp["key"])
+        artworks = AW.catalogue()
     m = content.manifest(species, 1, mesh.schema_version, "make_proxy_library.py", CREATED_AT, [entry], families,
                          region_deltas, shell_parts, pattern_layers,
                          notes="Proxy library on the proxy template mesh (no GenAI). Replaced by Studio releases (M8).",
-                         kits=kits, masks=kit_masks)
+                         kits=kits, masks=kit_masks, maps=maps, artworks=artworks)
     bundle = release.pack(m, files, key=release.DEV_RELEASE_KEY.encode())
     OUT.mkdir(parents=True, exist_ok=True)
     out = OUT / f"release-{species}-1.tar"
@@ -186,6 +196,21 @@ def side_uv(v: np.ndarray) -> np.ndarray:
     lo, hi = v.min(0), v.max(0)
     span = np.maximum(hi - lo, 1e-6)
     return np.stack([(v[:, 2] - lo[2]) / span[2], (v[:, 1] - lo[1]) / span[1]], axis=1)
+
+
+def artwork_png(map_path: Path, name: str) -> bytes:
+    """An artwork's mask at its default size on a vector map, 256 px (step 08 draws them at 1024)."""
+    import io  # noqa: PLC0415
+    import json  # noqa: PLC0415
+
+    from PIL import Image  # noqa: PLC0415
+
+    from petpop_library import artwork as AW  # noqa: PLC0415
+
+    art = next(a for a in AW.catalogue() if a["name"] == name)
+    buf = io.BytesIO()
+    Image.fromarray(AW.mask(json.loads(map_path.read_text()), art, 256), "L").save(buf, format="PNG", optimize=True)
+    return buf.getvalue()
 
 
 def mask_png(fn) -> bytes:
@@ -244,8 +269,8 @@ def proxy_kit():
 
 def proxy_bust_kit():
     """The head-only fixture kit (decision 150): the proxy head alone, in a part library of its own (so no shared body
-    makes it a full kit), with region masks in its side-projection UVs and the regions' texture, committed. Returns
-    (store, committed kit document, mask rows)."""
+    makes it a full kit), with region masks in its side-projection UVs and the regions' texture, a vector map and the
+    brows artwork drawn on it, committed. Returns (store, committed kit document, mask rows, map rows)."""
     import json  # noqa: PLC0415
     import tempfile  # noqa: PLC0415
 
@@ -274,7 +299,9 @@ def proxy_bust_kit():
              (f"{head}__markings.png", mask_png(lambda u, v: (u > 0.55) & (v < 0.38))),  # the muzzle and chin
              (f"{head}__markings_c.png", mask_png(lambda u, v: (u < 0.3) & (v > 0.6))),  # the back of the head
              (f"{head}__eye.png", mask_png(lambda u, v: (u > 0.69) & (u < 0.91) & (v > 0.87))),  # the eyes' island
-             (f"{head}__nose.png", mask_png(lambda u, v: (u > 0.9) & (v > 0.28) & (v < 0.4)))]
+             (f"{head}__nose.png", mask_png(lambda u, v: (u > 0.9) & (v > 0.28) & (v < 0.4))),
+             (f"{head}__brows.png", artwork_png(BUST_MAP, "brows")),
+             (f"{head}__map.json", BUST_MAP.read_bytes())]
     bust_dir = ROOT / "fixtures" / "parts" / "dog_bust"  # the same files for Studio's bust tests and story
     bust_dir.mkdir(parents=True, exist_ok=True)
     for name, data in files:
@@ -288,7 +315,7 @@ def proxy_bust_kit():
     for p in doc["parts"]:
         p["part_id"] = f"{p['kind']}_{p['variant']}"
     _, masks = lib.release_items("dog")
-    return lib.store, json.loads(json.dumps(doc)), masks
+    return lib.store, json.loads(json.dumps(doc)), masks, lib.release_maps("dog")
 
 
 if __name__ == "__main__":

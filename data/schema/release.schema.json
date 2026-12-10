@@ -25,9 +25,10 @@
       "enum": [
         "2.0",
         "3.0",
-        "3.1"
+        "3.1",
+        "3.2"
       ],
-      "description": "3.0 (decision 133) adds kits and masks; 3.1 (decision 150) carries kit-4 kits, a head-only kit among them."
+      "description": "3.0 (decision 133) adds kits and masks; 3.1 (decision 150) carries kit-4 kits, a head-only kit among them; 3.2 (decision 196) the head templates' vector maps and the artworks drawn on them."
     },
     "release_version": {
       "type": "string",
@@ -409,6 +410,70 @@
           },
           "file": {
             "type": "string"
+          }
+        }
+      }
+    },
+    "maps": {
+      "type": "array",
+      "description": "Head templates' vector maps (step 07, decision 196): what the artworks are drawn from, on screen and in print alike.",
+      "items": {
+        "type": "object",
+        "required": [
+          "uv_layout",
+          "file"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "uv_layout": {
+            "type": "string"
+          },
+          "file": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "artworks": {
+      "type": "array",
+      "description": "Artworks (data/artwork/*.json, decision 196): each a colouring option for a map region, drawn on a head's map at the customer's size (petpop_library.artwork, packages/scene/src/artwork.ts).",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "colours",
+          "features"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]{1,40}$"
+          },
+          "colours": {
+            "type": "string"
+          },
+          "default_colour": {
+            "type": "string",
+            "pattern": "^#[0-9A-F]{6}$"
+          },
+          "size": {
+            "type": "object",
+            "properties": {
+              "default": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            }
+          },
+          "features": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "kind"
+              ]
+            }
           }
         }
       }

@@ -94,6 +94,7 @@ def test_apply_makes_it_the_kit_head_with_these_masks_and_spares_committed_kits(
     kit = lib.kit("dog", BREED)
     assert sorted(kit.masks[f"dog-{BREED}-head-1"]) == sorted(doc["masks"])   # the stale mask is gone
     assert kit.texture.colours["brows"].hex == doc["texture"]["colours"]["brows"]["hex"]
+    assert list(kit.map_urls) == [f"dog-{BREED}-head-1"] and kit.artworks   # the map the artworks are drawn on (decision 196)
     with lib.db() as db:
         head = db.scalars(select(PartRow).where(PartRow.breed_id == BREED, PartRow.kind == "head")).one()
         assert head.source_key.endswith(".obj.zip")   # the step 07 OBJ, kept for Blender

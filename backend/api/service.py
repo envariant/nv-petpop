@@ -595,7 +595,8 @@ class BackendApi:
 
     async def create_release(self, body: m.ReleaseCreate, user: m.StaffUser) -> m.ReleaseInfo:
         kits, masks = await asyncio.to_thread(self.parts.release_items, body.species)
-        info = await asyncio.to_thread(self.studio.create_release, body.species, user, kits, masks)
+        maps = await asyncio.to_thread(self.parts.release_maps, body.species)
+        info = await asyncio.to_thread(self.studio.create_release, body.species, user, kits, masks, maps)
         await asyncio.to_thread(self.library.load_releases)  # a kiosk on this box switches now, not at the next poll
         return info
 

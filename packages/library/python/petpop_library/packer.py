@@ -55,11 +55,14 @@ def kit_files(kits: list[dict[str, Any]], masks: list[dict[str, Any]], read: Cal
 def pack(species: str, number: int, items: dict[str, list[dict[str, Any]]], read: Callable[[str], bytes],
          mesh_of: Callable[[str], tuple[BaseMesh, dict[str, Any]]], created_by: str, notes: str = "",
          created_at: str | None = None, key: bytes | None = None, kits: list[dict[str, Any]] | None = None,
-         masks: list[dict[str, Any]] | None = None) -> tuple[bytes, dict[str, Any]]:
+         masks: list[dict[str, Any]] | None = None, maps: list[dict[str, Any]] | None = None,
+         artworks: list[dict[str, Any]] | None = None) -> tuple[bytes, dict[str, Any]]:
     """items: kind -> manifest entries whose file fields hold *source* keys for `read`; mesh_of(mesh_id) gives each
     mesh the families and part variants name, with its metadata (name, breeds, version, source_job, texture
     bytes, or `prebuilt`: its (entry, files) from content.mesh_entry). kits: [{"label", "doc"}] committed kit
-    documents whose part files are source keys; masks: [{"uv_layout", "name", "key"}] (decision 133). Part files are
+    documents whose part files are source keys; masks: [{"uv_layout", "name", "key"}] (decision 133); maps:
+    [{"uv_layout", "key"}], head templates' vector maps, laid out as maps/<uv_layout>.json, and artworks the catalogue
+    drawn on them (decision 196). Part files are
     laid out by content (parts/<sha256>.glb), so a part shared by several breeds is packed once.
     Returns (bundle, manifest)."""
     files: dict[str, bytes] = {}
@@ -90,10 +93,16 @@ def pack(species: str, number: int, items: dict[str, list[dict[str, Any]]], read
         files.update(mfiles)
     kit_entries, mask_entries, kfiles = kit_files(kits or [], masks or [], read)
     files.update(kfiles)
+    map_entries = []
+    for mp in sorted(maps or [], key=lambda x: x["uv_layout"]):
+        path = f"maps/{mp['uv_layout']}.json"
+        files[path] = read(mp["key"])
+        map_entries.append({"uv_layout": mp["uv_layout"], "file": path})
     m = release_manifest(species, number, schema(species)["schema_version"], created_by,
                          created_at or datetime.now(UTC).isoformat(timespec="seconds").replace("+00:00", "Z"), meshes,
                          out["families"], out["region_deltas"], out["shell_parts"], out["pattern_layers"], notes=notes,
-                         kits=kit_entries, masks=mask_entries)
+                         kits=kit_entries, masks=mask_entries, maps=map_entries,
+                         artworks=artworks if map_entries else [])
     bundle = release.pack(m, files, key=key)
     manifest, _ = release.read(bundle, key=key)  # the packed manifest carries the file list and hashes
     return bundle, manifest

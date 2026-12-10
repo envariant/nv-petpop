@@ -1481,6 +1481,14 @@ export interface components {
             /** Pattern */
             pattern?: string | null;
             secondary?: components["schemas"]["TextureColour"] | null;
+            /**
+             * Sizes
+             * @description An artwork's size, 0 to 1, by its name; one not named here is drawn at its default size (decision 196).
+             * @default {}
+             */
+            sizes: {
+                [key: string]: number;
+            };
             /** @description A third colour, for tricolour patterns. */
             tertiary?: components["schemas"]["TextureColour"] | null;
         };
@@ -1633,6 +1641,10 @@ export interface components {
                 markings?: string[];
                 pattern?: string | null;
                 secondary?: components["schemas"]["Composition3_colour"] | null;
+                /** @description An artwork's size, 0 to 1, by its name; one not named here is drawn at its default size (decision 196). */
+                sizes?: {
+                    [key: string]: number;
+                };
                 tertiary?: components["schemas"]["Composition3_colour"] | null;
             };
             variants: {
@@ -2728,6 +2740,14 @@ export interface components {
             allowed: {
                 [key: string]: string[];
             };
+            /**
+             * Artworks
+             * @description The artworks a kit's head may offer (data/artwork), each drawn on a template's vector map at its size (decision 196).
+             * @default []
+             */
+            artworks: {
+                [key: string]: unknown;
+            }[];
             /** Breed Id */
             breed_id: string;
             /** Breed Label */
@@ -2747,6 +2767,14 @@ export interface components {
              * @description Changed since the last commit.
              */
             dirty: boolean;
+            /**
+             * Map Urls
+             * @description Per head template, its vector map (a signed URL to its JSON), what the artworks are drawn on (decision 196).
+             * @default {}
+             */
+            map_urls: {
+                [key: string]: string;
+            };
             /**
              * Mask Urls
              * @description The same masks' PNGs (signed URLs), per template and name (decision 152).
@@ -3238,6 +3266,16 @@ export interface components {
          * @description manifest.json of a library release bundle, release-<species>-<n>.tar (BRIEF Section 17, contract 1: Studio to Kiosk). Release 2.0 (decision 118): every family and part variant names the mesh it is built on; meshes are unique per figurine and labelled to one segmentation schema. The tar holds manifest.json, manifest.sig (HMAC-SHA256 of manifest.json with the release key) and every file listed, each checked by sha256 on load. Drafts and rejected parts never appear here.
          */
         ReleaseManifest: {
+            /** @description Artworks (data/artwork/*.json, decision 196): each a colouring option for a map region, drawn on a head's map at the customer's size (petpop_library.artwork, packages/scene/src/artwork.ts). */
+            artworks?: {
+                colours: string;
+                default_colour?: string;
+                features: Record<string, never>[];
+                name: string;
+                size?: {
+                    default?: number;
+                };
+            }[];
             /** Format: date-time */
             created_at: string;
             created_by: string;
@@ -3268,6 +3306,11 @@ export interface components {
                 /** @enum {unknown} */
                 kit_version: "kit-3" | "kit-4";
                 label: string;
+            }[];
+            /** @description Head templates' vector maps (step 07, decision 196): what the artworks are drawn from, on screen and in print alike. */
+            maps?: {
+                file: string;
+                uv_layout: string;
             }[];
             /** @description Marking and pattern masks on texture templates: greyscale PNGs in the template's UVs, white where the marking is. */
             masks?: {
@@ -3309,10 +3352,10 @@ export interface components {
                 version: number;
             }[];
             /**
-             * @description 3.0 (decision 133) adds kits and masks; 3.1 (decision 150) carries kit-4 kits, a head-only kit among them.
+             * @description 3.0 (decision 133) adds kits and masks; 3.1 (decision 150) carries kit-4 kits, a head-only kit among them; 3.2 (decision 196) the head templates' vector maps and the artworks drawn on them.
              * @enum {unknown}
              */
-            release_schema: "2.0" | "3.0" | "3.1";
+            release_schema: "2.0" | "3.0" | "3.1" | "3.2";
             release_version: string;
             /** @description The segmentation schema (data/segmentation/) every mesh is labelled to; a kiosk refuses a release for another schema. */
             segmentation_version: string;

@@ -111,7 +111,8 @@ def sample_kit(manifest: dict[str, Any], breed_id: str | None = None, pet_name: 
             "preset_id": "default", "pose_id": kit["default_pose"], "pet_name": pet_name,
             "texture": {"base": texture["base"], "secondary": texture.get("secondary"), "tertiary": texture.get("tertiary"),
                         "pattern": texture.get("pattern"), "markings": list(texture.get("markings") or []),
-                        **({"colours": dict(texture["colours"])} if texture.get("colours") else {})},
+                        **({"colours": dict(texture["colours"])} if texture.get("colours") else {}),
+                        **({"sizes": dict(texture["sizes"])} if texture.get("sizes") else {})},
             "eye_colour": "#3B2412", "nose_colour": "#1E1B1A"}
     if kit_scope(kit) == "head":
         body.update(composition_version="3.1", form="bust", variants={"head": kit["defaults"]["head"]})

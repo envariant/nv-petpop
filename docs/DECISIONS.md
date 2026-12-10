@@ -1353,3 +1353,13 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    the ear tips' disc, the eye patches' reach, the blaze's width. The muzzle is only its shape (the nose is a layer
    over it, decision 194's painter), so nothing cuts round the nose or the eyes. scripts/heads/artwork.py and
    step 08 draw with the library now.
+   How it reaches the screen and the print: a head template's vector map is uploaded to the part library as
+   `<uv_layout>__map.json` (step 08 does it, beside the masks; a table of its own, part_maps), and release 3.2
+   carries the maps of its kits' head templates (maps/<uv_layout>.json) and the artwork catalogue (data/artwork,
+   inline in the manifest). API 3.25.0 gives a texture `sizes` (an artwork's size, 0 to 1, by name; the kit's default
+   texture and the composition alike) and a kit its maps' URLs and the catalogue, for Studio. The rule both painters
+   follow: an artwork the release can draw (its template's map and the artwork) is drawn at the texture's size for
+   it (its default when unnamed), 1024 px as the masks are, then sampled as they are; anything else is its mask file
+   (Release.artwork_mask and kit_figure's `draw`; kitFigure.ts markingMask). The masks step 08 uploads for the
+   artworks are the same drawing at the default size, so they still say what a head offers and still paint it
+   wherever no map has shipped. The kiosk has a size slider for each artwork that is on, Studio the kit's default.

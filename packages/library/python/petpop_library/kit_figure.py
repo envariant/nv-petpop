@@ -185,9 +185,12 @@ def _landmarks(co: np.ndarray, slot_of: np.ndarray) -> dict[str, int]:
 
 
 def slot_tiles(species: str, kit: dict[str, Any], comp: dict[str, Any], plan: dict[str, Any] | None,
-               read: Callable[[str], bytes], mask_file: Callable[[str, str], str | None], size: int) -> dict[str, tuple[str, np.ndarray]]:
+               read: Callable[[str], bytes], mask_file: Callable[[str, str], str | None], size: int,
+               draw: Callable[[str, str, float | None], np.ndarray | None] | None = None) -> dict[str, tuple[str, np.ndarray]]:
     """Per slot, (tile key, (size, size, 3) uint8 painted tile): a slot shares its part's tile unless it has stamps of
-    its own. The customer app paints the same tiles (gate 7 compares them)."""
+    its own. The customer app paints the same tiles (gate 7 compares them). `draw(uv_layout, name, size)` draws an
+    artwork on the template's vector map at the texture's size for it (Release.artwork_mask, decision 196), or None,
+    when the mask file paints it."""
     from PIL import Image
 
     plan = plan or P.compose_plan(kit, variants_for(kit, comp), comp["pose_id"], comp["preset_id"])
@@ -205,7 +208,12 @@ def slot_tiles(species: str, kit: dict[str, Any], comp: dict[str, Any], plan: di
         uvl = layout[(e["kind"], e["variant"])]
         if uvl not in masks_of:
             masks_of[uvl] = {}
+            sizes = comp["texture"].get("sizes") or {}
             for name in names:
+                drawn = draw(uvl, name, sizes.get(name)) if draw else None
+                if drawn is not None:
+                    masks_of[uvl][name] = drawn
+                    continue
                 path = mask_file(uvl, name)
                 if path:
                     masks_of[uvl][name] = np.asarray(Image.open(io.BytesIO(read(path))).convert("RGB"))[..., 0]
@@ -222,6 +230,7 @@ def slot_tiles(species: str, kit: dict[str, Any], comp: dict[str, Any], plan: di
 
 def build(species: str, kit: dict[str, Any], comp: dict[str, Any], read: Callable[[str], bytes],
           mask_file: Callable[[str, str], str | None], tile: int = 512, schema_version: str | None = None,
+          draw: Callable[[str, str, float | None], np.ndarray | None] | None = None,
           bust_height_mm: float = 60.0, bust_sink_mm: float = 2.0):
     """(figure mesh in the print frame (mm, +Z up, the pet facing -Y), its coordinates, albedo atlas (h, w, 3) uint8)
     for a composition 3.x. `read(path)` gives a release file; `mask_file(uv_layout, name)` the path of a mask or None.
@@ -229,7 +238,7 @@ def build(species: str, kit: dict[str, Any], comp: dict[str, Any], read: Callabl
     `bust_sink_mm` into it so the fuse joins them."""
     plan = P.compose_plan(kit, variants_for(kit, comp), comp.get("pose_id"), comp.get("preset_id"))
     inner = tile - 2 * GUTTER
-    tiles = slot_tiles(species, kit, comp, plan, read, mask_file, inner)
+    tiles = slot_tiles(species, kit, comp, plan, read, mask_file, inner, draw)
     keys = list(dict.fromkeys(k for k, _ in tiles.values()))
     cols = math.ceil(math.sqrt(len(keys)))
     rows = math.ceil(len(keys) / cols)

@@ -256,7 +256,8 @@ def test_a_breeds_default_texture_is_edited(client):
     assert kit["texture"]["base"]["hex"].startswith("#")  # seeded from the per-breed parts file
     texture = {"base": {"name": "chestnut", "hex": "#954535"}, "secondary": {"name": "white", "hex": "#FFFFFF"},
                "tertiary": {"name": None, "hex": "#111111"}, "pattern": "tricolour", "markings": ["white_blaze", "white_tail_tip"],
-               "colours": {"white_tail_tip": {"name": "black", "hex": "#1E1B1A"}}}  # a marking's own colour (API 3.24.0)
+               "colours": {"white_tail_tip": {"name": "black", "hex": "#1E1B1A"}},  # a marking's own colour (API 3.24.0)
+               "sizes": {"white_blaze": 0.25}}  # an artwork's size (API 3.25.0)
     r = client.put(f"{S}/parts/dog/basenji/setup", json={"texture": texture}, headers=cur)
     kit = check(f"{S}/parts/{{species}}/{{breed_id}}/setup", "put", r)
     assert kit["texture"] == texture and kit["dirty"]
@@ -265,6 +266,8 @@ def test_a_breeds_default_texture_is_edited(client):
     bad = {**texture, "markings": ["White Blaze"]}
     assert client.put(f"{S}/parts/dog/basenji/setup", json={"texture": bad}, headers=cur).status_code == 422
     bad = {**texture, "colours": {"white_blaze": {"hex": "white"}}}
+    assert client.put(f"{S}/parts/dog/basenji/setup", json={"texture": bad}, headers=cur).status_code == 422
+    bad = {**texture, "sizes": {"white_blaze": 1.5}}
     assert client.put(f"{S}/parts/dog/basenji/setup", json={"texture": bad}, headers=cur).status_code == 422
     r = client.post(f"{S}/parts/dog/basenji/commit", headers=cur)
     assert r.status_code == 200, r.text  # the committed kit-4 document carries it (schema-checked)
@@ -309,7 +312,7 @@ def test_masks_and_a_release_with_kits(client):
     info = r.json()
     assert info["counts"]["kits"] >= 1 and info["counts"]["masks"] >= 3
     manifest, files = release.read(client.get(info["url"]).content)
-    assert manifest["release_schema"] == "3.1" and release.release_errors(manifest) == []
+    assert manifest["release_schema"] == "3.2" and release.release_errors(manifest) == []
     k = next(x for x in manifest["kits"] if x["breed_id"] == "whippet")
     assert k["label"] == "Whippet" and k["kit_version"] == "kit-4" and k["scope"] == "figure" and k["version"] == 1
     assert all(p["mesh"]["file"].startswith("parts/") and p["mesh"]["file"] in files for p in k["parts"])
@@ -369,10 +372,59 @@ def test_a_head_only_breed_commits_and_ships_as_a_head_kit(client):
     assert client.post(f"{S}/parts/dog/basenji/commit", headers=cur).json()["version"] == 1
     info = client.post(f"{S}/releases", headers=adm, json={"species": "dog"}).json()
     manifest, files = release.read(client.get(info["url"]).content)
-    assert manifest["release_schema"] == "3.1" and release.release_errors(manifest) == []
+    assert manifest["release_schema"] == "3.2" and release.release_errors(manifest) == []
     k = next(x for x in manifest["kits"] if x["breed_id"] == "basenji")
     assert k["kit_version"] == "kit-4" and k["scope"] == "head" and [p["kind"] for p in k["parts"]] == ["head"]
     assert ("dog-basenji-head-1", "markings") in {(m["uv_layout"], m["name"]) for m in manifest["masks"]}
+
+
+def test_a_head_templates_vector_map_ships_with_the_artworks_drawn_on_it(client):
+    """Decision 196: a head template's vector map is uploaded as <uv_layout>__map.json; the kit gives its URL and the
+    artworks, and a release carries the map and the artworks, so the kiosk and the print draw each at its size."""
+    import io  # noqa: PLC0415
+    import json  # noqa: PLC0415
+
+    import numpy as np  # noqa: PLC0415
+    from PIL import Image  # noqa: PLC0415
+
+    from petpop_library import release  # noqa: PLC0415
+
+    cur, adm = staff(client, "curator"), staff(client, "admin")
+    vm = (ROOT / "fixtures" / "artwork" / "beagle.map.json").read_bytes()
+    buf = io.BytesIO()
+    Image.new("L", (128, 128), 255).save(buf, format="PNG")
+    head = trimesh.creation.icosphere(subdivisions=2).apply_scale(np.array([1.0, 0.9, 1.2]) * 20).export(file_type="glb")
+    up = client.post(f"{S}/parts/dog/upload", headers=cur, files=[
+        ("files", ("azawakh__head.glb", head, "model/gltf-binary")),
+        ("files", ("dog-azawakh-head-1__brows.png", buf.getvalue(), "image/png")),
+        ("files", ("dog-azawakh-head-1__map.json", vm, "application/json")),
+        ("files", ("dog-azawakh-head-1__nonsense.json", b"{}", "application/json")),
+        ("files", ("dog-torso-1__map.json", vm, "application/json"))])
+    assert up.status_code == 201, up.text
+    skipped = up.json()["skipped"]
+    assert any("nonsense.json" in x for x in skipped) and any("dog-torso-1__map.json" in x for x in skipped)
+    kit = check(f"{S}/parts/{{species}}/{{breed_id}}", "get", client.get(f"{S}/parts/dog/azawakh", headers=cur))
+    got = client.get(kit["map_urls"]["dog-azawakh-head-1"])
+    assert got.status_code == 200 and json.loads(got.content)["regions"] == json.loads(vm)["regions"]
+    assert "brows" in {a["name"] for a in kit["artworks"]}
+    if kit["scope"] == "figure":
+        pytest.skip("this server's library already has shared bodies, so the head alone cannot commit")
+    assert client.post(f"{S}/parts/dog/azawakh/commit", headers=cur).status_code == 200
+    info = client.post(f"{S}/releases", headers=adm, json={"species": "dog"}).json()
+    manifest, files = release.read(client.get(info["url"]).content)
+    assert release.release_errors(manifest) == []
+    assert {"uv_layout": "dog-azawakh-head-1", "file": "maps/dog-azawakh-head-1.json"} in manifest["maps"]
+    assert "brows" in {a["name"] for a in manifest["artworks"]}
+
+    class Mem(release.Release):
+        def file(self, path: str) -> bytes:
+            return files[path]
+
+    rel = Mem(manifest, ROOT)
+    small, big = rel.artwork_mask("dog-azawakh-head-1", "brows", 0.0), rel.artwork_mask("dog-azawakh-head-1", "brows", 1.0)
+    assert small is not None and small.shape == (1024, 1024) and int(big.sum()) > int(small.sum())
+    assert rel.artwork_mask("dog-azawakh-head-1", "markings", 0.5) is None   # not an artwork: its mask file paints it
+    assert not rel.artwork_mask("dog-azawakh-head-1", "crest", 0.5).any()  # optional, and the beagle's map has no crest
 
 
 def test_studio_shows_and_removes_a_kits_masks(client):

@@ -27,6 +27,7 @@ inside, 0 to 255; map coordinates reach UVs as step 07 lays them out, 0.5 + p / 
 """
 from __future__ import annotations
 
+import json
 import math
 import re
 from typing import Any
@@ -423,3 +424,23 @@ def bits(vm: dict[str, Any], art: dict[str, Any], px: int, size: float | None = 
 def mask(vm: dict[str, Any], art: dict[str, Any], px: int = 1024, size: float | None = None) -> np.ndarray:
     """(px, px) uint8: the artwork on this head at this size (row 0 at v = 1)."""
     return coverage(bits(vm, art, px, size))
+
+
+# ---------------------------------------------------------------------------------------------------- releases
+MASK_PX = 1024   # a kit's artwork is drawn at its masks' size, then sampled as they are (kitPaint.sampleMask)
+MAP_KEYS = ("breed", "version", "regions", "island_nodes", "landmarks", "landmark_nodes")
+
+
+def release_map(vm: dict[str, Any]) -> dict[str, Any]:
+    """What a release carries of a head's vector map (step 07): what its artwork is drawn from."""
+    missing = [k for k in ("regions", "island_nodes") if k not in vm]
+    if missing:
+        raise ValueError(f"a vector map needs {', '.join(missing)}")
+    return {k: vm[k] for k in MAP_KEYS if k in vm}
+
+
+def catalogue() -> list[dict[str, Any]]:
+    """The artworks (data/artwork/*.json), by name: what a release offers to draw on its heads' maps."""
+    from petpop_core.paths import DATA
+
+    return [json.loads(f.read_text()) for f in sorted((DATA / "artwork").glob("*.json"))]

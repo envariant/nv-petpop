@@ -60,7 +60,7 @@ def kit_render(manifest: dict, files: dict[str, bytes], kit: dict, size: int = 3
 
     rel = Mem(manifest, Path("."))
     comp = sample_kit(manifest, kit["breed_id"])
-    mesh, co, atlas = kit_figure.build(manifest["species"], kit, comp, rel.file, rel.mask_file, tile=128)
+    mesh, co, atlas = kit_figure.build(manifest["species"], kit, comp, rel.file, rel.mask_file, tile=128, draw=rel.artwork_mask)
     t = len(mesh.tri_verts)
     corner_co = co[mesh.tri_verts].reshape(-1, 3)
     uv = mesh.uv.reshape(-1, 2)

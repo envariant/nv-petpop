@@ -4,6 +4,7 @@ import manifest from '@fixtures/pets/biscuit/manifest.json';
 import { assetUrl, type Artefact, type Batch, type Breed, type Job, type LibraryCandidate, type LibraryItem, type PetSpec, type ReleaseInfo } from '@petpop/core';
 import dogs from '@data/breeds/dog.json';
 import golden from '@fixtures/parts/golden.json';
+import browsArtwork from '@data/artwork/brows.json';
 import type { PartKit } from '@petpop/core';
 
 export const SPEC = biscuit as unknown as PetSpec;
@@ -76,14 +77,18 @@ export const PART_KIT = {
 /** A head-only kit (decisions 150, 152): the proxy bust of fixtures/parts/dog_bust, its region masks and texture. */
 const bustFile = (name: string) => assetUrl(`parts/dog_bust/${name}`);
 const BUST_LAYOUT = 'dog-shiba_inu-head-1';
-const BUST_MASKS = ['eye', 'markings', 'markings_c', 'nose'];
+const BUST_MASKS = ['brows', 'eye', 'markings', 'markings_c', 'nose'];
 export const BUST_KIT = {
   species: 'dog', breed_id: 'shiba_inu', breed_label: 'Shiba Inu', defaults: { head: 'default' }, allowed: { head: ['default'] },
   parts: [{ part_id: 'pt_shiba_head', kind: 'head', variant: 'default', label: 'Standard', mesh_url: bustFile('shiba_inu__head.glb'), tris: 0, sha256: 'bust',
     uv_layout: BUST_LAYOUT, joint: null, attachments: null, limits: null, guess: {}, edited: false, mirrored: false, shared: false, stretch: [1, 1, 1],
     stretch_edited: false, presets: [] }],
-  texture: { base: { name: 'tan', hex: '#B8763A' }, secondary: { name: 'white', hex: '#F4EFE6' }, tertiary: { name: 'black', hex: '#1E1B1A' }, pattern: 'markings', markings: [] },
+  texture: { base: { name: 'tan', hex: '#B8763A' }, secondary: { name: 'white', hex: '#F4EFE6' }, tertiary: { name: 'black', hex: '#1E1B1A' }, pattern: 'markings', markings: [],
+    colours: { brows: { name: null, hex: '#C47832' } }, sizes: {} },
   masks: { [BUST_LAYOUT]: BUST_MASKS },
+  // decision 196: the head's vector map and the artwork drawn on it at its size
+  map_urls: { [BUST_LAYOUT]: `${bustFile(`${BUST_LAYOUT}__map.json`)}?v=map` },
+  artworks: [browsArtwork],
   mask_urls: { [BUST_LAYOUT]: Object.fromEntries(BUST_MASKS.map((n) => [n, `${bustFile(`${BUST_LAYOUT}__${n}.png`)}?v=${n}`])) },
   poses: [{ pose_id: 'standing', label: 'Standing', legs: {}, head: {} }], default_pose: 'standing', symmetry: true, version: 0, committed_at: null,
   committed_by: null, dirty: true, problems: [], notes: [], scope: 'head',

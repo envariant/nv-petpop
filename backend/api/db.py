@@ -332,6 +332,18 @@ class MaskRow(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
 
+class MapRow(Base):
+    """A head template's vector map (step 07, decision 196): the JSON its artworks are drawn from, one per template."""
+    __tablename__ = "part_maps"
+    species: Mapped[str] = mapped_column(String(8), primary_key=True)
+    uv_layout: Mapped[str] = mapped_column(String(80), primary_key=True)
+    key: Mapped[str] = mapped_column(String(240))
+    sha256: Mapped[str] = mapped_column(String(64))
+    version: Mapped[int] = mapped_column(Integer, default=0)
+    uploaded_by: Mapped[str] = mapped_column(String(48), default="")
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
 class KitRow(Base):
     """A breed's kit settings (defaults, poses, symmetry) and its committed versions (decision 127)."""
     __tablename__ = "part_kits"

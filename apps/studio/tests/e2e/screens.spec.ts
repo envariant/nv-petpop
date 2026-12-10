@@ -318,7 +318,8 @@ test('14b bust: a head-only kit shows its colour regions; masks replaced, remove
   const mask = (name: string) => ({ name: `cat-siamese-head-1__${name}.png`, mimeType: 'image/png', buffer: readFileSync(`${dir}/dog-shiba_inu-head-1__${name}.png`) });
   await page.getByTestId('parts-upload').setInputFiles([
     { name: 'siamese__head.glb', mimeType: 'model/gltf-binary', buffer: readFileSync(`${dir}/shiba_inu__head.glb`) },
-    ...['markings', 'markings_c', 'eye', 'nose'].map(mask)]);
+    ...['markings', 'markings_c', 'eye', 'nose', 'brows'].map(mask),
+    { name: 'cat-siamese-head-1__map.json', mimeType: 'application/json', buffer: readFileSync(`${dir}/dog-shiba_inu-head-1__map.json`) }]);
   await expect(page.getByTestId('parts-notice')).toContainText('1 part for siamese');
   await page.getByTestId('open-kit-siamese').tap();
   await expect(page.getByTestId('rigging')).toHaveAttribute('data-mode', 'bust');
@@ -331,6 +332,11 @@ test('14b bust: a head-only kit shows its colour regions; masks replaced, remove
   if (await page.getByTestId('texture-secondary-add').count()) await page.getByTestId('texture-secondary-add').tap();
   await expect(page.getByTestId('texture-secondary-hex')).toBeVisible();
   await page.getByTestId('texture-base-hex').fill('#202020');
+  await expect(page.getByTestId('rig-error')).toHaveCount(0);
+  // an artwork drawn on the head's vector map (decision 196): its default size, which the customer's slider starts from
+  await expect(page.getByTestId('region-brows-size')).toHaveValue('0.45');
+  await page.getByTestId('region-brows-size').fill('0.7');
+  await expect(page.getByTestId('region-brows-size')).toHaveValue('0.7');
   await expect(page.getByTestId('rig-error')).toHaveCount(0);
   // the original texture, and back
   await page.getByTestId('bust-original-view').tap();

@@ -497,9 +497,12 @@ class StudioLibrary:
 
     # ------------------------------------------------------------------ releases (Contract 1)
     def create_release(self, species: str, user: m.StaffUser, kits: list[dict[str, Any]] | None = None,
-                       masks: list[dict[str, Any]] | None = None) -> m.ReleaseInfo:
+                       masks: list[dict[str, Any]] | None = None, maps: list[dict[str, Any]] | None = None) -> m.ReleaseInfo:
         """Pack the published library and, from the part library (decision 133), every breed's committed kit and the
-        masks its parts' templates have, into the species' next release."""
+        masks its parts' templates have, with their head templates' vector maps and the artworks drawn on them
+        (decision 196), into the species' next release."""
+        from petpop_library import artwork as AW
+
         with self.db() as db:
             latest: dict[str, list] = {}
             for kind, Row in ROWS.items():
@@ -511,7 +514,7 @@ class StudioLibrary:
             raise ApiError(409, {"release": problems})
         bundle, manifest = pack(species, number, items, self.store.get, lambda mid: get_mesh(self.store, species, mid),
                                 created_by=f"studio:{user.username}", notes=f"Published by {user.username} in PetPop Studio.",
-                                kits=kits, masks=masks)
+                                kits=kits, masks=masks, maps=maps, artworks=AW.catalogue())
         version = manifest["release_version"]
         key = f"releases/{species}/{version}.tar"
         self.store.put(key, bundle)
@@ -523,7 +526,7 @@ class StudioLibrary:
             tmp.replace(inbox / f"{version}.tar")  # the kiosk never sees a half-written bundle
         import hashlib
 
-        counts = {k: len(manifest[k]) for k in [*MANIFEST_KIND.values(), "kits", "masks"]}
+        counts = {k: len(manifest[k]) for k in [*MANIFEST_KIND.values(), "kits", "masks", "maps"]}
         with self.db() as db:
             db.add(LibraryReleaseRow(id=version, species=species, number=number, created_by=user.username, created_at=utcnow(),
                                      object_key=key, counts=counts, sha256=hashlib.sha256(bundle).hexdigest(), bytes=len(bundle)))

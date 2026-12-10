@@ -9,15 +9,19 @@ remapped colour. Its template (dog-<breed>-head-1) gets, all in those UVs, 1024 
   - the colour regions (decision 151): `markings` and `markings_c` from the coat's colours, found in its texture as
     before; `eye` and `nose` from step 05's labels (checked by hand), not found by colour;
   - an artwork mask per data/artwork/*.json the breed has the regions for (decision 193): brows, ears, ear_tips,
-    eye_patches, muzzle, crest, blaze; each a marking the customer may switch on, in its own colour (decision 194).
+    eye_patches, muzzle, crest, blaze; each a marking the customer may switch on, in its own colour (decision 194),
+    drawn at its default size;
+  - its vector map (<uv_layout>__map.json), from which the kiosk and the print draw each artwork at the customer's
+    size (decision 196); the masks above are the same drawing at the default size, and say what the head offers.
 The kit's default texture: the coat's colours (decision 151), its pattern, no markings on, and each artwork's
 default_colour as that marking's own colour.
 
 Writes, under var/imports/dog-heads/08-kit/: <breed>/<uv_layout>__<name>.png per mask, <breed>/kit.json (masks,
 texture, artworks offered and not), <breed>/<breed>__painted.png (the UV square as the kiosk first paints it) and
-<breed>__every.png (every artwork on), and contact sheets of both. --apply, per breed whose kit is not committed: uploads the step 07 OBJ, MTL and
-texture as the breed's head (protected: an edited head or a committed kit refuses), removes the template's masks not
-made here, uploads these, and sets the kit's default texture.
+<breed>__every.png (every artwork on), <breed>/<uv_layout>__map.json, and contact sheets. --apply, per breed whose kit
+is not committed: uploads the step 07 OBJ, MTL and texture as the breed's head (protected: an edited head or a
+committed kit refuses), removes the template's masks not made here, uploads these and the map, and sets the kit's
+default texture.
 """
 from __future__ import annotations
 
@@ -101,7 +105,7 @@ def prepare(breed: str, source: Path, arts: list[dict[str, Any]], names: dict[st
         masks[art["name"]] = m
         offered.append(art["name"])
     texture["colours"] = {a["name"]: H.named(a["default_colour"], names) for a in arts if a["name"] in offered}
-    return {"masks": masks, "texture": texture, "offered": offered, "missing": missing,
+    return {"masks": masks, "texture": texture, "offered": offered, "missing": missing, "map": A.AW.release_map(vm),
             "coat": {"colours": regions.colours, "fractions": regions.fractions, "notes": regions.notes}}
 
 
@@ -123,9 +127,11 @@ def write(breed: str, out: Path, made: dict[str, Any]) -> dict[str, Any]:
     for name, m in made["masks"].items():
         files[name] = f"{layout}__{name}.png"
         Image.fromarray(m, "L").save(folder / files[name], optimize=True)
+    (folder / f"{layout}__map.json").write_text(json.dumps(made["map"], separators=(",", ":")) + "\n")
     Image.fromarray(painted(made["texture"], made["masks"])).save(folder / f"{breed}__painted.png")
     Image.fromarray(painted(made["texture"], made["masks"], every=True)).save(folder / f"{breed}__every.png")
-    doc = {"breed_id": breed, "uv_layout": layout, "masks": files, "texture": made["texture"], "offered": made["offered"],
+    doc = {"breed_id": breed, "uv_layout": layout, "masks": files, "map": f"{layout}__map.json",
+           "texture": made["texture"], "offered": made["offered"],
            "missing": made["missing"], "coat": made["coat"]}
     (folder / "kit.json").write_text(json.dumps(doc, indent=2) + "\n")
     return doc
@@ -154,10 +160,10 @@ def apply(source: Path, out: Path, doc: dict[str, Any], lib) -> str:
             if row.name not in doc["masks"]:
                 db.delete(row)   # the old regions, drawn on the supplied head's UVs, or an artwork it no longer has
         db.commit()
-    masks = [(f, (out / breed / f).read_bytes()) for f in doc["masks"].values()]
+    masks = [(f, (out / breed / f).read_bytes()) for f in [*doc["masks"].values(), doc["map"]]]
     result = lib.upload("dog", masks, "08-kit", breed_id=breed)
     if result.skipped:
-        raise RuntimeError(f"masks refused: {result.skipped}")
+        raise RuntimeError(f"masks or map refused: {result.skipped}")
     lib.setup("dog", breed, m.PartKitSetup(texture=m.BreedTexture.model_validate(doc["texture"])))
     return "applied"
 

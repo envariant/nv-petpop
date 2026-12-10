@@ -239,7 +239,7 @@ export const useParts = defineStore('parts', () => {
    *  (the painter paints only the masks the texture names), a colour B for it and a colour C for `markings_c`. */
   function regionTexture(t: Texture | null | undefined): Texture {
     const names = (headLayout.value && kit.value?.masks?.[headLayout.value]) || [];
-    const next: Texture = { ...(t ?? { base: { name: null, hex: '#C8763A' }, secondary: null, tertiary: null, pattern: null, markings: [], colours: {} }) };
+    const next: Texture = { ...(t ?? { base: { name: null, hex: '#C8763A' }, secondary: null, tertiary: null, pattern: null, markings: [], colours: {}, sizes: {} }) };
     next.pattern = names.includes('markings') ? 'markings' : next.pattern === 'markings' ? 'solid' : next.pattern ?? 'solid';
     if (names.includes('markings') && !next.secondary) next.secondary = { name: 'white', hex: '#F4EFE6' };
     if (names.includes('markings_c') && !next.tertiary) next.tertiary = { name: 'black', hex: '#3B2412' };

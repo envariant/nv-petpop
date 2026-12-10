@@ -575,7 +575,8 @@ class MockApi:
 
     async def create_release(self, body: m.ReleaseCreate, user: m.StaffUser) -> m.ReleaseInfo:
         kits, masks = await asyncio.to_thread(self.parts.release_items, body.species)
-        info = await asyncio.to_thread(self.studio.ready().create_release, body.species, user, kits, masks)
+        maps = await asyncio.to_thread(self.parts.release_maps, body.species)
+        info = await asyncio.to_thread(self.studio.ready().create_release, body.species, user, kits, masks, maps)
         self.library.add_bundle(self.studio.latest_bundle(info))  # the mock kiosk switches to it, like a real one
         return info
 

@@ -194,6 +194,11 @@ export const useDesign = defineStore('design', () => {
   function setMarkingColour(marking: string, hex: string, name?: string) {
     editKit((c) => ({ ...c, texture: { ...c.texture, colours: { ...(c.texture.colours ?? {}), [marking]: { name: name ?? null, hex } } } }));
   }
+  /** An artwork's size, 0 to 1 (decision 196): the kiosk and the print draw it at this size. */
+  function setArtworkSize(name: string, size: number) {
+    const s = Math.min(1, Math.max(0, Math.round(size * 100) / 100));
+    editKit((c) => ({ ...c, texture: { ...c.texture, sizes: { ...(c.texture.sizes ?? {}), [name]: s } } }));
+  }
   function toggleMarking(name: string) {
     editKit((c) => {
       const has = c.texture.markings.includes(name);
@@ -329,6 +334,6 @@ export const useDesign = defineStore('design', () => {
     lib, loading, libError, composition, strokes, tab, region, tool, spot, paintColour, symmetry, turning, order, orderError,
     manifest, load, begin, setFamily, setPart, setBase, toggleLayer, setCoverage, setLayerColour, toggleShell, setShellColour, setEyes, setNose, setName,
     paint, undo, placeOrder, refreshOrder, reset, payError, pay, simulatePay,
-    kit, kitComposition, active, kitMode, bust, quote, setKitVariant, setTorso, setPose, setKitColour, setMarkingColour, toggleMarking, fileUrl, kitManifest,
+    kit, kitComposition, active, kitMode, bust, quote, setKitVariant, setTorso, setPose, setKitColour, setMarkingColour, setArtworkSize, toggleMarking, fileUrl, kitManifest,
   };
 });

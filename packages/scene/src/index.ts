@@ -14,3 +14,4 @@ export * from './parts';
 export * from './kit';
 export * from './kitFigure';
 export * from './kitPaint';
+export { artworkMask, defaultSize, MissingRegion, type Artwork, type ArtFeature, type VectorMap } from './artwork';

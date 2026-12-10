@@ -136,6 +136,7 @@ def run_kit_export(ctx: StageContext, job_id: str, composition: dict[str, Any], 
     tile = max(256, int(ctx.quality["albedo_px"]) // 2)
     cfg = mandrel()
     mesh, coords, atlas = kit_figure.build(composition["species"], kit, composition, rel.file, rel.mask_file, tile=tile,
+                                           draw=rel.artwork_mask,
                                            schema_version=rel.manifest["segmentation_version"],
                                            bust_height_mm=float(cfg.get("bust_height_mm", 60.0)),
                                            bust_sink_mm=float(cfg.get("bust_sink_mm", 2.0)))

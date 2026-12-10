@@ -59,6 +59,26 @@ def test_a_stamp_paints_its_slot_and_only_its_slot(rel):
     assert atlas.shape[0] * atlas.shape[1] >= 64 * 64 * len({k for k, _ in tiles.values()})
 
 
+def test_an_artwork_is_drawn_at_the_textures_size_for_it(rel):
+    """Decision 196: `draw` (Release.artwork_mask) gives an artwork's mask at the composition's size; None leaves the
+    mask file to paint it."""
+    kit = rel.kit("labrador")
+    seen = []
+
+    def draw(uvl, name, size):
+        seen.append((name, size))
+        return np.full((1024, 1024), 255, np.uint8) if name == "brows" and size == 1.0 else None
+
+    plain = KF.slot_tiles("dog", kit, comp_of(rel), None, rel.file, rel.mask_file, 64)
+    base = comp_of(rel)
+    comp = {**base, "texture": {**base["texture"], "markings": [*base["texture"]["markings"], "brows"],
+                                "colours": {"brows": {"name": None, "hex": "#00FF00"}}, "sizes": {"brows": 1.0}}}
+    tiles = KF.slot_tiles("dog", kit, comp, None, rel.file, rel.mask_file, 64, draw)
+    assert ("brows", 1.0) in seen and all(s is None for n, s in seen if n != "brows")
+    green = lambda t: (t == [0, 255, 0]).all(axis=2).mean()   # noqa: E731
+    assert green(tiles["head"][1]) > 0.5 > green(plain["head"][1])   # drawn over the head's square, the eyes and nose on top
+
+
 def test_the_mirror_rule():
     s = {"p": [3.0, 4.0, 5.0], "r": 2.0, "colour": "#000000"}
     assert KF.mirror_stamp("front_left", s) == ("front_right", s)

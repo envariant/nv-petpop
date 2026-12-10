@@ -56,6 +56,7 @@ def release_errors(manifest: dict[str, Any]) -> list[str]:
         errs += [f"kits/{i}: {p['mesh']['file']} is not in the release" for p in kit.get("parts", [])
                  if files and p.get("mesh", {}).get("file") not in files]
     errs += [f"masks: {mk['file']} is not in the release" for mk in manifest.get("masks") or [] if files and mk["file"] not in files]
+    errs += [f"maps: {mp['file']} is not in the release" for mp in manifest.get("maps") or [] if files and mp["file"] not in files]
     return errs
 
 
@@ -137,6 +138,28 @@ class Release:
 
     def mask_file(self, uv_layout: str, name: str) -> str | None:
         return next((mk["file"] for mk in self.manifest.get("masks") or [] if mk["uv_layout"] == uv_layout and mk["name"] == name), None)
+
+    def map_file(self, uv_layout: str) -> str | None:
+        """A head template's vector map (release 3.2, decision 196), or None."""
+        return next((mp["file"] for mp in self.manifest.get("maps") or [] if mp["uv_layout"] == uv_layout), None)
+
+    def artwork_mask(self, uv_layout: str, name: str, size: float | None):
+        """An artwork drawn on a template's vector map at this size (decision 196), as the kiosk draws it, or None when
+        the release has no map for the template or no artwork of that name (the mask file paints it then)."""
+        from . import artwork as AW
+
+        art = next((a for a in self.manifest.get("artworks") or [] if a["name"] == name), None)
+        path = self.map_file(uv_layout)
+        if art is None or path is None:
+            return None
+        if not hasattr(self, "_maps"):
+            self._maps: dict[str, dict[str, Any]] = {}
+        if path not in self._maps:
+            self._maps[path] = json.loads(self.file(path))
+        try:
+            return AW.mask(self._maps[path], art, AW.MASK_PX, size)
+        except KeyError:   # a region this head lacks: nothing to draw
+            return None
 
     def item(self, kind: str, item_id: str) -> dict[str, Any]:
         for it in self.manifest[kind]:

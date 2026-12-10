@@ -31,13 +31,14 @@ from sqlalchemy import select, text, update
 
 from petpop_core.breeds import all_breeds
 from petpop_core.schemas import load_schema
+from petpop_library import artwork as AW
 from petpop_library import breed_parts as B
 from petpop_library import part_sizes as S
 from petpop_library import parts as P
 
 from . import models as m
 from .contract import ApiError, signed_file_url
-from .db import KitRow, MaskRow, PartRow, utcnow
+from .db import KitRow, MapRow, MaskRow, PartRow, utcnow
 
 ZERO_HEAD = {"yaw": 0, "pitch": 0, "roll": 0}
 LIBRARY_METALLIC = 0.9
@@ -371,7 +372,9 @@ class PartLibrary:
                              committed_by=kit.committed_by, dirty=kit.dirty and not shared,
                              problems=[] if shared else P.kit_problems(doc), notes=([SHARED_NOTE] if shared else []) + (notes or []),
                              masks=self._masks(db, species, layouts := {P.uv_layout(species, breed_id, r.kind) for r in avail}),
-                             mask_urls=self._mask_urls(db, species, layouts), scope=doc["scope"])
+                             mask_urls=self._mask_urls(db, species, layouts), scope=doc["scope"],
+                             map_urls=(urls := self._map_urls(db, species, layouts)),
+                             artworks=AW.catalogue() if urls else [])
 
     def kits(self, species: str) -> m.PartKitList:
         with self.db() as db:
@@ -417,6 +420,10 @@ class PartLibrary:
                 if low.endswith(".png"):  # a marking or pattern mask on a texture template (decision 133)
                     note = self._put_mask(db, species, name, data, user)
                     (done if note.startswith("mask") else skipped).append(f"{name}: {note}")
+                    continue
+                if low.endswith("__map.json"):  # a head template's vector map (decision 196)
+                    note = self._put_map(db, species, name, data, user)
+                    (done if note.startswith("map") else skipped).append(f"{name}: {note}")
                     continue
                 parsed = P.parse_name(name)
                 if not parsed:
@@ -523,6 +530,40 @@ class PartLibrary:
         db.add(row)
         db.execute(update(KitRow).where(KitRow.species == species).values(dirty=True))  # a release carries masks with kits
         return f"mask {mask} on {layout}"
+
+    def _put_map(self, db, species: str, name: str, data: bytes, user: str) -> str:
+        """Store <uv_layout>__map.json, a head template's vector map; a note saying what happened ("map" when taken)."""
+        parsed = P.parse_mask_name(name.removesuffix(".json") + ".png")
+        if not parsed or parsed[2] != "map" or "-head-" not in parsed[1]:
+            return "expected <uv_layout>__map.json for a head template, e.g. dog-beagle-head-1__map.json"
+        sp, layout, _ = parsed
+        if sp != species:
+            return f"a {sp} template, not {species}"
+        try:
+            vm = AW.release_map(json.loads(data))
+            AW.Closed(AW.nodes_of(vm, "island"))
+        except (ValueError, KeyError, TypeError) as exc:
+            return f"not a vector map: {exc}"
+        body = json.dumps(vm, separators=(",", ":")).encode()
+        key = f"maps/{species}/{layout}.json"
+        self.store.put(key, body)
+        row = db.get(MapRow, (species, layout)) or MapRow(species=species, uv_layout=layout)
+        row.key, row.sha256, row.version = key, hashlib.sha256(body).hexdigest(), int(vm.get("version") or 0)
+        row.uploaded_by, row.updated_at = user, utcnow()
+        db.add(row)
+        db.execute(update(KitRow).where(KitRow.species == species).values(dirty=True))  # a release carries maps with kits
+        return f"map of {layout}"
+
+    def _map_urls(self, db, species: str, layouts: set[str]) -> dict[str, str]:
+        rows = db.scalars(select(MapRow).where(MapRow.species == species, MapRow.uv_layout.in_(sorted(layouts)))).all()
+        return {r.uv_layout: f"{signed_file_url(self.secret, r.key)}&v={(r.sha256 or '')[:12]}" for r in rows}
+
+    def release_maps(self, species: str) -> list[dict[str, Any]]:
+        """The vector maps of the head templates a release's kits use (decision 196), as store keys."""
+        layouts = {m["uv_layout"] for m in self.release_items(species)[1]}
+        with self.db() as db:
+            rows = db.scalars(select(MapRow).where(MapRow.species == species, MapRow.uv_layout.in_(sorted(layouts)))).all()
+            return [{"uv_layout": r.uv_layout, "key": r.key} for r in sorted(rows, key=lambda r: r.uv_layout)]
 
     def _masks(self, db, species: str, layouts: set[str]) -> dict[str, list[str]]:
         rows = db.scalars(select(MaskRow).where(MaskRow.species == species, MaskRow.uv_layout.in_(sorted(layouts)))).all()

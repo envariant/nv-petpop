@@ -1,15 +1,19 @@
 // A figure of part kits on screen (decisions 136, 139): every part's GLB, placed by the kit (kitPlan), painted as the
 // print is (kitPaint.ts: its texture template's masks, then its slot's stamps), extras on the figure's sockets, stood
 // on the floor. Geometry, masks and painted tiles are cached, so a colour or a spot repaints one tile and a shape
-// change re-places, without reloading. A slot shares its part's tile unless it has stamps of its own.
+// change re-places, without reloading. A slot shares its part's tile unless it has stamps of its own. An artwork the
+// release can draw (its head template's vector map and the artwork, decision 196) is drawn at the texture's size for it,
+// as the print draws it (Release.artwork_mask); any other marking is its mask file.
 import * as THREE from 'three';
 import type { BaseData } from './atlas';
 import { loadGlb } from './glb';
-import { kitPlan, maskLayers, type Kit, type KitComposition, type KitManifest, type PlacedPart } from './kit';
+import { artworkMask, MissingRegion, type VectorMap } from './artwork';
+import { artworkOf, kitPlan, maskLayers, type Kit, type KitComposition, type KitManifest, type PlacedPart } from './kit';
 import { LANDMARK_SLOTS, kitLandmarks, paintKitTile, partBase, type KitSlot, type MaskImage } from './kitPaint';
 import { socketFrames } from './library';
 
 const TILE = 256;
+const ARTWORK_PX = 1024; // artwork.MASK_PX: drawn at a kit mask's size, then sampled as the masks are
 
 interface PartGeometry { geometry: THREE.BufferGeometry; base: BaseData }
 export interface KitHit { slot: KitSlot; p: [number, number, number] }
@@ -24,6 +28,8 @@ export class KitFigure {
   private readonly extras = new THREE.Group(); // Z-up, as the extras' sockets are
   private geometry = new Map<string, Promise<PartGeometry | null>>();
   private masks = new Map<string, Promise<MaskImage | null>>();
+  private maps = new Map<string, Promise<VectorMap | null>>();
+  private drawn = new Map<string, { size: number | undefined; m: MaskImage | null }>(); // the last size drawn, per artwork
   private textures = new Map<string, THREE.Texture>();
   private shellGeometry = new Map<string, Promise<THREE.BufferGeometry | null>>();
   private parts: THREE.Mesh[] = [];
@@ -95,6 +101,36 @@ export class KitFigure {
     return this.masks.get(key)!;
   }
 
+  private vectorMap(file: string): Promise<VectorMap | null> {
+    if (!this.maps.has(file)) {
+      this.maps.set(file, fetch(this.url(file)).then((r) => (r.ok ? r.json() as Promise<VectorMap> : null)).catch(() => null));
+    }
+    return this.maps.get(file)!;
+  }
+
+  /** A marking's mask: an artwork drawn on the template's map at this size, else its mask file (Release.artwork_mask). */
+  private async markingMask(layout: string, name: string, size: number | undefined): Promise<MaskImage | null> {
+    const a = artworkOf(this.manifest, layout, name);
+    if (a) {
+      const key = `${layout}/${name}`;
+      if (this.drawn.get(key)?.size !== size || !this.drawn.has(key)) {
+        const vm = await this.vectorMap(a.map.file);
+        let m: MaskImage | null = null;
+        if (vm) {
+          try {
+            m = { data: artworkMask(vm, a.art, ARTWORK_PX, size), w: ARTWORK_PX, h: ARTWORK_PX };
+          } catch (e) {
+            if (!(e instanceof MissingRegion)) throw e; // a region this head lacks: its mask file, if any
+          }
+        }
+        this.drawn.set(key, { size, m });
+      }
+      const m = this.drawn.get(key)!.m;
+      if (m) return m;
+    }
+    return this.mask(layout, name);
+  }
+
   private stampsOf(c: KitComposition, slot: string) {
     return (c.stamps ?? []).filter((s) => s.slot === slot).map(({ p, r, colour }) => ({ p, r, colour }));
   }
@@ -106,7 +142,7 @@ export class KitFigure {
     const masks = new Map<string, MaskImage>();
     if (p.part.uv_layout) {
       for (const [name] of maskLayers(c.texture, c.eye_colour, c.nose_colour)) {
-        const m = await this.mask(p.part.uv_layout, name);
+        const m = await this.markingMask(p.part.uv_layout, name, c.texture.sizes?.[name]);
         if (m) masks.set(name, m);
       }
     }

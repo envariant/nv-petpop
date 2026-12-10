@@ -1,10 +1,11 @@
 <script setup lang="ts">
 // A head-only kit as a bust (decision 152): the head painted with its colour regions the way the kiosk paints it
-// (@petpop/scene's KitFigure over the kit's masks), or, with `original`, in the head's own generated texture. The
-// figure is rebuilt only when the head or a mask changes; a colour repaints it.
+// (@petpop/scene's KitFigure over the kit's masks, its artworks drawn on the head's vector map at their sizes, decision
+// 196), or, with `original`, in the head's own generated texture. The figure is rebuilt only when the head, a mask or
+// the map changes; a colour or a size repaints it.
 import { computed } from 'vue';
 import { GlbView, KitFigureView } from '@petpop/ui-vue';
-import { ownColours, startingKitComposition, type Kit, type KitComposition, type KitManifest, type KitTexture } from '@petpop/scene';
+import { ownColours, startingKitComposition, type Artwork, type Kit, type KitComposition, type KitManifest, type KitTexture } from '@petpop/scene';
 import { useParts } from '../stores/parts';
 const ps = useParts();
 const head = computed(() => {
@@ -19,8 +20,11 @@ const built = computed(() => {
   if (!k || !h) return null;
   const urls = (h.uv_layout && k.mask_urls?.[h.uv_layout]) || {};
   const masks = Object.entries(urls).map(([name, file]) => ({ uv_layout: h.uv_layout!, name, file }));
-  // signed URLs change on every fetch: the part's hash and each mask's version say whether anything really changed
-  const key = JSON.stringify([h.part_id, h.sha256, h.stretch, masks.map((x) => [x.name, x.file.split('&v=')[1] ?? x.file])]);
+  const mapUrl = h.uv_layout ? k.map_urls?.[h.uv_layout] : undefined;
+  const maps = mapUrl ? [{ uv_layout: h.uv_layout!, file: mapUrl }] : [];
+  // signed URLs change on every fetch: the part's hash and each mask's and the map's version say whether anything changed
+  const key = JSON.stringify([h.part_id, h.sha256, h.stretch, masks.map((x) => [x.name, x.file.split('&v=')[1] ?? x.file]),
+    mapUrl?.split('&v=')[1] ?? mapUrl ?? null, (k.artworks ?? []).length]);
   if (last?.key === key) return last;
   const kit: Kit = {
     kit_version: 'kit-4', scope: 'head', species: k.species, breed_id: k.breed_id, label: k.breed_label, version: k.version,
@@ -28,7 +32,8 @@ const built = computed(() => {
       uv_layout: h.uv_layout ?? undefined, stretch: (h.stretch ?? [1, 1, 1]) as [number, number, number] }],
     defaults: { head: h.variant } as Kit['defaults'], poses: [], default_pose: k.default_pose, texture: null,
   };
-  last = { key, kit, manifest: { release_version: 'studio', species: k.species, kits: [kit], masks } };
+  last = { key, kit, manifest: { release_version: 'studio', species: k.species, kits: [kit], masks, maps,
+    artworks: maps.length ? (k.artworks ?? []) as unknown as Artwork[] : [] } };
   return last;
 });
 const composition = computed<KitComposition | null>(() => {
