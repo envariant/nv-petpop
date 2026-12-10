@@ -165,3 +165,18 @@ def test_the_step_maps_a_head_and_writes_its_files(tmp_path):
     assert faces == old_faces and uv.shape == old_uv.shape and (uv > 0).all() and (uv < 1).all()
     summary = json.loads((out / "summary.json").read_text())
     assert summary["mapped"] == 1 and summary["failed"] == [] and summary["contact_sheets"] == 1
+
+
+def test_a_drop_ears_tip_is_its_lowest_point_and_any_others_the_farthest_from_its_base(tmp_path):
+    """A long-coated drop ear (a shih tzu's) joins the head down the whole of its outline, so the farthest point from
+    the outline's middle can be its root; a hanging ear ends at its lowest point (map version 4)."""
+    lay = V.layout(synthetic_head(tmp_path), "testdog")
+    assert lay.ear_carriage is None
+    ks = lay.by["earsL"]
+    vs = sorted({v for k in ks for v in lay.faces[k]})
+    drop = V.ear_tip(lay._replace(ear_carriage="drop"), ks, False)
+    assert drop == pytest.approx(lay.xy[vs[int(np.argmin(lay.co[vs, 1]))]])
+    base = lay.co[V.outer_ids(lay.xy, lay.faces, ks)[:-1]].mean(0)
+    far = vs[int(np.argmax(np.linalg.norm(lay.co[vs] - base, axis=1)))]
+    assert V.ear_tip(lay._replace(ear_carriage="erect"), ks, False) == pytest.approx(lay.xy[far])
+    assert V.ear_tip(lay._replace(ear_carriage="drop"), lay.by["earsR"], True)[0] < 0   # the right ear, mirrored

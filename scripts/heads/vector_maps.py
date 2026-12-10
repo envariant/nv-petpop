@@ -46,7 +46,8 @@ ISLAND_NODES = 64
 CENTRAL = ("muzzle", "nose", "crest")
 PAIRED = ("ears", "eyes", "brows")
 ORDER = ["crest", "ears", "muzzle", "nose", "eyes", "brows"]   # stacking over the face, bottom first
-VERSION = 3   # 2: node 0 of a paired region on an anatomical point, the ears' tips; 3: the muzzle's landmarks
+VERSION = 4   # 2: node 0 of a paired region on an anatomical point, the ears' tips; 3: the muzzle's landmarks;
+#              4: a drop ear's tip is its lowest point
 
 
 class Layout(NamedTuple):
@@ -63,6 +64,7 @@ class Layout(NamedTuple):
     scale: float
     eye_half_spacing: float
     co: np.ndarray        # each UV vertex's 3D position (the library's frame: Y up, Z to the front)
+    ear_carriage: str | None = None   # step 05's ear_carriage: erect, semi_erect, drop, rose, folded
 
 
 def read_layout(obj: Path) -> tuple[np.ndarray, list[list[int]]]:
@@ -124,7 +126,7 @@ def layout(folder: Path, breed: str) -> Layout:
     rot = np.array([[np.cos(-ang), -np.sin(-ang)], [np.sin(-ang), np.cos(-ang)]])
     xy = (xy - mid) @ rot.T + [0, EYE_Y]
     return Layout(uv, xy, faces, region, names, dict(by), float(np.degrees(ang)), (-mid).tolist(), s,
-                  float(0.5 * np.linalg.norm(eR - eL)), co)
+                  float(0.5 * np.linalg.norm(eR - eL)), co, (reg.get("params") or {}).get("ear_carriage"))
 
 
 def loops(faces: list[list[int]], ks) -> list[list[int]]:
@@ -302,11 +304,16 @@ def paired(region: str, sides: list[tuple], n: int) -> np.ndarray:
 
 
 def ear_tip(lay: "Layout", ks: list[int], mirror: bool) -> np.ndarray:
-    """An ear's tip in the layout (mirrored onto the left for the right ear): the ear's point farthest in 3D from
-    where it joins the head (its outline). It lies inside the ear's outline, which is the ear's base."""
+    """An ear's tip in the layout (mirrored onto the left for the right ear). A drop ear's is its lowest point in 3D:
+    where a hanging ear ends (a long-coated drop ear, a shih tzu's, joins the head down the whole of its outline, so
+    the outline's middle is not its root). Any other ear's is its point farthest in 3D from where it joins the head
+    (its outline): an erect ear's top, a folded one's turned-over tip. It lies inside the ear's outline, the base."""
     vs = sorted({v for k in ks for v in lay.faces[k]})
-    base = lay.co[outer_ids(lay.xy, lay.faces, ks)[:-1]].mean(0)
-    tip = vs[int(np.argmax(np.linalg.norm(lay.co[vs] - base, axis=1)))]
+    if lay.ear_carriage == "drop":
+        tip = vs[int(np.argmin(lay.co[vs, 1]))]
+    else:
+        base = lay.co[outer_ids(lay.xy, lay.faces, ks)[:-1]].mean(0)
+        tip = vs[int(np.argmax(np.linalg.norm(lay.co[vs] - base, axis=1)))]
     return lay.xy[tip] * ([-1.0, 1.0] if mirror else [1.0, 1.0])
 
 

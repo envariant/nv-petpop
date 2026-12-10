@@ -1327,3 +1327,12 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    its colour; the kiosk shows a colour row for each marking that is on and has its own colour, and the markings
    colour (B) while anything still uses it. Studio's bust regions show each artwork mask's colour, edit it as the
    kit's default, and "Show" one on the bust for review without switching it on in the kit.
+
+195. **A drop ear's tip is its lowest point (Nishant, 2026-12-10).** The ears' tip landmark (decision 191) was the
+   ear's point farthest in 3D from the middle of its outline, taken as its base. On a long-coated drop ear (shih
+   tzu, lhasa apso, pekingese, coton de tulear, lowchen, havanese, soft coated wheaten) the ear joins the head down
+   the whole of its outline, so the outline's middle is halfway down the ear and the farthest point was the root:
+   ear_tips coloured the shih tzu's ear at the top. A drop ear's tip (step 05's ear_carriage) is now its lowest point,
+   where a hanging ear ends; the rest keep the old rule, which finds an erect ear's top (it agreed with the highest
+   point on all 39) and a folded ear's turned-over tip (the eye-farthest point, also tried, took a pug's and a
+   rottweiler's back root instead). Map version 4; step 07, ear_tips and step 08 run again.
