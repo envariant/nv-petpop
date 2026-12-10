@@ -46,6 +46,19 @@ def test_an_anchor_is_a_node_between_nodes_on_the_spline_moved_out_by_the_region
         A.anchor(vm, ["eyes", "tip"])
 
 
+def test_a_landmark_on_an_outline_stands_for_its_node_and_takes_offsets(vm):
+    marks = vm["landmark_nodes"]["muzzle"]
+    assert set(marks) == {"nose_level", "widest"} and all(0 < k < 10 for k in marks.values())
+    k = marks["nose_level"]
+    assert A.anchor(vm, ["muzzle", "nose_level"]) == pytest.approx(A.anchor(vm, ["muzzle", k]))
+    assert A.anchor(vm, ["muzzle", "nose_level+1.5", 0.2]) == pytest.approx(A.anchor(vm, ["muzzle", k + 1.5, 0.2]))
+    assert A.anchor(vm, ["muzzle", "nose_level-1"]) == pytest.approx(A.anchor(vm, ["muzzle", k - 1]))
+    left = A.anchor(vm, ["muzzle", "widest"])
+    assert left[0] < 0 and A.anchor(vm, ["muzzle", "widest", "R"]) == pytest.approx(left * [-1, 1])
+    with pytest.raises(ValueError, match="landmark"):
+        A.anchor(vm, ["muzzle", "mouth_corner"])
+
+
 def test_a_disc_round_the_ear_tip_stays_on_the_ear(vm):
     tips = A.render(vm, {"features": [{"kind": "disc", "at": ["ears", "tip"], "radius": 0.45, "within": "ears",
                                        "mirror": True}]}, 512)

@@ -1,10 +1,11 @@
 {
   "name": "tan_points",
-  "about": "Tan spots over the eyes and on the cheeks either side of the muzzle (a black-and-tan coat's points).",
+  "about": "Tan spots over the eyes and on the cheeks either side of the muzzle, level with the nose and just below (a black-and-tan coat's points).",
   "preview_colour": [196, 120, 50],
   "features": [
     {"kind": "region", "region": "brows", "grow": 0.018},
     {"kind": "shape", "mirror": true,
-     "through": [["muzzle", 4, 0.03], ["muzzle", 5.5, 0.17], ["muzzle", 7, 0.03], ["muzzle", 5.5, -0.03]]}
+     "through": [["muzzle", "nose_level-1", 0.03], ["muzzle", "nose_level+0.5", 0.17],
+                 ["muzzle", "nose_level+2", 0.03], ["muzzle", "nose_level+0.5", -0.03]]}
   ]
 }

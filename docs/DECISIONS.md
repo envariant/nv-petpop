@@ -1282,3 +1282,16 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    area), not an absolute (dx, dy), so it is the same share of a pug's eye as of a bloodhound's; `["ears", "tip"]`
    anchors on the landmark; a new feature kind, disc, and "within" (keep a feature inside a region) make ear tips one
    feature. Map version 2; step 07 run again over all 129 heads. Samples: blaze, eye_patches, tan_points, ear_tips.
+
+192. **The muzzle gets landmark nodes: nose level and widest (Nishant, 2026-12-10).** A fixed node on the muzzle
+   outline is not the same anatomical place on every breed: the nose sits near the top of a short face's muzzle and
+   halfway down a long one's, so node 4, level with a whippet's nose (4.45), is well below a chihuahua's (1.5), and
+   tan cheek spots anchored on fixed nodes drifted down the short faces. Each map now records, per breed, `landmark_nodes.muzzle`: the fractional node where the muzzle's
+   outline is level with the nose's centre on the face as laid out (the eye-line level; `nose_level`), and where the
+   muzzle is widest across the face in 3D (`widest`), each the mean of the left and right halves. Height in 3D was
+   tried first and dropped: a long snout points down by up to 60 degrees, so the nose lies below the whole outline
+   (9 breeds had no crossing); height across the snout's own axis put the level by the stop on every breed. An
+   anchor may name a landmark in place of a node number, with an optional shift in nodes and the usual offset:
+   `["muzzle", "nose_level+0.5", 0.17]`. The node structure (decision 189) is unchanged; landmarks are measured, not
+   nodes. Map version 3; step 07 run again over all 129 heads; tan_points' cheek spots anchor on `nose_level`. "R"
+   now mirrors any anchor across the axis, central regions included.

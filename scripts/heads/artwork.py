@@ -11,12 +11,15 @@ an anatomical point, decision 189):
 An anchor is [region, node] or [region, node, out]: the region's spline at that node (a fractional node lies on the
 spline between two), moved out from it (in, if negative) by `out` times the region's size (the square root of its
 area), so an offset is the same share of a small region as of a large one. A paired region (ears, eyes, brows) is the
-left one; "R" after the node ([region, node, "R", out]) takes the right one, its mirror. The island's own nodes are
+left one; "R" after the node ([region, node, "R", out]) takes the right one, its mirror (on a central region, the
+mirror of a point on its left side). The island's own nodes are
 "island" (64, node 0 at the top; size 1). A landmark stands for a node: ["ears", "tip"] is the ear's tip.
 What node 0 is: muzzle, nose and crest: the top of the axis (node N / 2 the bottom), down the left first; eyes: the
 inner corner; brows: the inner end; ears: the corner of the ear's base nearest the eye (an ear's outline in the
 layout is its base, the tip in the middle); paired ones then run clockwise on the left (eyes: 2 below, 4 the outer
-corner, 6 above). Features, in order, each adding to the mask or cutting from it ("op": "cut"):
+corner, 6 above). Landmarks on an outline stand for the node they fall on, which differs from breed to breed:
+["muzzle", "nose_level"] (its side level with the nose), ["muzzle", "widest"], and with a node offset,
+["muzzle", "nose_level+1", 0.2] (one node further down the side, then out by a fifth of the muzzle's size). Features, in order, each adding to the mask or cutting from it ("op": "cut"):
     region  a region's own shape, grown (or shrunk, negative) by "grow" (in the map's units); pairs both sides
     band    a stroke through its anchors (a spline through them), "width" one number or one per anchor (map units)
     shape   a closed shape through its anchors (a periodic spline)
@@ -35,6 +38,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -49,7 +53,7 @@ import uv_remap as U  # noqa: E402
 import vector_maps as V  # noqa: E402
 
 KINDS = ("region", "band", "shape", "disc")
-LANDMARKS = {("ears", "tip"): "ears_tip"}
+LANDMARKS = {("ears", "tip"): "ears_tip"}   # points inside a region; those on an outline are the map's landmark_nodes
 OUT = steps.WORK / "artwork"
 
 
@@ -78,6 +82,19 @@ def size_of(vm: dict[str, Any], region: str) -> float:
     return float(np.sqrt(abs(V.signed_area(np.vstack([n, n[:1]])))))
 
 
+def landmark_node(vm: dict[str, Any], region: str, name: str) -> float:
+    """A landmark on a region's outline as its fractional node number: "nose_level", or with an offset in nodes,
+    "nose_level+1.5" or "nose_level-1"."""
+    m = re.fullmatch(r"\s*([a-z_]+)\s*(?:([+-])\s*([0-9.]+))?\s*", name)
+    marks = vm["landmark_nodes"][region]
+    if not m or m.group(1) not in marks:
+        raise ValueError(f"no landmark {name!r} on {region}; there are {sorted(marks)}")
+    k = marks[m.group(1)]
+    if m.group(2):
+        k += float(m.group(3)) * (1 if m.group(2) == "+" else -1)
+    return k
+
+
 def anchor(vm: dict[str, Any], a: list) -> np.ndarray:
     """An anchor's place in the map's frame."""
     if not isinstance(a, (list, tuple)) or len(a) < 2:
@@ -88,7 +105,11 @@ def anchor(vm: dict[str, Any], a: list) -> np.ndarray:
         side = -1.0 if rest.pop(0) == "R" else 1.0
     if len(rest) > 1:
         raise ValueError(f"an anchor is [region, node] or [region, node, out], not {a!r}")
-    flip = np.array([side if region in V.PAIRED else 1.0, 1.0])
+    flip = np.array([side, 1.0])   # "R": the mirror (a pair's right one; on a central region, its right side)
+    if isinstance(node, str) and region in vm.get("landmark_nodes", {}):
+        node = landmark_node(vm, region, node)
+    elif isinstance(node, str) and LANDMARKS.get((region, node)) is None and region not in vm["regions"]:
+        raise KeyError(f"no {region} in {vm['breed']}'s map")
     if isinstance(node, str):
         key = LANDMARKS.get((region, node))
         if key is None:

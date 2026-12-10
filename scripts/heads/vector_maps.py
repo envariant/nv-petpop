@@ -13,6 +13,8 @@ From a head's UV layout (step 06) and its face regions:
       the brow's inner end, the corner of the ear's base nearest the eye (an ear's outline in the layout is where it
       joins the head: its front and back both lie inside, the tip in the middle);
   - landmarks inside a region: the ears' tip (the ear's point farthest in 3D from its base), on the left;
+  - landmarks on a region's outline, as fractional node numbers: the muzzle's nose_level (its side level with the
+    nose) and widest (its side at its widest);
   - the nodes are spaced evenly by arc length from their anchors, so node k of one breed's ear sits about where node
     k of another's does: what is drawn on the nodes (flash lines, colours) carries over from breed to breed;
   - the regions bent with the rim onto the superellipse (rim_warp), so a region near the edge keeps its band of face.
@@ -44,7 +46,7 @@ ISLAND_NODES = 64
 CENTRAL = ("muzzle", "nose", "crest")
 PAIRED = ("ears", "eyes", "brows")
 ORDER = ["crest", "ears", "muzzle", "nose", "eyes", "brows"]   # stacking over the face, bottom first
-VERSION = 2   # 2: node 0 of a paired region on an anatomical point; the ears' tips
+VERSION = 3   # 2: node 0 of a paired region on an anatomical point, the ears' tips; 3: the muzzle's landmarks
 
 
 class Layout(NamedTuple):
@@ -186,32 +188,76 @@ def axis_cuts(p: np.ndarray) -> list[tuple[int, float, float]]:
     return out
 
 
-def central(p: np.ndarray, n: int) -> np.ndarray:
-    """A central region's closed outline (anticlockwise, first repeated last) as n symmetric nodes: node 0 at its top
-    crossing of the axis, node n / 2 at its bottom one, down the left first; each half the average of the left and
-    the mirrored right."""
-    if n % 2:
-        raise ValueError("a central region needs an even number of nodes")
+def half_arcs(p: np.ndarray, co: np.ndarray | None = None):
+    """A central region's closed outline (anticlockwise, first repeated last) cut at its top and bottom crossings of
+    the axis: its left and right arcs, each from the top crossing down to the bottom one, as (points, 3D positions
+    or None), the crossings interpolated."""
     cuts = axis_cuts(p)
     if len(cuts) < 2:   # it does not reach the axis: centred on it first
         p = p - [p[:-1, 0].mean(), 0]
         cuts = axis_cuts(p)
     top, bot = max(cuts, key=lambda c: c[2]), min(cuts, key=lambda c: c[2])
     q = p[:-1]
+    c3 = None if co is None else co[:-1]
     m = len(q)
 
-    def pt(c):
-        return q[c[0] % m] + c[1] * (q[(c[0] + 1) % m] - q[c[0] % m])
+    def pt(arr, c):
+        return arr[c[0] % m] + c[1] * (arr[(c[0] + 1) % m] - arr[c[0] % m])
 
     def arc(c0, c1):   # anticlockwise from crossing c0 to crossing c1
         idx = [(c0[0] + 1 + j) % m for j in range((c1[0] - c0[0]) % m)]
-        return np.vstack([pt(c0), q[idx], pt(c1)])
+        xy_ = np.vstack([pt(q, c0), q[idx], pt(q, c1)])
+        return xy_, None if c3 is None else np.vstack([pt(c3, c0), c3[idx], pt(c3, c1)])
 
-    left, right = arc(top, bot), arc(bot, top)[::-1]   # anticlockwise from the top runs down the left (x < 0)
+    (l, lc), (r, rc) = arc(top, bot), arc(bot, top)   # anticlockwise from the top runs down the left (x < 0)
+    return (l, lc), (r[::-1], None if rc is None else rc[::-1])
+
+
+def central(p: np.ndarray, n: int) -> np.ndarray:
+    """A central region's closed outline (anticlockwise, first repeated last) as n symmetric nodes: node 0 at its top
+    crossing of the axis, node n / 2 at its bottom one, down the left first; each half the average of the left and
+    the mirrored right."""
+    if n % 2:
+        raise ValueError("a central region needs an even number of nodes")
+    (left, _), (right, _) = half_arcs(p)
     h = n // 2 + 1
     half = 0.5 * (resample(left, h) + resample(right, h) * [-1, 1])
     half[0, 0] = half[-1, 0] = 0.0
     return np.vstack([half, (half[1:-1] * [-1, 1])[::-1]])
+
+
+def arc_fraction(points: np.ndarray, k: float) -> float:
+    """How far along a polyline (0 to 1, by arc length) its point k lies (k fractional between points)."""
+    d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(points, axis=0), axis=1))]
+    return float(np.interp(k, np.arange(len(points)), d) / max(d[-1], 1e-12))
+
+
+def level_crossing(values: np.ndarray, level: float) -> float | None:
+    """Where a sequence first crosses a level, as a fractional index; None if it never does."""
+    s = values - level
+    for i in range(len(s) - 1):
+        if s[i] == 0:
+            return float(i)
+        if s[i] * s[i + 1] < 0:
+            return i + s[i] / (s[i] - s[i + 1])
+    return None
+
+
+def muzzle_landmarks(lay: "Layout", ids: list[int], n: int) -> dict[str, float]:
+    """Landmarks on the muzzle's outline, as fractional node numbers on its spline (down its left side, node 0 the
+    top of the axis, node n / 2 the bottom): nose_level, the side level with the nose's centre on the face as laid
+    out (eye-line level; not its height in 3D, which misses the outline on a long snout pointing down); widest, the
+    side at the muzzle's widest (its point furthest from the axis in 3D). Each the average of the left side and the
+    mirrored right."""
+    out: dict[str, list[float]] = {"nose_level": [], "widest": []}
+    nose = lay.xy[sorted({v for k in lay.by.get("nose", []) for v in lay.faces[k]})]
+    for P, C in half_arcs(lay.xy[ids], lay.co[ids]):
+        if len(nose):
+            k = level_crossing(P[:, 1], float(nose[:, 1].mean()))
+            if k is not None:
+                out["nose_level"].append(arc_fraction(P, k))
+        out["widest"].append(arc_fraction(P, float(np.argmax(np.abs(C[:, 0])))))
+    return {name: float(np.mean(f)) * n / 2 for name, f in out.items() if f}
 
 
 def start_key(region: str, xy: np.ndarray, co: np.ndarray, eye: np.ndarray | None = None) -> np.ndarray:
@@ -351,9 +397,12 @@ def vector_map(lay: Layout, breed: str) -> dict[str, Any]:
     landmarks: dict[str, np.ndarray] = {}
     for r in CENTRAL:
         if lay.by.get(r):
-            p = xy[outer_ids(xy, faces, lay.by[r])]
+            ids = outer_ids(xy, faces, lay.by[r])
+            p = xy[ids]
             border[r] = [p]
             out["regions"][r] = central(p, NODES[r])
+            if r == "muzzle":
+                out["landmark_nodes"] = {"muzzle": muzzle_landmarks(lay, ids, NODES[r])}
     for r in PAIRED:
         if lay.by.get(r + "L") and lay.by.get(r + "R"):
             sides = [left_outline(xy, lay.co, outer_ids(xy, faces, lay.by[r + s]), s == "R") for s in "LR"]
