@@ -37,6 +37,9 @@
     "affenpinscher": {
       "crest": false
     },
+    "australian_terrier": {
+      "crest": false
+    },
     "bichon_frise": {
       "crest": false
     },
@@ -109,8 +112,8 @@
     "tibetan_spaniel": {
       "ear_coat": "covered"
     },
-    "west_highland":{
-        "crest": false
+    "west_highland": {
+      "crest": false
     }
   }
 }
