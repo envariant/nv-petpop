@@ -32,6 +32,8 @@ the same place on every breed, so artwork drawn on the nodes carries over. The s
 regions the splines cannot follow within `vector_maps.LIMITS` is reported as not complying, and the counts are not
 raised for it (fix its painting at step 05 instead). A head that complies has its UVs moved onto its map and its
 colour resampled; `07-vector-map/contact/` shows each head's layout, map and new texture.
+`artwork.py` draws an artwork described once on the map's nodes (`data/artwork/*.json`, decision 190) as a mask on
+every mapped head's UVs, into `var/imports/dog-heads/artwork/<name>/`.
 `uv_template_groups.py` grouped the unwrapped heads to share UV templates (decisions 184 and 188, superseded by 189),
 into `06-unwrapped/templates/`.
 `fit_template.py` is a prototype, not yet a step: it fits the border collie (the shared head template) to a head by

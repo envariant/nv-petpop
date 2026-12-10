@@ -1257,3 +1257,14 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    its map); australian_terrier needed its crest painted as face (it has none: `crest: false`). The solver uses
    CHOLMOD from scikit-sparse where it is installed (brew's suite-sparse), and scipy's SuperLU otherwise: the same
    result, slower. Decision 188's groups and `06-unwrapped/templates/` are kept for the record only.
+
+190. **Artwork is described once on the vector map's nodes and drawn on every breed (2026-12-10).** Decision 189
+   made node k of a region the same place on every breed; an artwork uses that. It is a JSON file in `data/artwork/`
+   of features placed by anchors, [region, node] or [region, node, dx, dy] (a fractional node lies on the spline
+   between two; "R" takes a pair's right side): a region's own shape grown or shrunk, a band through anchors with a
+   width at each (a flash line, a blaze), or a closed shape through anchors (a patch, mirrored if asked); each adds
+   to the mask or cuts from it, and all of it stays inside the island. `scripts/heads/artwork.py` draws it for every
+   step 07 head as a mask on that head's UVs (`var/imports/dog-heads/artwork/<name>/`), with a preview over its
+   texture and contact sheets. A feature anchored on a region a breed lacks fails that breed unless it is marked
+   optional. Three samples: blaze, eye_patches, tan_points. Masks are grayscale PNGs like decision 151's, so they
+   can join a kit's masks; wiring them into kits and Studio is the next step, not done here.

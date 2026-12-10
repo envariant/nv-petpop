@@ -1,0 +1,212 @@
+#!/usr/bin/env python3
+"""Artwork drawn on the vector maps (decision 190): one description, every breed's mask.
+
+An artwork is a JSON file (data/artwork/<name>.json) of features placed by the vector map's nodes, so that it lands
+in the same place on every breed whatever its shape (node k of a region means the same place on every breed,
+decision 189):
+    {"name": "blaze", "features": [
+        {"kind": "band", "through": [["island", 0, 0, -0.02], ["crest", 20], ["muzzle", 0]], "width": [0.06, 0.03, 0.08]},
+        {"kind": "region", "region": "muzzle", "grow": 0.01},
+        {"kind": "region", "region": "nose", "grow": 0.005, "op": "cut"}]}
+An anchor is [region, node] or [region, node, dx, dy]: the region's spline at that node (a fractional node lies on
+the spline between two), moved by (dx, dy) in the map's frame (the island has unit area; x to the right, y up). The
+island's own nodes are "island" (64, node 0 at the top). A paired region (ears, eyes, brows) is the left one; "R"
+after the node ([region, node, "R"]) takes the right one, its mirror.
+Features, in order, each adding to the mask or cutting from it ("op": "cut"):
+    region  a region's own shape, grown (or shrunk, negative) by "grow"; paired regions both sides
+    band    a stroke through its anchors (a spline through them), "width" one number or one per anchor
+    shape   a closed shape through its anchors (a periodic spline)
+"mirror": true adds a feature's mirror across the axis (for a pair of patches). A feature anchored on a region a
+breed lacks (a crest) fails the breed, unless it says "optional": true, when it is left out. Everything is kept
+inside the island.
+
+    python scripts/heads/artwork.py data/artwork/blaze.json [--breed beagle ...] [--size 2048]
+
+Reads step 07 (var/imports/dog-heads/07-vector-map/): each breed's vector_map.json and remapped texture. Writes
+var/imports/dog-heads/artwork/<name>/: <breed>__<name>.png (the mask, white where the artwork is, on the breed's step
+07 UVs), <breed>__preview.png (the texture with the artwork tinted over it), and contact sheets.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+from scipy import ndimage
+from scipy.interpolate import CubicSpline
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import steps  # noqa: E402
+import uv_remap as U  # noqa: E402
+import vector_maps as V  # noqa: E402
+
+KINDS = ("region", "band", "shape")
+OUT = steps.WORK / "artwork"
+
+
+def spline_at(nodes: np.ndarray, t: float) -> np.ndarray:
+    """A closed spline through the nodes (periodic, by node index), at node t (fractional between nodes)."""
+    k = len(nodes)
+    sp = CubicSpline(np.arange(k + 1), np.vstack([nodes, nodes[:1]]), bc_type="periodic")
+    return sp(t % k)
+
+
+def anchor(vm: dict[str, Any], a: list) -> np.ndarray:
+    """An anchor's place in the map's frame."""
+    if not isinstance(a, (list, tuple)) or len(a) < 2:
+        raise ValueError(f"an anchor is [region, node] or [region, node, dx, dy], not {a!r}")
+    region, node, rest = a[0], float(a[1]), list(a[2:])
+    side = 1.0
+    if rest and rest[0] in ("L", "R"):
+        side = -1.0 if rest.pop(0) == "R" else 1.0
+    dx, dy = (float(rest[0]), float(rest[1])) if len(rest) >= 2 else (0.0, 0.0)
+    if region == "island":
+        nodes = np.array(vm["island_nodes"])
+    elif region in vm["regions"]:
+        nodes = np.array(vm["regions"][region])
+    else:
+        raise KeyError(f"no {region} in {vm['breed']}'s map")
+    p = spline_at(nodes, node) * [side if region in V.PAIRED else 1.0, 1.0]
+    return p + [dx * (side if region in V.PAIRED else 1.0), dy]
+
+
+def open_curve(points: np.ndarray, per: int = 24) -> np.ndarray:
+    """A smooth open curve through the points (a spline by chord length)."""
+    if len(points) == 2:
+        return np.linspace(points[0], points[1], per)
+    d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(points, axis=0), axis=1))]
+    sp = CubicSpline(d, points, bc_type="natural")
+    return sp(np.linspace(0, d[-1], per * (len(points) - 1) + 1))
+
+
+def band(points: np.ndarray, width) -> np.ndarray:
+    """A stroke round the open curve through the points, its width given at each point (or one for all)."""
+    c = open_curve(points)
+    w = np.full(len(points), float(width)) if np.ndim(width) == 0 else np.asarray(width, float)
+    if len(w) != len(points):
+        raise ValueError(f"a band's width is one number or one per anchor ({len(points)}), not {len(w)}")
+    d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(points, axis=0), axis=1))]
+    s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(c, axis=0), axis=1))]
+    ww = np.interp(s / s[-1] * d[-1], d, w) / 2
+    tan = np.gradient(c, axis=0)
+    nrm = np.c_[-tan[:, 1], tan[:, 0]] / np.maximum(np.linalg.norm(tan, axis=1), 1e-12)[:, None]
+    return np.vstack([c + nrm * ww[:, None], (c - nrm * ww[:, None])[::-1]])
+
+
+class Canvas:
+    """The breed's texture square: map coordinates to pixels, as step 07 lays them out."""
+
+    def __init__(self, size: int):
+        self.size = size
+
+    def px(self, p: np.ndarray) -> list[tuple[float, float]]:
+        uv = 0.5 + np.asarray(p) / (2 * U.EXT) * (1 - 2 * U.MARGIN)
+        return [(u * self.size, (1 - v) * self.size) for u, v in uv]
+
+    def fill(self, outline: np.ndarray) -> np.ndarray:
+        from PIL import Image, ImageDraw
+        img = Image.new("L", (self.size, self.size), 0)
+        ImageDraw.Draw(img).polygon(self.px(outline), fill=255)
+        return np.asarray(img) > 0
+
+    def units(self, d: float) -> float:
+        """A distance in the map's frame, in pixels."""
+        return d / (2 * U.EXT) * (1 - 2 * U.MARGIN) * self.size
+
+
+def grow(mask: np.ndarray, px: float) -> np.ndarray:
+    if abs(px) < 0.5:
+        return mask
+    if px > 0:
+        return ndimage.distance_transform_edt(~mask) <= px
+    return ndimage.distance_transform_edt(mask) > -px
+
+
+def feature_mask(vm: dict[str, Any], f: dict[str, Any], cv: Canvas) -> np.ndarray:
+    kind = f.get("kind")
+    if kind not in KINDS:
+        raise ValueError(f"a feature's kind is one of {', '.join(KINDS)}, not {kind!r}")
+    if kind == "region":
+        r = f["region"]
+        if r not in vm["regions"]:
+            return np.zeros((cv.size, cv.size), bool)   # a breed without it (no crest): nothing to draw
+        dense = V.curve(np.array(vm["regions"][r]))
+        m = cv.fill(dense)
+        if r in V.PAIRED:
+            m |= cv.fill(dense * [-1, 1])
+        return grow(m, cv.units(float(f.get("grow", 0.0))))
+    pts = np.array([anchor(vm, a) for a in f["through"]])
+    if kind == "band":
+        m = cv.fill(band(pts, f.get("width", 0.03)))
+    else:
+        m = cv.fill(V.curve(pts) if len(pts) >= 3 else pts)
+    if f.get("mirror"):
+        flipped = np.fliplr(m)   # the texture's axis is its middle column (u = 0.5)
+        m |= flipped
+    return m
+
+
+def render(vm: dict[str, Any], art: dict[str, Any], size: int = 2048) -> np.ndarray:
+    """The artwork's mask on the breed's step 07 UVs: True where it is."""
+    cv = Canvas(size)
+    out = np.zeros((size, size), bool)
+    for f in art["features"]:
+        try:
+            m = feature_mask(vm, f, cv)
+        except KeyError:
+            if not f.get("optional"):   # an anchor on a region the breed lacks
+                raise
+            continue
+        out = (out & ~m) if f.get("op") == "cut" else (out | m)
+    return out & cv.fill(V.superellipse(vm["island"], 400))
+
+
+def preview(texture, mask: np.ndarray, colour=(255, 255, 255), strength: float = 0.85):
+    from PIL import Image
+    t = np.asarray(texture.convert("RGB").resize(mask.shape[::-1]), float)
+    a = mask[..., None] * strength
+    return Image.fromarray((t * (1 - a) + np.array(colour, float) * a).astype(np.uint8))
+
+
+def main(argv: list[str] | None = None) -> int:
+    from PIL import Image
+    import sheets
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("artwork", type=Path)
+    ap.add_argument("--breed", action="append", default=[])
+    ap.add_argument("--source", type=Path, default=steps.VECTOR_MAPPED)
+    ap.add_argument("--out", type=Path, default=OUT)
+    ap.add_argument("--size", type=int, default=2048)
+    args = ap.parse_args(argv)
+    art = json.loads(args.artwork.read_text())
+    name = art.get("name") or args.artwork.stem
+    breeds = args.breed or sorted(d.name for d in args.source.iterdir()
+                                  if (d / "remap.json").is_file()
+                                  and json.loads((d / "remap.json").read_text()).get("status") == "mapped")
+    out = args.out / name
+    results = []
+    colour = tuple(art.get("preview_colour", (255, 255, 255)))
+    for b in breeds:
+        vm = json.loads((args.source / b / "vector_map.json").read_text())
+        r: dict[str, Any] = {"breed_id": b}
+        try:
+            mask = render(vm, art, args.size)
+            (out / b).mkdir(parents=True, exist_ok=True)
+            Image.fromarray(mask.astype(np.uint8) * 255).save(out / b / f"{b}__{name}.png")
+            tex = Image.open(args.source / b / f"{b}__head_basecolor.png")
+            preview(tex, mask, colour).resize((600, 600)).save(out / b / f"{b}__preview.png")
+            r.update(status="drawn", share=round(float(mask.mean()), 4))
+        except (KeyError, ValueError) as exc:
+            r.update(status="failed", error=str(exc))
+        results.append(r)
+        print(f"{b}: {r['status']}" + (f" ({r['share']:.1%} of the square)" if r["status"] == "drawn" else f": {r['error']}"))
+    pages = sheets.write(out, results, ("preview",), name, lambda r: f"{r['share']:.1%} of the square", "drawn")
+    print(f"{sum(r['status'] == 'drawn' for r in results)} of {len(results)} drawn; {len(pages)} contact sheets in {out / 'contact'}")
+    return 0 if all(r["status"] == "drawn" for r in results) else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
