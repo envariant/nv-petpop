@@ -528,7 +528,8 @@ UNTANGLE_SWEEPS = 30          # sweeps per reach
 UNTANGLE_CLEAR = 1e-7         # how far a swept UV keeps off each line it must stay to one side of (float32 is ~3e-8)
 
 
-def untangle_uv(co: np.ndarray, loop_v: np.ndarray, uv: np.ndarray, tri: np.ndarray) -> tuple[np.ndarray, dict]:
+def untangle_uv(co: np.ndarray, loop_v: np.ndarray, uv: np.ndarray, tri: np.ndarray,
+                fixed: np.ndarray | None = None) -> tuple[np.ndarray, dict]:
     """Unfold a layout's flipped triangles; the island's edge never moves. The UVs are joined where loops share a
     vertex and a UV (not across the seam). First, each flipped triangle gets a patch, the triangles within a few rings
     of it, whose inner UVs are placed again as a Tutte embedding (each the weighted mean of its neighbours, with
@@ -538,7 +539,8 @@ def untangle_uv(co: np.ndarray, loop_v: np.ndarray, uv: np.ndarray, tri: np.ndar
     region where every triangle round it lies the right way up, sweep after sweep, the region growing. A move never
     turns a triangle over, so the folds only go; with the edge fixed and nothing turned over, the island cannot lie
     over itself. co: vertex positions; loop_v: each loop's vertex; uv: each loop's UV; tri: Blender's loop
-    triangles (loops). Returns the new loop UVs and a report."""
+    triangles (loops); fixed: optionally, per loop, UVs held where they are as the island's edge is (a template's
+    region borders). Returns the new loop UVs and a report."""
     key = np.c_[loop_v, np.round(uv * 1e7).astype(np.int64)]
     _, at, uvv = np.unique(key, axis=0, return_index=True, return_inverse=True)
     uvv = uvv.ravel()
@@ -561,6 +563,8 @@ def untangle_uv(co: np.ndarray, loop_v: np.ndarray, uv: np.ndarray, tri: np.ndar
     ue, count = np.unique(edges, axis=0, return_counts=True)
     rim = np.zeros(n, bool)
     rim[ue[count == 1].ravel()] = True                             # the island's edge: never moved
+    if fixed is not None:
+        rim[uvv[np.asarray(fixed, bool)]] = True
     degree = np.bincount(T.ravel(), minlength=n)
     by_uv = np.argsort(T.ravel(), kind="stable")
     by_uv_start = np.searchsorted(T.ravel()[by_uv], np.arange(n + 1))
