@@ -1414,11 +1414,18 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    creams (cream, apricot, wheaten, marigold, golden, biscuit, fawn, sable) and reds and browns (ginger, flame, tan,
    red, rust, brown, liver, chocolate). Silver, grey and blue grey come from the kiosk's swatches and golden is the
    kiosk's gold; ginger, flame, tan and brown moved to the reds. That left the golds three short: cream, marigold and
-   biscuit were fitted to the coat colours with the other 21 fixed, seeded at the kiosk's cream, fawn and the golden
-   retriever's coat, which the kiosk's duller gold would have sent to flame (Delta E 23); marigold is that coat. Against
-   the 24 a colour moves 5.7 on average, 10.9 at the 95th percentile, 14.5 at most (`coat_palette.py --against
-   data/coat/palette.json`); silver, blue grey and golden are worn by no breed and are there for the kiosk.
-   `data/coat/palette.json` holds them; `vector_coat.py` snaps every layer's colour to its nearest master, merges
+   biscuit were fitted to the coat colours with the other 21 fixed. Marigold is the yellow the golden retriever's
+   texture has, and is kiosk only (`kiosk_only` in the palette): offered, never a coat's; the golden retriever is
+   golden. A colour snaps to its nearest master by CIEDE2000, not Lab distance: Lab distance counts a difference in
+   saturation as much as one in hue, and put the retriever's vivid yellow nearer flame (23) than golden (25.7), where
+   CIEDE2000 has golden at 7.9 and flame further than ginger. The change moved 18 of the 211 coat colours to a master
+   of nearer hue (the rottweiler's and the manchester terrier's points from red to tan among them). Against the 24 a
+   colour moves 3.8 on average (CIEDE2000), 7.0 at the 95th percentile, 9.6 at most (`coat_palette.py --against
+   data/coat/palette.json`); silver and blue grey are worn by no breed. `data/coat/palette.json` holds them;
+   `vector_coat.py` snaps every layer's colour to its nearest master (`de2000`, kiosk-only masters skipped), merges
    layers that snap to the same master, and writes each layer's master name with its colour; step 08's palette names
-   are the masters'. The kiosk's fur swatches are still vocab.json's twelve: offering these 24 there is a contract
+   are the masters'. A breed's review can name its masters (`masters` in data/coat/tuning.json, colour A first): the
+   poodle miniature is flat oatmeal (one colour; its rust arcs are the ear folds' shading, and its coat lies between
+   oatmeal and wheaten). Its nose label covers the underside of the snout's tip as well as the sculpted nose, so a nose
+   drawn from it is too big; that is the head's segmentation, left for Nishant. The kiosk's fur swatches are still vocab.json's twelve: offering these 24 there is a contract
    change (the palette names are an enum in the PetSpec) and is not made yet.

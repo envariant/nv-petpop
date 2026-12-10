@@ -2,6 +2,7 @@
 colour a layer is given."""
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -78,3 +79,29 @@ def test_colours_on_the_same_master_become_one():
     out, hexes, names, n = V.snapped(label, ["#F4EFE6", "#1E1B1A", "#2E2A28"], use, pal)
     assert n == 2 and names == ["white", "black"] and hexes == ["#EFE6D9", "#292826"]
     assert out.tolist() == [[0, 0, 1, 1]]
+
+
+def test_de2000_matches_sharmas_reference_pairs():
+    pairs = [((50, 2.6772, -79.7751), (50, 0, -82.7485), 2.0425), ((50, 2.5, 0), (50, 0, -2.5), 4.3065),
+             ((50, 2.5, 0), (73, 25, -18), 27.1492), ((60.2574, -34.0099, 36.2677), (60.4626, -34.1751, 39.4387), 1.2644),
+             ((90.8027, -2.0831, 1.441), (91.1528, -1.6435, 0.0447), 1.4441)]
+    for a, b, want in pairs:
+        assert abs(float(V.de2000(np.array(a), np.array(b))) - want) < 1e-4
+
+
+def test_a_golden_coat_is_golden_and_no_coat_is_kiosk_only():
+    pal = V.master_palette()
+    label = np.zeros((1, 4), int)
+    _, hexes, names, _ = V.snapped(label, ["#FEAC01"], np.ones_like(label, bool), pal)   # the golden retriever
+    assert names == ["golden"]
+    for c in (c for c in pal if c.get("kiosk_only")):
+        assert V.snapped(label, [c["hex"]], np.ones_like(label, bool), pal)[2] != [c["name"]]
+
+
+def test_a_breeds_review_can_pin_its_masters():
+    assert V.pinned_masters("poodle_miniature") == ["oatmeal"]
+    assert V.settings("poodle_miniature")["max_colours"] == 1.0
+    assert V.pinned_masters("beagle") == []
+    names = {c["name"] for c in V.master_palette()}
+    tuning = json.loads(V.TUNING.read_text())
+    assert all(set(t.get("masters", [])) <= names for t in tuning.values())

@@ -6,5 +6,12 @@
   "sealyham_terrier": {
     "shadow_px": 14.0,
     "why": "the shadow under each ear's edge is a wider band than most"
+  },
+  "poodle_miniature": {
+    "max_colours": 1.0,
+    "masters": [
+      "oatmeal"
+    ],
+    "why": "flat oatmeal throughout (Nishant, 2026-12-10): the rust arcs under the ears are the bake's shading of the ear folds, wider than the shadow test allows, and the coat lies between oatmeal and wheaten"
   }
 }

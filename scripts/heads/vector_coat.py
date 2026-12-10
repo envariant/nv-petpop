@@ -194,11 +194,18 @@ def settings(breed: str | None = None) -> dict[str, float]:
     """The merge settings, with the breed's reviewed tuning (data/coat/tuning.json) over the defaults."""
     out = {k: float(globals()[k.upper()]) for k in TUNABLE}
     tuned = json.loads(TUNING.read_text()).get(breed or "", {}) if TUNING.is_file() else {}
-    unknown = set(tuned) - set(TUNABLE) - {"why"}
+    unknown = set(tuned) - set(TUNABLE) - {"why", "masters"}
     if unknown:
-        raise ValueError(f"{breed}: unknown coat settings {sorted(unknown)}; there are {list(TUNABLE)}")
-    out.update({k: float(v) for k, v in tuned.items() if k != "why"})
+        raise ValueError(f"{breed}: unknown coat settings {sorted(unknown)}; there are {list(TUNABLE)} and masters")
+    out.update({k: float(v) for k, v in tuned.items() if k not in ("why", "masters")})
     return out
+
+
+def pinned_masters(breed: str | None) -> list[str]:
+    """The breed's reviewed master names, colour A first (data/coat/tuning.json `masters`): a colour the measure puts
+    between two masters takes the one review chose."""
+    tuned = json.loads(TUNING.read_text()).get(breed or "", {}) if TUNING.is_file() else {}
+    return list(tuned.get("masters", []))
 
 
 def merged(label: np.ndarray, lab: np.ndarray, use: np.ndarray, inside: np.ndarray, raw_l: np.ndarray,
@@ -391,7 +398,7 @@ def vectorise(vm: dict[str, Any], texture: np.ndarray, log: list | None = None,
               shape: tuple[np.ndarray, np.ndarray] | None = None) -> dict[str, Any]:
     """The breed's coat: {"colours": [hex, ...] bottom first, "layers": [{name, hex, pieces: [{rings, region}]}]}, the
     breed's tuning (data/coat/tuning.json) applied. `shape`: the head's geometry(), to divide its light out."""
-    return _vectorise(vm, texture, log, settings(vm.get("breed")), shape)
+    return _vectorise(vm, texture, log, settings(vm.get("breed")), shape, pinned_masters(vm.get("breed")))
 
 
 def _surround(label: np.ndarray, m: np.ndarray, inside: np.ndarray) -> int | None:
@@ -460,12 +467,45 @@ def _lab_of(h: str) -> np.ndarray:
     return H.srgb_to_lab(np.array([[int(h[i:i + 2], 16) for i in (1, 3, 5)]], float))[0]
 
 
-def snapped(label: np.ndarray, hexes: list[str], use: np.ndarray, palette: list[dict[str, str]]
+def de2000(a: np.ndarray, b: np.ndarray) -> np.ndarray:
+    """CIEDE2000 colour difference between Lab colours (broadcast over the last axis). Plain Lab distance (CIE76)
+    counts a difference in chroma as much as one in hue, so a vivid colour lands nearer a duller one of another hue
+    than a duller one of its own (the golden retriever's yellow nearer flame than golden); CIEDE2000 weighs them as
+    the eye does."""
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    L1, a1, b1 = a[..., 0], a[..., 1], a[..., 2]
+    L2, a2, b2 = b[..., 0], b[..., 1], b[..., 2]
+    cbar = (np.hypot(a1, b1) + np.hypot(a2, b2)) / 2
+    g = 0.5 * (1 - np.sqrt(cbar ** 7 / (cbar ** 7 + 25.0 ** 7)))
+    a1p, a2p = (1 + g) * a1, (1 + g) * a2
+    c1p, c2p = np.hypot(a1p, b1), np.hypot(a2p, b2)
+    h1p = np.degrees(np.arctan2(b1, a1p)) % 360
+    h2p = np.degrees(np.arctan2(b2, a2p)) % 360
+    dL, dC = L2 - L1, c2p - c1p
+    dh = h2p - h1p
+    dh = np.where(dh > 180, dh - 360, np.where(dh < -180, dh + 360, dh))
+    dh = np.where(c1p * c2p == 0, 0.0, dh)
+    dH = 2 * np.sqrt(c1p * c2p) * np.sin(np.radians(dh) / 2)
+    lbar, cbarp = (L1 + L2) / 2, (c1p + c2p) / 2
+    hsum = h1p + h2p
+    hbar = np.where(np.abs(h1p - h2p) > 180, np.where(hsum < 360, hsum + 360, hsum - 360), hsum) / 2
+    hbar = np.where(c1p * c2p == 0, hsum, hbar)
+    t = (1 - 0.17 * np.cos(np.radians(hbar - 30)) + 0.24 * np.cos(np.radians(2 * hbar))
+         + 0.32 * np.cos(np.radians(3 * hbar + 6)) - 0.20 * np.cos(np.radians(4 * hbar - 63)))
+    sl = 1 + 0.015 * (lbar - 50) ** 2 / np.sqrt(20 + (lbar - 50) ** 2)
+    sc, sh = 1 + 0.045 * cbarp, 1 + 0.015 * cbarp * t
+    rt = (-2 * np.sqrt(cbarp ** 7 / (cbarp ** 7 + 25.0 ** 7))
+          * np.sin(np.radians(60 * np.exp(-(((hbar - 275) / 25) ** 2)))))
+    return np.sqrt((dL / sl) ** 2 + (dC / sc) ** 2 + (dH / sh) ** 2 + rt * (dC / sc) * (dH / sh))
+
+
+def snapped(label: np.ndarray, hexes: list[str], use: np.ndarray, palette: list[dict[str, Any]]
             ) -> tuple[np.ndarray, list[str], list[str], int]:
-    """Each colour as its nearest master (Lab), colours on the same master one colour, renumbered by share (the
-    largest 0): (label, hexes, names, count)."""
+    """Each colour as its nearest master (CIEDE2000; a kiosk-only master is never a coat's), colours on the same
+    master one colour, renumbered by share (the largest 0): (label, hexes, names, count)."""
+    palette = [c for c in palette if not c.get("kiosk_only")]
     pal = np.array([_lab_of(c["hex"]) for c in palette])
-    near = [int(np.argmin(np.linalg.norm(pal - _lab_of(h), axis=1))) for h in hexes]
+    near = [int(np.argmin(de2000(_lab_of(h), pal))) for h in hexes]
     masters = list(dict.fromkeys(near))
     to = np.array([masters.index(m) for m in near])
     merged_label = to[label]
@@ -486,8 +526,9 @@ def core_hex(rgb: np.ndarray, lab: np.ndarray, base: np.ndarray) -> str:
 
 
 def _vectorise(vm: dict[str, Any], texture: np.ndarray, log: list | None, cfg: dict[str, float],
-               shape: tuple[np.ndarray, np.ndarray] | None = None) -> dict[str, Any]:
-    """vectorise, with these settings."""
+               shape: tuple[np.ndarray, np.ndarray] | None = None, pinned: list[str] | None = None) -> dict[str, Any]:
+    """vectorise, with these settings and the breed's reviewed master names (`pinned`)."""
+    pinned = pinned or []
     from PIL import Image
     rgb = np.asarray(Image.fromarray(texture).convert("RGB").resize((PX, PX), Image.LANCZOS), float)
     inside = fill_px(vm, [AW.Closed(AW.nodes_of(vm, "island")).ring()])
@@ -519,6 +560,9 @@ def _vectorise(vm: dict[str, Any], texture: np.ndarray, log: list | None, cfg: d
     names: list[str | None] = [None] * n
     if master_palette():
         label, hexes, names, n = snapped(label, hexes, use, master_palette())
+        by_name = {c["name"]: c["hex"] for c in master_palette()}
+        for k, name in enumerate(pinned[:n]):
+            hexes[k], names[k] = by_name[name], name
     rim = inside & (ndimage.distance_transform_edt(inside) < RIM * PX * (1 - 2 * AW.MARGIN) / (2 * AW.EXT))
     edge = inside & ~ndimage.binary_erosion(inside, iterations=2)
     layers = []

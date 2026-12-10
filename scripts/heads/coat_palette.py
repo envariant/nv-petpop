@@ -5,7 +5,8 @@ lies within RADIUS (CIE76 Delta E, Lab) of one (a greedy cover), refined (each t
 weighted by share; a marking counts at least 2%), in hue families (neutrals under chroma 13; golds and reds either
 side of hue 62) light to dark. Writes <out>/masters.json: the masters, and each breed colour with its master and how
 far it moved. data/coat/palette.json is the reviewed palette, named and arranged by hand from it. With --against
-PALETTE no palette is fitted: each breed colour is measured against that palette's colours (masters.json as before).
+PALETTE no palette is fitted: each breed colour is measured against that palette's colours as vector_coat.py snaps
+to them (CIEDE2000, kiosk-only colours skipped; masters.json as before).
 
     python scripts/heads/coat_palette.py COAT_DIR OUT_DIR [RADIUS]
     python scripts/heads/coat_palette.py COAT_DIR OUT_DIR --against data/coat/palette.json
@@ -71,8 +72,13 @@ C = H.srgb_to_lab(np.array([rgb_of(m["hex"]) for m in fixed])) if against else n
 for _ in range(0 if against else 20):
     a = np.argmin(np.linalg.norm(lab[:, None] - C[None], axis=-1), 1)
     C = np.array([np.average(lab[a == k], axis=0, weights=w[a == k]) if (a == k).any() else C[k] for k in range(len(C))])
-a = np.argmin(np.linalg.norm(lab[:, None] - C[None], axis=-1), 1)
-err = np.linalg.norm(lab - C[a], axis=1)
+if against:   # as vector_coat.snapped measures: CIEDE2000, never a kiosk-only colour
+    dd = np.where([bool(m.get("kiosk_only")) for m in fixed], np.inf, V.de2000(lab[:, None], C[None]))
+    a = np.argmin(dd, 1)
+    err = dd[np.arange(len(rows)), a]
+else:
+    a = np.argmin(np.linalg.norm(lab[:, None] - C[None], axis=-1), 1)
+    err = np.linalg.norm(lab - C[a], axis=1)
 
 
 def lab_to_hex(L):
@@ -98,7 +104,7 @@ masters = []
 for k, c in enumerate(C):
     members = [rows[i] for i in np.flatnonzero(a == k)]
     masters.append({"hex": fixed[k]["hex"] if against else lab_to_hex(c), "lab": [round(float(x), 1) for x in c],
-                    "family": fixed[k]["family"] if against else family(c), **({"name": fixed[k]["name"]} if against else {}),
+                    "family": fixed[k]["family"] if against else family(c), **({"name": fixed[k]["name"], "kiosk_only": bool(fixed[k].get("kiosk_only"))} if against else {}),
                     "breeds": sorted({m["breed"] for m in members}), "uses": len(members),
                     "share": round(float(sum(m["share"] for m in members)), 3),
                     "max_de": round(float(err[a == k].max()), 1) if (a == k).any() else 0.0})
