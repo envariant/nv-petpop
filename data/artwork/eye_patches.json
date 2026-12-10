@@ -2,7 +2,7 @@
   "name": "eye_patches",
   "colours": "eyes",
   "about": "A dark patch round each eye, reaching further towards the ear.",
-  "preview_colour": [40, 30, 25],
+  "default_colour": "#281E19",
   "features": [
     {"kind": "shape", "mirror": true, "through": [["eyes", 0, 0.4], ["eyes", 2, 0.6], ["eyes", 4, 1.0], ["eyes", 6, 0.6]]},
     {"kind": "region", "region": "eyes", "op": "cut"}

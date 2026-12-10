@@ -79,7 +79,7 @@ const shown = (which: Which) => which === 'base' || !!t.value?.[which];
 <template>
   <div data-testid="texture-editor">
     <PButton v-if="!t" variant="soft" test-id="texture-start"
-      @click="t = regions ? ps.regionTexture(null) : { base: { name: null, hex: '#C8763A' }, secondary: null, tertiary: null, pattern: 'solid', markings: [] }; save({})">
+      @click="t = regions ? ps.regionTexture(null) : { base: { name: null, hex: '#C8763A' }, secondary: null, tertiary: null, pattern: 'solid', markings: [], colours: {} }; save({})">
       Give this breed a default texture
     </PButton>
     <template v-else>

@@ -1,0 +1,104 @@
+"""Step 08, kit (scripts/heads/kit_heads.py): a step 07 head's colour regions and artwork masks on its own UVs, its
+default texture with each artwork's own colour, and --apply making it the breed's kit head (decision 194)."""
+from __future__ import annotations
+
+import io
+import json
+import shutil
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts" / "heads"))
+
+import kit_heads as K  # noqa: E402
+import vector_map_heads as VMH  # noqa: E402
+from tests.unit.test_vector_maps import synthetic_head  # noqa: E402
+
+BREED = "beagle"   # a breed the library knows, for its size guess
+
+
+@pytest.fixture(scope="module")
+def mapped(tmp_path_factory) -> Path:
+    """A synthetic head taken through step 07, its files named as the beagle's."""
+    tmp = tmp_path_factory.mktemp("kit")
+    synthetic_head(tmp / "06")
+    assert VMH.main(["--source", str(tmp / "06"), "--out", str(tmp / "07"), "--jobs", "1"]) == 0
+    src, dst = tmp / "07" / "testdog", tmp / "src" / BREED
+    dst.mkdir(parents=True)
+    for f in src.iterdir():
+        shutil.copy(f, dst / f.name.replace("testdog", BREED))
+    for f in (dst / f"{BREED}__head.obj", dst / f"{BREED}__head.mtl"):
+        f.write_text(f.read_text().replace("testdog", BREED))
+    return tmp / "src"
+
+
+def test_each_triangle_knows_its_obj_face():
+    text = "v 0 0 0\nvt 0 0\nf 1/1 1/1 1/1 1/1\nf 1/1 1/1 1/1\nf 1/1 1/1 1/1 1/1 1/1\n"
+    assert K.face_of_triangle(text).tolist() == [0, 0, 1, 2, 2, 2]
+
+
+def test_a_head_gets_its_regions_from_its_labels_and_an_artwork_mask_per_region_it_has(mapped):
+    arts = K.artworks()
+    made = K.prepare(BREED, mapped, arts, K.palette_names())
+    names = {a["name"] for a in arts}
+    assert "crest" in made["missing"] and "crest" not in made["masks"]   # the synthetic head has no crest
+    assert set(made["offered"]) == names - {"crest"}
+    assert {"eye", "nose"} <= set(made["masks"]) and set(made["offered"]) <= set(made["masks"])
+    for m in made["masks"].values():
+        assert m.shape == (1024, 1024) and m.dtype == np.uint8 and m.any()
+    # the eyes are step 05's labelled faces, wherever they are in the texture
+    head, tri_face = K.head_of(mapped / BREED, BREED)
+    eyes = K.labelled(mapped / BREED, tri_face, "eyes")
+    uv = head.vt[head.faces[eyes][:, :, 1]].mean(1)
+    px = np.clip((np.c_[uv[:, 0], 1 - uv[:, 1]] * 1024).astype(int), 0, 1023)
+    assert made["masks"]["eye"][px[:, 1], px[:, 0]].mean() > 250
+    t = made["texture"]
+    assert t["markings"] == [] and set(t["colours"]) == set(made["offered"])   # nothing on; each its own colour
+    defaults = {a["name"]: a["default_colour"] for a in arts}
+    assert all(c["hex"] == defaults[n] and c["name"] for n, c in t["colours"].items())
+
+
+def test_the_review_paints_as_the_kiosk_does_and_every_option_shows(mapped, tmp_path):
+    made = K.prepare(BREED, mapped, K.artworks(), K.palette_names())
+    doc = K.write(BREED, tmp_path, made)
+    folder = tmp_path / BREED
+    assert sorted(p.name for p in folder.glob("*.png")) == sorted(
+        [*doc["masks"].values(), f"{BREED}__painted.png", f"{BREED}__every.png"])
+    plain, every = (np.asarray(Image.open(folder / f"{BREED}__{k}.png")) for k in ("painted", "every"))
+    assert (plain != every).any()
+
+
+def test_artwork_names_may_not_take_a_colour_regions_name(tmp_path):
+    (tmp_path / "eye.json").write_text(json.dumps({"name": "eye", "colours": "eyes", "features": []}))
+    with pytest.raises(ValueError, match="clash"):
+        K.artworks(tmp_path)
+
+
+def test_apply_makes_it_the_kit_head_with_these_masks_and_spares_committed_kits(mapped, tmp_path, monkeypatch):
+    from backend.api.db import KitRow, MaskRow, PartRow, session_factory
+    from backend.api.part_library import PartLibrary
+    from backend.api.store import LocalStore
+    from sqlalchemy import select
+
+    lib = PartLibrary(session_factory(f"sqlite:///{tmp_path / 'r.db'}"), LocalStore(tmp_path / "store"), "test")
+    buf = io.BytesIO()
+    Image.new("L", (64, 64), 255).save(buf, format="PNG")
+    lib.upload("dog", [(f"dog-{BREED}-head-1__white_blaze.png", buf.getvalue())], "test")   # drawn on the old UVs
+    doc = K.write(BREED, tmp_path / "08", K.prepare(BREED, mapped, K.artworks(), K.palette_names()))
+    assert K.apply(mapped, tmp_path / "08", doc, lib) == "applied"
+    kit = lib.kit("dog", BREED)
+    assert sorted(kit.masks[f"dog-{BREED}-head-1"]) == sorted(doc["masks"])   # the stale mask is gone
+    assert kit.texture.colours["brows"].hex == doc["texture"]["colours"]["brows"]["hex"]
+    with lib.db() as db:
+        head = db.scalars(select(PartRow).where(PartRow.breed_id == BREED, PartRow.kind == "head")).one()
+        assert head.source_key.endswith(".obj.zip")   # the step 07 OBJ, kept for Blender
+        assert db.get(MaskRow, ("dog", f"dog-{BREED}-head-1", "white_blaze")) is None
+        k = db.get(KitRow, ("dog", BREED))
+        k.version, k.committed_key = 1, f"kits/dog/{BREED}/kit-1.json"
+        db.commit()
+    assert K.apply(mapped, tmp_path / "08", doc, lib) == "skipped: kit version 1 is committed"

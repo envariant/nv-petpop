@@ -45,12 +45,15 @@ def variants_for(kit: dict[str, Any], comp: dict[str, Any]) -> dict[str, str]:
 
 def mask_layers(texture: dict[str, Any], eye: str | None, nose: str | None) -> list[tuple[str, np.ndarray]]:
     """(mask name, colour) to paint over colour A, in order: the pattern, then the markings, each in colour B (its
-    `_c` mask in colour C), then the eyes and nose."""
+    `_c` mask in colour C) unless the texture's `colours` gives it its own (decision 194), then the eyes and nose."""
     b = texture.get("secondary") or texture["base"]
     c = texture.get("tertiary") or b
+    own = texture.get("colours") or {}
     out = []
     for name in [texture.get("pattern"), *(texture.get("markings") or [])]:
-        if name:
+        if name in own:
+            out += [(name, hex_rgb(own[name]["hex"])), (f"{name}_c", hex_rgb(c["hex"]))]
+        elif name:
             out += [(name, hex_rgb(b["hex"])), (f"{name}_c", hex_rgb(c["hex"]))]
     if eye:
         out.append((EYE, hex_rgb(eye)))

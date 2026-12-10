@@ -25,6 +25,7 @@ FACE_REGIONS = WORK / "05-face-regions"
 FACE_REGION_EDITS = FACE_REGIONS / "edits"   # heads corrected by hand in Blender, taken in again on every run
 UNWRAPPED = WORK / "06-unwrapped"
 VECTOR_MAPPED = WORK / "07-vector-map"
+KIT = WORK / "08-kit"
 CONFIG = ROOT / "data" / "breeds" / "dog_head_import.json"   # the per-breed settings the steps read
 LIBRARY = WORK / "library"   # reports of getting heads into the library (import, commit, package): not a step
 
@@ -62,6 +63,8 @@ STEPS = (
          "Blender: seam on the midline behind the front's view, Minimum Stretch UVs, the diffuse colour baked anew"),
     Step(7, "vector-map", "07_vector_map.py", "06-unwrapped", VECTOR_MAPPED,
          "each head's vector map (fixed-node splines, symmetric, one eye-line); its UVs and colour moved onto it"),
+    Step(8, "kit", "08_kit.py", "07-vector-map", KIT,
+         "each head as its breed's kit head: colour regions and artwork masks on its UVs, a default texture; --apply"),
 )
 
 

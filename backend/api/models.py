@@ -17,7 +17,9 @@ start a bespoke figure (decision 139); 3.21.0 adds a kit's scope: a breed with o
 kit (kit-4), which release 3.1 carries (decision 150); 3.22.0 adds composition 3.1: a figure, or a head-only kit's
 head alone as a bust, priced by its own line (decision 150); 3.23.0 gives each part its texture template and a kit
 its masks' URLs, and removes a mask, so Studio shows and curates a bust's colour regions (decision 152); 3.23.1 marks
-uploaded files `format: binary` as well as by media type, as the pinned FastAPI writes them (no change on the wire)."""
+uploaded files `format: binary` as well as by media type, as the pinned FastAPI writes them (no change on the wire);
+3.24.0 gives a texture a colour per marking, `colours`, so a head's artwork options (brows, ears, eye patches, muzzle,
+crest, blaze) each take their own colour (decision 194)."""
 from __future__ import annotations
 
 from datetime import datetime
@@ -25,7 +27,7 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, WithJsonSchema
 
-API_VERSION = "3.23.1"
+API_VERSION = "3.24.0"
 
 # Placeholders swapped for $refs to the JSON-Schema-derived components in contract.contract_openapi().
 PetSpec = Annotated[dict[str, Any], WithJsonSchema({"type": "object", "x-petpop-ref": "PetSpec"})]
@@ -875,6 +877,9 @@ class BreedTexture(_M):
     tertiary: TextureColour | None = Field(None, description="A third colour, for tricolour patterns.")
     pattern: str | None = Field(None, max_length=60)
     markings: list[Annotated[str, Field(pattern=r"^[a-z0-9_]{1,40}$")]] = Field([], max_length=20)
+    colours: dict[Annotated[str, Field(pattern=r"^[a-z0-9_]{1,40}$")], TextureColour] = Field(
+        {}, max_length=20, description="A marking's own colour, by its mask's name; a marking not named here is painted "
+                                       "in the secondary colour (decision 194).")
 
 
 class PartKit(_M):

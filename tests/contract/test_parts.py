@@ -255,13 +255,16 @@ def test_a_breeds_default_texture_is_edited(client):
     kit = client.get(f"{S}/parts/dog/basenji", headers=cur).json()
     assert kit["texture"]["base"]["hex"].startswith("#")  # seeded from the per-breed parts file
     texture = {"base": {"name": "chestnut", "hex": "#954535"}, "secondary": {"name": "white", "hex": "#FFFFFF"},
-               "tertiary": {"name": None, "hex": "#111111"}, "pattern": "tricolour", "markings": ["white_blaze", "white_tail_tip"]}
+               "tertiary": {"name": None, "hex": "#111111"}, "pattern": "tricolour", "markings": ["white_blaze", "white_tail_tip"],
+               "colours": {"white_tail_tip": {"name": "black", "hex": "#1E1B1A"}}}  # a marking's own colour (API 3.24.0)
     r = client.put(f"{S}/parts/dog/basenji/setup", json={"texture": texture}, headers=cur)
     kit = check(f"{S}/parts/{{species}}/{{breed_id}}/setup", "put", r)
     assert kit["texture"] == texture and kit["dirty"]
     bad = {**texture, "base": {"hex": "red"}}
     assert client.put(f"{S}/parts/dog/basenji/setup", json={"texture": bad}, headers=cur).status_code == 422
     bad = {**texture, "markings": ["White Blaze"]}
+    assert client.put(f"{S}/parts/dog/basenji/setup", json={"texture": bad}, headers=cur).status_code == 422
+    bad = {**texture, "colours": {"white_blaze": {"hex": "white"}}}
     assert client.put(f"{S}/parts/dog/basenji/setup", json={"texture": bad}, headers=cur).status_code == 422
     r = client.post(f"{S}/parts/dog/basenji/commit", headers=cur)
     assert r.status_code == 200, r.text  # the committed kit-4 document carries it (schema-checked)

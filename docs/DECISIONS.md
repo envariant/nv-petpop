@@ -1307,3 +1307,23 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    crest), as an anchor on one did. The nose is cut exactly, not grown: a grown cut left a ring of the old coat.
    The blaze's stripe runs inside the muzzle to the top of the nose, so it meets the muzzle's sides with no step
    where the muzzle comes to a point.
+
+194. **The step 07 heads become the kit heads, and each artwork a marking with its own colour (Nishant,
+   2026-12-10).** The kits' heads were the supplied Tripo heads with their own UVs (decisions 147, 151); the artwork
+   masks (decision 193) are on the step 07 heads, conditioned and on their vector maps. So step 08, kit, makes each
+   step 07 head its breed's kit head: the OBJ, its UVs and remapped colour uploaded through the part library
+   (protected, so an edited head or a committed kit refuses), its template `dog-<breed>-head-1` cleared of the masks
+   drawn on the old UVs, and these uploaded, 1024 px on the new UVs: `markings` and `markings_c` from the coat's
+   colours as decision 151 finds them (on the remapped texture; australian_terrier's baked shading is no longer read
+   as a second colour), `eye` and `nose` from step 05's labels, checked by hand, so every head has both (colour
+   detection had found eyes on 56 and noses on 91), and a mask per artwork the breed has the regions for (no crest,
+   no crest artwork). A plain run writes them to `08-kit/` with the UV square painted as the kiosk paints it, by
+   default and with every artwork on; `--apply` puts them in the library. The template keeps its name: no kit was
+   committed when its UVs changed.
+   A marking used to be painted in the secondary colour (B). API 3.24.0 gives a texture `colours`, a marking's own
+   colour by its mask's name (part kit and composition 3 schemas too); a marking named there paints in it, the rest
+   in B, and its `_c` mask stays C, on screen and in print alike (kit.ts maskLayers, kit_figure.mask_layers). A kit's
+   default texture has no artwork on and each artwork's `default_colour` (its JSON's, which the previews use too) as
+   its colour; the kiosk shows a colour row for each marking that is on and has its own colour, and the markings
+   colour (B) while anything still uses it. Studio's bust regions show each artwork mask's colour, edit it as the
+   kit's default, and "Show" one on the bust for review without switching it on in the kit.

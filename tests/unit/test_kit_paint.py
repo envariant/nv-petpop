@@ -85,3 +85,17 @@ def test_bespoke_starts_from_a_figure_of_parts(rel):
     assert spec["colour"]["pattern"] == "bicolour" and spec["colour"]["markings"] == ["white_chest"]  # those a PetSpec names
     assert [(a["type"], a["colour_hex"]) for a in spec["accessories"]] == [("collar", "#DD3333")]
     assert spec["eyes"]["hex"] == comp["eye_colour"]
+
+
+def test_a_marking_with_its_own_colour_paints_in_it_and_the_composition_carries_it(rel):
+    """Decision 194: a texture's `colours` gives a marking its own colour; the rest keep colour B; its `_c` stays C."""
+    t = {"base": {"hex": "#C8763A"}, "secondary": {"hex": "#F4EFE6"}, "tertiary": {"hex": "#1E1B1A"}, "pattern": "markings",
+         "markings": ["brows", "ears"], "colours": {"brows": {"name": None, "hex": "#C47832"}}}
+    layers = [(n, [int(x) for x in c]) for n, c in KF.mask_layers(t, None, None)]
+    assert layers == [("markings", [244, 239, 230]), ("markings_c", [30, 27, 26]), ("brows", [196, 120, 50]),
+                      ("brows_c", [30, 27, 26]), ("ears", [244, 239, 230]), ("ears_c", [30, 27, 26])]
+    comp = comp_of(rel)
+    comp["texture"] = {**comp["texture"], "markings": ["white_chest"], "colours": {"white_chest": {"name": None, "hex": "#102030"}}}
+    assert not composition_errors(comp)
+    comp["texture"]["colours"] = {"White Chest": {"hex": "#102030"}}
+    assert composition_errors(comp)  # a colour is named by its mask's name

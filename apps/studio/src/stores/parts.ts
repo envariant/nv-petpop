@@ -227,6 +227,7 @@ export const useParts = defineStore('parts', () => {
   const bustOriginal = ref(false); // show the bust in the head's own generated texture instead of its regions
   const bustEye = ref('#3B2412'); // preview colours for the eyes and nose (the customer picks them)
   const bustNose = ref('#1E1B1A');
+  const bustShow = ref<string[]>([]); // markings shown on the bust for review only, not switched on in the kit's texture
   const headLayout = computed(() => kit.value?.parts.find((p) => p.kind === 'head')?.uv_layout ?? null);
   async function reload() {
     if (!kit.value) return;
@@ -238,7 +239,7 @@ export const useParts = defineStore('parts', () => {
    *  (the painter paints only the masks the texture names), a colour B for it and a colour C for `markings_c`. */
   function regionTexture(t: Texture | null | undefined): Texture {
     const names = (headLayout.value && kit.value?.masks?.[headLayout.value]) || [];
-    const next: Texture = { ...(t ?? { base: { name: null, hex: '#C8763A' }, secondary: null, tertiary: null, pattern: null, markings: [] }) };
+    const next: Texture = { ...(t ?? { base: { name: null, hex: '#C8763A' }, secondary: null, tertiary: null, pattern: null, markings: [], colours: {} }) };
     next.pattern = names.includes('markings') ? 'markings' : next.pattern === 'markings' ? 'solid' : next.pattern ?? 'solid';
     if (names.includes('markings') && !next.secondary) next.secondary = { name: 'white', hex: '#F4EFE6' };
     if (names.includes('markings_c') && !next.tertiary) next.tertiary = { name: 'black', hex: '#3B2412' };
@@ -284,7 +285,7 @@ export const useParts = defineStore('parts', () => {
   }
   return {
     species, kits, kit, target, view, gizmo, clay, preview, poseId, scale, busy, error, notice, torso, selectedPart, pose,
-    variantOf, partOf, allowed, setAllowed, setStretch, setTexture,
+    variantOf, partOf, allowed, setAllowed, setStretch, setTexture, bustShow,
     presetId, presets, preset, torsoStretch, offsetMode, addPreset, removePreset, renamePreset, setPresetStretch, setOffset, saveOffsets, loadKits, upload, open, select, setAttachment, setJoint, save, saveTorso, saveJoint, reguess, setup, commit,
     bust, bustOriginal, bustEye, bustNose, headLayout, putMask, removeMask, regionTexture,
   };

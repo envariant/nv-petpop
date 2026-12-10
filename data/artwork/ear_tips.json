@@ -2,7 +2,7 @@
   "name": "ear_tips",
   "colours": "ears",
   "about": "Dark ear tips: a disc round each ear's tip, kept on the ear.",
-  "preview_colour": [45, 35, 30],
+  "default_colour": "#2D231E",
   "features": [
     {"kind": "disc", "at": ["ears", "tip"], "radius": 0.45, "within": "ears", "mirror": true}
   ]

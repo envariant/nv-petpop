@@ -333,14 +333,18 @@ def masks(head: Head, regions: Regions, size: int = MASK_PX) -> dict[str, np.nda
     return out
 
 
+def named(h: str, names: dict[str, str]) -> dict[str, str]:
+    """A colour ("#RRGGBB") as a texture colour, named after the nearest palette colour (in Lab)."""
+    def lab(x: str) -> np.ndarray:
+        return srgb_to_lab(np.array([int(x[i:i + 2], 16) for i in (1, 3, 5)], float))
+    return {"name": min(names, key=lambda n: float(np.linalg.norm(lab(h) - lab(names[n])))), "hex": h}
+
+
 def texture(regions: Regions, names: dict[str, str]) -> dict[str, Any]:
     """The kit's default texture (decision 132) for these regions: the detected colours, named after the nearest
     palette colour; the pattern `markings` when there is more than one colour."""
     def colour(h: str) -> dict[str, str]:
-        rgb = np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], float)
-        name = min(names, key=lambda n: float(np.linalg.norm(srgb_to_lab(rgb) - srgb_to_lab(np.array(
-            [int(names[n][i:i + 2], 16) for i in (1, 3, 5)], float)))))
-        return {"name": name, "hex": h}
+        return named(h, names)
 
     out: dict[str, Any] = {"base": colour(regions.colours[0]), "pattern": PATTERN if len(regions.colours) > 1 else "solid",
                            "markings": []}

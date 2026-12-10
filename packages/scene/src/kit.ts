@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { SLOTS, SLOT_KIND, placement, type AttachmentData, type JointData, type Kind, type PoseData, type Slot, type SocketOffset, type Vec3 } from './parts';
 
 export interface KitColour { name?: string | null; hex: string }
-export interface KitTexture { base: KitColour; secondary?: KitColour | null; tertiary?: KitColour | null; pattern?: string | null; markings: string[] }
+export interface KitTexture { base: KitColour; secondary?: KitColour | null; tertiary?: KitColour | null; pattern?: string | null; markings: string[]; colours?: Record<string, KitColour> }
 export interface KitPreset { preset_id: string; label: string; stretch: Vec3; sockets?: Partial<Record<Slot, SocketOffset>> }
 export interface KitPart {
   part_id: string; kind: Kind; variant: string; label: string; mesh: { file: string; sha256: string; tris: number }; uv_layout?: string;
@@ -39,6 +39,10 @@ export const isBust = (c: KitComposition): boolean => c.form === 'bust';
 export const EYE = 'eye';
 export const NOSE = 'nose';
 
+/** A texture's own marking colours (decision 194), copied, or nothing when it has none. */
+export const ownColours = (t: KitTexture): { colours?: Record<string, KitColour> } =>
+  t.colours && Object.keys(t.colours).length ? { colours: Object.fromEntries(Object.entries(t.colours).map(([k, v]) => [k, { ...v }])) } : {};
+
 /** The composition a customer starts from: the kit's defaults, the standard shape, the default pose, the breed's
  *  texture; for a head-only kit, a bust of its default head (sample_kit). */
 export function startingKitComposition(m: KitManifest, kit: Kit): KitComposition {
@@ -46,7 +50,7 @@ export function startingKitComposition(m: KitManifest, kit: Kit): KitComposition
   const common = {
     species: kit.species, release_version: m.release_version, breed_id: kit.breed_id, kit_version: kit.version,
     texture: { base: { ...t.base }, secondary: t.secondary ? { ...t.secondary } : null, tertiary: t.tertiary ? { ...t.tertiary } : null,
-      pattern: t.pattern ?? null, markings: [...(t.markings ?? [])] },
+      pattern: t.pattern ?? null, markings: [...(t.markings ?? [])], ...ownColours(t) },
     eye_colour: '#3B2412', nose_colour: '#1E1B1A',
   };
   if (isHeadOnly(kit)) return { composition_version: '3.1', form: 'bust', ...common, variants: { head: kit.defaults.head } };
@@ -101,13 +105,14 @@ export function markingsOf(m: KitManifest, kit: Kit): string[] {
 
 const rgb = (hex: string): [number, number, number] => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as [number, number, number];
 
-/** (mask name, colour) painted over colour A, in order (kit_figure.mask_layers). */
+/** (mask name, colour) painted over colour A, in order (kit_figure.mask_layers): a marking in colour B, or in its own
+ *  colour when the texture's `colours` names it (decision 194); its `_c` mask in colour C. */
 export function maskLayers(t: KitTexture, eye?: string, nose?: string): [string, [number, number, number]][] {
   const b = t.secondary ?? t.base;
   const c = t.tertiary ?? b;
   const out: [string, [number, number, number]][] = [];
   for (const name of [t.pattern, ...(t.markings ?? [])]) {
-    if (name) out.push([name, rgb(b.hex)], [`${name}_c`, rgb(c.hex)]);
+    if (name) out.push([name, rgb((t.colours?.[name] ?? b).hex)], [`${name}_c`, rgb(c.hex)]);
   }
   if (eye) out.push([EYE, rgb(eye)]);
   if (nose) out.push([NOSE, rgb(nose)]);

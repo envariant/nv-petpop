@@ -4,7 +4,7 @@
 // figure is rebuilt only when the head or a mask changes; a colour repaints it.
 import { computed } from 'vue';
 import { GlbView, KitFigureView } from '@petpop/ui-vue';
-import { startingKitComposition, type Kit, type KitComposition, type KitManifest } from '@petpop/scene';
+import { ownColours, startingKitComposition, type Kit, type KitComposition, type KitManifest, type KitTexture } from '@petpop/scene';
 import { useParts } from '../stores/parts';
 const ps = useParts();
 const head = computed(() => {
@@ -37,7 +37,7 @@ const composition = computed<KitComposition | null>(() => {
   if (!b) return null;
   const c = startingKitComposition(b.manifest, b.kit);
   if (t) c.texture = { base: { ...t.base }, secondary: t.secondary ? { ...t.secondary } : null, tertiary: t.tertiary ? { ...t.tertiary } : null,
-    pattern: t.pattern ?? null, markings: [...(t.markings ?? [])] };
+    pattern: t.pattern ?? null, markings: [...new Set([...(t.markings ?? []), ...ps.bustShow])], ...ownColours(t as KitTexture) };
   return { ...c, eye_colour: ps.bustEye, nose_colour: ps.bustNose };
 });
 </script>

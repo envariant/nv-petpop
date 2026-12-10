@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -103,6 +104,7 @@ def test_the_artworks_in_data_are_valid_for_a_head(vm):
         art = json.loads(path.read_text())
         assert art["name"] == path.stem
         assert art["colours"] in A.COLOURABLE, path.name   # every artwork colours a region (decision 193)
+        assert re.fullmatch(r"#[0-9A-F]{6}", art["default_colour"]), path.name   # its kit's starting colour (decision 194)
         drawn = A.render(vm, art, 256).any()
         assert drawn or art["colours"] not in vm["regions"], path.name   # the test head has no crest
     with pytest.raises(ValueError, match="colours"):

@@ -155,6 +155,17 @@
             "type": "string",
             "pattern": "^[a-z0-9_]{1,40}$"
           }
+        },
+        "colours": {
+          "type": "object",
+          "maxProperties": 20,
+          "propertyNames": {
+            "pattern": "^[a-z0-9_]{1,40}$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/colour"
+          },
+          "description": "A marking's own colour, by its mask's name; a marking not named here takes the secondary colour (decision 194)."
         }
       }
     },

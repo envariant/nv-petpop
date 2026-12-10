@@ -130,6 +130,15 @@ def status(only: set[str]) -> dict[str, dict]:
                               if b in unwrapped and unwrapped[b].stat().st_mtime > f.stat().st_mtime),
         "contact_sheets": str(S.VECTOR_MAPPED / "contact"),
     }
+    kits = keep(_breeds(S.KIT, "kit.json"))
+    mapped_ok = {b for b, r in maps.items() if r.get("status") == "mapped"}
+    report["08 kit"] = {
+        "ready": len(kits),
+        "not_run": sorted(mapped_ok - set(kits)),
+        "out_of_date": sorted(b for b, f in kits.items()
+                              if b in mapped and mapped[b].stat().st_mtime > f.stat().st_mtime),
+        "contact_sheets": str(S.KIT / "contact"),
+    }
     return report
 
 

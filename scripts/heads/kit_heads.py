@@ -1,0 +1,201 @@
+"""Step 08, kit: every step 07 head ready to be its breed's kit head, and with --apply put in Studio's part library
+(decision 194).
+
+    python scripts/heads/08_kit.py [--breed beagle ...]            # write each head's masks, texture and review
+    python scripts/heads/08_kit.py --apply [--breed beagle ...]    # and make them the breeds' kit heads
+
+The kit's head is the step 07 head: the conditioned mesh (symmetric, quads), its UVs on the breed's vector map and its
+remapped colour. Its template (dog-<breed>-head-1) gets, all in those UVs, 1024 px:
+  - the colour regions (decision 151): `markings` and `markings_c` from the coat's colours, found in its texture as
+    before; `eye` and `nose` from step 05's labels (checked by hand), not found by colour;
+  - an artwork mask per data/artwork/*.json the breed has the regions for (decision 193): brows, ears, ear_tips,
+    eye_patches, muzzle, crest, blaze; each a marking the customer may switch on, in its own colour (decision 194).
+The kit's default texture: the coat's colours (decision 151), its pattern, no markings on, and each artwork's
+default_colour as that marking's own colour.
+
+Writes, under var/imports/dog-heads/08-kit/: <breed>/<uv_layout>__<name>.png per mask, <breed>/kit.json (masks,
+texture, artworks offered and not), <breed>/<breed>__painted.png (the UV square as the kiosk first paints it) and
+<breed>__every.png (every artwork on), and contact sheets of both. --apply, per breed whose kit is not committed: uploads the step 07 OBJ, MTL and
+texture as the breed's head (protected: an edited head or a committed kit refuses), removes the template's masks not
+made here, uploads these, and sets the kit's default texture.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import import_dog_heads as I  # noqa: E402  (puts the packages on sys.path)
+import steps  # noqa: E402
+
+from petpop_library import head_regions as H  # noqa: E402
+from petpop_library import kit_figure as KF  # noqa: E402
+from petpop_library import parts as P  # noqa: E402
+
+ARTWORK = steps.ROOT / "data" / "artwork"
+REGION_MASKS = (H.PATTERN, f"{H.PATTERN}_c", H.EYE, H.NOSE)
+
+
+def artworks(folder: Path = ARTWORK) -> list[dict[str, Any]]:
+    arts = [json.loads(p.read_text()) for p in sorted(folder.glob("*.json"))]
+    clash = sorted(a["name"] for a in arts if a["name"] in REGION_MASKS or a["name"].endswith("_c"))
+    if clash:   # a mask name is the marking; "_c" names a marking's third-colour mask
+        raise ValueError(f"artwork names clash with the colour regions' masks: {clash}")
+    return arts
+
+
+def palette_names() -> dict[str, str]:
+    vocab = json.loads((steps.ROOT / "data" / "schema" / "vocab.json").read_text())
+    return {k: v["hex"] for k, v in vocab["palette"].items()}
+
+
+def face_of_triangle(obj_text: str) -> np.ndarray:
+    """For each triangle H.parse_obj makes (fans, in order), the index of the OBJ face it came from."""
+    sizes = [len(ln.split()) - 1 for ln in obj_text.splitlines() if ln.startswith("f ")]
+    return np.repeat(np.arange(len(sizes)), [n - 2 for n in sizes])
+
+
+def head_of(folder: Path, breed: str) -> tuple[H.Head, np.ndarray]:
+    """The step 07 head as head_regions reads one, and each of its triangles' OBJ face."""
+    from PIL import Image
+    text = (folder / f"{breed}__head.obj").read_text()
+    v, vt, faces = H.parse_obj(text)
+    texture = np.asarray(Image.open(folder / f"{breed}__head_basecolor.png").convert("RGB"))
+    return H.Head(v=v, vt=vt, faces=faces, texture=texture), face_of_triangle(text)
+
+
+def labelled(folder: Path, tri_face: np.ndarray, region: str) -> np.ndarray:
+    """The triangles step 05 labelled as a region."""
+    lab = json.loads((folder / "regions.json").read_text())
+    if region not in lab["regions"]:
+        return np.zeros(0, int)
+    return np.flatnonzero(np.asarray(lab["face_region"])[tri_face] == lab["regions"].index(region))
+
+
+def prepare(breed: str, source: Path, arts: list[dict[str, Any]], names: dict[str, str]) -> dict[str, Any]:
+    """The breed's masks (name -> uint8 image) and kit texture, from its step 07 head."""
+    import artwork as A
+    folder = source / breed
+    head, tri_face = head_of(folder, breed)
+    regions = H.detect(head)
+    regions.eye_faces = labelled(folder, tri_face, "eyes")   # step 05's labels, checked by hand, over the colours
+    regions.nose_faces = labelled(folder, tri_face, "nose")
+    masks = H.masks(head, regions)
+    texture = H.texture(regions, names)
+    vm = json.loads((folder / "vector_map.json").read_text())
+    offered, missing = [], {}
+    for art in arts:
+        try:
+            m = A.render(vm, art, H.MASK_PX)
+        except (KeyError, ValueError) as exc:
+            missing[art["name"]] = str(exc)
+            continue
+        if not m.any():
+            missing[art["name"]] = f"no {art['colours']} on this head"
+            continue
+        masks[art["name"]] = np.where(m, 255, 0).astype(np.uint8)
+        offered.append(art["name"])
+    texture["colours"] = {a["name"]: H.named(a["default_colour"], names) for a in arts if a["name"] in offered}
+    return {"masks": masks, "texture": texture, "offered": offered, "missing": missing,
+            "coat": {"colours": regions.colours, "fractions": regions.fractions, "notes": regions.notes}}
+
+
+def painted(texture: dict[str, Any], masks: dict[str, np.ndarray], every: bool = False, size: int = 1024) -> np.ndarray:
+    """The UV square as the kiosk paints it (kit_figure.paint_tile): the default texture, or with every marking on."""
+    if every:
+        texture = {**texture, "markings": [n for n in masks if n not in REGION_MASKS]}
+    return KF.paint_tile(size, texture, masks, "#3B2412", "#1E1B1A")
+
+
+def write(breed: str, out: Path, made: dict[str, Any]) -> dict[str, Any]:
+    from PIL import Image
+    layout = P.uv_layout("dog", breed, "head")
+    folder = out / breed
+    folder.mkdir(parents=True, exist_ok=True)
+    for old in folder.glob(f"{layout}__*.png"):
+        old.unlink()
+    files = {}
+    for name, m in made["masks"].items():
+        files[name] = f"{layout}__{name}.png"
+        Image.fromarray(m, "L").save(folder / files[name], optimize=True)
+    Image.fromarray(painted(made["texture"], made["masks"])).save(folder / f"{breed}__painted.png")
+    Image.fromarray(painted(made["texture"], made["masks"], every=True)).save(folder / f"{breed}__every.png")
+    doc = {"breed_id": breed, "uv_layout": layout, "masks": files, "texture": made["texture"], "offered": made["offered"],
+           "missing": made["missing"], "coat": made["coat"]}
+    (folder / "kit.json").write_text(json.dumps(doc, indent=2) + "\n")
+    return doc
+
+
+def apply(source: Path, out: Path, doc: dict[str, Any], lib) -> str:
+    """Make the breed's step 07 head its kit head, with these masks and texture. Returns what happened."""
+    from sqlalchemy import select
+
+    from backend.api import models as m
+    from backend.api.db import KitRow, MaskRow
+    breed, layout = doc["breed_id"], doc["uv_layout"]
+    with lib.db() as db:
+        kit = db.get(KitRow, ("dog", breed))
+        if kit is not None and kit.committed_key:
+            return f"skipped: kit version {kit.version} is committed"
+    src = source / breed
+    files = [(f"{breed}__head.obj", (src / f"{breed}__head.obj").read_bytes()),
+             (f"{breed}__head.mtl", (src / f"{breed}__head.mtl").read_bytes()),
+             (f"{breed}__head_basecolor.png", (src / f"{breed}__head_basecolor.png").read_bytes())]
+    result = lib.upload("dog", files, "08-kit", breed_id=breed, scale=True, protect_existing=True)
+    if result.skipped or len(result.items) != 1:
+        raise RuntimeError(f"the head was refused: {result.skipped}")
+    with lib.db() as db:
+        for row in db.scalars(select(MaskRow).where(MaskRow.species == "dog", MaskRow.uv_layout == layout)):
+            if row.name not in doc["masks"]:
+                db.delete(row)   # the old regions, drawn on the supplied head's UVs, or an artwork it no longer has
+        db.commit()
+    masks = [(f, (out / breed / f).read_bytes()) for f in doc["masks"].values()]
+    result = lib.upload("dog", masks, "08-kit", breed_id=breed)
+    if result.skipped:
+        raise RuntimeError(f"masks refused: {result.skipped}")
+    lib.setup("dog", breed, m.PartKitSetup(texture=m.BreedTexture.model_validate(doc["texture"])))
+    return "applied"
+
+
+def main(argv: list[str] | None = None) -> int:
+    import sheets
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--breed", action="append", default=[])
+    ap.add_argument("--source", type=Path, default=steps.VECTOR_MAPPED)
+    ap.add_argument("--out", type=Path, default=steps.KIT)
+    ap.add_argument("--apply", action="store_true", help="make them the breeds' kit heads in the part library")
+    args = ap.parse_args(argv)
+    breeds = args.breed or sorted(d.name for d in args.source.iterdir() if (d / "remap.json").is_file()
+                                  and json.loads((d / "remap.json").read_text()).get("status") == "mapped")
+    arts, names = artworks(), palette_names()
+    lib = I._library()[1] if args.apply else None
+    results = []
+    for b in breeds:
+        r: dict[str, Any] = {"breed_id": b}
+        try:
+            doc = write(b, args.out, prepare(b, args.source, arts, names))
+            r.update(status="ready", offered=doc["offered"], missing=sorted(doc["missing"]),
+                     colours=len(doc["coat"]["colours"]))
+            if lib is not None:
+                r["library"] = apply(args.source, args.out, doc, lib)
+        except Exception as exc:   # one head's failure is reported; the next still runs
+            r.update(status="failed", error=f"{type(exc).__name__}: {exc}")
+        results.append(r)
+        print(f"{b}: {r['status']}" + (f", {len(r['offered'])} artworks, {r['colours']} coat colours"
+                                      + (f", {r['library']}" if "library" in r else "") if r["status"] == "ready"
+                                      else f": {r['error']}"), flush=True)
+    (args.out / "results.jsonl").write_text("".join(json.dumps(r) + "\n" for r in results))
+    pages = sheets.write(args.out, results, ("painted", "every"), "kit", lambda r: f"{len(r['offered'])} artworks", "ready")
+    ok = [r for r in results if r["status"] == "ready"]
+    summary = {"heads": len(results), "ready": len(ok), "failed": [r["breed_id"] for r in results if r["status"] != "ready"],
+               "applied": sum(r.get("library") == "applied" for r in ok) if lib is not None else "not asked",
+               "skipped": {r["breed_id"]: r["library"] for r in ok if r.get("library", "applied") != "applied"},
+               "contact_sheets": len(pages)}
+    (args.out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+    print(json.dumps(summary, indent=2))
+    return 0 if len(ok) == len(results) else 1

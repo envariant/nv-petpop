@@ -1466,6 +1466,14 @@ export interface components {
         BreedTexture: {
             base: components["schemas"]["TextureColour"];
             /**
+             * Colours
+             * @description A marking's own colour, by its mask's name; a marking not named here is painted in the secondary colour (decision 194).
+             * @default {}
+             */
+            colours: {
+                [key: string]: components["schemas"]["TextureColour"];
+            };
+            /**
              * Markings
              * @default []
              */
@@ -1618,6 +1626,10 @@ export interface components {
             }[];
             texture: {
                 base: components["schemas"]["Composition3_colour"];
+                /** @description A marking's own colour, by its mask's name; a marking not named here takes the secondary colour (decision 194). */
+                colours?: {
+                    [key: string]: components["schemas"]["Composition3_colour"];
+                };
                 markings?: string[];
                 pattern?: string | null;
                 secondary?: components["schemas"]["Composition3_colour"] | null;

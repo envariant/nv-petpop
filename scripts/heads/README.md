@@ -12,6 +12,7 @@ Numbered steps, each reading the one before and writing its own numbered folder 
 | 05 face-regions | `05_face_regions.py` | `04-conditioned/passed/` | `05-face-regions/` |
 | 06 unwrap | `06_unwrap.py` | `05-face-regions/` | `06-unwrapped/` |
 | 07 vector-map | `07_vector_map.py` | `06-unwrapped/` | `07-vector-map/` |
+| 08 kit | `08_kit.py` | `07-vector-map/` | `08-kit/` (and, with `--apply`, the part library) |
 
 ```bash
 python scripts/heads/run.py                        # the steps
@@ -34,6 +35,11 @@ raised for it (fix its painting at step 05 instead). A head that complies has it
 colour resampled; `07-vector-map/contact/` shows each head's layout, map and new texture.
 `artwork.py` draws an artwork described once on the map's nodes (`data/artwork/*.json`, decision 190) as a mask on
 every mapped head's UVs, into `var/imports/dog-heads/artwork/<name>/`.
+Step 08 makes each step 07 head its breed's kit head (decision 194): the colour regions (coat colours found in its
+texture; eyes and nose from step 05's labels) and an artwork mask per `data/artwork/*.json` the breed has the regions
+for, all on its UVs, and a default texture in which each artwork is a marking with its own colour. A plain run writes
+them to `08-kit/` with review images; `--apply` uploads the head, removes its template's old masks and uploads these,
+leaving committed kits alone.
 `uv_template_groups.py` grouped the unwrapped heads to share UV templates (decisions 184 and 188, superseded by 189),
 into `06-unwrapped/templates/`.
 `fit_template.py` is a prototype, not yet a step: it fits the border collie (the shared head template) to a head by

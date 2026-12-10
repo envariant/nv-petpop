@@ -6,8 +6,8 @@ in the same place on every breed whatever its shape (node k of a region means th
 an anatomical point, decision 189). Each artwork colours one of the map's regions, named in "colours" (or "face", the
 face round them, for a blaze): the brows, the ears, the ear tips, patches round the eyes, the muzzle, the crest. It is
 a colouring option for that region, not a mark of its own: nothing floats free of the region it belongs to
-(decision 193).
-    {"name": "blaze", "colours": "face", "features": [
+(decision 193). "default_colour" (#RRGGBB) is the colour a kit starts it in (decision 194), and the previews'.
+    {"name": "blaze", "colours": "face", "default_colour": "#FAFAF5", "features": [
         {"kind": "band", "through": [["island", 0], ["muzzle", 0, 0.7], ["muzzle", 0], ["nose", 0]],
          "width": [0.05, 0.07, 0.08, 0.08]},
         {"kind": "region", "region": "muzzle", "grow": 0.01},
@@ -259,7 +259,7 @@ def main(argv: list[str] | None = None) -> int:
                                   and json.loads((d / "remap.json").read_text()).get("status") == "mapped")
     out = args.out / name
     results = []
-    colour = tuple(art.get("preview_colour", (255, 255, 255)))
+    colour = tuple(int(art.get("default_colour", "#FFFFFF")[i:i + 2], 16) for i in (1, 3, 5))
     for b in breeds:
         vm = json.loads((args.source / b / "vector_map.json").read_text())
         r: dict[str, Any] = {"breed_id": b}

@@ -32,6 +32,13 @@ describe('painting a part', () => {
       ['tricolour', [244, 239, 230]], ['tricolour_c', [30, 27, 26]], ['white_chest', [244, 239, 230]], ['white_chest_c', [30, 27, 26]],
       ['eye', [59, 36, 18]], ['nose', [16, 16, 16]]]);
   });
+  it('paints a marking with its own colour in it, as the print does (decision 194)', () => {
+    const own: KitTexture = { ...t, pattern: 'markings', markings: ['brows', 'ears'], colours: { brows: { name: null, hex: '#C47832' } } };
+    // kit_figure.mask_layers on the same texture (tests/unit/test_kit_paint.py)
+    expect(maskLayers(own).map(([n, c]) => [n, c])).toEqual([
+      ['markings', [244, 239, 230]], ['markings_c', [30, 27, 26]], ['brows', [196, 120, 50]], ['brows_c', [30, 27, 26]],
+      ['ears', [244, 239, 230]], ['ears_c', [30, 27, 26]]]);
+  });
   it('samples a mask at texel centres', () => {
     const m = img(4, 4, Array.from({ length: 16 }, (_, i) => i * 16));
     expect([...sampleMask(m, 4)].map((x) => Math.round(x * 255))).toEqual([...m.data]);
