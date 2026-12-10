@@ -1,5 +1,5 @@
 {
-  "vocab_version": "1.0",
+  "vocab_version": "1.1",
   "description": "Slot vocabulary: every enumeration value maps to a prompt phrase, a morph-target mapping (empty object means no geometry effect) and parser synonyms. Morph weights are summed per target and clamped to [-1, 1]; 0 is the base mesh.",
   "morph_targets": {
     "dog": ["head_scale", "muzzle_len", "muzzle_width", "brachy", "ear_erect", "ear_drop", "ear_fold", "ear_size", "tail_len", "tail_curl", "tail_plume", "body_stocky", "body_slim", "leg_len", "fluff"],
@@ -10,18 +10,30 @@
     "cat": { "brachy": { "muzzle_len": -0.6 }, "ear_drop": { "ear_fold": 0.7 }, "tail_curl": { "tail_plume": 0.3 }, "leg_len": {} }
   },
   "palette": {
-    "black": { "hex": "#1E1B1A", "prompt": "black", "synonyms": ["black", "jet black", "dark"] },
-    "white": { "hex": "#F4EFE6", "prompt": "white", "synonyms": ["white", "snow white", "snowy"] },
-    "cream": { "hex": "#EAD9B8", "prompt": "cream", "synonyms": ["cream", "ivory", "wheaten"] },
-    "gold": { "hex": "#D9A441", "prompt": "golden", "synonyms": ["gold", "golden", "yellow", "honey"] },
-    "red": { "hex": "#C8763A", "prompt": "red", "synonyms": ["red", "rust", "copper coloured"] },
-    "tan": { "hex": "#B88A5A", "prompt": "tan", "synonyms": ["tan", "caramel", "light brown"] },
-    "fawn": { "hex": "#D2B48C", "prompt": "fawn", "synonyms": ["fawn", "beige", "sandy"] },
-    "chocolate": { "hex": "#5C3A21", "prompt": "chocolate brown", "synonyms": ["chocolate", "brown", "dark brown", "liver"] },
+    "white": { "hex": "#EFE6D9", "prompt": "white", "synonyms": ["white", "snow white", "snowy"] },
+    "silver": { "hex": "#C9CCD1", "prompt": "silver", "synonyms": ["silver", "platinum"] },
+    "oatmeal": { "hex": "#CFC5B4", "prompt": "oatmeal", "synonyms": ["oatmeal", "off white", "off-white", "linen"] },
+    "taupe": { "hex": "#ADA08F", "prompt": "taupe", "synonyms": ["taupe", "greige", "mushroom"] },
     "grey": { "hex": "#8A8A8A", "prompt": "grey", "synonyms": ["grey", "gray"] },
-    "blue_grey": { "hex": "#6F7F8F", "prompt": "blue-grey", "synonyms": ["blue grey", "blue-grey", "blue gray", "slate", "blue"] },
-    "ginger": { "hex": "#E08A3C", "prompt": "ginger", "synonyms": ["ginger", "orange", "marmalade"] },
-    "silver": { "hex": "#C9CCD1", "prompt": "silver", "synonyms": ["silver", "platinum"] }
+    "blue_grey": { "hex": "#6F7F8F", "prompt": "blue-grey", "synonyms": ["blue grey", "blue-grey", "blue gray", "blue"] },
+    "slate": { "hex": "#585652", "prompt": "slate grey", "synonyms": ["slate", "charcoal", "dark grey", "dark gray"] },
+    "black": { "hex": "#292826", "prompt": "black", "synonyms": ["black", "jet black", "dark"] },
+    "cream": { "hex": "#F0E2C7", "prompt": "cream", "synonyms": ["cream", "ivory"] },
+    "apricot": { "hex": "#F9C886", "prompt": "apricot", "synonyms": ["apricot", "peach"] },
+    "wheaten": { "hex": "#DDC3A1", "prompt": "wheaten", "synonyms": ["wheaten", "wheat", "straw"] },
+    "marigold": { "hex": "#FEAC01", "prompt": "marigold yellow", "synonyms": ["marigold", "saffron"] },
+    "gold": { "hex": "#D9A441", "prompt": "golden", "synonyms": ["gold", "golden", "yellow", "honey"] },
+    "biscuit": { "hex": "#BA9B6E", "prompt": "biscuit", "synonyms": ["biscuit", "buff"] },
+    "fawn": { "hex": "#CA9560", "prompt": "fawn", "synonyms": ["fawn", "beige", "sandy"] },
+    "sable": { "hex": "#937B5F", "prompt": "sable", "synonyms": ["sable", "grizzle"] },
+    "ginger": { "hex": "#E79A4C", "prompt": "ginger", "synonyms": ["ginger", "orange", "marmalade"] },
+    "flame": { "hex": "#EC8625", "prompt": "bright orange", "synonyms": ["flame", "fiery", "bright orange"] },
+    "tan": { "hex": "#B97433", "prompt": "tan", "synonyms": ["tan", "caramel", "light brown"] },
+    "red": { "hex": "#B85716", "prompt": "red", "synonyms": ["red", "copper coloured"] },
+    "rust": { "hex": "#945022", "prompt": "rust red", "synonyms": ["rust", "russet"] },
+    "brown": { "hex": "#6A4C35", "prompt": "brown", "synonyms": ["brown", "mid brown"] },
+    "liver": { "hex": "#603112", "prompt": "liver brown", "synonyms": ["liver"] },
+    "chocolate": { "hex": "#442D1E", "prompt": "chocolate brown", "synonyms": ["chocolate", "dark brown"] }
   },
   "eye_palette": {
     "brown": { "hex": "#3B2412", "prompt": "brown", "synonyms": ["brown"] },

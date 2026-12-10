@@ -13,7 +13,7 @@ import { COAT, EYE, NOSE, OWN, artworkOf, defaultSize, isSwitch, markingsOf } fr
 import { Chip, PRow, PSection } from '@petpop/ui-vue';
 import { useDesign } from '../../stores/design';
 import Swatches from './Swatches.vue';
-import { EYES, FUR, NOSES } from './palettes';
+import { EYES, FUR, FUR_ROW, NOSES } from './palettes';
 const d = useDesign();
 const c = computed(() => d.kitComposition!);
 const masks = computed(() => (d.kitManifest().masks ?? []).filter((m) => d.kit!.parts.some((p) => p.uv_layout === m.uv_layout)).map((m) => m.name));
@@ -36,7 +36,7 @@ const nameOf = (hex: string) => FUR.find((f) => f.hex.toUpperCase() === hex.toUp
 
 <template>
   <PSection title="Coat" test-id="kit-coat">
-    <Swatches :value="c.texture.base.hex" :options="FUR" test-id="kit-coat" @pick="(hex) => d.setKitColour('base', hex, nameOf(hex) ?? undefined)" />
+    <Swatches :value="c.texture.base.hex" :options="FUR" :per-row="FUR_ROW" test-id="kit-coat" @pick="(hex) => d.setKitColour('base', hex, nameOf(hex) ?? undefined)" />
   </PSection>
   <PSection v-if="markings.length" title="Markings" test-id="kit-markings">
     <PRow>
@@ -49,13 +49,13 @@ const nameOf = (hex: string) => FUR.find((f) => f.hex.toUpperCase() === hex.toUp
       <input type="range" min="0" max="1" step="0.01" :value="sizeOf(m)" class="h-10 flex-1 accent-[rgb(var(--pp-accent))]"
         :aria-label="`${markingLabel(m)} size`" :data-testid="`kit-size-${m}`" @input="d.setArtworkSize(m, Number(($event.target as HTMLInputElement).value))" />
     </div>
-    <Swatches v-if="own[m]" :value="own[m].hex" :options="FUR" :test-id="`kit-colour-${m}`" @pick="(hex) => d.setMarkingColour(m, hex, nameOf(hex) ?? undefined)" />
+    <Swatches v-if="own[m]" :value="own[m].hex" :options="FUR" :per-row="FUR_ROW" :test-id="`kit-colour-${m}`" @pick="(hex) => d.setMarkingColour(m, hex, nameOf(hex) ?? undefined)" />
   </PSection>
   <PSection v-if="usesB" title="Markings colour" test-id="kit-secondary">
-    <Swatches :value="(c.texture.secondary ?? c.texture.base).hex" :options="FUR" test-id="kit-secondary" @pick="(hex) => d.setKitColour('secondary', hex, nameOf(hex) ?? undefined)" />
+    <Swatches :value="(c.texture.secondary ?? c.texture.base).hex" :options="FUR" :per-row="FUR_ROW" test-id="kit-secondary" @pick="(hex) => d.setKitColour('secondary', hex, nameOf(hex) ?? undefined)" />
   </PSection>
   <PSection v-if="c.texture.tertiary" title="Third colour" test-id="kit-tertiary">
-    <Swatches :value="c.texture.tertiary.hex" :options="FUR" test-id="kit-tertiary" @pick="(hex) => d.setKitColour('tertiary', hex, nameOf(hex) ?? undefined)" />
+    <Swatches :value="c.texture.tertiary.hex" :options="FUR" :per-row="FUR_ROW" test-id="kit-tertiary" @pick="(hex) => d.setKitColour('tertiary', hex, nameOf(hex) ?? undefined)" />
   </PSection>
   <PSection v-if="masks.includes(EYE)" title="Eyes" test-id="kit-eyes">
     <Swatches :value="c.eye_colour ?? ''" :options="EYES" test-id="kit-eyes" @pick="d.setEyes" />

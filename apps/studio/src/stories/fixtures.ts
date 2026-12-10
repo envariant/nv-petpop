@@ -83,7 +83,7 @@ export const BUST_KIT = {
   parts: [{ part_id: 'pt_shiba_head', kind: 'head', variant: 'default', label: 'Standard', mesh_url: bustFile('shiba_inu__head.glb'), tris: 0, sha256: 'bust',
     uv_layout: BUST_LAYOUT, joint: null, attachments: null, limits: null, guess: {}, edited: false, mirrored: false, shared: false, stretch: [1, 1, 1],
     stretch_edited: false, presets: [] }],
-  texture: { base: { name: 'tan', hex: '#B8763A' }, secondary: { name: 'white', hex: '#F4EFE6' }, tertiary: { name: 'black', hex: '#1E1B1A' }, pattern: 'markings', markings: [],
+  texture: { base: { name: 'tan', hex: '#B8763A' }, secondary: { name: 'white', hex: '#EFE6D9' }, tertiary: { name: 'black', hex: '#292826' }, pattern: 'markings', markings: [],
     colours: { brows: { name: null, hex: '#C47832' } }, sizes: {} },
   masks: { [BUST_LAYOUT]: BUST_MASKS },
   // decision 196: the head's vector map and the artwork drawn on it at its size

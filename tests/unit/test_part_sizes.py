@@ -85,7 +85,7 @@ def test_stretch_and_recipe():
     r = B.recipe("dog", "corgi_pembroke")  # decision 131: from the per-breed parts file, seeded from the database
     assert r["defaults"]["torso"] == "long_low" and r["allowed"]["hind_leg"] == ["bean", "sitting_fold"]
     assert r["presets"]["torso/long_low"][0]["preset_id"] == "default" and r["sitting"] == "sitting_fold"
-    assert r["texture"]["base"]["hex"] == "#C8763A" and "white_blaze" in r["texture"]["markings"]
+    assert r["texture"]["base"]["hex"] == "#B85716" and "white_blaze" in r["texture"]["markings"]
     assert B.recipe("dog", S.SHARED)["defaults"] == {}
 
 

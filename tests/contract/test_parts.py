@@ -170,7 +170,7 @@ def test_the_shared_library(client):
     assert kit["defaults"] == {"head": "default", "torso": "long_low", "front_leg": "paw", "hind_leg": "bean", "tail": "bob"}
     assert kit["allowed"]["hind_leg"] == ["bean", "sitting_fold"] and kit["allowed"]["front_leg"] == ["paw"]
     assert kit["default_pose"] == "sitting" and kit["poses"][1]["variants"] == {"hind_leg": "sitting_fold"}
-    assert kit["texture"]["base"]["hex"] == "#C8763A" and "white_blaze" in kit["texture"]["markings"]
+    assert kit["texture"]["base"]["hex"] == "#B85716" and "white_blaze" in kit["texture"]["markings"]
     assert kit["problems"] == [], kit["problems"]
     by = {(p["kind"], p["variant"]): p for p in kit["parts"]}
     paw, boot = by[("front_leg", "paw")], by[("front_leg", "boot")]
@@ -256,7 +256,7 @@ def test_a_breeds_default_texture_is_edited(client):
     assert kit["texture"]["base"]["hex"].startswith("#")  # seeded from the per-breed parts file
     texture = {"base": {"name": "chestnut", "hex": "#954535"}, "secondary": {"name": "white", "hex": "#FFFFFF"},
                "tertiary": {"name": None, "hex": "#111111"}, "pattern": "tricolour", "markings": ["white_blaze", "white_tail_tip"],
-               "colours": {"white_tail_tip": {"name": "black", "hex": "#1E1B1A"}},  # a marking's own colour (API 3.24.0)
+               "colours": {"white_tail_tip": {"name": "black", "hex": "#292826"}},  # a marking's own colour (API 3.24.0)
                "sizes": {"white_blaze": 0.25}}  # an artwork's size (API 3.25.0)
     r = client.put(f"{S}/parts/dog/basenji/setup", json={"texture": texture}, headers=cur)
     kit = check(f"{S}/parts/{{species}}/{{breed_id}}/setup", "put", r)

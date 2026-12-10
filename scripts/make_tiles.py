@@ -23,7 +23,7 @@ from petpop_core.vocab import morph_weights, vocab  # noqa: E402
 
 OUT = ROOT / "assets" / "tiles"
 SIZE = 192
-NEUTRAL = {"base": {"name": "tan", "hex": "#B88A5A"}, "secondary": {"name": "white", "hex": "#F4EFE6"}}
+NEUTRAL = {"base": {"name": "tan", "hex": "#B97433"}, "secondary": {"name": "white", "hex": "#EFE6D9"}}
 PATTERNS = {
     "dog": ["solid", "bicolour", "tricolour", "saddle_with_white_chest", "merle", "brindle", "sable", "spotted"],
     "cat": ["solid", "bicolour", "tabby", "tuxedo", "calico", "colourpoint", "spotted", "tricolour"],
@@ -64,15 +64,15 @@ def main() -> None:
             spec = neutral(species)
             spec["colour"]["pattern"] = p
             if p == "colourpoint":
-                spec["colour"] = {"base": {"name": "cream", "hex": "#EAD9B8"},
-                                  "secondary": {"name": "chocolate", "hex": "#5C3A21"}, "pattern": p, "markings": []}
+                spec["colour"] = {"base": {"name": "cream", "hex": "#F0E2C7"},
+                                  "secondary": {"name": "chocolate", "hex": "#442D1E"}, "pattern": p, "markings": []}
             tile(species, spec, 140.0 if p in ("saddle_with_white_chest", "sable") else 30.0, d / f"colour.pattern__{p}.png")
         index[species]["colour.pattern"] = PATTERNS[species]
         markings = list(vocab()["slots"]["colour.markings"])
         for mk in markings:
             spec = neutral(species)
-            spec["colour"] = {"base": {"name": "chocolate", "hex": "#5C3A21"},
-                              "secondary": {"name": "white", "hex": "#F4EFE6"}, "pattern": "solid", "markings": [mk]}
+            spec["colour"] = {"base": {"name": "chocolate", "hex": "#442D1E"},
+                              "secondary": {"name": "white", "hex": "#EFE6D9"}, "pattern": "solid", "markings": [mk]}
             tile(species, spec, 20.0, d / f"colour.markings__{mk}.png")
         index[species]["colour.markings"] = markings
         for slot, (az, values) in GEOMETRY.items():

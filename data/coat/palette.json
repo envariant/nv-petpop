@@ -1,5 +1,5 @@
 {
-  "about": "The master coat palette (decision 198): every breed's vector coat colour maps to its nearest colour here (CIEDE2000), and these are the colours offered in three rows of eight, each light to dark. Proposed by scripts/heads/coat_palette.py from all 129 breeds' coats (the fewest colours within Delta E 14 of every coat colour, each the mean of those it took), then arranged by Nishant: silver, grey and blue grey from the kiosk; golden at the kiosk's gold; ginger, flame, tan and brown with the reds; cream, marigold and biscuit to fill the golds. A colour marked kiosk_only is offered but never a breed's coat. Measure a run against it with coat_palette.py --against.",
+  "about": "The master coat palette (decision 198): every breed's vector coat colour maps to its nearest colour here (CIEDE2000), and these are the colours offered in three rows of eight, each light to dark. Proposed by scripts/heads/coat_palette.py from all 129 breeds' coats (the fewest colours within Delta E 14 of every coat colour, each the mean of those it took), then arranged by Nishant: silver, grey and blue grey from the kiosk; gold at the kiosk's gold (named gold, as the kiosk always has); ginger, flame, tan and brown with the reds; cream, marigold and biscuit to fill the golds. A colour marked kiosk_only is offered but never a breed's coat. Measure a run against it with coat_palette.py --against.",
   "families": [
     "neutrals",
     "golds",
@@ -68,7 +68,7 @@
       "kiosk_only": true
     },
     {
-      "name": "golden",
+      "name": "gold",
       "hex": "#D9A441",
       "family": "golds"
     },

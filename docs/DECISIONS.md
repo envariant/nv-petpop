@@ -1426,6 +1426,10 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    layers that snap to the same master, and writes each layer's master name with its colour; step 08's palette names
    are the masters'. A breed's review can name its masters (`masters` in data/coat/tuning.json, colour A first): the
    poodle miniature is flat oatmeal (one colour; its rust arcs are the ear folds' shading, and its coat lies between
-   oatmeal and wheaten). Its nose label covers the underside of the snout's tip as well as the sculpted nose, so a nose
-   drawn from it is too big; that is the head's segmentation, left for Nishant. The kiosk's fur swatches are still vocab.json's twelve: offering these 24 there is a contract
-   change (the palette names are an enum in the PetSpec) and is not made yet.
+   oatmeal and wheaten). Its nose label had covered the underside of the snout's tip as well as the sculpted nose;
+   Nishant repainted it at step 05 and steps 06 and 07 ran again for it. The kiosk offers the 24 (Nishant, 2026-12-11): vocab.json's fur palette is the master palette in its rows'
+   order, the PetSpec's colour names widen to the 24 (API 3.26.0, vocab 1.1), and the kiosk draws its fur swatches in
+   rows of eight (`PALETTE_ORDER`, `PALETTE_ROW`). The names it shares with the old twelve take the palette's shades
+   (white, black, cream, red, tan, fawn, chocolate, ginger), re-saved in the breed data; golden keeps the kiosk's name,
+   gold. A design already saved keeps the hex it was saved with. The parser's words follow the colours: rust, liver,
+   brown, wheaten and slate are colours of their own now, no longer synonyms of red, chocolate, cream and blue grey.

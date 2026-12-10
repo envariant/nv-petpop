@@ -93,7 +93,7 @@ def test_a_golden_coat_is_golden_and_no_coat_is_kiosk_only():
     pal = V.master_palette()
     label = np.zeros((1, 4), int)
     _, hexes, names, _ = V.snapped(label, ["#FEAC01"], np.ones_like(label, bool), pal)   # the golden retriever
-    assert names == ["golden"]
+    assert names == ["gold"]
     for c in (c for c in pal if c.get("kiosk_only")):
         assert V.snapped(label, [c["hex"]], np.ones_like(label, bool), pal)[2] != [c["name"]]
 
@@ -105,3 +105,15 @@ def test_a_breeds_review_can_pin_its_masters():
     names = {c["name"] for c in V.master_palette()}
     tuning = json.loads(V.TUNING.read_text())
     assert all(set(t.get("masters", [])) <= names for t in tuning.values())
+
+
+def test_the_kiosk_offers_the_master_palette():
+    """vocab.json's fur palette, the PetSpec's colour names and the master palette are one list, in its rows' order."""
+    root = Path(__file__).resolve().parents[2] / "data" / "schema"
+    vocab = json.loads((root / "vocab.json").read_text())["palette"]
+    enum = json.loads((root / "petspec.schema.json").read_text())["$defs"]["palette_name"]["enum"]
+    pal = V.master_palette()
+    assert list(vocab) == enum == [c["name"] for c in pal]
+    assert all(vocab[c["name"]]["hex"] == c["hex"] for c in pal)
+    synonyms = [s for e in vocab.values() for s in e["synonyms"]]
+    assert len(synonyms) == len(set(synonyms))

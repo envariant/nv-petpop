@@ -3098,7 +3098,7 @@ export interface components {
         PetSpec_eye_colour: "brown" | "amber" | "hazel" | "green" | "blue" | "copper";
         PetSpec_hex: string;
         /** @enum {unknown} */
-        PetSpec_palette_name: "black" | "white" | "cream" | "gold" | "red" | "tan" | "fawn" | "chocolate" | "grey" | "blue_grey" | "ginger" | "silver";
+        PetSpec_palette_name: "white" | "silver" | "oatmeal" | "taupe" | "grey" | "blue_grey" | "slate" | "black" | "cream" | "apricot" | "wheaten" | "marigold" | "gold" | "biscuit" | "fawn" | "sable" | "ginger" | "flame" | "tan" | "red" | "rust" | "brown" | "liver" | "chocolate";
         /** @enum {unknown} */
         PetSpec_species: "dog" | "cat";
         /** Pose */

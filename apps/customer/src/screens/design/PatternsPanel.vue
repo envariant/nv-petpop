@@ -3,7 +3,7 @@ import { computed } from 'vue';
 import { PSection, Tile } from '@petpop/ui-vue';
 import { MAX_LAYERS, useDesign } from '../../stores/design';
 import Swatches from './Swatches.vue';
-import { FUR } from './palettes';
+import { FUR, FUR_ROW } from './palettes';
 const d = useDesign();
 const c = computed(() => d.composition!);
 const patterns = computed(() => d.manifest().pattern_layers);
@@ -13,7 +13,7 @@ const pattern = (id: string) => patterns.value.find((p) => p.id === id)!;
 
 <template>
   <PSection title="Coat colour" test-id="base-colour">
-    <Swatches :value="c.base_colour" :options="FUR" test-id="base" @pick="d.setBase" />
+    <Swatches :value="c.base_colour" :options="FUR" :per-row="FUR_ROW" test-id="base" @pick="d.setBase" />
   </PSection>
   <PSection :title="`Markings (${c.layers.length}/${MAX_LAYERS})`">
     <div class="grid grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] gap-2" data-testid="pattern-tiles">
@@ -29,6 +29,6 @@ const pattern = (id: string) => patterns.value.find((p) => p.id === id)!;
         class="h-10 flex-1 accent-[rgb(var(--pp-accent))]" :aria-label="`${pattern(l.pattern_id).name} coverage`" :data-testid="`coverage-${l.pattern_id}`"
         @input="d.setCoverage(l.pattern_id, Number(($event.target as HTMLInputElement).value))" />
     </div>
-    <Swatches :value="l.colour" :options="FUR" :test-id="`layer-colour-${l.pattern_id}`" size="2.25rem" @pick="(hex) => d.setLayerColour(l.pattern_id, hex)" />
+    <Swatches :value="l.colour" :options="FUR" :per-row="FUR_ROW" :test-id="`layer-colour-${l.pattern_id}`" size="2.25rem" @pick="(hex) => d.setLayerColour(l.pattern_id, hex)" />
   </div>
 </template>

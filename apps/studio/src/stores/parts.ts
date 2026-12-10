@@ -241,7 +241,7 @@ export const useParts = defineStore('parts', () => {
     const names = (headLayout.value && kit.value?.masks?.[headLayout.value]) || [];
     const next: Texture = { ...(t ?? { base: { name: null, hex: '#C8763A' }, secondary: null, tertiary: null, pattern: null, markings: [], colours: {}, sizes: {} }) };
     next.pattern = names.includes('markings') ? 'markings' : next.pattern === 'markings' ? 'solid' : next.pattern ?? 'solid';
-    if (names.includes('markings') && !next.secondary) next.secondary = { name: 'white', hex: '#F4EFE6' };
+    if (names.includes('markings') && !next.secondary) next.secondary = { name: 'white', hex: '#EFE6D9' };
     if (names.includes('markings_c') && !next.tertiary) next.tertiary = { name: 'black', hex: '#3B2412' };
     return next;
   }

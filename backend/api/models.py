@@ -21,7 +21,9 @@ uploaded files `format: binary` as well as by media type, as the pinned FastAPI 
 3.24.0 gives a texture a colour per marking, `colours`, so a head's artwork options (brows, ears, eye patches, muzzle,
 crest, blaze) each take their own colour (decision 194); 3.25.0 gives a texture `sizes`, an artwork's size from 0 to 1,
 and a kit its head templates' vector maps (`map_urls`) and the artworks drawn on them (`artworks`), so the kiosk and
-Studio draw each artwork at its size as the print does (decision 196)."""
+Studio draw each artwork at its size as the print does (decision 196); 3.26.0 widens a colour's name to the master
+coat palette's 24, three rows of eight, the names it shares with the old twelve taking the palette's shades (decision
+198)."""
 from __future__ import annotations
 
 from datetime import datetime
@@ -29,7 +31,7 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, WithJsonSchema
 
-API_VERSION = "3.25.0"
+API_VERSION = "3.26.0"
 
 # Placeholders swapped for $refs to the JSON-Schema-derived components in contract.contract_openapi().
 PetSpec = Annotated[dict[str, Any], WithJsonSchema({"type": "object", "x-petpop-ref": "PetSpec"})]

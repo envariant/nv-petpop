@@ -56,11 +56,11 @@
    "texture": {
     "base": {
      "name": "red",
-     "hex": "#C8763A"
+     "hex": "#B85716"
     },
     "secondary": {
      "name": "white",
-     "hex": "#F4EFE6"
+     "hex": "#EFE6D9"
     },
     "pattern": "saddle_with_white_chest",
     "markings": [
@@ -128,7 +128,7 @@
     },
     "secondary": {
      "name": "white",
-     "hex": "#F4EFE6"
+     "hex": "#EFE6D9"
     },
     "pattern": "merle",
     "markings": [
@@ -313,11 +313,11 @@
    "texture": {
     "base": {
      "name": "tan",
-     "hex": "#B88A5A"
+     "hex": "#B97433"
     },
     "secondary": {
      "name": "black",
-     "hex": "#1E1B1A"
+     "hex": "#292826"
     },
     "pattern": "saddle_with_white_chest",
     "markings": [
@@ -379,7 +379,7 @@
    "texture": {
     "base": {
      "name": "fawn",
-     "hex": "#D2B48C"
+     "hex": "#CA9560"
     },
     "secondary": null,
     "pattern": "solid",
@@ -442,11 +442,11 @@
    "texture": {
     "base": {
      "name": "white",
-     "hex": "#F4EFE6"
+     "hex": "#EFE6D9"
     },
     "secondary": {
      "name": "fawn",
-     "hex": "#D2B48C"
+     "hex": "#CA9560"
     },
     "pattern": "bicolour",
     "markings": []
@@ -506,7 +506,7 @@
    "texture": {
     "base": {
      "name": "white",
-     "hex": "#F4EFE6"
+     "hex": "#EFE6D9"
     },
     "secondary": null,
     "pattern": "solid",
@@ -567,7 +567,7 @@
    "texture": {
     "base": {
      "name": "cream",
-     "hex": "#EAD9B8"
+     "hex": "#F0E2C7"
     },
     "secondary": null,
     "pattern": "solid",
@@ -628,11 +628,11 @@
    "texture": {
     "base": {
      "name": "tan",
-     "hex": "#B88A5A"
+     "hex": "#B97433"
     },
     "secondary": {
      "name": "white",
-     "hex": "#F4EFE6"
+     "hex": "#EFE6D9"
     },
     "pattern": "tricolour",
     "markings": [
@@ -696,7 +696,7 @@
    "texture": {
     "base": {
      "name": "red",
-     "hex": "#C8763A"
+     "hex": "#B85716"
     },
     "secondary": null,
     "pattern": "solid",
@@ -757,11 +757,11 @@
    "texture": {
     "base": {
      "name": "fawn",
-     "hex": "#D2B48C"
+     "hex": "#CA9560"
     },
     "secondary": {
      "name": "black",
-     "hex": "#1E1B1A"
+     "hex": "#292826"
     },
     "pattern": "solid",
     "markings": [
@@ -823,7 +823,7 @@
    "texture": {
     "base": {
      "name": "white",
-     "hex": "#F4EFE6"
+     "hex": "#EFE6D9"
     },
     "secondary": {
      "name": "gold",
@@ -893,7 +893,7 @@
     },
     "secondary": {
      "name": "tan",
-     "hex": "#B88A5A"
+     "hex": "#B97433"
     },
     "pattern": "saddle_with_white_chest",
     "markings": []
@@ -953,7 +953,7 @@
    "texture": {
     "base": {
      "name": "fawn",
-     "hex": "#D2B48C"
+     "hex": "#CA9560"
     },
     "secondary": null,
     "pattern": "solid",
@@ -1014,7 +1014,7 @@
    "texture": {
     "base": {
      "name": "ginger",
-     "hex": "#E08A3C"
+     "hex": "#E79A4C"
     },
     "secondary": null,
     "pattern": "solid",
@@ -1079,7 +1079,7 @@
     },
     "secondary": {
      "name": "white",
-     "hex": "#F4EFE6"
+     "hex": "#EFE6D9"
     },
     "pattern": "bicolour",
     "markings": [
@@ -1146,7 +1146,7 @@
     },
     "secondary": {
      "name": "white",
-     "hex": "#F4EFE6"
+     "hex": "#EFE6D9"
     },
     "pattern": "bicolour",
     "markings": [
@@ -1209,7 +1209,7 @@
    "texture": {
     "base": {
      "name": "white",
-     "hex": "#F4EFE6"
+     "hex": "#EFE6D9"
     },
     "secondary": null,
     "pattern": "solid",
@@ -1270,11 +1270,11 @@
    "texture": {
     "base": {
      "name": "red",
-     "hex": "#C8763A"
+     "hex": "#B85716"
     },
     "secondary": {
      "name": "cream",
-     "hex": "#EAD9B8"
+     "hex": "#F0E2C7"
     },
     "pattern": "bicolour",
     "markings": [
@@ -1336,11 +1336,11 @@
    "texture": {
     "base": {
      "name": "red",
-     "hex": "#C8763A"
+     "hex": "#B85716"
     },
     "secondary": {
      "name": "white",
-     "hex": "#F4EFE6"
+     "hex": "#EFE6D9"
     },
     "pattern": "bicolour",
     "markings": [
@@ -1402,11 +1402,11 @@
    "texture": {
     "base": {
      "name": "black",
-     "hex": "#1E1B1A"
+     "hex": "#292826"
     },
     "secondary": {
      "name": "white",
-     "hex": "#F4EFE6"
+     "hex": "#EFE6D9"
     },
     "pattern": "bicolour",
     "markings": [
@@ -1474,7 +1474,7 @@
     },
     "secondary": {
      "name": "white",
-     "hex": "#F4EFE6"
+     "hex": "#EFE6D9"
     },
     "pattern": "merle",
     "markings": [
@@ -1541,7 +1541,7 @@
     },
     "secondary": {
      "name": "white",
-     "hex": "#F4EFE6"
+     "hex": "#EFE6D9"
     },
     "pattern": "sable",
     "markings": [
@@ -1608,7 +1608,7 @@
     },
     "secondary": {
      "name": "white",
-     "hex": "#F4EFE6"
+     "hex": "#EFE6D9"
     },
     "pattern": "sable",
     "markings": [
@@ -1671,11 +1671,11 @@
    "texture": {
     "base": {
      "name": "fawn",
-     "hex": "#D2B48C"
+     "hex": "#CA9560"
     },
     "secondary": {
      "name": "white",
-     "hex": "#F4EFE6"
+     "hex": "#EFE6D9"
     },
     "pattern": "bicolour",
     "markings": [
@@ -1738,11 +1738,11 @@
    "texture": {
     "base": {
      "name": "black",
-     "hex": "#1E1B1A"
+     "hex": "#292826"
     },
     "secondary": {
      "name": "tan",
-     "hex": "#B88A5A"
+     "hex": "#B97433"
     },
     "pattern": "bicolour",
     "markings": [
@@ -1804,11 +1804,11 @@
    "texture": {
     "base": {
      "name": "black",
-     "hex": "#1E1B1A"
+     "hex": "#292826"
     },
     "secondary": {
      "name": "tan",
-     "hex": "#B88A5A"
+     "hex": "#B97433"
     },
     "pattern": "bicolour",
     "markings": [
@@ -1870,11 +1870,11 @@
    "texture": {
     "base": {
      "name": "black",
-     "hex": "#1E1B1A"
+     "hex": "#292826"
     },
     "secondary": {
      "name": "white",
-     "hex": "#F4EFE6"
+     "hex": "#EFE6D9"
     },
     "pattern": "spotted",
     "markings": []
@@ -1934,11 +1934,11 @@
    "texture": {
     "base": {
      "name": "white",
-     "hex": "#F4EFE6"
+     "hex": "#EFE6D9"
     },
     "secondary": {
      "name": "black",
-     "hex": "#1E1B1A"
+     "hex": "#292826"
     },
     "pattern": "spotted",
     "markings": []
@@ -2059,11 +2059,11 @@
    "texture": {
     "base": {
      "name": "red",
-     "hex": "#C8763A"
+     "hex": "#B85716"
     },
     "secondary": {
      "name": "white",
-     "hex": "#F4EFE6"
+     "hex": "#EFE6D9"
     },
     "pattern": "bicolour",
     "markings": [
@@ -2126,11 +2126,11 @@
    "texture": {
     "base": {
      "name": "chocolate",
-     "hex": "#5C3A21"
+     "hex": "#442D1E"
     },
     "secondary": {
      "name": "white",
-     "hex": "#F4EFE6"
+     "hex": "#EFE6D9"
     },
     "pattern": "bicolour",
     "markings": [
@@ -2193,7 +2193,7 @@
    "texture": {
     "base": {
      "name": "white",
-     "hex": "#F4EFE6"
+     "hex": "#EFE6D9"
     },
     "secondary": null,
     "pattern": "solid",
@@ -2254,7 +2254,7 @@
    "texture": {
     "base": {
      "name": "white",
-     "hex": "#F4EFE6"
+     "hex": "#EFE6D9"
     },
     "secondary": null,
     "pattern": "solid",
@@ -2315,7 +2315,7 @@
    "texture": {
     "base": {
      "name": "cream",
-     "hex": "#EAD9B8"
+     "hex": "#F0E2C7"
     },
     "secondary": null,
     "pattern": "solid",
@@ -2440,7 +2440,7 @@
    "texture": {
     "base": {
      "name": "white",
-     "hex": "#F4EFE6"
+     "hex": "#EFE6D9"
     },
     "secondary": null,
     "pattern": "solid",
@@ -2501,7 +2501,7 @@
    "texture": {
     "base": {
      "name": "black",
-     "hex": "#1E1B1A"
+     "hex": "#292826"
     },
     "secondary": null,
     "pattern": "solid",
@@ -2562,11 +2562,11 @@
    "texture": {
     "base": {
      "name": "white",
-     "hex": "#F4EFE6"
+     "hex": "#EFE6D9"
     },
     "secondary": {
      "name": "tan",
-     "hex": "#B88A5A"
+     "hex": "#B97433"
     },
     "pattern": "bicolour",
     "markings": []
@@ -2630,7 +2630,7 @@
     },
     "secondary": {
      "name": "white",
-     "hex": "#F4EFE6"
+     "hex": "#EFE6D9"
     },
     "pattern": "bicolour",
     "markings": [
@@ -2696,7 +2696,7 @@
     },
     "secondary": {
      "name": "white",
-     "hex": "#F4EFE6"
+     "hex": "#EFE6D9"
     },
     "pattern": "bicolour",
     "markings": [
@@ -2758,7 +2758,7 @@
    "texture": {
     "base": {
      "name": "white",
-     "hex": "#F4EFE6"
+     "hex": "#EFE6D9"
     },
     "secondary": null,
     "pattern": "solid",
@@ -2819,11 +2819,11 @@
    "texture": {
     "base": {
      "name": "tan",
-     "hex": "#B88A5A"
+     "hex": "#B97433"
     },
     "secondary": {
      "name": "white",
-     "hex": "#F4EFE6"
+     "hex": "#EFE6D9"
     },
     "pattern": "tricolour",
     "markings": [
@@ -2887,7 +2887,7 @@
    "texture": {
     "base": {
      "name": "red",
-     "hex": "#C8763A"
+     "hex": "#B85716"
     },
     "secondary": null,
     "pattern": "solid",
@@ -3009,11 +3009,11 @@
    "texture": {
     "base": {
      "name": "fawn",
-     "hex": "#D2B48C"
+     "hex": "#CA9560"
     },
     "secondary": {
      "name": "white",
-     "hex": "#F4EFE6"
+     "hex": "#EFE6D9"
     },
     "pattern": "bicolour",
     "markings": [
@@ -3079,7 +3079,7 @@
     },
     "secondary": {
      "name": "white",
-     "hex": "#F4EFE6"
+     "hex": "#EFE6D9"
     },
     "pattern": "bicolour",
     "markings": [
@@ -3141,11 +3141,11 @@
    "texture": {
     "base": {
      "name": "black",
-     "hex": "#1E1B1A"
+     "hex": "#292826"
     },
     "secondary": {
      "name": "tan",
-     "hex": "#B88A5A"
+     "hex": "#B97433"
     },
     "pattern": "tricolour",
     "markings": [
@@ -3208,11 +3208,11 @@
    "texture": {
     "base": {
      "name": "red",
-     "hex": "#C8763A"
+     "hex": "#B85716"
     },
     "secondary": {
      "name": "white",
-     "hex": "#F4EFE6"
+     "hex": "#EFE6D9"
     },
     "pattern": "bicolour",
     "markings": [
@@ -3276,7 +3276,7 @@
    "texture": {
     "base": {
      "name": "black",
-     "hex": "#1E1B1A"
+     "hex": "#292826"
     },
     "secondary": null,
     "pattern": "solid",
@@ -3398,11 +3398,11 @@
    "texture": {
     "base": {
      "name": "black",
-     "hex": "#1E1B1A"
+     "hex": "#292826"
     },
     "secondary": {
      "name": "white",
-     "hex": "#F4EFE6"
+     "hex": "#EFE6D9"
     },
     "pattern": "tuxedo",
     "markings": [
@@ -3589,11 +3589,11 @@
    "texture": {
     "base": {
      "name": "white",
-     "hex": "#F4EFE6"
+     "hex": "#EFE6D9"
     },
     "secondary": {
      "name": "red",
-     "hex": "#C8763A"
+     "hex": "#B85716"
     },
     "pattern": "bicolour",
     "markings": [
@@ -3716,7 +3716,7 @@
    "texture": {
     "base": {
      "name": "red",
-     "hex": "#C8763A"
+     "hex": "#B85716"
     },
     "secondary": null,
     "pattern": "solid",
@@ -3777,11 +3777,11 @@
    "texture": {
     "base": {
      "name": "black",
-     "hex": "#1E1B1A"
+     "hex": "#292826"
     },
     "secondary": {
      "name": "tan",
-     "hex": "#B88A5A"
+     "hex": "#B97433"
     },
     "pattern": "tricolour",
     "markings": [
@@ -3844,7 +3844,7 @@
    "texture": {
     "base": {
      "name": "cream",
-     "hex": "#EAD9B8"
+     "hex": "#F0E2C7"
     },
     "secondary": null,
     "pattern": "solid",
@@ -3966,11 +3966,11 @@
    "texture": {
     "base": {
      "name": "chocolate",
-     "hex": "#5C3A21"
+     "hex": "#442D1E"
     },
     "secondary": {
      "name": "white",
-     "hex": "#F4EFE6"
+     "hex": "#EFE6D9"
     },
     "pattern": "bicolour",
     "markings": [
@@ -4037,7 +4037,7 @@
     },
     "secondary": {
      "name": "white",
-     "hex": "#F4EFE6"
+     "hex": "#EFE6D9"
     },
     "pattern": "merle",
     "markings": [
@@ -4100,11 +4100,11 @@
    "texture": {
     "base": {
      "name": "white",
-     "hex": "#F4EFE6"
+     "hex": "#EFE6D9"
     },
     "secondary": {
      "name": "ginger",
-     "hex": "#E08A3C"
+     "hex": "#E79A4C"
     },
     "pattern": "bicolour",
     "markings": [
@@ -4166,11 +4166,11 @@
    "texture": {
     "base": {
      "name": "fawn",
-     "hex": "#D2B48C"
+     "hex": "#CA9560"
     },
     "secondary": {
      "name": "black",
-     "hex": "#1E1B1A"
+     "hex": "#292826"
     },
     "pattern": "solid",
     "markings": [
@@ -4293,11 +4293,11 @@
    "texture": {
     "base": {
      "name": "fawn",
-     "hex": "#D2B48C"
+     "hex": "#CA9560"
     },
     "secondary": {
      "name": "black",
-     "hex": "#1E1B1A"
+     "hex": "#292826"
     },
     "pattern": "solid",
     "markings": [
@@ -4420,11 +4420,11 @@
    "texture": {
     "base": {
      "name": "black",
-     "hex": "#1E1B1A"
+     "hex": "#292826"
     },
     "secondary": {
      "name": "white",
-     "hex": "#F4EFE6"
+     "hex": "#EFE6D9"
     },
     "pattern": "bicolour",
     "markings": [
@@ -4491,7 +4491,7 @@
     },
     "secondary": {
      "name": "tan",
-     "hex": "#B88A5A"
+     "hex": "#B97433"
     },
     "pattern": "merle",
     "markings": [
@@ -4553,7 +4553,7 @@
    "texture": {
     "base": {
      "name": "black",
-     "hex": "#1E1B1A"
+     "hex": "#292826"
     },
     "secondary": null,
     "pattern": "solid",
@@ -4614,11 +4614,11 @@
    "texture": {
     "base": {
      "name": "black",
-     "hex": "#1E1B1A"
+     "hex": "#292826"
     },
     "secondary": {
      "name": "tan",
-     "hex": "#B88A5A"
+     "hex": "#B97433"
     },
     "pattern": "bicolour",
     "markings": [
@@ -4680,7 +4680,7 @@
    "texture": {
     "base": {
      "name": "tan",
-     "hex": "#B88A5A"
+     "hex": "#B97433"
     },
     "secondary": null,
     "pattern": "solid",
@@ -4745,7 +4745,7 @@
     },
     "secondary": {
      "name": "white",
-     "hex": "#F4EFE6"
+     "hex": "#EFE6D9"
     },
     "pattern": "solid",
     "markings": []
@@ -4805,7 +4805,7 @@
    "texture": {
     "base": {
      "name": "fawn",
-     "hex": "#D2B48C"
+     "hex": "#CA9560"
     },
     "secondary": null,
     "pattern": "solid",
@@ -4866,7 +4866,7 @@
    "texture": {
     "base": {
      "name": "red",
-     "hex": "#C8763A"
+     "hex": "#B85716"
     },
     "secondary": null,
     "pattern": "solid",
@@ -4927,7 +4927,7 @@
    "texture": {
     "base": {
      "name": "white",
-     "hex": "#F4EFE6"
+     "hex": "#EFE6D9"
     },
     "secondary": null,
     "pattern": "solid",
@@ -4988,7 +4988,7 @@
    "texture": {
     "base": {
      "name": "red",
-     "hex": "#C8763A"
+     "hex": "#B85716"
     },
     "secondary": null,
     "pattern": "solid",
@@ -5119,7 +5119,7 @@
     },
     "secondary": {
      "name": "white",
-     "hex": "#F4EFE6"
+     "hex": "#EFE6D9"
     },
     "pattern": "bicolour",
     "markings": [
@@ -5183,7 +5183,7 @@
    "texture": {
     "base": {
      "name": "red",
-     "hex": "#C8763A"
+     "hex": "#B85716"
     },
     "secondary": null,
     "pattern": "solid",
@@ -5244,7 +5244,7 @@
    "texture": {
     "base": {
      "name": "cream",
-     "hex": "#EAD9B8"
+     "hex": "#F0E2C7"
     },
     "secondary": null,
     "pattern": "solid",
@@ -5305,11 +5305,11 @@
    "texture": {
     "base": {
      "name": "tan",
-     "hex": "#B88A5A"
+     "hex": "#B97433"
     },
     "secondary": {
      "name": "black",
-     "hex": "#1E1B1A"
+     "hex": "#292826"
     },
     "pattern": "saddle_with_white_chest",
     "markings": []
@@ -5369,7 +5369,7 @@
    "texture": {
     "base": {
      "name": "white",
-     "hex": "#F4EFE6"
+     "hex": "#EFE6D9"
     },
     "secondary": null,
     "pattern": "solid",
@@ -5430,11 +5430,11 @@
    "texture": {
     "base": {
      "name": "red",
-     "hex": "#C8763A"
+     "hex": "#B85716"
     },
     "secondary": {
      "name": "white",
-     "hex": "#F4EFE6"
+     "hex": "#EFE6D9"
     },
     "pattern": "bicolour",
     "markings": [
@@ -5497,7 +5497,7 @@
    "texture": {
     "base": {
      "name": "white",
-     "hex": "#F4EFE6"
+     "hex": "#EFE6D9"
     },
     "secondary": null,
     "pattern": "solid",
@@ -5558,7 +5558,7 @@
    "texture": {
     "base": {
      "name": "chocolate",
-     "hex": "#5C3A21"
+     "hex": "#442D1E"
     },
     "secondary": null,
     "pattern": "solid",
@@ -5623,7 +5623,7 @@
     },
     "secondary": {
      "name": "tan",
-     "hex": "#B88A5A"
+     "hex": "#B97433"
     },
     "pattern": "saddle_with_white_chest",
     "markings": []
@@ -5683,11 +5683,11 @@
    "texture": {
     "base": {
      "name": "white",
-     "hex": "#F4EFE6"
+     "hex": "#EFE6D9"
     },
     "secondary": {
      "name": "tan",
-     "hex": "#B88A5A"
+     "hex": "#B97433"
     },
     "pattern": "tricolour",
     "markings": []
@@ -5747,11 +5747,11 @@
    "texture": {
     "base": {
      "name": "black",
-     "hex": "#1E1B1A"
+     "hex": "#292826"
     },
     "secondary": {
      "name": "white",
-     "hex": "#F4EFE6"
+     "hex": "#EFE6D9"
     },
     "pattern": "bicolour",
     "markings": [
@@ -5875,7 +5875,7 @@
    "texture": {
     "base": {
      "name": "red",
-     "hex": "#C8763A"
+     "hex": "#B85716"
     },
     "secondary": null,
     "pattern": "solid",
@@ -5936,7 +5936,7 @@
    "texture": {
     "base": {
      "name": "black",
-     "hex": "#1E1B1A"
+     "hex": "#292826"
     },
     "secondary": null,
     "pattern": "solid",
@@ -5997,11 +5997,11 @@
    "texture": {
     "base": {
      "name": "tan",
-     "hex": "#B88A5A"
+     "hex": "#B97433"
     },
     "secondary": {
      "name": "white",
-     "hex": "#F4EFE6"
+     "hex": "#EFE6D9"
     },
     "pattern": "solid",
     "markings": [
@@ -6124,7 +6124,7 @@
    "texture": {
     "base": {
      "name": "red",
-     "hex": "#C8763A"
+     "hex": "#B85716"
     },
     "secondary": null,
     "pattern": "solid",
@@ -6185,7 +6185,7 @@
    "texture": {
     "base": {
      "name": "cream",
-     "hex": "#EAD9B8"
+     "hex": "#F0E2C7"
     },
     "secondary": null,
     "pattern": "solid",
@@ -6307,7 +6307,7 @@
    "texture": {
     "base": {
      "name": "red",
-     "hex": "#C8763A"
+     "hex": "#B85716"
     },
     "secondary": null,
     "pattern": "solid",
@@ -6429,7 +6429,7 @@
    "texture": {
     "base": {
      "name": "fawn",
-     "hex": "#D2B48C"
+     "hex": "#CA9560"
     },
     "secondary": null,
     "pattern": "solid",
@@ -6490,7 +6490,7 @@
    "texture": {
     "base": {
      "name": "chocolate",
-     "hex": "#5C3A21"
+     "hex": "#442D1E"
     },
     "secondary": null,
     "pattern": "solid",
@@ -6551,11 +6551,11 @@
    "texture": {
     "base": {
      "name": "chocolate",
-     "hex": "#5C3A21"
+     "hex": "#442D1E"
     },
     "secondary": {
      "name": "white",
-     "hex": "#F4EFE6"
+     "hex": "#EFE6D9"
     },
     "pattern": "bicolour",
     "markings": [
@@ -6617,11 +6617,11 @@
    "texture": {
     "base": {
      "name": "red",
-     "hex": "#C8763A"
+     "hex": "#B85716"
     },
     "secondary": {
      "name": "white",
-     "hex": "#F4EFE6"
+     "hex": "#EFE6D9"
     },
     "pattern": "solid",
     "markings": [
@@ -6685,7 +6685,7 @@
    "texture": {
     "base": {
      "name": "red",
-     "hex": "#C8763A"
+     "hex": "#B85716"
     },
     "secondary": null,
     "pattern": "solid",
@@ -6746,11 +6746,11 @@
    "texture": {
     "base": {
      "name": "fawn",
-     "hex": "#D2B48C"
+     "hex": "#CA9560"
     },
     "secondary": {
      "name": "black",
-     "hex": "#1E1B1A"
+     "hex": "#292826"
     },
     "pattern": "solid",
     "markings": [
@@ -6812,7 +6812,7 @@
    "texture": {
     "base": {
      "name": "tan",
-     "hex": "#B88A5A"
+     "hex": "#B97433"
     },
     "secondary": null,
     "pattern": "solid",
@@ -6873,11 +6873,11 @@
    "texture": {
     "base": {
      "name": "white",
-     "hex": "#F4EFE6"
+     "hex": "#EFE6D9"
     },
     "secondary": {
      "name": "chocolate",
-     "hex": "#5C3A21"
+     "hex": "#442D1E"
     },
     "pattern": "bicolour",
     "markings": []
@@ -6937,7 +6937,7 @@
    "texture": {
     "base": {
      "name": "black",
-     "hex": "#1E1B1A"
+     "hex": "#292826"
     },
     "secondary": null,
     "pattern": "solid",
@@ -7064,7 +7064,7 @@
    "texture": {
     "base": {
      "name": "white",
-     "hex": "#F4EFE6"
+     "hex": "#EFE6D9"
     },
     "secondary": null,
     "pattern": "solid",
@@ -7308,7 +7308,7 @@
    "texture": {
     "base": {
      "name": "black",
-     "hex": "#1E1B1A"
+     "hex": "#292826"
     },
     "secondary": {
      "name": "tan",
@@ -7378,7 +7378,7 @@
     },
     "secondary": {
      "name": "black",
-     "hex": "#1E1B1A"
+     "hex": "#292826"
     },
     "pattern": "bicolour",
     "markings": []
@@ -7499,7 +7499,7 @@
    "texture": {
     "base": {
      "name": "black",
-     "hex": "#1E1B1A"
+     "hex": "#292826"
     },
     "secondary": {
      "name": "tan",
@@ -7565,11 +7565,11 @@
    "texture": {
     "base": {
      "name": "fawn",
-     "hex": "#D2B48C"
+     "hex": "#CA9560"
     },
     "secondary": {
      "name": "white",
-     "hex": "#F4EFE6"
+     "hex": "#EFE6D9"
     },
     "pattern": "bicolour",
     "markings": [
@@ -7631,7 +7631,7 @@
    "texture": {
     "base": {
      "name": "white",
-     "hex": "#F4EFE6"
+     "hex": "#EFE6D9"
     },
     "secondary": null,
     "pattern": "solid",
@@ -7692,7 +7692,7 @@
    "texture": {
     "base": {
      "name": "black",
-     "hex": "#1E1B1A"
+     "hex": "#292826"
     },
     "secondary": {
      "name": "tan",
@@ -7758,7 +7758,7 @@
    "texture": {
     "base": {
      "name": "black",
-     "hex": "#1E1B1A"
+     "hex": "#292826"
     },
     "secondary": {
      "name": "tan",
@@ -7824,11 +7824,11 @@
    "texture": {
     "base": {
      "name": "white",
-     "hex": "#F4EFE6"
+     "hex": "#EFE6D9"
     },
     "secondary": {
      "name": "red",
-     "hex": "#C8763A"
+     "hex": "#B85716"
     },
     "pattern": "bicolour",
     "markings": [
@@ -7890,7 +7890,7 @@
    "texture": {
     "base": {
      "name": "black",
-     "hex": "#1E1B1A"
+     "hex": "#292826"
     },
     "secondary": null,
     "pattern": "solid",
@@ -8014,7 +8014,7 @@
    "texture": {
     "base": {
      "name": "white",
-     "hex": "#F4EFE6"
+     "hex": "#EFE6D9"
     },
     "secondary": {
      "name": "tan",
@@ -8078,7 +8078,7 @@
    "texture": {
     "base": {
      "name": "red",
-     "hex": "#C8763A"
+     "hex": "#B85716"
     },
     "secondary": null,
     "pattern": "solid",
@@ -8139,7 +8139,7 @@
    "texture": {
     "base": {
      "name": "black",
-     "hex": "#1E1B1A"
+     "hex": "#292826"
     },
     "secondary": {
      "name": "tan",
@@ -8205,11 +8205,11 @@
    "texture": {
     "base": {
      "name": "white",
-     "hex": "#F4EFE6"
+     "hex": "#EFE6D9"
     },
     "secondary": {
      "name": "black",
-     "hex": "#1E1B1A"
+     "hex": "#292826"
     },
     "pattern": "tricolour",
     "markings": [

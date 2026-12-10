@@ -144,7 +144,7 @@
     "species": { "enum": ["dog", "cat"] },
     "hex": { "type": "string", "pattern": "^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$" },
     "palette_name": {
-      "enum": ["black", "white", "cream", "gold", "red", "tan", "fawn", "chocolate", "grey", "blue_grey", "ginger", "silver"]
+      "enum": ["white", "silver", "oatmeal", "taupe", "grey", "blue_grey", "slate", "black", "cream", "apricot", "wheaten", "marigold", "gold", "biscuit", "fawn", "sable", "ginger", "flame", "tan", "red", "rust", "brown", "liver", "chocolate"]
     },
     "colour": {
       "type": "object",

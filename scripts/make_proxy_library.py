@@ -42,11 +42,11 @@ OUT = ROOT / "fixtures" / "library"
 ATLAS = 1024
 CREATED_AT = "2026-10-29T00:00:00Z"  # fixed, so rebuilding gives byte-identical bundles
 KIT_BREED = "labrador"
-KIT_TEXTURE = {"base": {"name": "yellow", "hex": "#E2B76E"}, "secondary": {"name": "white", "hex": "#F4EFE6"}, "tertiary": None,
+KIT_TEXTURE = {"base": {"name": "yellow", "hex": "#E2B76E"}, "secondary": {"name": "white", "hex": "#EFE6D9"}, "tertiary": None,
                "pattern": "solid", "markings": ["white_chest"]}
 BUST_BREED = "shiba_inu"
-BUST_TEXTURE = {"base": {"name": "tan", "hex": "#B8763A"}, "secondary": {"name": "white", "hex": "#F4EFE6"},
-                "tertiary": {"name": "black", "hex": "#1E1B1A"}, "pattern": "markings", "markings": ["coat_b", "own_ears"],
+BUST_TEXTURE = {"base": {"name": "tan", "hex": "#B8763A"}, "secondary": {"name": "white", "hex": "#EFE6D9"},
+                "tertiary": {"name": "black", "hex": "#292826"}, "pattern": "markings", "markings": ["coat_b", "own_ears"],
                 "colours": {"brows": {"name": None, "hex": "#C47832"}, "coat_b": {"name": "liver", "hex": "#603112"}}}
 # the bust's vector map, for drawing its artwork at the customer's size (decision 196): a real step 07 map standing in,
 # as the proxy head has no map of its own, so the brows land where the beagle's would on its UVs
