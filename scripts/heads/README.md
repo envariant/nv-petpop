@@ -11,6 +11,7 @@ Numbered steps, each reading the one before and writing its own numbered folder 
 | 04 condition | `04_condition.py` | `03-oriented/` | `04-conditioned/` |
 | 05 face-regions | `05_face_regions.py` | `04-conditioned/passed/` | `05-face-regions/` |
 | 06 unwrap | `06_unwrap.py` | `05-face-regions/` | `06-unwrapped/` |
+| 07 vector-map | `07_vector_map.py` | `06-unwrapped/` | `07-vector-map/` |
 
 ```bash
 python scripts/heads/run.py                        # the steps
@@ -22,10 +23,17 @@ make heads-status | make heads-04 ARGS="--breed pug" | make heads STEP=3-5
 
 The rest of this folder is what the steps run, under their own names: `import_dog_heads.py` (the ZIP intake, and the
 library's import, commit and package), `condition_dog_heads.py` and `adaptive_symmetry_conditioner.py` (step 04),
-`group_head_regions.py` (step 05, with `--sheets` and `--take-edit`), `unwrap_heads.py` (step 06), `sheets.py` (the
-contact sheets) and `steps.py`, the one list of steps and folders.
-`uv_template_groups.py` groups the unwrapped heads by where their regions lie in the unwrap, the heads of a group to
-share one UV template (decision 184), into `06-unwrapped/templates/`.
+`group_head_regions.py` (step 05, with `--sheets` and `--take-edit`), `unwrap_heads.py` (step 06),
+`vector_map_heads.py` with `vector_maps.py` and `uv_remap.py` (step 07), `sheets.py` (the contact sheets) and
+`steps.py`, the one list of steps and folders.
+Step 07 gives every head its own vector map (decision 189): the island a superellipse, each region a spline with a
+fixed number of nodes (`vector_maps.NODES`), symmetric across the axis, the eyes on one horizontal line; node k means
+the same place on every breed, so artwork drawn on the nodes carries over. The structure is fixed: a head whose
+regions the splines cannot follow within `vector_maps.LIMITS` is reported as not complying, and the counts are not
+raised for it (fix its painting at step 05 instead). A head that complies has its UVs moved onto its map and its
+colour resampled; `07-vector-map/contact/` shows each head's layout, map and new texture.
+`uv_template_groups.py` grouped the unwrapped heads to share UV templates (decisions 184 and 188, superseded by 189),
+into `06-unwrapped/templates/`.
 `fit_template.py` is a prototype, not yet a step: it fits the border collie (the shared head template) to a head by
 landmarks (decision 163), into `var/imports/dog-heads/template/`.
 `head_views.py` is another: it renders each head from sixteen views with the face every pixel shows, and takes an

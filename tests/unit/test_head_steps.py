@@ -68,7 +68,7 @@ def test_a_range_passes_on_only_what_each_step_understands(monkeypatch):
 
 
 def test_status_reads_each_steps_folder(tmp_path, monkeypatch):
-    for name in ("AUDIT", "INSPECT", "ORIENTED", "CONDITIONED", "FACE_REGIONS", "UNWRAPPED"):
+    for name in ("AUDIT", "INSPECT", "ORIENTED", "CONDITIONED", "FACE_REGIONS", "UNWRAPPED", "VECTOR_MAPPED"):
         monkeypatch.setattr(S, name, tmp_path / getattr(S, name).name)
     monkeypatch.setattr(S, "FACE_REGION_EDITS", S.FACE_REGIONS / "edits")
     monkeypatch.setattr(S, "CONFIG", tmp_path / "dog_head_import.json")
@@ -103,6 +103,11 @@ def test_status_reads_each_steps_folder(tmp_path, monkeypatch):
     u = report_after = R.status(set())["06 unwrap"]
     assert (u["unwrapped"], u["not_run"], u["with_notes"]) == (1, ["b"], {"a": ["unwrap folds over"]})
     assert report_after["out_of_date"] == []
+    m = R.status(set())["07 vector-map"]
+    assert (m["mapped"], m["not_run"], m["does_not_comply"]) == (0, ["a"], [])
+    put(S.VECTOR_MAPPED / "a" / "remap.json", json.dumps({"status": "does not comply", "error": "ears off"}))
+    m = R.status(set())["07 vector-map"]
+    assert (m["mapped"], m["not_run"], m["does_not_comply"]) == (0, [], ["a"])
     assert R.status({"a"})["04 condition"]["passed"] == 1
 
 

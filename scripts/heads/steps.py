@@ -24,6 +24,7 @@ CONDITIONED = WORK / "04-conditioned"
 FACE_REGIONS = WORK / "05-face-regions"
 FACE_REGION_EDITS = FACE_REGIONS / "edits"   # heads corrected by hand in Blender, taken in again on every run
 UNWRAPPED = WORK / "06-unwrapped"
+VECTOR_MAPPED = WORK / "07-vector-map"
 CONFIG = ROOT / "data" / "breeds" / "dog_head_import.json"   # the per-breed settings the steps read
 LIBRARY = WORK / "library"   # reports of getting heads into the library (import, commit, package): not a step
 
@@ -59,6 +60,8 @@ STEPS = (
          "group each head's faces into eyes, nose, brows, muzzle, ears, crest and face; renders, contact sheets"),
     Step(6, "unwrap", "06_unwrap.py", "05-face-regions", UNWRAPPED,
          "Blender: seam on the midline behind the front's view, Minimum Stretch UVs, the diffuse colour baked anew"),
+    Step(7, "vector-map", "07_vector_map.py", "06-unwrapped", VECTOR_MAPPED,
+         "each head's vector map (fixed-node splines, symmetric, one eye-line); its UVs and colour moved onto it"),
 )
 
 

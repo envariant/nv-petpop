@@ -1229,3 +1229,31 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    lie nearest them. A head's topology variant also says whether its crest reaches the island's edge (a cap over the
    top of the head) or floats, ringed by face (a topknot: havanese, bernedoodle, maltese, lhasa_apso): the two cannot
    share a template. The 129 heads fall into 15 groups (six without a crest, nine with one, six of them single heads).
+
+189. **Every head gets its own vector map; shared UV templates are dropped (Nishant, 2026-12-09 and 2026-12-10).**
+   Remapping heads onto shared masters (decisions 184 and 188, then ear-type masters) left 25 of 129 heads failing
+   and squeezed the rest (squeeze p0.1 median 0.41, stretch 3.97). Nishant chose instead one vector map per breed,
+   made by script the same way for any breed added later (step 07, `scripts/heads/07_vector_map.py`):
+   - the frame: the symmetry axis vertical at x = 0 midway between the eyes, both eyes' centres on one horizontal
+     eye-line (y = 0), the island of unit area;
+   - the island: a superellipse on the axis with its own a, n and centre, and its heights above and below the
+     centre apart (a teardrop island);
+   - every region a closed spline through a fixed number of nodes, symmetric across the axis: central regions
+     (muzzle, nose, crest) with node 0 and node N / 2 on the axis, paired ones (ears, eyes, brows) drawn on the left
+     and mirrored; nodes evenly spaced by arc length from fixed anchors, so node k means the same place on every
+     breed and artwork (flash lines, colours) can be drawn on the nodes and carried across breeds; the crest is a
+     region again, not an underlay;
+   - the regions bent with the rim onto the superellipse, so a region near the edge keeps its band of face.
+   The node counts are the fewest that fit all 129 heads (a sweep of every count over every head, then a remap of
+   the three worst-fitting heads per region): ears 24, eyes 8, brows 12, muzzle 20, nose 6, crest 40; the island 64.
+   The structure is fixed (Nishant): a new breed is held to these counts and fails if its painted borders lie
+   further from their splines than `vector_maps.LIMITS` (about 1.15 times the worst of the 129, per region) or its
+   regions bend more than 0.035 with the rim; it is then repainted at step 05, never given more nodes.
+   Each head's UVs are then moved onto its own map and its colour resampled: border vertices placed in order along
+   their splines (ordered nearest points, by dynamic programming; matching by arc length slid them along the curve,
+   since a quad border steps where the spline runs smooth), the rim in order round the superellipse (along rays an
+   overhanging tab in a layout crossed itself), then progressive SLIM with every step cut short before a triangle
+   turns over. All 129 heads map (squeeze p0.1 median 0.66, stretch p99.9 median 1.42, every border within 0.026 of
+   its map); australian_terrier needed its crest painted as face (it has none: `crest: false`). The solver uses
+   CHOLMOD from scikit-sparse where it is installed (brew's suite-sparse), and scipy's SuperLU otherwise: the same
+   result, slower. Decision 188's groups and `06-unwrapped/templates/` are kept for the record only.

@@ -117,6 +117,19 @@ def status(only: set[str]) -> dict[str, dict]:
                               if b in labelled and labelled[b].stat().st_mtime > f.stat().st_mtime),
         "contact_sheets": str(S.UNWRAPPED / "contact"),
     }
+    mapped = keep(_breeds(S.VECTOR_MAPPED, "remap.json"))
+    maps = {b: json.loads(f.read_text()) for b, f in mapped.items()}
+    unwrapped_ok = {b for b, r in states.items() if r.get("status") == "unwrapped"}
+    report["07 vector-map"] = {
+        "mapped": sum(r.get("status") == "mapped" for r in maps.values()),
+        "does_not_comply": sorted(b for b, r in maps.items() if r.get("status") == "does not comply"),
+        "failed": sorted(b for b, r in maps.items() if r.get("status") == "failed"),
+        "with_notes": {b: r["notes"] for b, r in maps.items() if r.get("notes")},
+        "not_run": sorted(unwrapped_ok - set(mapped)),
+        "out_of_date": sorted(b for b, f in mapped.items()
+                              if b in unwrapped and unwrapped[b].stat().st_mtime > f.stat().st_mtime),
+        "contact_sheets": str(S.VECTOR_MAPPED / "contact"),
+    }
     return report
 
 
