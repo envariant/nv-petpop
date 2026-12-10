@@ -1,0 +1,9 @@
+{
+  "name": "brows",
+  "colours": "brows",
+  "about": "Coloured brows: each brow a little larger than its region (a black-and-tan coat's spots over the eyes).",
+  "preview_colour": [196, 120, 50],
+  "features": [
+    {"kind": "region", "region": "brows", "grow": 0.018}
+  ]
+}

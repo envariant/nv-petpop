@@ -1,0 +1,9 @@
+{
+  "name": "ears",
+  "colours": "ears",
+  "about": "Coloured ears: both ears whole.",
+  "preview_colour": [60, 45, 35],
+  "features": [
+    {"kind": "region", "region": "ears"}
+  ]
+}

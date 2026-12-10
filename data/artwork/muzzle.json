@@ -1,0 +1,10 @@
+{
+  "name": "muzzle",
+  "colours": "muzzle",
+  "about": "A coloured muzzle: the whole muzzle; the nose stays as it is.",
+  "preview_colour": [40, 30, 25],
+  "features": [
+    {"kind": "region", "region": "muzzle", "grow": 0.01},
+    {"kind": "region", "region": "nose", "op": "cut"}
+  ]
+}

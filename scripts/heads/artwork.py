@@ -3,11 +3,15 @@
 
 An artwork is a JSON file (data/artwork/<name>.json) of features placed by the vector map's nodes, so that it lands
 in the same place on every breed whatever its shape (node k of a region means the same place on every breed, node 0
-an anatomical point, decision 189):
-    {"name": "blaze", "features": [
-        {"kind": "band", "through": [["island", 0], ["muzzle", 0, 0.7], ["muzzle", 0]], "width": [0.05, 0.07, 0.14]},
+an anatomical point, decision 189). Each artwork colours one of the map's regions, named in "colours" (or "face", the
+face round them, for a blaze): the brows, the ears, the ear tips, patches round the eyes, the muzzle, the crest. It is
+a colouring option for that region, not a mark of its own: nothing floats free of the region it belongs to
+(decision 193).
+    {"name": "blaze", "colours": "face", "features": [
+        {"kind": "band", "through": [["island", 0], ["muzzle", 0, 0.7], ["muzzle", 0], ["nose", 0]],
+         "width": [0.05, 0.07, 0.08, 0.08]},
         {"kind": "region", "region": "muzzle", "grow": 0.01},
-        {"kind": "region", "region": "nose", "grow": 0.004, "op": "cut"}]}
+        {"kind": "region", "region": "nose", "op": "cut"}]}
 An anchor is [region, node] or [region, node, out]: the region's spline at that node (a fractional node lies on the
 spline between two), moved out from it (in, if negative) by `out` times the region's size (the square root of its
 area), so an offset is the same share of a small region as of a large one. A paired region (ears, eyes, brows) is the
@@ -53,6 +57,7 @@ import uv_remap as U  # noqa: E402
 import vector_maps as V  # noqa: E402
 
 KINDS = ("region", "band", "shape", "disc")
+COLOURABLE = (*V.ORDER, "face")   # what an artwork's "colours" may name
 LANDMARKS = {("ears", "tip"): "ears_tip"}   # points inside a region; those on an outline are the map's landmark_nodes
 OUT = steps.WORK / "artwork"
 
@@ -192,6 +197,8 @@ def feature_mask(vm: dict[str, Any], f: dict[str, Any], cv: Canvas) -> np.ndarra
     if kind not in KINDS:
         raise ValueError(f"a feature's kind is one of {', '.join(KINDS)}, not {kind!r}")
     if kind == "region":
+        if f["region"] not in vm["regions"]:
+            raise KeyError(f"no {f['region']} in {vm['breed']}'s map")
         m = grow(region_mask(vm, f["region"], cv), cv.units(float(f.get("grow", 0.0))))
     elif kind == "disc":
         c = anchor(vm, f["at"])
@@ -213,6 +220,8 @@ def feature_mask(vm: dict[str, Any], f: dict[str, Any], cv: Canvas) -> np.ndarra
 
 def render(vm: dict[str, Any], art: dict[str, Any], size: int = 2048) -> np.ndarray:
     """The artwork's mask on the breed's step 07 UVs: True where it is."""
+    if art.get("colours", "face") not in COLOURABLE:
+        raise ValueError(f"an artwork colours one of {', '.join(COLOURABLE)}, not {art['colours']!r}")
     cv = Canvas(size)
     out = np.zeros((size, size), bool)
     for f in art["features"]:

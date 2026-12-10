@@ -1295,3 +1295,15 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    `["muzzle", "nose_level+0.5", 0.17]`. The node structure (decision 189) is unchanged; landmarks are measured, not
    nodes. Map version 3; step 07 run again over all 129 heads; tan_points' cheek spots anchor on `nose_level`. "R"
    now mirrors any anchor across the axis, central regions included.
+
+193. **An artwork colours a region; nothing floats free of one (Nishant, 2026-12-10).** Tan cheek spots placed off
+   the muzzle's outline (decisions 190 to 192) landed on the cheek behind the snout in 3D (the muzzle region already
+   covers the snout's top, sides and lips, so its outline is the seam with the cheek): the whippet's by its jaw, the
+   dachshund's under its ears. So an artwork is now a colouring option for one of the map's regions, named in
+   `"colours"`: brows, ears, ear_tips, eye_patches, muzzle, crest, or the face round them for the blaze. Its
+   features are still placed by the map's anchors and landmarks (nodes, `["ears", "tip"]`, `nose_level`), which
+   stay; what goes is marks of their own, like the cheek spots. tan_points is gone (its brows are `brows`); `ears`,
+   `muzzle` and `crest` are new. A region feature on a region the breed lacks now fails it unless optional (the
+   crest), as an anchor on one did. The nose is cut exactly, not grown: a grown cut left a ring of the old coat.
+   The blaze's stripe runs inside the muzzle to the top of the nose, so it meets the muzzle's sides with no step
+   where the muzzle comes to a point.

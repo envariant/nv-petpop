@@ -93,11 +93,17 @@ def test_a_feature_on_a_region_the_breed_lacks_fails_it_unless_optional(vm):
     with pytest.raises(KeyError):
         A.render(vm, {"features": [on_crest]}, 256)
     assert not A.render(vm, {"features": [{**on_crest, "optional": True}]}, 256).any()
-    assert not A.render(vm, {"features": [{"kind": "region", "region": "crest"}]}, 256).any()
+    with pytest.raises(KeyError):
+        A.render(vm, {"features": [{"kind": "region", "region": "crest"}]}, 256)
+    assert not A.render(vm, {"features": [{"kind": "region", "region": "crest", "optional": True}]}, 256).any()
 
 
 def test_the_artworks_in_data_are_valid_for_a_head(vm):
     for path in sorted((ROOT / "data" / "artwork").glob("*.json")):
         art = json.loads(path.read_text())
         assert art["name"] == path.stem
-        assert A.render(vm, art, 256).any(), path.name
+        assert art["colours"] in A.COLOURABLE, path.name   # every artwork colours a region (decision 193)
+        drawn = A.render(vm, art, 256).any()
+        assert drawn or art["colours"] not in vm["regions"], path.name   # the test head has no crest
+    with pytest.raises(ValueError, match="colours"):
+        A.render(vm, {"colours": "cheeks", "features": []}, 256)
