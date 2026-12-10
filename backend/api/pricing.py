@@ -73,7 +73,9 @@ def lines(composition: dict[str, Any], manifest: dict[str, Any] | None = None) -
         if oid == "stamps" and composition.get("stamps"):
             out.append((opt["label"], _money(opt["price"])))
         elif oid == "markings_over":
-            n = len((composition.get("texture") or {}).get("markings") or []) if kit else len(composition.get("layers") or [])
+            # a breed's own coat (its layers and region switches, decision 197) is its look, never an extra
+            n = len([m for m in (composition.get("texture") or {}).get("markings") or [] if not m.startswith(("coat_", "own_"))]) \
+                if kit else len(composition.get("layers") or [])
             extra = max(0, n - int(opt.get("free", 0)))
             if extra:
                 out.append((f"{opt['label']} ({extra})", _money(opt["each"]) * extra))

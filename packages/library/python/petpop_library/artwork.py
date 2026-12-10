@@ -14,6 +14,10 @@ Features, in order, each adding to the mask or cutting from it ("op": "cut"):
     band    a stroke through anchors (a natural spline through them), "width" one number or one per anchor
     shape   a closed shape through anchors (a periodic spline)
     disc    a disc round "at", "radius" times the anchor region's size
+    outline closed splines through literal points of the map ("rings": the outline first, then its holes), its outline
+            moved out by "grow" and its holes in by as much: a breed's own coat, vectorised from its texture (step 08)
+"when": a feature is drawn only while the marking it names is on, at that marking's size (a breed's region override,
+own_<region>, switching its objects in each coat layer); otherwise at the artwork's own size.
 "within": a region keeps a feature inside it (both of a pair); "mirror": true adds a feature's mirror across the axis;
 "optional": true leaves out a feature on a region the breed lacks, which otherwise fails the breed. Everything is kept
 inside the island. An anchor is [region, node] or [region, node, out] (a fractional node lies on the spline between
@@ -40,7 +44,7 @@ SUB = 4                    # sub-samples a texel side
 PER = 16                   # points a spline span
 CIRCLE = 64                # points round a disc
 COS, SIN = 0.9951847266721969, 0.0980171403295606   # cos and sin of 2 pi / 64, as literals
-KINDS = ("region", "band", "shape", "disc")
+KINDS = ("region", "band", "shape", "disc", "outline")
 PAIRED = ("ears", "eyes", "brows")
 LANDMARKS = {("ears", "tip"): "ears_tip"}   # points inside a region; those on an outline are the map's landmark_nodes
 Ring = list[tuple[float, float]]
@@ -323,11 +327,26 @@ def region_rings(vm: dict[str, Any], region: str, g: float = 0.0) -> list[Ring]:
     return [ring] + (mirrored([ring]) if region in PAIRED else [])
 
 
+def outline_rings(rings: list, g: float) -> list[Ring]:
+    """An outline (ring 0, turned anticlockwise) and its holes (clockwise), the outline grown by g, the holes by -g."""
+    out = []
+    for i, r in enumerate(rings):
+        pts = [(float(x), float(y)) for x, y in r]
+        if len(pts) < 3:
+            raise ValueError(f"an outline's ring needs 3 points or more, not {len(pts)}")
+        if (signed_area(pts) > 0.0) != (i == 0):
+            pts = pts[::-1]
+        out.append(grown(Closed(pts), g if i == 0 else -g) if g != 0.0 else Closed(pts).ring())
+    return out
+
+
 def feature_rings(vm: dict[str, Any], f: dict[str, Any], size: float = 0.5) -> list[Ring]:
     kind = f.get("kind")
     if kind not in KINDS:
         raise ValueError(f"a feature's kind is one of {', '.join(KINDS)}, not {kind!r}")
-    if kind == "region":
+    if kind == "outline":
+        rings = outline_rings(f["rings"], sized(f.get("grow", 0.0), size))
+    elif kind == "region":
         if f["region"] not in vm["regions"]:
             raise KeyError(f"no {f['region']} in {vm.get('breed', 'this')} map")
         rings = region_rings(vm, f["region"], sized(f.get("grow", 0.0), size))
@@ -404,13 +423,23 @@ def default_size(art: dict[str, Any]) -> float:
     return float((art.get("size") or {}).get("default", 0.5))
 
 
-def bits(vm: dict[str, Any], art: dict[str, Any], px: int, size: float | None = None) -> np.ndarray:
-    """The artwork's sub-samples, its features added and cut in order, each "within" its region, inside the island."""
-    size = default_size(art) if size is None else min(max(float(size), 0.0), 1.0)
+def _clamp(size: float | None, default: float) -> float:
+    return default if size is None else min(max(float(size), 0.0), 1.0)
+
+
+def bits(vm: dict[str, Any], art: dict[str, Any], px: int, size: float | None = None,
+         on: list[str] | None = None, sizes: dict[str, float] | None = None) -> np.ndarray:
+    """The artwork's sub-samples, its features added and cut in order, each "within" its region, inside the island.
+    `on`: the markings on (a feature "when" one of them is drawn; None: every feature); `sizes`: their sizes."""
+    own = _clamp(size, default_size(art))
     out = np.zeros((px * SUB, px * SUB), bool)
     for f in art["features"]:
+        when = f.get("when")
+        if when is not None and on is not None and when not in on:
+            continue
+        fsize = _clamp((sizes or {}).get(when), 0.5) if when is not None else own
         try:
-            m = fill(feature_rings(vm, f, size), px)
+            m = fill(feature_rings(vm, f, fsize), px)
         except KeyError:
             if not f.get("optional"):   # on a region the breed lacks
                 raise
@@ -421,22 +450,51 @@ def bits(vm: dict[str, Any], art: dict[str, Any], px: int, size: float | None = 
     return out & fill([Closed(nodes_of(vm, "island")).ring()], px)
 
 
-def mask(vm: dict[str, Any], art: dict[str, Any], px: int = 1024, size: float | None = None) -> np.ndarray:
-    """(px, px) uint8: the artwork on this head at this size (row 0 at v = 1)."""
-    return coverage(bits(vm, art, px, size))
+def mask(vm: dict[str, Any], art: dict[str, Any], px: int = 1024, size: float | None = None,
+         on: list[str] | None = None, sizes: dict[str, float] | None = None) -> np.ndarray:
+    """(px, px) uint8: the artwork on this head at this size (row 0 at v = 1), with these markings on."""
+    return coverage(bits(vm, art, px, size, on, sizes))
 
 
 # ---------------------------------------------------------------------------------------------------- releases
 MASK_PX = 1024   # a kit's artwork is drawn at its masks' size, then sampled as they are (kitPaint.sampleMask)
-MAP_KEYS = ("breed", "version", "regions", "island_nodes", "landmarks", "landmark_nodes")
+MAP_KEYS = ("breed", "version", "regions", "island_nodes", "landmarks", "landmark_nodes", "artworks")
+COAT = ("coat_b", "coat_c", "coat_d")   # a breed's own coat layers (decision 197), painted in this order over colour A
+OWN = "own_"                           # own_<region>: a breed's own artwork for a region, a switch that paints nothing
+
+
+def is_switch(name: str | None) -> bool:
+    """A marking that only switches a breed's own artwork for a region on (own_<region>, decision 197)."""
+    return bool(name) and name.startswith(OWN)
+
+
+def paint_order(names: list[str | None]) -> list[str]:
+    """Markings in the order they are painted: the coat's layers first, bottom up, then the rest as given; switches
+    and blanks left out."""
+    names = [n for n in dict.fromkeys(names) if n and not is_switch(n)]
+    return [n for n in COAT if n in names] + [n for n in names if n not in COAT]
 
 
 def release_map(vm: dict[str, Any]) -> dict[str, Any]:
-    """What a release carries of a head's vector map (step 07): what its artwork is drawn from."""
+    """What a release carries of a head's vector map (step 07): what its artwork is drawn from, and the breed's own
+    coat (decision 197): its layers as artworks of outlines, each named for its layer, each feature `when` one of the
+    breed's switches."""
     missing = [k for k in ("regions", "island_nodes") if k not in vm]
     if missing:
         raise ValueError(f"a vector map needs {', '.join(missing)}")
+    for art in vm.get("artworks") or []:
+        if art.get("name") not in COAT:
+            raise ValueError(f"a map's own artwork is a coat layer ({', '.join(COAT)}), not {art.get('name')!r}")
+        for f in art.get("features") or []:
+            if f.get("kind") != "outline" or (f.get("when") is not None and not is_switch(f["when"])):
+                raise ValueError(f"{art['name']}: a coat layer's features are outlines, `when` an {OWN}<region> switch")
+            outline_rings(f["rings"], 0.0)
     return {k: vm[k] for k in MAP_KEYS if k in vm}
+
+
+def own_artwork(vm: dict[str, Any], name: str) -> dict[str, Any] | None:
+    """The map's own artwork (a breed's coat layer) of this name, or None."""
+    return next((a for a in vm.get("artworks") or [] if a["name"] == name), None)
 
 
 def catalogue() -> list[dict[str, Any]]:

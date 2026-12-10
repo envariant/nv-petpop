@@ -22,6 +22,9 @@ def test_rules(tmp_path, monkeypatch):
     assert [(i.label, i.amount) for i in q.items] == [("Figurine", "39.00"), ("X umbrella", "4.00"), ("Extra markings (1)", "1.00"),
                                                        ("Shape: Stocky", "6.00"), ("Pose: Play bow", "2.50")]
     assert q.total.amount == "52.50"
+    # a breed's own coat (decision 197) is its look: its layers and switches are never extra markings
+    coat = {**kit, "texture": {**kit["texture"], "markings": ["coat_b", "coat_c", "own_ears", *kit["texture"]["markings"]]}}
+    assert pricing.quote(coat).total.amount == "52.50"
     monkeypatch.setenv("PETPOP_PRICE_SGD", "45")
     assert pricing.quote({"species": "dog", "pose_id": "sitting", "composition_version": "3.0"}).total.amount == "45.00"
 

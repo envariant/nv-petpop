@@ -1,5 +1,6 @@
-"""Step 08, kit (scripts/heads/kit_heads.py): a step 07 head's colour regions and artwork masks on its own UVs, its
-default texture with each artwork's own colour, and --apply making it the breed's kit head (decision 194)."""
+"""Step 08, kit (scripts/heads/kit_heads.py): a step 07 head's coat as vector layers (decision 197) and artwork masks
+on its own UVs, its default texture with each layer and artwork in its own colour, and --apply making it the breed's
+kit head (decision 194)."""
 from __future__ import annotations
 
 import io
@@ -47,7 +48,12 @@ def test_a_head_gets_its_regions_from_its_labels_and_an_artwork_mask_per_region_
     made = K.prepare(BREED, mapped, arts, K.palette_names())
     names = {a["name"] for a in arts}
     assert "crest" in made["missing"] and "crest" not in made["masks"]   # the synthetic head has no crest
-    assert set(made["offered"]) == names - {"crest"}
+    coat = made["coat"]
+    overridden = {sw.removeprefix("own_") for sw in coat["switches"]}
+    assert set(made["offered"]) == {a["name"] for a in arts if a["colours"] not in overridden} - {"crest"}
+    assert "markings" not in made["masks"] and "markings_c" not in made["masks"]   # the coat's layers replace them
+    assert set(coat["layers"]) | set(coat["switches"]) <= set(made["masks"])
+    assert [a["name"] for a in made["map"].get("artworks") or []] == coat["layers"]   # drawn from the map
     assert {"eye", "nose"} <= set(made["masks"]) and set(made["offered"]) <= set(made["masks"])
     for m in made["masks"].values():
         assert m.shape == (1024, 1024) and m.dtype == np.uint8 and m.any()
@@ -58,9 +64,12 @@ def test_a_head_gets_its_regions_from_its_labels_and_an_artwork_mask_per_region_
     px = np.clip((np.c_[uv[:, 0], 1 - uv[:, 1]] * 1024).astype(int), 0, 1023)
     assert made["masks"]["eye"][px[:, 1], px[:, 0]].mean() > 250
     t = made["texture"]
-    assert t["markings"] == [] and set(t["colours"]) == set(made["offered"])   # nothing on; each its own colour
-    defaults = {a["name"]: a["default_colour"] for a in arts}
+    assert t["base"]["hex"] == coat["colours"][0] and t["pattern"] is None
+    assert t["markings"] == coat["layers"] + coat["switches"]   # the breed's own coat, on
+    assert set(t["colours"]) == set(made["offered"]) | set(coat["layers"])   # each its own colour
+    defaults = {a["name"]: a["default_colour"] for a in arts} | dict(zip(coat["layers"], coat["colours"][1:]))
     assert all(c["hex"] == defaults[n] and c["name"] for n, c in t["colours"].items())
+    assert names >= {n for n in made["offered"]}
 
 
 def test_the_review_paints_as_the_kiosk_does_and_every_option_shows(mapped, tmp_path):

@@ -3,7 +3,7 @@
 // petpop_library/composition.py (check_kit, sample_kit) and petpop_library/kit_figure.py (variants_for, mask_layers);
 // the painting itself is kitPaint.ts.
 import * as THREE from 'three';
-import type { Artwork } from './artwork';
+import { paintOrder, type Artwork } from './artwork';
 import { SLOTS, SLOT_KIND, placement, type AttachmentData, type JointData, type Kind, type PoseData, type Slot, type SocketOffset, type Vec3 } from './parts';
 
 export interface KitColour { name?: string | null; hex: string }
@@ -123,14 +123,15 @@ export function markingsOf(m: KitManifest, kit: Kit): string[] {
 
 const rgb = (hex: string): [number, number, number] => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as [number, number, number];
 
-/** (mask name, colour) painted over colour A, in order (kit_figure.mask_layers): a marking in colour B, or in its own
- *  colour when the texture's `colours` names it (decision 194); its `_c` mask in colour C. */
+/** (mask name, colour) painted over colour A, in order (kit_figure.mask_layers): the breed's coat layers bottom up,
+ *  then the pattern and other markings (own_<region> switches paint nothing, decision 197); a marking in colour B, or
+ *  in its own colour when the texture's `colours` names it (decision 194); its `_c` mask in colour C. */
 export function maskLayers(t: KitTexture, eye?: string, nose?: string): [string, [number, number, number]][] {
   const b = t.secondary ?? t.base;
   const c = t.tertiary ?? b;
   const out: [string, [number, number, number]][] = [];
-  for (const name of [t.pattern, ...(t.markings ?? [])]) {
-    if (name) out.push([name, rgb((t.colours?.[name] ?? b).hex)], [`${name}_c`, rgb(c.hex)]);
+  for (const name of paintOrder([t.pattern, ...(t.markings ?? [])])) {
+    out.push([name, rgb((t.colours?.[name] ?? b).hex)], [`${name}_c`, rgb(c.hex)]);
   }
   if (eye) out.push([EYE, rgb(eye)]);
   if (nose) out.push([NOSE, rgb(nose)]);

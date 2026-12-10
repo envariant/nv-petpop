@@ -10,7 +10,7 @@ const PER = 16;
 const CIRCLE = 64;
 const COS = 0.9951847266721969;
 const SIN = 0.0980171403295606;
-const KINDS = ['region', 'band', 'shape', 'disc'];
+const KINDS = ['region', 'band', 'shape', 'disc', 'outline'];
 const PAIRED = ['ears', 'eyes', 'brows'];
 const LANDMARKS: Record<string, string> = { 'ears/tip': 'ears_tip' };
 
@@ -20,14 +20,29 @@ export type Sized = number | { min: number; max: number };
 export type Anchor = (string | number | Sized)[];
 export interface ArtFeature {
   kind: string; region?: string; grow?: Sized; through?: Anchor[]; width?: Sized | Sized[]; at?: Anchor; radius?: Sized;
-  mirror?: boolean; within?: string; optional?: boolean; op?: 'cut';
+  mirror?: boolean; within?: string; optional?: boolean; op?: 'cut'; rings?: number[][][]; when?: string;
 }
 export interface Artwork { name: string; colours: string; about?: string; default_colour: string; size?: { default?: number }; features: ArtFeature[] }
 export interface VectorMap {
   regions: Record<string, Pt[]>; island_nodes: Pt[]; landmarks?: Record<string, Pt>;
   landmark_nodes?: Record<string, Record<string, number>>; breed?: string;
+  /** The breed's own coat layers (decision 197): artworks of outlines, drawn like any other. */
+  artworks?: Artwork[];
 }
 export class MissingRegion extends Error {}
+
+/** A breed's own coat layers (decision 197), painted in this order over colour A. */
+export const COAT = ['coat_b', 'coat_c', 'coat_d'];
+/** own_<region>: a breed's own artwork for a region, a switch that paints nothing itself. */
+export const OWN = 'own_';
+export const isSwitch = (name: string | null | undefined): boolean => !!name && name.startsWith(OWN);
+/** Markings in the order they are painted (artwork.paint_order): the coat's layers bottom up, then the rest as given. */
+export function paintOrder(names: (string | null | undefined)[]): string[] {
+  const kept = [...new Set(names.filter((n): n is string => !!n && !isSwitch(n)))];
+  return [...COAT.filter((n) => kept.includes(n)), ...kept.filter((n) => !COAT.includes(n))];
+}
+/** The map's own artwork (a breed's coat layer) of this name, or null. */
+export const ownArtwork = (vm: VectorMap, name: string): Artwork | null => vm.artworks?.find((a) => a.name === name) ?? null;
 
 // ------------------------------------------------------------------------------------------------- splines
 function cyclicSecond(y: number[]): number[] {
@@ -286,10 +301,21 @@ function regionRings(vm: VectorMap, region: string, g = 0.0): Ring[] {
   return PAIRED.includes(region) ? [ring, ...mirrored([ring])] : [ring];
 }
 
+export function outlineRings(rings: number[][][], g: number): Ring[] {
+  return rings.map((r, i) => {
+    let pts: Pt[] = r.map(([x, y]) => [x, y] as Pt);
+    if (pts.length < 3) throw new Error(`an outline's ring needs 3 points or more, not ${pts.length}`);
+    if ((signedArea(pts) > 0.0) !== (i === 0)) pts = pts.reverse();
+    return g !== 0.0 ? grown(new Closed(pts), i === 0 ? g : -g) : new Closed(pts).ring();
+  });
+}
+
 function featureRings(vm: VectorMap, f: ArtFeature, size: number): Ring[] {
   if (!KINDS.includes(f.kind)) throw new Error(`a feature's kind is one of ${KINDS.join(', ')}, not ${f.kind}`);
   let rings: Ring[];
-  if (f.kind === 'region') {
+  if (f.kind === 'outline') {
+    rings = outlineRings(f.rings!, sized(f.grow ?? 0.0, size));
+  } else if (f.kind === 'region') {
     if (!vm.regions[f.region!]) throw new MissingRegion(`no ${f.region} in ${vm.breed ?? 'this'} map`);
     rings = regionRings(vm, f.region!, sized(f.grow ?? 0.0, size));
   } else if (f.kind === 'disc') {
@@ -368,14 +394,19 @@ export function coverage(bits: Uint8Array, px: number, sub = SUB): Uint8Array {
 
 export const defaultSize = (art: Artwork) => art.size?.default ?? 0.5;
 
-export function bits(vm: VectorMap, art: Artwork, px: number, size?: number): Uint8Array {
-  const s = size === undefined ? defaultSize(art) : Math.min(Math.max(size, 0.0), 1.0);
+const clamp = (size: number | undefined, dflt: number) => (size === undefined ? dflt : Math.min(Math.max(size, 0.0), 1.0));
+
+/** `on`: the markings on (a feature "when" one of them is drawn; undefined: every feature); `sizes`: their sizes. */
+export function bits(vm: VectorMap, art: Artwork, px: number, size?: number, on?: string[], sizes?: Record<string, number>): Uint8Array {
+  const own = clamp(size, defaultSize(art));
   const n = px * SUB;
-  let out = new Uint8Array(n * n);
+  const out = new Uint8Array(n * n);
   for (const f of art.features) {
+    if (f.when !== undefined && on !== undefined && !on.includes(f.when)) continue;
+    const fsize = f.when !== undefined ? clamp(sizes?.[f.when], 0.5) : own;
     let m: Uint8Array;
     try {
-      m = fill(featureRings(vm, f, s), px);
+      m = fill(featureRings(vm, f, fsize), px);
     } catch (e) {
       if (e instanceof MissingRegion && f.optional) continue;
       throw e;
@@ -392,7 +423,7 @@ export function bits(vm: VectorMap, art: Artwork, px: number, size?: number): Ui
   return out;
 }
 
-/** px^2 bytes: the artwork on this head at this size (row 0 at v = 1), as the print draws it. */
-export function artworkMask(vm: VectorMap, art: Artwork, px = 1024, size?: number): Uint8Array {
-  return coverage(bits(vm, art, px, size), px);
+/** px^2 bytes: the artwork on this head at this size (row 0 at v = 1), with these markings on, as the print draws it. */
+export function artworkMask(vm: VectorMap, art: Artwork, px = 1024, size?: number, on?: string[], sizes?: Record<string, number>): Uint8Array {
+  return coverage(bits(vm, art, px, size, on, sizes), px);
 }

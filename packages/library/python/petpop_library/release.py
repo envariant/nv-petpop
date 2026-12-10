@@ -143,21 +143,27 @@ class Release:
         """A head template's vector map (release 3.2, decision 196), or None."""
         return next((mp["file"] for mp in self.manifest.get("maps") or [] if mp["uv_layout"] == uv_layout), None)
 
-    def artwork_mask(self, uv_layout: str, name: str, size: float | None):
+    def artwork_mask(self, uv_layout: str, name: str, size: float | None = None, on: list[str] | None = None,
+                     sizes: dict[str, float] | None = None):
         """An artwork drawn on a template's vector map at this size (decision 196), as the kiosk draws it, or None when
-        the release has no map for the template or no artwork of that name (the mask file paints it then)."""
+        the release has no map for the template or no artwork of that name (the mask file paints it then). The map's
+        own artworks (the breed's coat layers, decision 197) come first, then the release's; `on` and `sizes`, the
+        texture's markings and sizes, switch a coat layer's region pieces on and size them."""
         from . import artwork as AW
 
-        art = next((a for a in self.manifest.get("artworks") or [] if a["name"] == name), None)
         path = self.map_file(uv_layout)
-        if art is None or path is None:
+        if path is None:
             return None
         if not hasattr(self, "_maps"):
             self._maps: dict[str, dict[str, Any]] = {}
         if path not in self._maps:
             self._maps[path] = json.loads(self.file(path))
+        vm = self._maps[path]
+        art = AW.own_artwork(vm, name) or next((a for a in self.manifest.get("artworks") or [] if a["name"] == name), None)
+        if art is None:
+            return None
         try:
-            return AW.mask(self._maps[path], art, AW.MASK_PX, size)
+            return AW.mask(vm, art, AW.MASK_PX, size, on, sizes)
         except KeyError:   # a region this head lacks: nothing to draw
             return None
 

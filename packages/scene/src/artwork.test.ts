@@ -4,16 +4,18 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { artworkMask, type Artwork, type VectorMap } from './artwork';
+import { artworkMask, ownArtwork, paintOrder, type Artwork, type VectorMap } from './artwork';
 
 const root = resolve(__dirname, '../../..');
-const parity = JSON.parse(readFileSync(resolve(root, 'fixtures/artwork/parity.json'), 'utf8')) as { px: number; sizes: number[]; masks: Record<string, string> };
+interface Case { breed: string; name: string; size: number; on: string[] | null; sizes: Record<string, number>; sha256: string }
+const parity = JSON.parse(readFileSync(resolve(root, 'fixtures/artwork/parity.json'), 'utf8')) as { px: number; sizes: number[]; masks: Record<string, string>; cases: Case[] };
+const HEADS = ['beagle', 'shih_tzu', 'australian_shepherd'];
 const arts = readdirSync(resolve(root, 'data/artwork')).filter((f) => f.endsWith('.json')).sort()
   .map((f) => JSON.parse(readFileSync(resolve(root, 'data/artwork', f), 'utf8')) as Artwork);
 const map = (b: string) => JSON.parse(readFileSync(resolve(root, `fixtures/artwork/${b}.map.json`), 'utf8')) as VectorMap;
 
 describe('artwork drawn from a vector map', () => {
-  for (const b of ['beagle', 'shih_tzu']) {
+  for (const b of HEADS) {
     it(`gives the print's bytes on the ${b}`, () => {
       const vm = map(b);
       let n = 0;
@@ -29,4 +31,19 @@ describe('artwork drawn from a vector map', () => {
       expect(n).toBe(arts.length * parity.sizes.length);
     });
   }
+
+  // decision 197: a breed's coat layers ride in its map, their region pieces switched and sized by the texture
+  it("draws each breed's coat layers as the print does, switches on, off and sized", () => {
+    const maps = new Map(HEADS.map((b) => [b, map(b)]));
+    expect(new Set(parity.cases.map((c) => c.breed))).toEqual(new Set(HEADS));
+    for (const c of parity.cases) {
+      const vm = maps.get(c.breed)!;
+      const got = createHash('sha256').update(artworkMask(vm, ownArtwork(vm, c.name)!, parity.px, c.size, c.on ?? undefined, c.sizes)).digest('hex');
+      expect(got, JSON.stringify(c)).toBe(c.sha256);
+    }
+  });
+
+  it('paints the coat first and the switches not at all', () => {
+    expect(paintOrder(['blaze', 'coat_c', null, 'own_ears', 'coat_b', 'blaze'])).toEqual(['coat_b', 'coat_c', 'blaze']);
+  });
 });

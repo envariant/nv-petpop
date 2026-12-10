@@ -7,8 +7,8 @@
 import * as THREE from 'three';
 import type { BaseData } from './atlas';
 import { loadGlb } from './glb';
-import { artworkMask, MissingRegion, type VectorMap } from './artwork';
-import { artworkOf, kitPlan, maskLayers, type Kit, type KitComposition, type KitManifest, type PlacedPart } from './kit';
+import { artworkMask, MissingRegion, ownArtwork, type VectorMap } from './artwork';
+import { artworkOf, kitPlan, maskLayers, type Kit, type KitComposition, type KitManifest, type KitTexture, type PlacedPart } from './kit';
 import { LANDMARK_SLOTS, kitLandmarks, paintKitTile, partBase, type KitSlot, type MaskImage } from './kitPaint';
 import { socketFrames } from './library';
 
@@ -29,7 +29,7 @@ export class KitFigure {
   private geometry = new Map<string, Promise<PartGeometry | null>>();
   private masks = new Map<string, Promise<MaskImage | null>>();
   private maps = new Map<string, Promise<VectorMap | null>>();
-  private drawn = new Map<string, { size: number | undefined; m: MaskImage | null }>(); // the last size drawn, per artwork
+  private drawn = new Map<string, { sig: string; m: MaskImage | null }>(); // the last drawing, per artwork
   private textures = new Map<string, THREE.Texture>();
   private shellGeometry = new Map<string, Promise<THREE.BufferGeometry | null>>();
   private parts: THREE.Mesh[] = [];
@@ -108,22 +108,27 @@ export class KitFigure {
     return this.maps.get(file)!;
   }
 
-  /** A marking's mask: an artwork drawn on the template's map at this size, else its mask file (Release.artwork_mask). */
-  private async markingMask(layout: string, name: string, size: number | undefined): Promise<MaskImage | null> {
-    const a = artworkOf(this.manifest, layout, name);
-    if (a) {
+  /** A marking's mask: an artwork drawn on the template's map at the texture's size for it, the texture's markings on
+   *  (a coat layer's region pieces, decision 197), else its mask file (Release.artwork_mask). The map's own artworks
+   *  (the breed's coat) come first, then the release's. */
+  private async markingMask(layout: string, name: string, t: KitTexture): Promise<MaskImage | null> {
+    const map = this.manifest.maps?.find((x) => x.uv_layout === layout);
+    const vm = map ? await this.vectorMap(map.file) : null;
+    const art = vm ? ownArtwork(vm, name) ?? artworkOf(this.manifest, layout, name)?.art ?? null : null;
+    if (vm && art) {
       const key = `${layout}/${name}`;
-      if (this.drawn.get(key)?.size !== size || !this.drawn.has(key)) {
-        const vm = await this.vectorMap(a.map.file);
+      const whens = [...new Set(art.features.map((f) => f.when).filter((w): w is string => !!w))];
+      const on = whens.filter((w) => t.markings.includes(w));
+      const sizes = Object.fromEntries(whens.filter((w) => t.sizes?.[w] !== undefined).map((w) => [w, t.sizes![w]]));
+      const sig = JSON.stringify([t.sizes?.[name], on, sizes]);
+      if (this.drawn.get(key)?.sig !== sig) {
         let m: MaskImage | null = null;
-        if (vm) {
-          try {
-            m = { data: artworkMask(vm, a.art, ARTWORK_PX, size), w: ARTWORK_PX, h: ARTWORK_PX };
-          } catch (e) {
-            if (!(e instanceof MissingRegion)) throw e; // a region this head lacks: its mask file, if any
-          }
+        try {
+          m = { data: artworkMask(vm, art, ARTWORK_PX, t.sizes?.[name], t.markings, t.sizes), w: ARTWORK_PX, h: ARTWORK_PX };
+        } catch (e) {
+          if (!(e instanceof MissingRegion)) throw e; // a region this head lacks: its mask file, if any
         }
-        this.drawn.set(key, { size, m });
+        this.drawn.set(key, { sig, m });
       }
       const m = this.drawn.get(key)!.m;
       if (m) return m;
@@ -142,7 +147,7 @@ export class KitFigure {
     const masks = new Map<string, MaskImage>();
     if (p.part.uv_layout) {
       for (const [name] of maskLayers(c.texture, c.eye_colour, c.nose_colour)) {
-        const m = await this.markingMask(p.part.uv_layout, name, c.texture.sizes?.[name]);
+        const m = await this.markingMask(p.part.uv_layout, name, c.texture);
         if (m) masks.set(name, m);
       }
     }

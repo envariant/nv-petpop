@@ -3,11 +3,13 @@
 // tricolour patterns, which markings are on (those the breed's parts have masks for), and the eyes and nose when
 // the head has masks for them. A marking with a colour of its own (a head's artwork options: brows, ears, eye
 // patches, muzzle, crest, blaze; decision 194) gets its own colour row while it is on; the rest share colour B. An
-// artwork the release can draw on the head (decision 196) gets a size slider too, drawn here as it prints.
+// artwork the release can draw on the head (decision 196) gets a size slider too, drawn here as it prints. A breed with
+// a coat of its own (decision 197) has its layers (Coat 2 to 4, each its own colour row) and a switch per region its
+// coat draws (the breed's ears, muzzle, ...), on by default; switched off, the region shows the coat beneath.
 // Painted on screen as in print. A bust (decision 150) is designed here alone.
 import { computed } from 'vue';
 import { label } from '@petpop/core';
-import { EYE, NOSE, artworkOf, defaultSize, markingsOf } from '@petpop/scene';
+import { COAT, EYE, NOSE, OWN, artworkOf, defaultSize, isSwitch, markingsOf } from '@petpop/scene';
 import { Chip, PRow, PSection } from '@petpop/ui-vue';
 import { useDesign } from '../../stores/design';
 import Swatches from './Swatches.vue';
@@ -22,9 +24,13 @@ const own = computed(() => c.value.texture.colours ?? {});
 // on the head's template, the artworks the release can draw at a size (its map and the artwork)
 const headLayout = computed(() => d.kit!.parts.find((p) => p.kind === 'head')?.uv_layout ?? null);
 const artOf = (m: string) => (headLayout.value ? artworkOf(d.kitManifest(), headLayout.value, m)?.art ?? null : null);
-const sizeOf = (m: string) => c.value.texture.sizes?.[m] ?? defaultSize(artOf(m)!);
-const rows = computed(() => c.value.texture.markings.filter((m) => own.value[m] || artOf(m)));
-const usesB = computed(() => !!c.value.texture.pattern || markings.value.some((m) => !own.value[m]));
+// the breed's coat layers and switches are drawn from the head's map itself
+const hasMap = computed(() => !!headLayout.value && !!d.kitManifest().maps?.some((x) => x.uv_layout === headLayout.value));
+const sized = (m: string) => !!artOf(m) || (hasMap.value && (COAT.includes(m) || isSwitch(m)));
+const sizeOf = (m: string) => c.value.texture.sizes?.[m] ?? (artOf(m) ? defaultSize(artOf(m)!) : 0.5);
+const rows = computed(() => c.value.texture.markings.filter((m) => own.value[m] || sized(m)));
+const usesB = computed(() => !!c.value.texture.pattern || markings.value.some((m) => !own.value[m] && !isSwitch(m)));
+const markingLabel = (m: string) => (COAT.includes(m) ? `Coat ${COAT.indexOf(m) + 2}` : isSwitch(m) ? `Breed's ${label(m.slice(OWN.length)).toLowerCase()}` : label(m));
 const nameOf = (hex: string) => FUR.find((f) => f.hex.toUpperCase() === hex.toUpperCase())?.name ?? null;
 </script>
 
@@ -34,14 +40,14 @@ const nameOf = (hex: string) => FUR.find((f) => f.hex.toUpperCase() === hex.toUp
   </PSection>
   <PSection v-if="markings.length" title="Markings" test-id="kit-markings">
     <PRow>
-      <Chip v-for="m in markings" :key="m" :selected="c.texture.markings.includes(m)" :test-id="`kit-marking-${m}`" @click="d.toggleMarking(m)">{{ label(m) }}</Chip>
+      <Chip v-for="m in markings" :key="m" :selected="c.texture.markings.includes(m)" :test-id="`kit-marking-${m}`" @click="d.toggleMarking(m)">{{ markingLabel(m) }}</Chip>
     </PRow>
   </PSection>
-  <PSection v-for="m in rows" :key="`own-${m}`" :title="own[m] ? `${label(m)} colour` : label(m)" :test-id="`kit-colour-${m}`">
-    <div v-if="artOf(m)" class="mb-2 flex items-center gap-3">
+  <PSection v-for="m in rows" :key="`own-${m}`" :title="own[m] ? `${markingLabel(m)} colour` : markingLabel(m)" :test-id="`kit-colour-${m}`">
+    <div v-if="sized(m)" class="mb-2 flex items-center gap-3">
       <span class="w-16 font-display text-lg">Size</span>
       <input type="range" min="0" max="1" step="0.01" :value="sizeOf(m)" class="h-10 flex-1 accent-[rgb(var(--pp-accent))]"
-        :aria-label="`${label(m)} size`" :data-testid="`kit-size-${m}`" @input="d.setArtworkSize(m, Number(($event.target as HTMLInputElement).value))" />
+        :aria-label="`${markingLabel(m)} size`" :data-testid="`kit-size-${m}`" @input="d.setArtworkSize(m, Number(($event.target as HTMLInputElement).value))" />
     </div>
     <Swatches v-if="own[m]" :value="own[m].hex" :options="FUR" :test-id="`kit-colour-${m}`" @pick="(hex) => d.setMarkingColour(m, hex, nameOf(hex) ?? undefined)" />
   </PSection>

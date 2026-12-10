@@ -6,15 +6,17 @@
 
 The kit's head is the step 07 head: the conditioned mesh (symmetric, quads), its UVs on the breed's vector map and its
 remapped colour. Its template (dog-<breed>-head-1) gets, all in those UVs, 1024 px:
-  - the colour regions (decision 151): `markings` and `markings_c` from the coat's colours, found in its texture as
-    before; `eye` and `nose` from step 05's labels (checked by hand), not found by colour;
-  - an artwork mask per data/artwork/*.json the breed has the regions for (decision 193): brows, ears, ear_tips,
-    eye_patches, muzzle, crest, blaze; each a marking the customer may switch on, in its own colour (decision 194),
-    drawn at its default size;
-  - its vector map (<uv_layout>__map.json), from which the kiosk and the print draw each artwork at the customer's
-    size (decision 196); the masks above are the same drawing at the default size, and say what the head offers.
-The kit's default texture: the coat's colours (decision 151), its pattern, no markings on, and each artwork's
-default_colour as that marking's own colour.
+  - the breed's coat as vectors (decision 197, vector_coat.py): colour A under up to three layers (coat_b, coat_c,
+    coat_d), each its own colour; a mask per layer and one per region switch (own_<region>: the layers' pieces on that
+    region, which on this breed replace the catalogue's artwork for it). They replace decision 151's `markings` and
+    `markings_c` regions. `eye` and `nose` from step 05's labels (checked by hand), not found by colour;
+  - an artwork mask per data/artwork/*.json the breed has the regions for (decision 193) and does not colour itself:
+    brows, ears, ear_tips, eye_patches, muzzle, crest, blaze; each a marking the customer may switch on, in its own
+    colour (decision 194), drawn at its default size;
+  - its vector map (<uv_layout>__map.json), the coat's layers in it, from which the kiosk and the print draw each
+    artwork and layer at the customer's size (decisions 196, 197); the masks above are the same drawing at the
+    default size, and say what the head offers.
+The kit's default texture: colour A, every coat layer and region switch on, each layer and artwork in its own colour.
 
 Writes, under var/imports/dog-heads/08-kit/: <breed>/<uv_layout>__<name>.png per mask, <breed>/kit.json (masks,
 texture, artworks offered and not), <breed>/<breed>__painted.png (the UV square as the kiosk first paints it) and
@@ -34,6 +36,7 @@ from typing import Any
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import artwork as A  # noqa: E402
 import import_dog_heads as I  # noqa: E402  (puts the packages on sys.path)
 import steps  # noqa: E402
 
@@ -81,19 +84,38 @@ def labelled(folder: Path, tri_face: np.ndarray, region: str) -> np.ndarray:
     return np.flatnonzero(np.asarray(lab["face_region"])[tri_face] == lab["regions"].index(region))
 
 
+def switch_mask(vm: dict[str, Any], own: list[dict[str, Any]], switch: str) -> np.ndarray:
+    """A region switch's mask: every coat layer's pieces it switches, at their default size."""
+    feats = [{k: v for k, v in f.items() if k != "when"} for art in own for f in art["features"] if f.get("when") == switch]
+    return A.AW.mask(vm, {"name": switch, "features": feats}, H.MASK_PX)
+
+
 def prepare(breed: str, source: Path, arts: list[dict[str, Any]], names: dict[str, str]) -> dict[str, Any]:
     """The breed's masks (name -> uint8 image) and kit texture, from its step 07 head."""
-    import artwork as A
+    import vector_coat as VC
     folder = source / breed
     head, tri_face = head_of(folder, breed)
     regions = H.detect(head)
     regions.eye_faces = labelled(folder, tri_face, "eyes")   # step 05's labels, checked by hand, over the colours
     regions.nose_faces = labelled(folder, tri_face, "nose")
-    masks = H.masks(head, regions)
-    texture = H.texture(regions, names)
+    masks = {k: m for k, m in H.masks(head, regions).items() if k in (H.EYE, H.NOSE)}
     vm = json.loads((folder / "vector_map.json").read_text())
+    coat = VC.vectorise(vm, head.texture, shape=VC.geometry(folder / f"{breed}__head.obj"))
+    own, switches = VC.artworks(coat), VC.overrides(coat)
+    vm = {**vm, "artworks": own}
+    for art in own:
+        masks[art["name"]] = A.AW.mask(vm, art, H.MASK_PX)
+    for sw in switches:
+        masks[sw] = switch_mask(vm, own, sw)
+    texture: dict[str, Any] = {"base": H.named(coat["colours"][0], names), "pattern": None,
+                               "markings": [a["name"] for a in own] + switches,
+                               "colours": {a["name"]: H.named(a["default_colour"], names) for a in own}}
+    overridden = {sw.removeprefix(A.AW.OWN) for sw in switches}
     offered, missing = [], {}
     for art in arts:
+        if art["colours"] in overridden:
+            missing[art["name"]] = f"the breed's own {art['colours']} (own_{art['colours']})"
+            continue
         try:
             m = A.render(vm, art, H.MASK_PX)   # 0 to 255, at the artwork's default size
         except (KeyError, ValueError) as exc:
@@ -104,9 +126,11 @@ def prepare(breed: str, source: Path, arts: list[dict[str, Any]], names: dict[st
             continue
         masks[art["name"]] = m
         offered.append(art["name"])
-    texture["colours"] = {a["name"]: H.named(a["default_colour"], names) for a in arts if a["name"] in offered}
+    texture["colours"].update({a["name"]: H.named(a["default_colour"], names) for a in arts if a["name"] in offered})
+    pieces = sum(len(ly["pieces"]) for ly in coat["layers"])
     return {"masks": masks, "texture": texture, "offered": offered, "missing": missing, "map": A.AW.release_map(vm),
-            "coat": {"colours": regions.colours, "fractions": regions.fractions, "notes": regions.notes}}
+            "coat": {"colours": coat["colours"], "layers": [a["name"] for a in own], "switches": switches,
+                     "pieces": pieces}}
 
 
 def painted(texture: dict[str, Any], masks: dict[str, np.ndarray], every: bool = False, size: int = 1024) -> np.ndarray:

@@ -44,13 +44,16 @@ def variants_for(kit: dict[str, Any], comp: dict[str, Any]) -> dict[str, str]:
 
 
 def mask_layers(texture: dict[str, Any], eye: str | None, nose: str | None) -> list[tuple[str, np.ndarray]]:
-    """(mask name, colour) to paint over colour A, in order: the pattern, then the markings, each in colour B (its
+    """(mask name, colour) to paint over colour A, in order: the breed's coat layers bottom up, then the pattern and
+    the other markings (artwork.paint_order; own_<region> switches paint nothing, decision 197), each in colour B (its
     `_c` mask in colour C) unless the texture's `colours` gives it its own (decision 194), then the eyes and nose."""
+    from .artwork import paint_order
+
     b = texture.get("secondary") or texture["base"]
     c = texture.get("tertiary") or b
     own = texture.get("colours") or {}
     out = []
-    for name in [texture.get("pattern"), *(texture.get("markings") or [])]:
+    for name in paint_order([texture.get("pattern"), *(texture.get("markings") or [])]):
         if name in own:
             out += [(name, hex_rgb(own[name]["hex"])), (f"{name}_c", hex_rgb(c["hex"]))]
         elif name:
@@ -186,11 +189,11 @@ def _landmarks(co: np.ndarray, slot_of: np.ndarray) -> dict[str, int]:
 
 def slot_tiles(species: str, kit: dict[str, Any], comp: dict[str, Any], plan: dict[str, Any] | None,
                read: Callable[[str], bytes], mask_file: Callable[[str, str], str | None], size: int,
-               draw: Callable[[str, str, float | None], np.ndarray | None] | None = None) -> dict[str, tuple[str, np.ndarray]]:
+               draw: Callable[..., np.ndarray | None] | None = None) -> dict[str, tuple[str, np.ndarray]]:
     """Per slot, (tile key, (size, size, 3) uint8 painted tile): a slot shares its part's tile unless it has stamps of
-    its own. The customer app paints the same tiles (gate 7 compares them). `draw(uv_layout, name, size)` draws an
-    artwork on the template's vector map at the texture's size for it (Release.artwork_mask, decision 196), or None,
-    when the mask file paints it."""
+    its own. The customer app paints the same tiles (gate 7 compares them). `draw(uv_layout, name, size, on, sizes)`
+    draws an artwork on the template's vector map at the texture's size for it, the texture's markings `on` and their
+    `sizes` (Release.artwork_mask, decisions 196, 197), or None, when the mask file paints it."""
     from PIL import Image
 
     plan = plan or P.compose_plan(kit, variants_for(kit, comp), comp["pose_id"], comp["preset_id"])
@@ -209,8 +212,9 @@ def slot_tiles(species: str, kit: dict[str, Any], comp: dict[str, Any], plan: di
         if uvl not in masks_of:
             masks_of[uvl] = {}
             sizes = comp["texture"].get("sizes") or {}
+            on = list(comp["texture"].get("markings") or [])
             for name in names:
-                drawn = draw(uvl, name, sizes.get(name)) if draw else None
+                drawn = draw(uvl, name, sizes.get(name), on, sizes) if draw else None
                 if drawn is not None:
                     masks_of[uvl][name] = drawn
                     continue
@@ -230,7 +234,7 @@ def slot_tiles(species: str, kit: dict[str, Any], comp: dict[str, Any], plan: di
 
 def build(species: str, kit: dict[str, Any], comp: dict[str, Any], read: Callable[[str], bytes],
           mask_file: Callable[[str, str], str | None], tile: int = 512, schema_version: str | None = None,
-          draw: Callable[[str, str, float | None], np.ndarray | None] | None = None,
+          draw: Callable[..., np.ndarray | None] | None = None,
           bust_height_mm: float = 60.0, bust_sink_mm: float = 2.0):
     """(figure mesh in the print frame (mm, +Z up, the pet facing -Y), its coordinates, albedo atlas (h, w, 3) uint8)
     for a composition 3.x. `read(path)` gives a release file; `mask_file(uv_layout, name)` the path of a mask or None.

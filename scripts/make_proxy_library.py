@@ -46,8 +46,8 @@ KIT_TEXTURE = {"base": {"name": "yellow", "hex": "#E2B76E"}, "secondary": {"name
                "pattern": "solid", "markings": ["white_chest"]}
 BUST_BREED = "shiba_inu"
 BUST_TEXTURE = {"base": {"name": "tan", "hex": "#B8763A"}, "secondary": {"name": "white", "hex": "#F4EFE6"},
-                "tertiary": {"name": "black", "hex": "#1E1B1A"}, "pattern": "markings", "markings": [],
-                "colours": {"brows": {"name": None, "hex": "#C47832"}}}
+                "tertiary": {"name": "black", "hex": "#1E1B1A"}, "pattern": "markings", "markings": ["coat_b", "own_ears"],
+                "colours": {"brows": {"name": None, "hex": "#C47832"}, "coat_b": {"name": "chocolate", "hex": "#61351C"}}}
 # the bust's vector map, for drawing its artwork at the customer's size (decision 196): a real step 07 map standing in,
 # as the proxy head has no map of its own, so the brows land where the beagle's would on its UVs
 BUST_MAP = ROOT / "fixtures" / "artwork" / "beagle.map.json"
@@ -199,7 +199,8 @@ def side_uv(v: np.ndarray) -> np.ndarray:
 
 
 def artwork_png(map_path: Path, name: str) -> bytes:
-    """An artwork's mask at its default size on a vector map, 256 px (step 08 draws them at 1024)."""
+    """An artwork's mask at its default size on a vector map, 256 px (step 08 draws them at 1024): the map's own (a
+    coat layer, decision 197) or the catalogue's; own_<region>, the coat's pieces that switch turns on."""
     import io  # noqa: PLC0415
     import json  # noqa: PLC0415
 
@@ -207,9 +208,14 @@ def artwork_png(map_path: Path, name: str) -> bytes:
 
     from petpop_library import artwork as AW  # noqa: PLC0415
 
-    art = next(a for a in AW.catalogue() if a["name"] == name)
+    vm = json.loads(map_path.read_text())
+    if AW.is_switch(name):
+        art = {"name": name, "features": [{k: v for k, v in f.items() if k != "when"} for a in vm["artworks"]
+                                          for f in a["features"] if f.get("when") == name]}
+    else:
+        art = AW.own_artwork(vm, name) or next(a for a in AW.catalogue() if a["name"] == name)
     buf = io.BytesIO()
-    Image.fromarray(AW.mask(json.loads(map_path.read_text()), art, 256), "L").save(buf, format="PNG", optimize=True)
+    Image.fromarray(AW.mask(vm, art, 256), "L").save(buf, format="PNG", optimize=True)
     return buf.getvalue()
 
 
@@ -301,6 +307,8 @@ def proxy_bust_kit():
              (f"{head}__eye.png", mask_png(lambda u, v: (u > 0.69) & (u < 0.91) & (v > 0.87))),  # the eyes' island
              (f"{head}__nose.png", mask_png(lambda u, v: (u > 0.9) & (v > 0.28) & (v < 0.4))),
              (f"{head}__brows.png", artwork_png(BUST_MAP, "brows")),
+             (f"{head}__coat_b.png", artwork_png(BUST_MAP, "coat_b")),   # the beagle's coat (decision 197)
+             (f"{head}__own_ears.png", artwork_png(BUST_MAP, "own_ears")),
              (f"{head}__map.json", BUST_MAP.read_bytes())]
     bust_dir = ROOT / "fixtures" / "parts" / "dog_bust"  # the same files for Studio's bust tests and story
     bust_dir.mkdir(parents=True, exist_ok=True)

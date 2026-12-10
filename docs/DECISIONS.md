@@ -1363,3 +1363,36 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    (Release.artwork_mask and kit_figure's `draw`; kitFigure.ts markingMask). The masks step 08 uploads for the
    artworks are the same drawing at the default size, so they still say what a head offers and still paint it
    wherever no map has shipped. The kiosk has a size slider for each artwork that is on, Studio the kit's default.
+
+197. **A breed's coat is vectors, and a region it colours is its own (Nishant, 2026-12-10).** Every breed's step 07
+   texture is vectorised (scripts/heads/vector_coat.py, step 08): split into up to four colours, colour A the head
+   and up to three layers over it (coat_b, coat_c, coat_d, largest first), each layer's pieces traced as closed
+   splines on the vector map (an `outline` feature: an outline and its holes, as many pieces as the coat has, so an
+   australian shepherd's merle is many). A piece lying two thirds or more on one region (ears, eyes, brows, muzzle,
+   crest; not the nose) is the breed's own artwork for that region: its feature is `when` own_<region>, a marking
+   that paints nothing itself and switches those pieces (in every layer) on, on by default; the region's catalogue
+   artworks are not offered on that breed. The region's outline is unchanged. Pieces on no region are the breed's
+   coat. Each layer is a marking in its own colour (decision 194's `colours`), recoloured everywhere at once, and
+   sized by one slider (its pieces grown or shrunk by up to 0.012); a switch has a slider for its region's pieces.
+   The coat replaces decision 151's raster `markings` and `markings_c` regions. The painters paint the layers first,
+   bottom up, then the other markings; switches are skipped (artwork.paint_order, kit.ts paintOrder). A breed's coat
+   never adds to the price (`markings_over` counts neither).
+   How a colour is told from light: the bake shaded the sculpt (creases dark, clumps of fur lit, an ear's shadow on
+   the cheek), and by colour alone shading looks like a marking. The head's own shape predicts it: from the step 07
+   mesh, each texel's depth below the surface round it (five scales), how much sky the surface near it hides (two
+   reaches) and its normal; log luminance is fitted on those (Tukey-robust) with a level of its own for each colour of
+   a first pass, so the fit learns light within a colour and not the step from coat to marking, and the prediction
+   is divided out (one factor for all three channels: light is not a hue). Then Retinex, k-means in Lab and the
+   merges (a blend dissolved; colours meeting at a soft edge, close colours at an edge not sharp, colours interleaved
+   like fur clumps: one colour), and a piece is dropped when tiny, a hairline, hugging the rim, or darker than colour
+   A in deep occlusion (a shadow). On all 129 breeds this took the norwich, australian terrier, poodles and cocker's
+   sculpted fur to one colour, and kept the beagle's ears, the boxer's mask, the dalmatian's spots and the merle. A
+   breed it gets wrong gets reviewed settings in data/coat/tuning.json (the merle's dark grey is as close to its grey
+   as fur's tones are: same_de 12).
+   How it ships: the layers are artworks in the head template's map (`artworks`, validated by
+   artwork.release_map: coat layer names, outline features, `when` a switch), uploaded by step 08 as before; release
+   3.2 carries the map, so no contract change. Release.artwork_mask and kitFigure's markingMask look in the map's own
+   artworks first, then the catalogue, and draw with the texture's markings and sizes (`draw(uv_layout, name, size,
+   on, sizes)`). fixtures/artwork/ adds the australian shepherd, every fixture map carries its coat, and parity.json's
+   `cases` hash each layer with every switch on, none, and one at a size of its own. Step 08 also uploads a mask per
+   layer and per switch at the default size, which say what a head offers and paint where no map has shipped.

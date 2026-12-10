@@ -130,8 +130,20 @@ test('4c design: a head-only kit is a bust: its colours alone (coat, markings, e
   for (const t of ['shape', 'paint', 'extras']) await expect(page.getByTestId(`tab-${t}`)).toHaveCount(0);
   // the head's regions (decision 151): coat, markings and a third colour, eyes, nose; the markings are always on
   for (const id of ['kit-coat', 'kit-secondary', 'kit-tertiary', 'kit-eyes', 'kit-nose']) await expect(page.getByTestId(id).first()).toBeVisible();
+  // its own coat (decision 197): a layer in its own colour and a switch for the ears it colours, both on, each sized
+  await expect(page.getByTestId('kit-marking-coat_b')).toHaveText('Coat 2');
+  await expect(page.getByTestId('kit-marking-coat_b')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('kit-marking-own_ears')).toHaveText("Breed's ears");
+  await expect(page.getByTestId('kit-size-coat_b')).toHaveValue('0.5');
+  await expect(page.locator('[data-testid^="kit-colour-coat_b-"]').first()).toBeVisible();
+  await expect(page.locator('[data-testid^="kit-colour-own_ears-"]')).toHaveCount(0); // a switch has no colour: its layer's
+  await page.getByTestId('kit-size-own_ears').fill('0.9');
+  await page.getByTestId('kit-marking-own_ears').tap();
+  await expect(page.getByTestId('kit-marking-own_ears')).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.getByTestId('kit-size-own_ears')).toHaveCount(0);
+  await expect(view).toHaveAttribute('data-ready', 'true');
   // its artwork (decision 196): brows, off by default; on, it has its own colour and a size, drawn here as it prints
-  await expect(page.locator('[data-testid^="kit-marking-"]')).toHaveCount(1);
+  await expect(page.locator('[data-testid^="kit-marking-"]')).toHaveCount(3);
   await expect(page.getByTestId('kit-size-brows')).toHaveCount(0);
   await page.getByTestId('kit-marking-brows').tap();
   await expect(page.getByTestId('kit-marking-brows')).toHaveAttribute('aria-pressed', 'true');

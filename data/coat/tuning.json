@@ -1,0 +1,10 @@
+{
+  "australian_shepherd": {
+    "same_de": 12.0,
+    "why": "merle: the darker grey patches (L* 28 on 42) are as close to the grey as sculpted fur's tones are, and are a marking"
+  },
+  "sealyham_terrier": {
+    "shadow_px": 14.0,
+    "why": "the shadow under each ear's edge is a wider band than most"
+  }
+}

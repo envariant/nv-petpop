@@ -65,8 +65,9 @@ def test_an_artwork_is_drawn_at_the_textures_size_for_it(rel):
     kit = rel.kit("labrador")
     seen = []
 
-    def draw(uvl, name, size):
+    def draw(uvl, name, size, on, sizes):
         seen.append((name, size))
+        assert "brows" in on and sizes == {"brows": 1.0}
         return np.full((1024, 1024), 255, np.uint8) if name == "brows" and size == 1.0 else None
 
     plain = KF.slot_tiles("dog", kit, comp_of(rel), None, rel.file, rel.mask_file, 64)

@@ -174,7 +174,8 @@ function quoteOf(c: Record<string, unknown>) {
   for (const o of P.options) {
     if (o.id === 'stamps' && ((c.stamps as unknown[]) ?? []).length) lines.push([o.label, Number(o.price)]);
     if (o.id === 'markings_over') {
-      const n = kit ? ((c.texture as { markings?: string[] })?.markings ?? []).length : ((c.layers as unknown[]) ?? []).length;
+      // a breed's own coat (its layers and region switches, decision 197) is its look, never an extra
+      const n = kit ? ((c.texture as { markings?: string[] })?.markings ?? []).filter((m) => !/^(coat|own)_/.test(m)).length : ((c.layers as unknown[]) ?? []).length;
       const extra = Math.max(0, n - Number(o.free ?? 0));
       if (extra) lines.push([`${o.label} (${extra})`, extra * Number(o.each)]);
     }

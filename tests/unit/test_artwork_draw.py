@@ -21,7 +21,10 @@ def head(breed: str) -> dict:
     return json.loads((FIX / f"{breed}.map.json").read_text())
 
 
-@pytest.mark.parametrize("breed", ["beagle", "shih_tzu"])
+HEADS = ["beagle", "shih_tzu", "australian_shepherd"]
+
+
+@pytest.mark.parametrize("breed", HEADS)
 def test_every_artwork_at_every_size_gives_the_kiosks_bytes(breed):
     vm = head(breed)
     for art in ARTS:
@@ -35,7 +38,43 @@ def test_the_parity_fixture_is_current():
     import sys
     sys.path.insert(0, str(ROOT / "scripts"))
     import make_artwork_parity as P
-    assert P.hashes({b: head(b) for b in ("beagle", "shih_tzu")}, ARTS) == PARITY["masks"]
+    maps = {b: head(b) for b in HEADS}
+    assert P.hashes(maps, ARTS) == PARITY["masks"]
+    assert P.cases(maps) == PARITY["cases"]
+
+
+def test_a_coat_layer_gives_the_kiosks_bytes_with_its_switches_on_off_and_sized():
+    """Decision 197: a breed's coat layers ride in its map; a piece `when` a region switch is drawn while it is on, at
+    its size."""
+    assert {c["breed"] for c in PARITY["cases"]} == set(HEADS)
+    for c in PARITY["cases"]:
+        art = AW.own_artwork(head(c["breed"]), c["name"])
+        m = AW.mask(head(c["breed"]), art, PARITY["px"], c["size"], c["on"], c["sizes"])
+        assert hashlib.sha256(m.tobytes()).hexdigest() == c["sha256"], c
+
+
+def test_a_switch_takes_its_pieces_away_and_sizes_them():
+    vm = head("australian_shepherd")
+    art = next(a for a in vm["artworks"] if any(f.get("when") for f in a["features"]))
+    sw = next(f["when"] for f in art["features"] if f.get("when"))
+    every, none = (AW.mask(vm, art, 128, 0.5, on).astype(int).sum() for on in (None, []))
+    assert every > none
+    small, big = (AW.mask(vm, art, 128, 0.5, [sw], {sw: s}).astype(int).sum() for s in (0.0, 1.0))
+    assert none < small < big
+
+
+def test_a_maps_own_artwork_is_a_coat_layer_of_outlines():
+    vm = head("beagle")
+    assert AW.release_map(vm) == vm
+    bad = {**vm, "artworks": [{**vm["artworks"][0], "name": "brows"}]}
+    with pytest.raises(ValueError, match="coat layer"):
+        AW.release_map(bad)
+    with pytest.raises(ValueError, match="outlines"):
+        AW.release_map({**vm, "artworks": [{"name": "coat_b", "features": [{"kind": "region", "region": "ears"}]}]})
+
+
+def test_switches_paint_nothing_and_the_coat_is_painted_first():
+    assert AW.paint_order(["blaze", "coat_c", None, "own_ears", "coat_b", "blaze"]) == ["coat_b", "coat_c", "blaze"]
 
 
 def test_each_artwork_has_a_size_and_grows_with_it():
