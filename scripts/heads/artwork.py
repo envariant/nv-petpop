@@ -2,23 +2,28 @@
 """Artwork drawn on the vector maps (decision 190): one description, every breed's mask.
 
 An artwork is a JSON file (data/artwork/<name>.json) of features placed by the vector map's nodes, so that it lands
-in the same place on every breed whatever its shape (node k of a region means the same place on every breed,
-decision 189):
+in the same place on every breed whatever its shape (node k of a region means the same place on every breed, node 0
+an anatomical point, decision 189):
     {"name": "blaze", "features": [
-        {"kind": "band", "through": [["island", 0, 0, -0.02], ["crest", 20], ["muzzle", 0]], "width": [0.06, 0.03, 0.08]},
+        {"kind": "band", "through": [["island", 0], ["muzzle", 0, 0.7], ["muzzle", 0]], "width": [0.05, 0.07, 0.14]},
         {"kind": "region", "region": "muzzle", "grow": 0.01},
-        {"kind": "region", "region": "nose", "grow": 0.005, "op": "cut"}]}
-An anchor is [region, node] or [region, node, dx, dy]: the region's spline at that node (a fractional node lies on
-the spline between two), moved by (dx, dy) in the map's frame (the island has unit area; x to the right, y up). The
-island's own nodes are "island" (64, node 0 at the top). A paired region (ears, eyes, brows) is the left one; "R"
-after the node ([region, node, "R"]) takes the right one, its mirror.
-Features, in order, each adding to the mask or cutting from it ("op": "cut"):
-    region  a region's own shape, grown (or shrunk, negative) by "grow"; paired regions both sides
-    band    a stroke through its anchors (a spline through them), "width" one number or one per anchor
+        {"kind": "region", "region": "nose", "grow": 0.004, "op": "cut"}]}
+An anchor is [region, node] or [region, node, out]: the region's spline at that node (a fractional node lies on the
+spline between two), moved out from it (in, if negative) by `out` times the region's size (the square root of its
+area), so an offset is the same share of a small region as of a large one. A paired region (ears, eyes, brows) is the
+left one; "R" after the node ([region, node, "R", out]) takes the right one, its mirror. The island's own nodes are
+"island" (64, node 0 at the top; size 1). A landmark stands for a node: ["ears", "tip"] is the ear's tip.
+What node 0 is: muzzle, nose and crest: the top of the axis (node N / 2 the bottom), down the left first; eyes: the
+inner corner; brows: the inner end; ears: the corner of the ear's base nearest the eye (an ear's outline in the
+layout is its base, the tip in the middle); paired ones then run clockwise on the left (eyes: 2 below, 4 the outer
+corner, 6 above). Features, in order, each adding to the mask or cutting from it ("op": "cut"):
+    region  a region's own shape, grown (or shrunk, negative) by "grow" (in the map's units); pairs both sides
+    band    a stroke through its anchors (a spline through them), "width" one number or one per anchor (map units)
     shape   a closed shape through its anchors (a periodic spline)
-"mirror": true adds a feature's mirror across the axis (for a pair of patches). A feature anchored on a region a
-breed lacks (a crest) fails the breed, unless it says "optional": true, when it is left out. Everything is kept
-inside the island.
+    disc    a disc round "at", "radius" times the anchor region's size
+"within": a region keeps a feature inside that region (both of a pair); "mirror": true adds a feature's mirror across
+the axis (for a pair of patches). A feature anchored on a region a breed lacks (a crest) fails the breed, unless it
+says "optional": true, when it is left out. Everything is kept inside the island.
 
     python scripts/heads/artwork.py data/artwork/blaze.json [--breed beagle ...] [--size 2048]
 
@@ -43,34 +48,59 @@ import steps  # noqa: E402
 import uv_remap as U  # noqa: E402
 import vector_maps as V  # noqa: E402
 
-KINDS = ("region", "band", "shape")
+KINDS = ("region", "band", "shape", "disc")
+LANDMARKS = {("ears", "tip"): "ears_tip"}
 OUT = steps.WORK / "artwork"
 
 
-def spline_at(nodes: np.ndarray, t: float) -> np.ndarray:
-    """A closed spline through the nodes (periodic, by node index), at node t (fractional between nodes)."""
+def spline_at(nodes: np.ndarray, t: float) -> tuple[np.ndarray, np.ndarray]:
+    """A closed spline through the nodes (periodic, by node index) at node t (fractional between nodes): the point,
+    and the unit normal pointing out of the shape."""
     k = len(nodes)
     sp = CubicSpline(np.arange(k + 1), np.vstack([nodes, nodes[:1]]), bc_type="periodic")
-    return sp(t % k)
+    d = sp(t % k, 1)
+    d = d / max(float(np.linalg.norm(d)), 1e-12)
+    clockwise = V.signed_area(np.vstack([nodes, nodes[:1]])) < 0
+    return sp(t % k), (np.array([-d[1], d[0]]) if clockwise else np.array([d[1], -d[0]]))
+
+
+def nodes_of(vm: dict[str, Any], region: str) -> np.ndarray:
+    if region == "island":
+        return np.array(vm["island_nodes"])
+    if region not in vm["regions"]:
+        raise KeyError(f"no {region} in {vm['breed']}'s map")
+    return np.array(vm["regions"][region])
+
+
+def size_of(vm: dict[str, Any], region: str) -> float:
+    """A region's size: the square root of its area (one side of a pair)."""
+    n = nodes_of(vm, region)
+    return float(np.sqrt(abs(V.signed_area(np.vstack([n, n[:1]])))))
 
 
 def anchor(vm: dict[str, Any], a: list) -> np.ndarray:
     """An anchor's place in the map's frame."""
     if not isinstance(a, (list, tuple)) or len(a) < 2:
-        raise ValueError(f"an anchor is [region, node] or [region, node, dx, dy], not {a!r}")
-    region, node, rest = a[0], float(a[1]), list(a[2:])
+        raise ValueError(f"an anchor is [region, node] or [region, node, out], not {a!r}")
+    region, node, rest = a[0], a[1], list(a[2:])
     side = 1.0
     if rest and rest[0] in ("L", "R"):
         side = -1.0 if rest.pop(0) == "R" else 1.0
-    dx, dy = (float(rest[0]), float(rest[1])) if len(rest) >= 2 else (0.0, 0.0)
-    if region == "island":
-        nodes = np.array(vm["island_nodes"])
-    elif region in vm["regions"]:
-        nodes = np.array(vm["regions"][region])
-    else:
-        raise KeyError(f"no {region} in {vm['breed']}'s map")
-    p = spline_at(nodes, node) * [side if region in V.PAIRED else 1.0, 1.0]
-    return p + [dx * (side if region in V.PAIRED else 1.0), dy]
+    if len(rest) > 1:
+        raise ValueError(f"an anchor is [region, node] or [region, node, out], not {a!r}")
+    flip = np.array([side if region in V.PAIRED else 1.0, 1.0])
+    if isinstance(node, str):
+        key = LANDMARKS.get((region, node))
+        if key is None:
+            raise ValueError(f"no landmark {node!r} on {region}; there are {sorted(LANDMARKS)}")
+        if rest:
+            raise ValueError(f"a landmark has no outward direction: {a!r}")
+        if key not in vm.get("landmarks", {}):
+            raise KeyError(f"no {region} in {vm['breed']}'s map")
+        return np.array(vm["landmarks"][key]) * flip
+    p, nrm = spline_at(nodes_of(vm, region), float(node))
+    out = float(rest[0]) if rest else 0.0
+    return (p + out * size_of(vm, region) * nrm) * flip
 
 
 def open_curve(points: np.ndarray, per: int = 24) -> np.ndarray:
@@ -125,27 +155,38 @@ def grow(mask: np.ndarray, px: float) -> np.ndarray:
     return ndimage.distance_transform_edt(mask) > -px
 
 
+def region_mask(vm: dict[str, Any], r: str, cv: Canvas) -> np.ndarray:
+    """A region's shape (both of a pair); nothing for a region the breed lacks."""
+    if r not in vm["regions"]:
+        return np.zeros((cv.size, cv.size), bool)
+    dense = V.curve(np.array(vm["regions"][r]))
+    m = cv.fill(dense)
+    if r in V.PAIRED:
+        m |= cv.fill(dense * [-1, 1])
+    return m
+
+
 def feature_mask(vm: dict[str, Any], f: dict[str, Any], cv: Canvas) -> np.ndarray:
     kind = f.get("kind")
     if kind not in KINDS:
         raise ValueError(f"a feature's kind is one of {', '.join(KINDS)}, not {kind!r}")
     if kind == "region":
-        r = f["region"]
-        if r not in vm["regions"]:
-            return np.zeros((cv.size, cv.size), bool)   # a breed without it (no crest): nothing to draw
-        dense = V.curve(np.array(vm["regions"][r]))
-        m = cv.fill(dense)
-        if r in V.PAIRED:
-            m |= cv.fill(dense * [-1, 1])
-        return grow(m, cv.units(float(f.get("grow", 0.0))))
-    pts = np.array([anchor(vm, a) for a in f["through"]])
-    if kind == "band":
-        m = cv.fill(band(pts, f.get("width", 0.03)))
+        m = grow(region_mask(vm, f["region"], cv), cv.units(float(f.get("grow", 0.0))))
+    elif kind == "disc":
+        c = anchor(vm, f["at"])
+        r = float(f["radius"]) * size_of(vm, f["at"][0])
+        t = np.linspace(0, 2 * np.pi, 96, endpoint=False)
+        m = cv.fill(c + r * np.c_[np.cos(t), np.sin(t)])
     else:
-        m = cv.fill(V.curve(pts) if len(pts) >= 3 else pts)
+        pts = np.array([anchor(vm, a) for a in f["through"]])
+        if kind == "band":
+            m = cv.fill(band(pts, f.get("width", 0.03)))
+        else:
+            m = cv.fill(V.curve(pts) if len(pts) >= 3 else pts)
     if f.get("mirror"):
-        flipped = np.fliplr(m)   # the texture's axis is its middle column (u = 0.5)
-        m |= flipped
+        m |= np.fliplr(m)   # the texture's axis is its middle column (u = 0.5)
+    if f.get("within"):
+        m &= region_mask(vm, f["within"], cv)
     return m
 
 

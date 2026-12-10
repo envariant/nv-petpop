@@ -23,17 +23,34 @@ def vm(tmp_path_factory):
     return V.vector_map(V.layout(synthetic_head(folder), "testdog"), "testdog")
 
 
-def test_an_anchor_is_a_node_between_nodes_on_the_spline_and_mirrored_on_the_right(vm):
+def test_an_anchor_is_a_node_between_nodes_on_the_spline_moved_out_by_the_regions_size(vm):
     eyes = np.array(vm["regions"]["eyes"])
+    size = A.size_of(vm, "eyes")
     assert A.anchor(vm, ["eyes", 3]) == pytest.approx(eyes[3])
     assert A.anchor(vm, ["eyes", 3, "R"]) == pytest.approx(eyes[3] * [-1, 1])
-    assert A.anchor(vm, ["eyes", 3, 0.01, 0.02]) == pytest.approx(eyes[3] + [0.01, 0.02])
-    assert A.anchor(vm, ["eyes", 3, "R", 0.01, 0.02]) == pytest.approx(eyes[3] * [-1, 1] + [-0.01, 0.02])
+    centre = eyes.mean(0)
+    out = A.anchor(vm, ["eyes", 3, 0.5])
+    assert np.linalg.norm(out - eyes[3]) == pytest.approx(0.5 * size)                  # out by half the eye's size
+    assert np.linalg.norm(out - centre) > np.linalg.norm(eyes[3] - centre)             # and outward
+    assert np.linalg.norm(A.anchor(vm, ["eyes", 3, -0.2]) - centre) < np.linalg.norm(eyes[3] - centre)
+    assert A.anchor(vm, ["eyes", 3, "R", 0.5]) == pytest.approx(out * [-1, 1])
     mid = A.anchor(vm, ["eyes", 3.5])
     assert np.linalg.norm(mid - eyes[3]) < np.linalg.norm(eyes[4] - eyes[3])
     assert A.anchor(vm, ["island", 0])[0] == pytest.approx(0, abs=1e-9)
+    assert A.anchor(vm, ["eyes", 0])[0] > centre[0]                                     # node 0: the inner corner
+    tip = A.anchor(vm, ["ears", "tip"])
+    assert tip == pytest.approx(vm["landmarks"]["ears_tip"]) and tip[0] < 0
     with pytest.raises(KeyError, match="crest"):
         A.anchor(vm, ["crest", 0])
+    with pytest.raises(ValueError, match="landmark"):
+        A.anchor(vm, ["eyes", "tip"])
+
+
+def test_a_disc_round_the_ear_tip_stays_on_the_ear(vm):
+    tips = A.render(vm, {"features": [{"kind": "disc", "at": ["ears", "tip"], "radius": 0.45, "within": "ears",
+                                       "mirror": True}]}, 512)
+    ears = A.region_mask(vm, "ears", A.Canvas(512))
+    assert tips.any() and not (tips & ~ears).any() and (tips == np.fliplr(tips)).all()
 
 
 def test_a_band_has_its_width_at_each_anchor():
@@ -53,7 +70,7 @@ def test_an_artwork_on_the_axis_or_mirrored_is_symmetric_and_a_cut_takes_away(vm
     nose = A.render(vm, {"features": [{"kind": "region", "region": "nose"}]}, 512)
     assert not (cut & nose).any() and (cut | nose).sum() >= m.sum()
     patch = {"features": [{"kind": "shape", "mirror": True,
-                           "through": [["eyes", 0, 0, 0.04], ["eyes", 2, 0.03, 0], ["eyes", 4, 0, -0.04], ["eyes", 6, -0.05, 0]]}]}
+                           "through": [["eyes", 0, 0.4], ["eyes", 2, 0.6], ["eyes", 4, 1.0], ["eyes", 6, 0.6]]}]}
     p = A.render(vm, patch, 512)
     assert (p == np.fliplr(p)).all() and p[:, :256].any()
 

@@ -1260,11 +1260,25 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
 
 190. **Artwork is described once on the vector map's nodes and drawn on every breed (2026-12-10).** Decision 189
    made node k of a region the same place on every breed; an artwork uses that. It is a JSON file in `data/artwork/`
-   of features placed by anchors, [region, node] or [region, node, dx, dy] (a fractional node lies on the spline
-   between two; "R" takes a pair's right side): a region's own shape grown or shrunk, a band through anchors with a
-   width at each (a flash line, a blaze), or a closed shape through anchors (a patch, mirrored if asked); each adds
+   of features placed by anchors, [region, node] or [region, node, out] (a fractional node lies on the spline
+   between two; "R" takes a pair's right side; out is along the outward normal, in units of the region's size,
+   decision 191): a region's own shape grown or shrunk, a band through anchors with a width at each (a flash line,
+   a blaze), a closed shape through anchors (a patch, mirrored if asked), or a disc round an anchor; each adds
    to the mask or cuts from it, and all of it stays inside the island. `scripts/heads/artwork.py` draws it for every
    step 07 head as a mask on that head's UVs (`var/imports/dog-heads/artwork/<name>/`), with a preview over its
    texture and contact sheets. A feature anchored on a region a breed lacks fails that breed unless it is marked
    optional. Three samples: blaze, eye_patches, tan_points. Masks are grayscale PNGs like decision 151's, so they
    can join a kit's masks; wiring them into kits and Studio is the next step, not done here.
+
+191. **A pair's node 0 sits on an anatomical point; the ears get a tip; artwork offsets scale with the region
+   (Nishant, 2026-12-10).** Node 0 of a paired region was the point above its centre, so the same anatomical point
+   had different numbers on different breeds: an erect ear's tip near node 0, a drop ear's near node 12. Now node 0
+   is the eye's inner corner, the brow's inner end, and the corner of the ear's base nearest the eye in 3D (sharper
+   than the front-most point, which slides along a drop ear's upright front edge); then clockwise on the left, as
+   before. The remap starts each border's matching at the same point. An ear's outline in the layout is its base
+   (front and back of the ear both lie inside it, the tip in the middle), so no node can be the tip: each map gets a
+   landmark, `ears_tip`, the ear's point farthest in 3D from its base (mirrored onto the left, bent with the rim).
+   An artwork anchor's offset is now along the outward normal in units of the region's size (the square root of its
+   area), not an absolute (dx, dy), so it is the same share of a pug's eye as of a bloodhound's; `["ears", "tip"]`
+   anchors on the landmark; a new feature kind, disc, and "within" (keep a feature inside a region) make ear tips one
+   feature. Map version 2; step 07 run again over all 129 heads. Samples: blaze, eye_patches, tan_points, ear_tips.

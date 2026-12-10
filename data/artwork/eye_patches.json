@@ -1,10 +1,9 @@
 {
   "name": "eye_patches",
-  "about": "A dark patch round each eye, a little longer towards the ear.",
+  "about": "A dark patch round each eye, reaching further towards the ear.",
   "preview_colour": [40, 30, 25],
   "features": [
-    {"kind": "shape", "mirror": true,
-     "through": [["eyes", 0, 0, 0.05], ["eyes", 2, 0.035, 0], ["eyes", 4, 0, -0.05], ["eyes", 6, -0.07, -0.01]]},
+    {"kind": "shape", "mirror": true, "through": [["eyes", 0, 0.4], ["eyes", 2, 0.6], ["eyes", 4, 1.0], ["eyes", 6, 0.6]]},
     {"kind": "region", "region": "eyes", "op": "cut"}
   ]
 }

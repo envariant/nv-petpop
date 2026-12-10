@@ -5,6 +5,6 @@
   "features": [
     {"kind": "region", "region": "brows", "grow": 0.018},
     {"kind": "shape", "mirror": true,
-     "through": [["muzzle", 4, -0.008, 0.01], ["muzzle", 5.5, -0.05, 0], ["muzzle", 7, -0.008, -0.01], ["muzzle", 5.5, 0.01, 0]]}
+     "through": [["muzzle", 4, 0.03], ["muzzle", 5.5, 0.17], ["muzzle", 7, 0.03], ["muzzle", 5.5, -0.03]]}
   ]
 }

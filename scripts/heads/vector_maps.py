@@ -9,7 +9,10 @@ From a head's UV layout (step 06) and its face regions:
       central regions (muzzle, nose, crest) cross the axis at node 0 (the top) and node N / 2 (the bottom), their right
       half the mirror of their left, and their left the average of the two sides;
       paired regions (ears, eyes, brows) are drawn on the left (x < 0) and mirrored to the right, the left the average
-      of the left and the mirrored right; node 0 is the point straight above the shape's centre, then clockwise;
+      of the left and the mirrored right; node 0 is on an anatomical point, then clockwise: the eye's inner corner,
+      the brow's inner end, the corner of the ear's base nearest the eye (an ear's outline in the layout is where it
+      joins the head: its front and back both lie inside, the tip in the middle);
+  - landmarks inside a region: the ears' tip (the ear's point farthest in 3D from its base), on the left;
   - the nodes are spaced evenly by arc length from their anchors, so node k of one breed's ear sits about where node
     k of another's does: what is drawn on the nodes (flash lines, colours) carries over from breed to breed;
   - the regions bent with the rim onto the superellipse (rim_warp), so a region near the edge keeps its band of face.
@@ -41,7 +44,7 @@ ISLAND_NODES = 64
 CENTRAL = ("muzzle", "nose", "crest")
 PAIRED = ("ears", "eyes", "brows")
 ORDER = ["crest", "ears", "muzzle", "nose", "eyes", "brows"]   # stacking over the face, bottom first
-VERSION = 1
+VERSION = 2   # 2: node 0 of a paired region on an anatomical point; the ears' tips
 
 
 class Layout(NamedTuple):
@@ -57,17 +60,30 @@ class Layout(NamedTuple):
     offset: list[float]
     scale: float
     eye_half_spacing: float
+    co: np.ndarray        # each UV vertex's 3D position (the library's frame: Y up, Z to the front)
 
 
 def read_layout(obj: Path) -> tuple[np.ndarray, list[list[int]]]:
     """An OBJ's UVs and each face's UV indices."""
-    uv, faces = [], []
+    uv, faces, _ = read_obj(obj)
+    return uv, faces
+
+
+def read_obj(obj: Path) -> tuple[np.ndarray, list[list[int]], np.ndarray]:
+    """An OBJ's UVs, each face's UV indices, and each UV's 3D position."""
+    co, uv, faces, at = [], [], [], {}
     for ln in obj.read_text().splitlines():
-        if ln.startswith("vt "):
+        if ln.startswith("v "):
+            co.append(ln.split()[1:4])
+        elif ln.startswith("vt "):
             uv.append(ln.split()[1:3])
         elif ln.startswith("f "):
-            faces.append([int(a.split("/")[1]) - 1 for a in ln.split()[1:]])
-    return np.array(uv, float), faces
+            corners = [a.split("/") for a in ln.split()[1:]]
+            faces.append([int(c[1]) - 1 for c in corners])
+            for c in corners:
+                at[int(c[1]) - 1] = int(c[0]) - 1
+    co = np.array(co, float)
+    return np.array(uv, float), faces, co[[at.get(i, 0) for i in range(len(uv))]]
 
 
 def face_areas(xy: np.ndarray, faces: list[list[int]]) -> tuple[np.ndarray, np.ndarray]:
@@ -84,7 +100,7 @@ def face_areas(xy: np.ndarray, faces: list[list[int]]) -> tuple[np.ndarray, np.n
 
 def layout(folder: Path, breed: str) -> Layout:
     """A step 06 head's layout, in the map's frame."""
-    uv, faces = read_layout(folder / f"{breed}__head.obj")
+    uv, faces, co = read_obj(folder / f"{breed}__head.obj")
     reg = json.loads((folder / "regions.json").read_text())
     region, names = np.asarray(reg["face_region"], int), list(reg["regions"])
     if len(region) != len(faces):
@@ -106,7 +122,7 @@ def layout(folder: Path, breed: str) -> Layout:
     rot = np.array([[np.cos(-ang), -np.sin(-ang)], [np.sin(-ang), np.cos(-ang)]])
     xy = (xy - mid) @ rot.T + [0, EYE_Y]
     return Layout(uv, xy, faces, region, names, dict(by), float(np.degrees(ang)), (-mid).tolist(), s,
-                  float(0.5 * np.linalg.norm(eR - eL)))
+                  float(0.5 * np.linalg.norm(eR - eL)), co)
 
 
 def loops(faces: list[list[int]], ks) -> list[list[int]]:
@@ -198,18 +214,54 @@ def central(p: np.ndarray, n: int) -> np.ndarray:
     return np.vstack([half, (half[1:-1] * [-1, 1])[::-1]])
 
 
-def _clockwise_from_top(p: np.ndarray, n: int) -> np.ndarray:
-    q = p[:-1][::-1]   # clockwise
-    d = q - q.mean(0)
-    i = int(np.argmin(np.abs(np.arctan2(d[:, 0], d[:, 1])) + 10 * (d[:, 1] < 0)))
-    q = np.roll(q, -i, 0)
-    return resample(np.vstack([q, q[:1]]), n + 1)[:-1]
+def start_key(region: str, xy: np.ndarray, co: np.ndarray, eye: np.ndarray | None = None) -> np.ndarray:
+    """Where a paired region's node 0 goes, on the left one (the right one mirrored onto it): the outline point with
+    the highest key. Eyes: the inner corner, brows: the inner end (both nearest the axis); ears: the corner of the
+    ear's base nearest the eye in 3D (an ear's outline is where it joins the head; nearest the eye is sharper than
+    front-most, which slides along a drop ear's upright front edge)."""
+    if region == "ears":
+        return -np.linalg.norm(co - eye, axis=1)
+    return xy[:, 0]
 
 
-def paired(pl: np.ndarray, pr: np.ndarray, n: int) -> np.ndarray:
-    """A pair's closed outlines (anticlockwise, first repeated last) as n nodes on the left one, from the point straight
-    above its centre, clockwise; the left the average of the left and the mirrored right."""
-    return 0.5 * (_clockwise_from_top(pl, n) + _clockwise_from_top((pr * [-1, 1])[::-1], n))
+def eye_centre(lay: "Layout", side: str) -> np.ndarray:
+    """An eye's centre in 3D (side "L" or "R")."""
+    return lay.co[sorted({v for k in lay.by["eyes" + side] for v in lay.faces[k]})].mean(0)
+
+
+def left_outline(xy: np.ndarray, co: np.ndarray, ids: list[int], mirror: bool) -> tuple[np.ndarray, np.ndarray, list[int]]:
+    """One of a pair's outlines (anticlockwise ids, first repeated last) as the left one, clockwise and not closed:
+    its points (mirrored onto the left if it is the right one), their 3D positions and their ids."""
+    q = ids[:-1]
+    if mirror:
+        q = q[::-1]   # mirroring turns anticlockwise to clockwise; reversed, it is anticlockwise again
+    q = q[::-1]       # clockwise
+    return xy[q] * ([-1.0, 1.0] if mirror else [1.0, 1.0]), co[q], q
+
+
+def paired_start(region: str, P: np.ndarray, C: np.ndarray, eye: np.ndarray | None = None) -> int:
+    return int(np.argmax(start_key(region, P, C, eye)))
+
+
+def paired(region: str, sides: list[tuple], n: int) -> np.ndarray:
+    """A pair's outlines, each (points, 3D positions, that side's eye centre) with the points and positions as
+    left_outline gives them, as n nodes on the left one from its anatomical start (start_key), clockwise; the left
+    the average of the left and the mirrored right."""
+    out = []
+    for P, C, eye in sides:
+        i = paired_start(region, P, C, eye)
+        q = np.roll(P, -i, 0)
+        out.append(resample(np.vstack([q, q[:1]]), n + 1)[:-1])
+    return np.mean(out, axis=0)
+
+
+def ear_tip(lay: "Layout", ks: list[int], mirror: bool) -> np.ndarray:
+    """An ear's tip in the layout (mirrored onto the left for the right ear): the ear's point farthest in 3D from
+    where it joins the head (its outline). It lies inside the ear's outline, which is the ear's base."""
+    vs = sorted({v for k in ks for v in lay.faces[k]})
+    base = lay.co[outer_ids(lay.xy, lay.faces, ks)[:-1]].mean(0)
+    tip = vs[int(np.argmax(np.linalg.norm(lay.co[vs] - base, axis=1)))]
+    return lay.xy[tip] * ([-1.0, 1.0] if mirror else [1.0, 1.0])
 
 
 def se_size(d: np.ndarray, se: dict[str, float]) -> np.ndarray:
@@ -296,6 +348,7 @@ def vector_map(lay: Layout, breed: str) -> dict[str, Any]:
         "island": superellipse_fit(rim), "regions": {}, "fit": {}, "order": ORDER}
     out["island_nodes"] = superellipse(out["island"]).tolist()
     border: dict[str, list[np.ndarray]] = {}
+    landmarks: dict[str, np.ndarray] = {}
     for r in CENTRAL:
         if lay.by.get(r):
             p = xy[outer_ids(xy, faces, lay.by[r])]
@@ -303,9 +356,11 @@ def vector_map(lay: Layout, breed: str) -> dict[str, Any]:
             out["regions"][r] = central(p, NODES[r])
     for r in PAIRED:
         if lay.by.get(r + "L") and lay.by.get(r + "R"):
-            pl, pr = (xy[outer_ids(xy, faces, lay.by[r + s])] for s in "LR")
-            border[r] = [pl, pr]
-            out["regions"][r] = paired(pl, pr, NODES[r])
+            sides = [left_outline(xy, lay.co, outer_ids(xy, faces, lay.by[r + s]), s == "R") for s in "LR"]
+            border[r] = [xy[outer_ids(xy, faces, lay.by[r + s])] for s in "LR"]
+            out["regions"][r] = paired(r, [(P, C, eye_centre(lay, s)) for (P, C, _), s in zip(sides, "LR")], NODES[r])
+            if r == "ears":
+                landmarks["ears_tip"] = np.mean([ear_tip(lay, lay.by["ears" + s], s == "R") for s in "LR"], axis=0)
     warp = rim_warp(rim, out["island"])
     bent = 0.0
     for r, nd in out["regions"].items():
@@ -315,6 +370,7 @@ def vector_map(lay: Layout, breed: str) -> dict[str, Any]:
             wn[[0, len(wn) // 2], 0] = 0.0
         out["regions"][r] = wn.tolist()
     out["frame"]["rim_bend_most"] = bent
+    out["landmarks"] = {k: warp(v)[0].tolist() for k, v in landmarks.items()}
     order = np.argsort(np.arctan2(rim[:, 1] - out["island"]["c"], rim[:, 0]))
     out["fit"]["island"] = deviation(rim[order], superellipse(out["island"], 400))
     for r, ls in border.items():

@@ -6,7 +6,7 @@ the island's rim on its superellipse; every move is small, since the map was dra
     along it than the one before (ordered nearest points, `snap`); arc length is no guide, since a border of quads
     steps where the spline runs smooth and the two lengths part;
   - central regions match their left and right arcs (axis crossing to axis crossing) to the spline's halves; paired
-    regions start above their centre, the right one mirrored onto the left;
+    regions start at their node 0's anatomical point, the right one mirrored onto the left;
   - where two regions meet, the one stacked higher (vector_maps.ORDER) places the shared border;
   - the rim is placed in order round the superellipse from its top: along rays from the centre an overhang (a tab of
     layout over a notch) would cross itself;
@@ -103,18 +103,15 @@ def place_central(xy: np.ndarray, ids: list[int], nodes: np.ndarray) -> dict[int
     return out
 
 
-def place_paired(xy: np.ndarray, ids: list[int], nodes: np.ndarray, mirror: bool) -> dict[int, np.ndarray]:
+def place_paired(lay: V.Layout, region: str, ids: list[int], nodes: np.ndarray, mirror: bool) -> dict[int, np.ndarray]:
     """Places for one of a pair (anticlockwise ids, first repeated last): mirrored onto the left if it is the right
-    one, started above its centre, clockwise, onto the spline from node 0."""
+    one, started at its node 0's anatomical point (vector_maps.start_key), clockwise, onto the spline from node 0."""
     s = np.array([-1.0, 1.0]) if mirror else np.array([1.0, 1.0])
-    q = ids[:-1]
-    if mirror:
-        q = q[::-1]   # mirroring turns anticlockwise to clockwise; reversed, it is anticlockwise again
-    q = q[::-1]       # clockwise
-    d = xy[q] * s - (xy[q] * s).mean(0)
-    i = int(np.argmin(np.abs(np.arctan2(d[:, 0], d[:, 1])) + 10 * (d[:, 1] < 0)))
+    P, C, q = V.left_outline(lay.xy, lay.co, ids, mirror)
+    i = V.paired_start(region, P, C, V.eye_centre(lay, "R" if mirror else "L"))
     q = q[i:] + q[:i]
-    return dict(zip(q, snap(V.curve(nodes, per=32), xy[q] * s) * s))
+    P = np.roll(P, -i, 0)
+    return dict(zip(q, snap(V.curve(nodes, per=32), P) * s))
 
 
 def place_rim(xy: np.ndarray, rim: list[int], se: dict[str, float]) -> dict[int, np.ndarray]:
@@ -391,7 +388,7 @@ def remap(lay: V.Layout, vm: dict[str, Any], budget: int = BUDGET,
         else:
             for side, mirror in (("L", False), ("R", True)):
                 if lay.by.get(r + side):
-                    t = place_paired(xy, V.outer_ids(xy, faces, lay.by[r + side]), nodes, mirror)
+                    t = place_paired(lay, r, V.outer_ids(xy, faces, lay.by[r + side]), nodes, mirror)
                     target.update(t)
                     who.update(dict.fromkeys(t, r + side))
     se = vm["island"]

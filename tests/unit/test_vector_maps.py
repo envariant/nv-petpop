@@ -38,13 +38,18 @@ def test_a_central_region_needs_an_even_count():
         V.central(ring(0, 0, 0.1, 0.1), 7)
 
 
-def test_a_pair_is_drawn_on_the_left_from_the_point_above_its_centre_clockwise():
+def test_a_pair_starts_at_its_anatomical_point_on_the_left_and_runs_clockwise():
     left, right = ring(-0.3, 0.2, 0.08, 0.12), ring(0.3, 0.2, 0.08, 0.12)
-    nodes = V.paired(left, right, 24)
-    assert nodes.shape == (24, 2) and (nodes[:, 0] < 0).all()
+    flat = np.zeros((len(left), 3))
+    sides = []
+    for loop, mirror in ((left, False), (right, True)):
+        ids = list(range(len(loop) - 1)) + [0]
+        sides.append((*V.left_outline(loop, flat, ids, mirror)[:2], None))
+    nodes = V.paired("eyes", sides, 8)
+    assert nodes.shape == (8, 2) and (nodes[:, 0] < 0).all()
     c = nodes.mean(0)
-    assert abs(nodes[0, 0] - c[0]) < 0.01 and nodes[0, 1] > c[1]                   # node 0 straight above
-    assert nodes[6, 0] > c[0]                                                       # then clockwise: to the right
+    assert nodes[0, 0] == pytest.approx(-0.22, abs=1e-3) and abs(nodes[0, 1] - c[1]) < 0.01   # the inner corner
+    assert nodes[2, 1] < c[1]                                                       # then clockwise: down
     assert V.signed_area(np.vstack([nodes, nodes[:1]])) < 0
 
 
@@ -111,7 +116,8 @@ def synthetic_head(folder: Path, breed: str = "testdog", n: int = 160) -> Path:
     d = folder / breed
     d.mkdir(parents=True)
     uv = np.array(verts) * 0.9 + 0.5
-    lines = ["mtllib testdog__head.mtl"] + [f"v {x:.6f} {y:.6f} 0" for x, y in verts]
+    # a domed front (Z to the front), so the 3D rules (an ear's front corner, its tip) have a shape to read
+    lines = ["mtllib testdog__head.mtl"] + [f"v {x:.6f} {y:.6f} {0.5 - x * x - y * y:.6f}" for x, y in verts]
     lines += [f"vt {u:.6f} {v:.6f}" for u, v in uv] + ["vn 0 0 1", "usemtl skin"]
     lines += ["f " + " ".join(f"{k}/{k}/1" for k in q) for q in faces]
     (d / f"{breed}__head.obj").write_text("\n".join(lines) + "\n")
