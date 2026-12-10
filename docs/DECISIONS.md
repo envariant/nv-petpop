@@ -1429,7 +1429,9 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    oatmeal and wheaten). Its nose label had covered the underside of the snout's tip as well as the sculpted nose;
    Nishant repainted it at step 05 and steps 06 and 07 ran again for it. The kiosk offers the 24 (Nishant, 2026-12-11): vocab.json's fur palette is the master palette in its rows'
    order, the PetSpec's colour names widen to the 24 (API 3.26.0, vocab 1.1), and the kiosk draws its fur swatches in
-   rows of eight (`PALETTE_ORDER`, `PALETTE_ROW`). The names it shares with the old twelve take the palette's shades
+   rows of eight (`PALETTE_ORDER`, `PALETTE_ROW`); a phone, too narrow for eight 48 px touch targets, halves each row,
+   so a family still starts its own line. The catalogue artworks' default colours are masters too (data/artwork/: the
+   blaze and crest white, the brows tan, the ears chocolate, the ear tips, eye patches and muzzle black). The names it shares with the old twelve take the palette's shades
    (white, black, cream, red, tan, fawn, chocolate, ginger), re-saved in the breed data; golden keeps the kiosk's name,
    gold. A design already saved keeps the hex it was saved with. The parser's words follow the colours: rust, liver,
    brown, wheaten and slate are colours of their own now, no longer synonyms of red, chocolate, cream and blue grey.

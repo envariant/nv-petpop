@@ -2,7 +2,7 @@
   "name": "muzzle",
   "colours": "muzzle",
   "about": "A coloured muzzle: the muzzle's whole shape. The nose is its own layer on top (the kit painter paints the eyes and nose over every marking), so nothing is cut out for it.",
-  "default_colour": "#281E19",
+  "default_colour": "#292826",
   "size": {
     "default": 0.6
   },

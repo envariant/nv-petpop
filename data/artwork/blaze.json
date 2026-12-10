@@ -2,7 +2,7 @@
   "name": "blaze",
   "colours": "face",
   "about": "A white stripe from the top of the head down the middle into a white muzzle (the nose is its own layer on top). The stripe runs on inside the muzzle to the top of the nose, so its sides meet the muzzle's where the muzzle has widened to it, with no step at the muzzle's point.",
-  "default_colour": "#FAFAF5",
+  "default_colour": "#EFE6D9",
   "size": {
     "default": 0.4
   },

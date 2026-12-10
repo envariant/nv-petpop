@@ -2,7 +2,7 @@
   "name": "brows",
   "colours": "brows",
   "about": "Coloured brows: each brow a little larger than its region (a black-and-tan coat's spots over the eyes).",
-  "default_colour": "#C47832",
+  "default_colour": "#B97433",
   "size": {
     "default": 0.45
   },

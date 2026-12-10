@@ -2,7 +2,7 @@
   "name": "crest",
   "colours": "crest",
   "about": "A coloured crest (topknot or fringe); breeds without a crest are left plain.",
-  "default_colour": "#EBE6DC",
+  "default_colour": "#EFE6D9",
   "size": {
     "default": 0.6
   },
