@@ -37,7 +37,7 @@ unpinned packages. `setup.sh` does the same steps from the pins instead.
 ## 0. Before you start
 
 - macOS 15 or later on Apple Silicon, with the Xcode Command Line Tools (`xcode-select --install`). About 45 GB
-  free: weights 20.5 GB, the Ollama model 4.7 GB, venvs and caches the rest. No Homebrew needed.
+  free: weights 21 GB, the Ollama model 4.7 GB, venvs and caches the rest. No Homebrew needed.
 - A Hugging Face account. Set `HF_TOKEN` if a download asks for it.
 - Read the Tencent Hunyuan community licence: it is not granted in the EU, the UK or South Korea.
 
@@ -63,7 +63,7 @@ This runs `mac/setup.sh`, which does the following, all under `~/petpop-genai`:
 
 Re-running it is safe and is how you take an update: it re-checks every pin and leaves what already matches.
 
-## 2. Fetch the weights (once, about 20.5 GB)
+## 2. Fetch the weights (once, about 21 GB)
 
 ```bash
 make -C mac models
@@ -86,51 +86,80 @@ make -C mac check
 ```
 
 `check` probes ComfyUI `/system_stats`, the shape server `/health` and Ollama `/api/tags` locally. Logs are
-in `~/petpop-genai/logs/` (`make -C mac logs`). The first shape request loads Hunyuan3D-2.1, which is slow.
+in `~/petpop-genai/logs/` (`make -C mac logs`). The first shape job loads Hunyuan3D-2.1, which is slow; the
+shape server's `/health` shows `busy: true` while a mesh is being made.
 
 ## 4. Open the tunnel and give the VM the URLs
+
+The VM reaches the Mac through a Cloudflare tunnel: `cloudflared` (installed by `setup.sh`, pinned in
+`mac/tools.lock`, at `~/petpop-genai/bin/cloudflared`) makes an outbound connection to Cloudflare, so there is no
+port forwarding. Pick one of two kinds; the named tunnel is the one to use if you want the URLs set once.
+
+**Named tunnel: stable hostname (recommended).** It needs a free Cloudflare account and a domain whose DNS is on
+Cloudflare (its nameservers point to Cloudflare). Do this once, any time after `make -C mac setup`:
+
+1. Log in. A browser opens to authorise your account and pick the domain; this writes `~/.cloudflared/cert.pem`.
+
+   ```bash
+   ~/petpop-genai/bin/cloudflared tunnel login
+   ```
+
+2. Create the tunnel. Its credentials go to `~/.cloudflared/<tunnel id>.json`; keep that file private and never
+   commit it.
+
+   ```bash
+   ~/petpop-genai/bin/cloudflared tunnel create petpop
+   ```
+
+3. Point a hostname at it (this creates the DNS record in Cloudflare):
+
+   ```bash
+   ~/petpop-genai/bin/cloudflared tunnel route dns petpop genai.example.com
+   ```
+
+4. Make it the default: add these two lines to `~/petpop-genai/genai.env`, which `tunnel.sh` reads on every start.
+
+   ```
+   CF_TUNNEL=petpop
+   CF_HOSTNAME=genai.example.com
+   ```
+
+**Quick tunnel: no account.** Without `CF_TUNNEL` and `CF_HOSTNAME`, `tunnel.sh` asks Cloudflare's free quick
+tunnel service for a random `https://<words>.trycloudflare.com` hostname. Nothing to sign up for, but the hostname
+changes every time `tunnel.sh` starts (so the three URLs in the cloud environment must be updated each time) and
+Cloudflare offers quick tunnels for testing only.
+
+Then, either way:
 
 ```bash
 make -C mac tunnel
 ```
 
 This runs `mac/tunnel.sh`. It starts Caddy on 127.0.0.1:8787, which answers 401 to any request without
-`Authorization: Bearer $GENAI_TOKEN`, and a Cloudflare tunnel to it. It checks all three services through
-the tunnel, then prints:
+`Authorization: Bearer $GENAI_TOKEN`, and the tunnel to it. It checks all three services through the tunnel,
+then prints:
 
 ```
 GENAI_PROFILE=mac-m4pro
-COMFY_URL=https://<words>.trycloudflare.com/comfy
-SHAPE_URL=https://<words>.trycloudflare.com/shape
-OLLAMA_URL=https://<words>.trycloudflare.com/ollama
+COMFY_URL=https://<tunnel host>/comfy
+SHAPE_URL=https://<tunnel host>/shape
+OLLAMA_URL=https://<tunnel host>/ollama
+EMBED_URL=https://<tunnel host>/embed
 GENAI_TOKEN=<value of GENAI_TOKEN in ~/petpop-genai/genai.env>
 ```
 
-Put these five values in the cloud environment: environment settings, Edit, Environment variables. Copy
+Put these six values in the cloud environment: environment settings, Edit, Environment variables. Copy
 `GENAI_TOKEN` from `~/petpop-genai/genai.env`; never paste it into a chat. Then start a new session, which
-picks the variables up.
+picks the variables up. The tunnel serves only while `make -C mac tunnel` runs (it is not a launchd service).
 
-A quick tunnel gets a new random hostname every time `tunnel.sh` starts. For a stable hostname, create a
-named tunnel once (needs a Cloudflare account and a domain):
-
-```bash
-~/petpop-genai/bin/cloudflared tunnel login
-```
-
-```bash
-~/petpop-genai/bin/cloudflared tunnel create petpop
-```
-
-```bash
-~/petpop-genai/bin/cloudflared tunnel route dns petpop genai.example.com
-```
-
-```bash
-CF_TUNNEL=petpop CF_HOSTNAME=genai.example.com mac/tunnel.sh
-```
-
-If the environment's network access is Limited, add the tunnel host (`trycloudflare.com` or your hostname)
+If the environment's network access is Limited, add the tunnel host (your hostname, or `trycloudflare.com`)
 under Allowed domains.
+
+**Why no request waits on a model.** Cloudflare ends any request whose answer takes longer than about 100 s
+(HTTP 524). ComfyUI work is already a queued prompt that the worker polls, and the shape server works the same
+way: `POST /v1/shape` queues a mesh and answers at once with a job id, the worker polls `GET /v1/shape/<id>`
+every few seconds, then downloads `GET /v1/shape/<id>/mesh`. A mesh can take its six minutes without any one
+request lasting more than a second.
 
 ## 5. Day to day
 
@@ -143,6 +172,37 @@ under Allowed domains.
 | Re-check weights | `make -C mac verify` |
 | After `git pull` | `make -C mac setup` (idempotent), then `make -C mac restart` |
 | Take package upgrades | move `EXCLUDE_NEWER` in `mac/lock.sh`, `make -C mac lock`, commit, then `make -C mac setup` |
+
+## 6. Multi-view: MV-Adapter and Hunyuan3D-2mv (library quality, being evaluated)
+
+Per-view SDXL cannot hold identity and viewpoint at once (S3 sweep), so the library path is being tried with
+MV-Adapter (four consistent views from the concept) and Hunyuan3D-2mv (shape from all four). Both run inside
+ComfyUI; the shape server (Hunyuan3D-2.1, single view) is unchanged. About 21 GB more weights:
+
+```bash
+git pull
+make -C mac setup     # clones ComfyUI-MVAdapter at its pinned commit, adds its packages, links ComfyUI/petpop-models
+make -C mac models    # MV-Adapter, SDXL as a diffusers folder (fp16), its VAE, Hunyuan3D-2mv and -2mv-turbo
+make -C mac restart && make -C mac check
+```
+
+Nothing changes in the tunnel. The VM then drives both through `scripts/image_sweep.py --stage mv` and
+`--stage shape`. The pipeline itself does not use them yet.
+
+### Moving the weights to another disk
+
+The model root is `PETPOP_MODELS` in `~/petpop-genai/genai.env` (default `~/petpop-models`; no spaces in the
+path). Setup and `make -C mac models/verify` read it from there; ComfyUI, the shape server and the
+`ComfyUI/petpop-models` link get it when setup re-renders them.
+
+```bash
+make -C mac stop
+mv ~/petpop-models /Volumes/Fast/petpop-models   # or copy, then delete the old folder once verify passes
+# edit ~/petpop-genai/genai.env: PETPOP_MODELS=/Volumes/Fast/petpop-models
+make -C mac setup && make -C mac verify && make -C mac start
+```
+
+An external disk must be mounted before you log in, or the services start without their weights.
 
 ## Troubleshooting
 

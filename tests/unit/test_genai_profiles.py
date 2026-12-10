@@ -6,13 +6,23 @@ import pytest
 from backend.core.genai import Profile, ProfileError, available
 
 
-def test_three_profiles_ship_and_validate():
-    assert set(available()) >= {"mock", "mac-m4pro", "nvidia-24gb"}
+def test_profiles_ship_and_validate():
+    assert set(available()) >= {"mock", "mac-m4pro", "nvidia-24gb", "tripo"}
     for name in available():
         p = Profile(name)
         assert p.quality()["preset"] == p["quality"]["default"]
-        assert p["texture"]["backend"] == "projection"  # the default on every profile
+        # projection on every GenAI-host profile; an API provider's own texture is transferred instead
+        assert p["texture"]["backend"] == ("transfer" if p["host"]["kind"] == "api" else "projection")
         assert set(p["timeouts_s"]) == {"A", "control", "B", "C", "D", "E", "F"}
+
+
+def test_tripo_profile_rules():
+    p = Profile("tripo")
+    assert p["host"]["kind"] == "api" and p["image"]["backend"] == p["shape"]["backend"] == "api"
+    assert p["providers"]["tripo"]["key_env"] == "TRIPO_API_KEY" and p["paths"]["default"] == "single_view"
+    assert p["paths"]["single_view"]["views"] == "none" and p["paths"]["multiview"]["views"] == "generate"
+    assert p["shape"]["params"]["texture"] is True and p["texture"]["backend"] == "transfer"
+    assert {k: v["default"] for k, v in p["options"].items()} == {"hd_texture": True, "hd_geometry": False, "quad": False, "tripo_parts": False}
 
 
 def test_mock_is_the_default(monkeypatch):
@@ -27,9 +37,12 @@ def test_mac_profile_rules():
     assert p["host"]["accelerator"] == "mps"
     assert p["residency"]["max_resident_models"] == 1 and p["residency"]["free_comfy_after_call"]
     assert p["residency"]["ollama_keep_alive_s"] == 0 and p["residency"]["shape_unload_after_call"]
-    assert p["latency"]["enforce"] is False and p["expected_s"]["total"] == [720, 960]
-    assert p["shape"]["backend"] == "http" and p["shape"]["params"]["octree_resolution"] == 192
-    assert p["shape"]["params"]["steps"] == 30
+    assert p["latency"]["enforce"] is False and p["expected_s"]["total"] == [1700, 2300]
+    assert p["shape"]["backend"] == "comfy" and p["shape"]["params"]["octree_resolution"] == 256
+    assert p["shape"]["params"]["mesh_algorithm"] == "surface net"
+    fb = p["shape"]["fallback"]
+    assert fb["backend"] == "http" and fb["params"]["octree_resolution"] == 192 and fb["params"]["steps"] == 30
+    assert p["image"]["matting"]["method"] == "birefnet" and p["paths"]["by_kind"] == {"bespoke": "single_view"}
     assert "hy_paint" not in p["texture"]["allowed"]  # Hunyuan3D-Paint stays NVIDIA-only
 
 

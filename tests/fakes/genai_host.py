@@ -3,9 +3,15 @@ behind the same bearer-token check as mac/Caddyfile, to run the real adapters an
 to end without a GPU. It is a protocol stand-in, not a model:
 
 - ComfyUI: /upload/image, /prompt, /history/<id>, /view, /free, /system_stats. A SaveImage output is a "render"
-  of the depth image that feeds it upstream (subject shaded on white); a SaveGLB output is the visual hull of
-  the view images that feed it; the texture graph returns a flat albedo.
-- Shape server: /health, /v1/shape (visual hull of the uploaded views), /v1/free.
+  of the depth image that feeds it upstream (subject shaded on white); a txt2img concept or an MV-Adapter view is
+  an ellipse "figure" on a grey backdrop (wider from the side, as a body is deeper than wide); a background
+  removal graph returns the mask of what differs from the border; a SaveGLB output is the visual hull of the view
+  images that feed it; the texture graph returns a flat albedo.
+- Shape server: /health, /v1/shape (a job: the visual hull of the uploaded views), /v1/shape/<id> (reports
+  "running" on the first poll, then "done"), /v1/shape/<id>/mesh, /v1/free.
+
+Every request's duration is logged (`seconds`), so tests can check that nothing waits anywhere near the ~100 s a
+Cloudflare tunnel allows.
 - Ollama: /api/tags, /api/chat (a fixed, schema-valid patch).
 
     python -m tests.fakes.genai_host --port 8787 --token devtoken   # then point COMFY_URL etc. at it
@@ -16,6 +22,7 @@ import argparse
 import io
 import json
 import threading
+import time
 import uuid
 from typing import Any
 
@@ -33,6 +40,7 @@ class FakeHost:
         self.uploads: dict[str, bytes] = {}
         self.outputs: dict[str, bytes] = {}
         self.history: dict[str, Any] = {}
+        self.shape_jobs: dict[str, dict[str, Any]] = {}
         self.log: list[dict[str, Any]] = []
         self.lock = threading.Lock()
         self.app = self._build()
@@ -54,9 +62,35 @@ class FakeHost:
         return buf.getvalue()
 
     @staticmethod
+    def figure(view: str, size: int) -> bytes:
+        """A stand-in subject on a grey backdrop: an ellipse, wider from the side than from the front."""
+        from PIL import ImageDraw
+
+        img = Image.new("RGB", (size, size), (150, 150, 150))
+        half_w = size * (0.30 if view in ("left", "right") else 0.22)
+        ImageDraw.Draw(img).ellipse([size / 2 - half_w, size * 0.12, size / 2 + half_w, size * 0.88], fill=(200, 140, 80))
+        buf = io.BytesIO()
+        img.save(buf, format="PNG")
+        return buf.getvalue()
+
+    @staticmethod
+    def mask_of(png: bytes) -> bytes:
+        """Background removal: white where the image differs from its border colour."""
+        a = np.asarray(Image.open(io.BytesIO(png)).convert("RGB")).astype(np.int16)
+        edge = np.concatenate([a[0], a[-1], a[:, 0], a[:, -1]])
+        fg = np.abs(a - np.median(edge, axis=0)).max(axis=2) > 30
+        buf = io.BytesIO()
+        Image.fromarray((fg * 255).astype(np.uint8), "L").save(buf, format="PNG")
+        return buf.getvalue()
+
+    @staticmethod
     def visual_hull(views: dict[str, bytes], n: int = 48) -> bytes:
-        """Carve a voxel grid with the silhouettes of whichever orthographic views are given (Z up, front -Y)."""
+        """Carve a voxel grid with the silhouettes of whichever orthographic views are given (Z up, front -Y); the mesh
+        is the grid's outer surface, as a generator's would be (not a box per voxel: 300 k faces filling the volume,
+        which every surface step after it then works through, as the fake Tripo API once did; decision 117)."""
         import trimesh
+
+        from .tripo_api import surface
 
         def mask(png: bytes) -> np.ndarray:
             a = np.asarray(Image.open(io.BytesIO(png)).convert("RGBA"))
@@ -87,7 +121,8 @@ class FakeHost:
         if len(masks) == 1:  # one view: assume a body about as deep as it is wide
             grid &= sample(masks["front"], Y, Z)
         vg = trimesh.voxel.VoxelGrid(grid, transform=trimesh.transformations.scale_and_translate(1.0 / n, [-0.5, -0.5, 0]))
-        m = vg.as_boxes()
+        m = surface(grid)
+        m.apply_transform(vg.transform)
         v = m.vertices * 90.0
         m.vertices = np.stack([v[:, 0], v[:, 2], -v[:, 1]], axis=1)  # Z-up front -Y -> glTF Y-up front +Z
         return m.export(file_type="glb")
@@ -115,7 +150,16 @@ class FakeHost:
             if ct not in ("SaveImage", "SaveGLB"):
                 continue
             loads = [graph[i]["inputs"]["image"] for i in self.upstream(graph, nid, "LoadImage")]
-            if ct == "SaveImage" and any("depth" in name for name in loads):
+            mv = self.upstream(graph, nid, "DiffusersMVSampler")
+            if ct == "SaveImage" and self.upstream(graph, nid, "RemoveBackground"):
+                data, key = self.mask_of(self.uploads[loads[0]]), "images"
+            elif ct == "SaveImage" and mv:
+                index = next(graph[i]["inputs"]["batch_index"] for i in self.upstream(graph, nid, "ImageFromBatch"))
+                data, key = self.figure(VIEW_NAMES[index], int(graph[mv[0]]["inputs"]["width"])), "images"
+            elif ct == "SaveImage" and not loads and self.upstream(graph, nid, "EmptyLatentImage"):  # txt2img concept
+                latent = self.upstream(graph, nid, "EmptyLatentImage")[0]
+                data, key = self.figure("front", int(graph[latent]["inputs"]["width"])), "images"
+            elif ct == "SaveImage" and any("depth" in name for name in loads):
                 depth = next(n for n in loads if "depth" in n)
                 width = next((graph[i]["inputs"]["width"] for i in self.upstream(graph, nid, "ImageScale")), None)
                 width = width or next((graph[i]["inputs"]["width"] for i in self.upstream(graph, nid, "EmptyLatentImage")), None)
@@ -147,7 +191,10 @@ class FakeHost:
                 entry["json"] = json.loads(body)
             with host.lock:
                 host.log.append(entry)
-            return await call_next(request)
+            t0 = time.perf_counter()
+            response = await call_next(request)
+            entry["seconds"] = time.perf_counter() - t0
+            return response
 
         # ComfyUI ------------------------------------------------------------------
         @app.get("/comfy/system_stats")
@@ -162,7 +209,7 @@ class FakeHost:
         @app.post("/comfy/prompt")
         async def prompt(request: Request):
             body = await request.json()
-            pid = uuid.uuid4().hex
+            pid = body.get("prompt_id") or str(uuid.uuid4())
             host.history[pid] = {"status": {"status_str": "success", "completed": True},
                                  "outputs": host.run_prompt(body["prompt"])}
             return {"prompt_id": pid, "number": len(host.history), "node_errors": {}}
@@ -179,12 +226,24 @@ class FakeHost:
         def free():
             return {}
 
+        @app.get("/comfy/queue")
+        def queue():
+            return {"queue_running": [], "queue_pending": []}  # prompts complete as soon as they are posted
+
+        @app.post("/comfy/queue")
+        def queue_edit():
+            return {}
+
+        @app.post("/comfy/interrupt")
+        def interrupt():
+            return {}
+
         # Shape server ---------------------------------------------------------------
         @app.get("/shape/health")
         def shape_health():
             return {"status": "ok", "engine": "fake-visual-hull", "loaded": False}
 
-        @app.post("/shape/v1/shape")
+        @app.post("/shape/v1/shape", status_code=202)
         async def shape(params: str = Form("{}"), view_front: UploadFile = File(...), view_left: UploadFile | None = File(None),
                         view_back: UploadFile | None = File(None), view_right: UploadFile | None = File(None)):
             with host.lock:
@@ -193,7 +252,24 @@ class FakeHost:
             for k, f in (("left", view_left), ("back", view_back), ("right", view_right)):
                 if f is not None:
                     views[k] = await f.read()
-            return Response(host.visual_hull(views), media_type="model/gltf-binary", headers={"x-engine": "fake-visual-hull"})
+            job_id = uuid.uuid4().hex[:16]
+            host.shape_jobs[job_id] = {"polls": 0, "glb": host.visual_hull(views)}
+            return {"job_id": job_id, "status": "queued", "position": 1}
+
+        @app.get("/shape/v1/shape/{job_id}")
+        def shape_status(job_id: str):
+            job = host.shape_jobs.get(job_id)
+            if job is None:
+                return JSONResponse({"detail": "unknown shape job"}, status_code=404)
+            job["polls"] += 1
+            return {"job_id": job_id, "status": "running" if job["polls"] < 2 else "done", "error": None, "seconds": 1.0, "position": 0}
+
+        @app.get("/shape/v1/shape/{job_id}/mesh")
+        def shape_mesh(job_id: str):
+            job = host.shape_jobs.get(job_id)
+            if job is None or job["polls"] < 2:
+                return JSONResponse({"detail": "not done"}, status_code=409 if job else 404)
+            return Response(job["glb"], media_type="model/gltf-binary", headers={"x-engine": "fake-visual-hull"})
 
         @app.post("/shape/v1/free")
         def shape_free():

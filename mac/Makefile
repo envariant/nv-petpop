@@ -2,7 +2,8 @@
 SHELL := /bin/bash
 REPO := $(abspath ..)
 PETPOP_GENAI ?= $(HOME)/petpop-genai
-PETPOP_MODELS ?= $(HOME)/petpop-models
+# Model root: the environment, else PETPOP_MODELS in genai.env (edit it there to move the weights), else ~/petpop-models.
+PETPOP_MODELS ?= $(or $(shell sed -n 's/^PETPOP_MODELS=//p' $(PETPOP_GENAI)/genai.env 2>/dev/null | tail -n 1),$(HOME)/petpop-models)
 TOOLS_PY := $(PETPOP_GENAI)/venvs/tools/bin/python
 export GENAI_PROFILE := mac-m4pro
 
@@ -35,7 +36,7 @@ logs:
 	tail -n 40 -f $(PETPOP_GENAI)/logs/*.log
 
 check:   ## probe the three services locally (no tunnel)
-	cd $(REPO) && COMFY_URL=http://127.0.0.1:8188 SHAPE_URL=http://127.0.0.1:8190 OLLAMA_URL=http://127.0.0.1:11434 \
+	cd $(REPO) && COMFY_URL=http://127.0.0.1:8188 SHAPE_URL=http://127.0.0.1:8190 OLLAMA_URL=http://127.0.0.1:11434 EMBED_URL=http://127.0.0.1:8190 \
 		$(TOOLS_PY) scripts/genai_check.py
 
 tunnel:  ## authenticating proxy + Cloudflare tunnel; prints the URLs for the cloud environment

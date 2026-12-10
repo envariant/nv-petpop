@@ -1,0 +1,16 @@
+{
+  "name": "petpop",
+  "private": true,
+  "version": "0.2.0",
+  "description": "PetPop monorepo (BRIEF Sections 12 and 17): two apps on one core. Apps import packages; packages never import apps.",
+  "workspaces": [
+    "packages/core",
+    "packages/scene",
+    "apps/studio",
+    "packages/ui-vue",
+    "apps/customer"
+  ],
+  "scripts": {
+    "gen:client": "npm run -s gen:client -w @petpop/core"
+  }
+}

@@ -118,6 +118,16 @@ class Profile:
             models["shape"] = d["shape"]["model"]
         for k, v in (d["shape"].get("models") or {}).items():
             models[f"shape.{k}"] = v
+        for adapter, key in (("image", "model"), ("shape", "model_version")):
+            if d[adapter]["backend"] == "api":  # a provider: record the model the profile asks it for
+                models[f"{adapter}.{d[adapter]['provider']}"] = (d[adapter].get("params") or {}).get(key) or "provider default"
+        for name, cfg in (d.get("providers") or {}).items():  # which API version (manifest) answered
+            if cfg.get("manifest"):
+                path = CONFIG / "providers" / f"{cfg['manifest']}.yaml"
+                version = (yaml.safe_load(path.read_text()) or {}).get("version") if path.exists() else "?"
+                models[f"provider.{name}"] = f"{cfg['manifest']} v{version}"
+        if (d["shape"].get("fallback") or {}).get("model"):
+            models["shape.fallback"] = d["shape"]["fallback"]["model"]
         if d["texture"]["backend"] == "hy_paint":
             models["texture"] = d["texture"]["hy_paint"]["model"]
         return {
@@ -152,3 +162,101 @@ def model_pins(models) -> dict[str, dict[str, str]]:
 
 def current() -> Profile:
     return Profile()
+
+
+# ------------------------------------------------------------------ per-job profiles (decision 113)
+
+def studio_profiles() -> list[str]:
+    """Profiles Studio may run a job on: PETPOP_STUDIO_PROFILES (comma-separated), always led by the default
+    (GENAI_PROFILE, which kiosk bespoke jobs and any job without a choice use)."""
+    default = profile_name()
+    named = [p.strip() for p in os.environ.get("PETPOP_STUDIO_PROFILES", "").split(",") if p.strip()]
+    unknown = [p for p in named if p not in available()]
+    if unknown:
+        raise ProfileError(f"PETPOP_STUDIO_PROFILES names unknown profiles {unknown}; available: {', '.join(available())}")
+    return [default] + [p for p in named if p != default]
+
+
+def resolve(requested: str | None) -> str:
+    """The profile a new job runs on: the one asked for, if Studio may use it, else the default."""
+    if not requested:
+        return profile_name()
+    allowed = studio_profiles()
+    if requested not in allowed:
+        raise ProfileError(f"profile {requested!r} is not offered here (PETPOP_STUDIO_PROFILES allows {', '.join(allowed)})")
+    return requested
+
+
+def readiness(name: str) -> tuple[bool, list[str]]:
+    """Whether a profile can run now as far as configuration goes: the environment variables its API providers'
+    keys need (a manual provider needs none). Hosts and URLs with defaults are not checked here."""
+    p = Profile(name)
+    missing = [cfg["key_env"] for cfg in (p.get("providers") or {}).values()
+               if cfg.get("kind") != "manual" and cfg.get("key_env") and not os.environ.get(cfg["key_env"], "").strip()]
+    return not missing, missing
+
+
+PATH_KEYS = {"default", "by_kind"}
+
+
+def pipelines(name: str) -> list[dict[str, Any]]:
+    """A profile's pipelines (decision 114): paths other than `default` and `by_kind`, in file order."""
+    paths = Profile(name).get("paths") or {}
+    default = paths.get("default")
+    return [{"name": k, "title": v.get("title", k.replace("_", " ")), "default": k == default,
+             "credits": v.get("credits"), "note": v.get("note")}
+            for k, v in paths.items() if k not in PATH_KEYS and isinstance(v, dict)]
+
+
+def resolve_pipeline(name: str, requested: str | None, kind: str = "pipeline") -> str | None:
+    """The pipeline a new job runs: the one asked for, if its profile has it; else the default for its kind."""
+    paths = Profile(name).get("paths") or {}
+    offered = [p["name"] for p in pipelines(name)]
+    if requested:
+        if requested not in offered:
+            raise ProfileError(f"profile {name!r} has no pipeline {requested!r} (it has {', '.join(offered) or 'none'})")
+        return requested
+    return (paths.get("by_kind") or {}).get(kind, paths.get("default"))
+
+
+def options(name: str) -> list[dict[str, Any]]:
+    """A profile's quality switches (decision 115), in file order."""
+    return [{"name": k, "title": v["title"], "default": bool(v["default"]), "credits": v.get("credits"), "note": v.get("note")}
+            for k, v in (Profile(name).get("options") or {}).items()]
+
+
+def resolve_options(name: str, requested: dict[str, bool] | None) -> dict[str, bool]:
+    """A new job's switches: each of the profile's options as asked, else its default; unknown names refused."""
+    known = {o["name"]: o["default"] for o in options(name)}
+    unknown = sorted(set(requested or {}) - set(known))
+    if unknown:
+        raise ProfileError(f"profile {name!r} has no option {', '.join(unknown)} (it has {', '.join(known) or 'none'})")
+    return {k: bool((requested or {}).get(k, d)) for k, d in known.items()}
+
+
+def option_params(genai: Profile, chosen: dict[str, bool] | None) -> dict[str, Any]:
+    """The shape request fields a job's switches mean (`set` when on, `unset` when off); defaults if none recorded."""
+    out: dict[str, Any] = {}
+    for k, o in (genai.get("options") or {}).items():
+        on = (chosen or {}).get(k, o["default"])
+        out.update(o.get("set" if on else "unset") or {})
+    return out
+
+
+def option_segmentation(genai: Profile, chosen: dict[str, bool] | None) -> dict[str, Any] | None:
+    """The provider segmentation a job's switches ask for (decision 121): the switched-on option's request fields."""
+    for k, o in (genai.get("options") or {}).items():
+        if o.get("segmentation") is not None and (chosen or {}).get(k, o["default"]):
+            return dict(o["segmentation"].get("params") or {})
+    return None
+
+
+def profiles_offered() -> dict[str, Any]:
+    """GET /studio/profiles: the default and every profile Studio may choose, with readiness and pipelines."""
+    items = []
+    for name in studio_profiles():
+        p = Profile(name)
+        ready, missing = readiness(name)
+        items.append({"name": name, "description": p["description"], "mode": p.mode, "host": p["host"]["kind"],
+                      "ready": ready, "missing": missing, "pipelines": pipelines(name), "options": options(name)})
+    return {"default": profile_name(), "items": items}

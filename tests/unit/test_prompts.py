@@ -1,6 +1,6 @@
 """Prompt compiler (BRIEF Section 7): vocabulary only, never the raw brief, never a trademark."""
-from backend.core.spec import apply_patch, default_spec
-from backend.prompts.compiler import compile_prompts
+from petpop_core.spec import apply_patch, default_spec
+from petpop_core.prompts.compiler import compile_prompts
 
 
 def test_prompts_use_vocabulary_not_free_text():
@@ -16,10 +16,13 @@ def test_prompts_use_vocabulary_not_free_text():
     assert "upright pointed ears" in p["positive"] and "red collar" in p["positive"] and "cheeky grin" in p["positive"]
     assert p["views"]["back"].endswith("back view, from behind, tail visible")
     assert "  " not in p["positive"] and ",," not in p["positive"]
+    # sharp throughout (decision 99): focus words in the first CLIP chunk, blur cues only in the negative
+    assert "entire figure in sharp focus" in p["positive"].split(",")[1] + p["positive"].split(",")[2]
+    assert "depth of field" not in p["positive"] and "shallow depth of field" in p["negative"]
 
 
 def test_every_breed_compiles():
-    from backend.core.breeds import all_breeds
+    from petpop_core.breeds import all_breeds
 
     for species in ("dog", "cat"):
         for b in all_breeds(species):

@@ -3,10 +3,10 @@ from __future__ import annotations
 
 from jsonschema import Draft202012Validator
 
-from backend.core.breeds import all_breeds
-from backend.core.schemas import enum_slots, load_schema
-from backend.core.spec import default_spec
-from backend.core.vocab import morph_weights, vocab
+from petpop_core.breeds import all_breeds
+from petpop_core.schemas import enum_slots, load_schema
+from petpop_core.spec import default_spec
+from petpop_core.vocab import morph_weights, vocab
 
 
 def test_schemas_are_valid_json_schema():
@@ -48,7 +48,7 @@ def test_palettes_cover_schema():
 
 def test_breed_preset_counts_and_validity():
     dogs, cats = all_breeds("dog"), all_breeds("cat")
-    assert 55 <= len(dogs) <= 70 and 22 <= len(cats) <= 30
+    assert 100 <= len(dogs) <= 200 and 22 <= len(cats) <= 30
     for b in dogs + cats:
         assert b["prompt_hint"].count(".") >= 1 and len(b["prompt_hint"]) < 200
         spec = default_spec(b["species"], b["id"], seed=1)

@@ -1,0 +1,63 @@
+# Dog-head preparation
+
+Numbered steps, each reading the one before and writing its own numbered folder under `var/imports/dog-heads/`
+(docs/PARTS.md 1c, decision 159):
+
+| Step | Script | Reads | Writes |
+|---|---|---|---|
+| 01 audit | `01_audit.py` | the supplied ZIPs (`var/artefacts/parts/dogs/heads/`) | `01-audit/` |
+| 02 inspect | `02_inspect.py` | the supplied ZIPs | `02-inspect/` |
+| 03 orient | `03_orient.py` | the supplied ZIPs | `03-oriented/` |
+| 04 condition | `04_condition.py` | `03-oriented/` | `04-conditioned/` |
+| 05 face-regions | `05_face_regions.py` | `04-conditioned/passed/` | `05-face-regions/` |
+| 06 unwrap | `06_unwrap.py` | `05-face-regions/` | `06-unwrapped/` |
+| 07 vector-map | `07_vector_map.py` | `06-unwrapped/` | `07-vector-map/` |
+
+```bash
+python scripts/heads/run.py                        # the steps
+python scripts/heads/run.py status                 # where every head stands
+python scripts/heads/run.py condition --breed pug  # a step by name or number (4), with its own options
+python scripts/heads/run.py 3-5 --breed pug        # a range, or all
+make heads-status | make heads-04 ARGS="--breed pug" | make heads STEP=3-5
+```
+
+The rest of this folder is what the steps run, under their own names: `import_dog_heads.py` (the ZIP intake, and the
+library's import, commit and package), `condition_dog_heads.py` and `adaptive_symmetry_conditioner.py` (step 04),
+`group_head_regions.py` (step 05, with `--sheets` and `--take-edit`), `unwrap_heads.py` (step 06),
+`vector_map_heads.py` with `vector_maps.py` and `uv_remap.py` (step 07), `sheets.py` (the contact sheets) and
+`steps.py`, the one list of steps and folders.
+Step 07 gives every head its own vector map (decision 189): the island a superellipse, each region a spline with a
+fixed number of nodes (`vector_maps.NODES`), symmetric across the axis, the eyes on one horizontal line; node k means
+the same place on every breed, so artwork drawn on the nodes carries over. The structure is fixed: a head whose
+regions the splines cannot follow within `vector_maps.LIMITS` is reported as not complying, and the counts are not
+raised for it (fix its painting at step 05 instead). A head that complies has its UVs moved onto its map and its
+colour resampled; `07-vector-map/contact/` shows each head's layout, map and new texture.
+`uv_template_groups.py` grouped the unwrapped heads to share UV templates (decisions 184 and 188, superseded by 189),
+into `06-unwrapped/templates/`.
+`fit_template.py` is a prototype, not yet a step: it fits the border collie (the shared head template) to a head by
+landmarks (decision 163), into `var/imports/dog-heads/template/`.
+`head_views.py` is another: it renders each head from sixteen views with the face every pixel shows, and takes an
+image segmenter's masks back onto the faces (`render`, `project`, and `check`, the round trip with step 05's own
+labels), into `var/imports/dog-heads/views/` (decision 166). Its `dataset`, `train`, `predict` and `compare` build,
+train and measure the face-region segmenter, `face_segmenter.py`, a small U-Net trained from scratch with torch from
+the GenAI host's venv (decision 167); `data/breeds/face_region_training.json` says which heads teach and measure it. Step 05's
+`--votes` labels from the segmenter's votes, the rules keeping eyes and nose (decision 168; `vote_keep` names what
+they keep). A head corrected by hand (`--take-edit`) teaches the segmenter as trusted, and in the holdout it is the
+measure that picks the model (decision 169). Step 05's `--paint` and `--take-paint` correct a head by painting its
+regions in Blender (`pipelines/blender/paint_regions.py`, decision 170). Once every head is painted, `train` and
+`predict --folds 5`, a shadow step 05 (`--votes --ignore-edits --out DIR`) and `head_views.py score --shadow DIR`
+measure the segmenter and the votes against the hand labels without touching them (decision 173).
+Step 04 closes the hair-thin cracks and loose slivers conditioning can leave, keeping the head symmetric
+(`pipelines/blender/repair_head_mesh.py`; `04_condition.py --repair` for heads already filed), and step 05's
+`--follow-repair` carries the votes and any hand labels over to the repaired faces; render the views again after
+(decision 176). The same repair plugs a passage right through a head (eye sockets open from one side to the other),
+capping its openings (decision 177), and cuts out every other tunnel (an ear fused to the cheek, a hole by an
+ear) along a band round one of its loops and its mirror, capping the openings flat, so that every head is genus 0
+(decision 179); a cut whose caps would pass through the head is refused and a wider band or another loop tried. Last
+it tidies the head: degenerate faces (needles, slivers) and faces that pass through each other are mended by moving
+vertices only, so every face keeps its place and its labels; a hand edit's own moves are kept, and step 05
+tidies a hand's shape the same way when it takes it in (decision 180).
+`check_meshes.py` audits every conditioned head for holes, tunnels, flipped, degenerate and crossing faces and
+writes `04-conditioned/mesh-check.md`, each problem placed in its spot and face region.
+
+A new step gets the next number: a script `NN_name.py`, an entry in `steps.py`, a folder `NN-name/`.

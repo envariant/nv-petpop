@@ -15,8 +15,9 @@ import bpy  # noqa: I001
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
+for _p in (ROOT / "packages" / "library" / "python", ROOT / "packages" / "core" / "python", ROOT):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
 
 EXTENT_MM = 110.0
 CENTRE_Z = 45.0
@@ -43,6 +44,42 @@ def load_base(species: str, base_dir: str | None = None):
     obj = dst.objects[0]
     bpy.context.scene.collection.objects.link(obj)
     return obj
+
+
+def figure_object(mesh):
+    """A Blender object built from a figurine mesh package (petpop_library.figure): polygons and its own UVs (no
+    stage reads vertex groups, so the part weights stay in the package)."""
+    starts, totals = np.asarray(mesh.poly_start), np.asarray(mesh.poly_total)
+    loops = np.concatenate([np.arange(s, s + n) for s, n in zip(starts, totals)])
+    me = bpy.data.meshes.new("figure")
+    me.from_pydata([tuple(p) for p in mesh.co], [], [tuple(int(v) for v in mesh.loops_v[s:s + n]) for s, n in zip(starts, totals)])
+    me.update()
+    uvl = me.uv_layers.new(name="UVMap")
+    uvl.data.foreach_set("uv", np.asarray(mesh.uv[loops], np.float32).ravel())
+    obj = bpy.data.objects.new("figure", me)
+    bpy.context.scene.collection.objects.link(obj)
+    return obj
+
+
+def mesh_and_object(job: dict):
+    """(numpy mesh, coords, Blender object) for a stage job: the figurine mesh when the job names one
+    (decision 116), otherwise the species template moved to the job's coords (library compositions)."""
+    if job.get("mesh"):
+        from petpop_library import figure
+
+        mesh = figure.load(job["mesh"])
+        if mesh.source == "template":  # the template's own topology: append it from its .blend, which is quicker
+            obj = load_base(mesh.species)
+            set_coords(obj, mesh.co)
+            return mesh, mesh.co.astype(np.float64), obj
+        return mesh, mesh.co.astype(np.float64), figure_object(mesh)
+    from petpop_library.meshkit import load_base as np_base
+
+    mesh = np_base(job["species"])
+    co = np.load(job["coords"]).astype(np.float64)
+    obj = load_base(job["species"])
+    set_coords(obj, co)
+    return mesh, co, obj
 
 
 def set_coords(obj, co: np.ndarray) -> None:
@@ -168,10 +205,12 @@ def load_accessory(kind: str):
     return obj
 
 
-from backend.core.accessories import accessory_anchors  # noqa: E402  (shared with the numpy mock shape)
+from petpop_library.accessories import accessory_anchors  # noqa: E402  (shared with the numpy mock shape)
 
 
 def add_accessories(accessories: list[dict], co: np.ndarray, landmarks: dict[str, int], shell: np.ndarray) -> list:
+    if not accessories:  # a figure of parts has none, and no schema landmarks to anchor them (decision 135)
+        return []
     anchors = accessory_anchors(co, landmarks, shell)
     out = []
     for a in accessories:

@@ -11,34 +11,44 @@ import time
 
 import pytest
 
-from backend.core.contract import openapi_text
+from backend.api.contract import openapi_text
 from backend.core.paths import SCHEMA_DIR
-from backend.core.schemas import manifest_errors, spec_errors
-from backend.core.spec import default_spec
+from petpop_core.schemas import manifest_errors, spec_errors
+from petpop_core.spec import default_spec
+from petpop_library.composition import sample
+from petpop_library.release import release_errors
 
 from .oas import check, doc, schema_validator
 
 P = "/api/v1"
+K = f"{P}/kiosk"
+S = f"{P}/studio"
 TERMINAL = {"done", "failed", "fulfilled"}
 
 
 def new_session(client) -> str:
-    r = client.post(f"{P}/sessions", json={"kiosk_id": "test-kiosk"})
+    r = client.post(f"{K}/sessions", json={"kiosk_id": "test-kiosk"})
     assert r.status_code == 201
-    return check(f"{P}/sessions", "post", r)["session_id"]
+    return check(f"{K}/sessions", "post", r)["session_id"]
 
 
-def submit(client, sid: str, spec: dict) -> dict:
-    r = client.post(f"{P}/jobs", json={"session_id": sid, "spec": spec})
+def login(client, username: str = "operator") -> dict:
+    r = client.post(f"{S}/auth/login", json={"username": username, "password": "test-studio"})
+    body = check(f"{S}/auth/login", "post", r)
+    return {"Authorization": f"Bearer {body['token']}"}
+
+
+def submit(client, auth: dict, spec: dict) -> dict:
+    r = client.post(f"{S}/jobs", json={"spec": spec}, headers=auth)
     assert r.status_code == 201, r.text
-    return check(f"{P}/jobs", "post", r)
+    return check(f"{S}/jobs", "post", r)
 
 
-def wait_terminal(client, job_id: str, timeout: float = 600) -> dict:
+def wait_terminal(client, auth: dict, job_id: str, timeout: float = 600) -> dict:
     t0 = time.time()
     while True:
-        r = client.get(f"{P}/jobs/{job_id}")
-        body = check(f"{P}/jobs/{{job_id}}", "get", r)
+        r = client.get(f"{S}/jobs/{job_id}", headers=auth)
+        body = check(f"{S}/jobs/{{job_id}}", "get", r)
         if body["status"] in TERMINAL:
             return body
         assert time.time() - t0 < timeout, f"job {job_id} stuck in {body['stage']}"
@@ -51,25 +61,163 @@ def test_openapi_matches_committed(client):
 
 def test_health(client):
     body = check(f"{P}/health", "get", client.get(f"{P}/health"))
-    assert body["mode"] == "mock"
+    if client.impl_name == "mock":
+        assert body["mode"] == "mock"
+    else:  # the backend reports its GenAI profile's mode: mock by default, real on a GenAI host (gates 3 to 6)
+        from backend.core.config import settings
+
+        assert body["mode"] == settings().mode
 
 
 def test_breeds(client):
-    dogs = check(f"{P}/breeds", "get", client.get(f"{P}/breeds", params={"species": "dog"}))
-    cats = check(f"{P}/breeds", "get", client.get(f"{P}/breeds", params={"species": "cat"}))
+    dogs = check(f"{K}/breeds", "get", client.get(f"{K}/breeds", params={"species": "dog"}))
+    cats = check(f"{K}/breeds", "get", client.get(f"{K}/breeds", params={"species": "cat"}))
     assert dogs["total"] >= 55 and cats["total"] >= 22
     assert dogs["items"][-1]["id"] == "mixed"
-    hit = check(f"{P}/breeds", "get", client.get(f"{P}/breeds", params={"species": "dog", "q": "cor"}))
+    hit = check(f"{K}/breeds", "get", client.get(f"{K}/breeds", params={"species": "dog", "q": "cor"}))
     assert any(b["id"].startswith("corgi") for b in hit["items"][:3])
-    assert client.get(f"{P}/breeds", params={"species": "horse"}).status_code == 422
+    assert client.get(f"{K}/breeds", params={"species": "horse"}).status_code == 422
+    auth = login(client)
+    same = check(f"{S}/breeds", "get", client.get(f"{S}/breeds", params={"species": "cat"}, headers=auth))
+    assert same == cats
+
+
+def test_studio_auth(client):
+    assert check(f"{S}/auth/login", "post", client.post(f"{S}/auth/login", json={"username": "operator", "password": "nope"})) \
+        is not None
+    assert client.post(f"{S}/auth/login", json={"username": "operator", "password": "nope"}).status_code == 401
+    for role in ("operator", "curator", "admin"):
+        me = check(f"{S}/auth/me", "get", client.get(f"{S}/auth/me", headers=login(client, role)))
+        assert me == {"username": role, "role": role}
+    assert client.get(f"{S}/auth/me").status_code == 401
+    assert client.get(f"{S}/auth/me", headers={"Authorization": "Bearer operator.admin.9999999999.forged"}).status_code == 401
+    assert client.get(f"{S}/queue").status_code == 401
+    assert client.post(f"{S}/jobs", json={"spec": default_spec("dog", "pug", seed=1)}).status_code == 401
+
+
+def library(client, species: str) -> dict:
+    r = client.get(f"{K}/library/{species}")
+    body = check(f"{K}/library/{{species}}", "get", r)
+    assert release_errors(body["manifest"]) == []
+    assert body["release_version"] == body["manifest"]["release_version"]
+    return body
+
+
+def new_composition(client, sid: str, comp: dict) -> dict:
+    r = client.post(f"{K}/compositions", json={"session_id": sid, "composition": comp})
+    assert r.status_code == 201, r.text
+    return check(f"{K}/compositions", "post", r)
+
+
+def wait_composition(client, cid: str, timeout: float = 300) -> dict:
+    t0 = time.time()
+    while True:
+        body = check(f"{K}/compositions/{{composition_id}}", "get", client.get(f"{K}/compositions/{cid}"))
+        if body["status"] in ("ready", "failed"):
+            return body
+        assert time.time() - t0 < timeout, f"export of {cid} stuck at {body['export']}"
+        time.sleep(0.2)
+
+
+@pytest.mark.parametrize("species", ["dog", "cat"])
+def test_kiosk_library_listing(client, species):
+    rel = library(client, species)
+    fams = check(f"{K}/library/{{species}}/families", "get", client.get(f"{K}/library/{species}/families"))
+    assert fams["items"] and all(f["delta_url"] is None or f["delta_url"].startswith(rel["files_url"]) for f in fams["items"])
+    # Every family names a mesh the listing describes, and each mesh lists the breeds that share it (decision 118).
+    meshes = {me["id"]: me for me in fams["meshes"]}
+    for f in fams["items"]:
+        assert f["id"] in meshes[f["mesh_id"]]["family_ids"] and set(f["breeds"]) <= set(meshes[f["mesh_id"]]["breeds"])
+    bin_url = fams["meshes"][0]["bin_url"]
+    ears = check(f"{K}/library/{{species}}/parts", "get", client.get(f"{K}/library/{species}/parts", params={"region": "ears"}))
+    assert ears["items"] and {p["region"] for p in ears["items"]} == {"ears"} and all(p["mesh_id"] in meshes for p in ears["items"])
+    shells = check(f"{K}/library/{{species}}/parts", "get", client.get(f"{K}/library/{species}/parts", params={"region": "shells"}))
+    assert shells["items"] and {p["kind"] for p in shells["items"]} == {"shell"}
+    assert client.get(f"{K}/library/{species}/parts", params={"region": "wings"}).status_code == 422
+    pats = check(f"{K}/library/{{species}}/patterns", "get", client.get(f"{K}/library/{species}/patterns"))
+    assert len(pats["items"]) == 10
+    for url in (pats["items"][0]["thumbnail_url"], ears["items"][0]["url"], bin_url):
+        r = client.get(url)
+        assert r.status_code == 200 and r.content, url
+    listed = {f["path"]: f for f in rel["manifest"]["files"]}
+    data = client.get(bin_url).content
+    assert hashlib.sha256(data).hexdigest() == listed[bin_url[len(rel["files_url"]):]]["sha256"]
+    assert client.get(rel["files_url"] + "manifest.sig").status_code == 404  # only files the manifest lists
+    assert client.get(rel["files_url"] + "nope.png").status_code == 404
+
+
+def test_kiosk_order_from_composition(client):
+    """Library mode end to end: a composition is the order record and the only input to a Stage-F-only export."""
+    sid = new_session(client)
+    rel = library(client, "dog")
+    comp = sample(rel["manifest"], layers=4, stamps=12, pet_name="Rocket")
+    created = new_composition(client, sid, comp)
+    assert created["status"] == "draft" and created["ticket"] is None and created["composition"] == comp
+    bad = dict(comp, parts=dict(comp["parts"], ears=comp["parts"]["tail"]))
+    r = client.post(f"{K}/compositions", json={"session_id": sid, "composition": bad})
+    assert r.status_code == 422
+    check(f"{K}/compositions", "post", r)
+    r = client.post(f"{K}/compositions", json={"session_id": sid, "composition": dict(comp, release_version="release-dog-999")})
+    assert r.status_code == 422
+    assert client.post(f"{K}/compositions", json={"session_id": "s_nope", "composition": comp}).status_code == 404
+    assert client.get(f"{K}/compositions/c_nope").status_code == 404
+
+    cid = created["composition_id"]
+    r = client.post(f"{K}/compositions/{cid}/export", json={"contact": {"email": "rocket@example.com"}})
+    assert r.status_code == 202, r.text
+    acc = check(f"{K}/compositions/{{composition_id}}/export", "post", r)
+    assert acc["ticket"].startswith("PP-")
+    again = check(f"{K}/compositions/{{composition_id}}/export", "post", client.post(f"{K}/compositions/{cid}/export", json={}))
+    assert again["ticket"] == acc["ticket"]  # idempotent
+    done = wait_composition(client, cid)
+    assert done["status"] == "ready", done["error"]
+    names = {a["name"] for a in done["artefacts"]}
+    assert {"figure.3mf", "figure.stl", "albedo.png", "figure.glb", "thumbnail.png", "composition.json"} <= names
+    arts = {a["name"]: a for a in done["artefacts"]}
+    assert json.loads(client.get(arts["composition.json"]["url"]).content) == comp
+    if "manifest.json" in arts:
+        man = json.loads(client.get(arts["manifest.json"]["url"]).content)
+        assert manifest_errors(man) == []
+        assert man["source"] == {"kind": "composition", "composition_id": cid, "release_version": comp["release_version"]}
+    page = done["result_url"].split("/r/", 1)[1]
+    res = check(f"{P}/r/{{token}}", "get", client.get(f"{P}/r/{page}"))
+    assert res["pet_name"] == "Rocket" and client.get(res["glb_url"]).status_code == 200
+
+    assert client.get(f"{K}/ops").status_code == 403
+    staff = {"X-Staff-Token": "test-staff"}
+    ops = check(f"{K}/ops", "get", client.get(f"{K}/ops", headers=staff))
+    assert ops["releases"]["dog"] == rel["release_version"] and ops["orders"][0]["composition_id"] == cid
+    r = client.post(f"{K}/ops/orders/{cid}/reprint", headers=staff)
+    order = check(f"{K}/ops/orders/{{composition_id}}/reprint", "post", r)
+    assert order["ticket"] == acc["ticket"] and order["status"] == "ready"
+    assert client.post(f"{K}/ops/orders/{cid}/reprint").status_code == 403
+
+
+def test_kiosk_bespoke_from_composition(client):
+    sid = new_session(client)
+    rel = library(client, "dog")
+    comp = dict(sample(rel["manifest"], layers=2, pet_name="Mochi"), breed_id="pug")
+    cid = new_composition(client, sid, comp)["composition_id"]
+    r = client.post(f"{K}/compositions/{cid}/bespoke", json={"contact": "07700 900123"})
+    accepted = check(f"{K}/compositions/{{composition_id}}/bespoke", "post", r)
+    assert r.status_code == 201 and accepted["ticket"].startswith("PP-")
+    again = client.post(f"{K}/compositions/{cid}/bespoke", json={})
+    assert again.status_code == 409  # one one-off request per session
+    check(f"{K}/compositions/{{composition_id}}/bespoke", "post", again)
+    # The request is a studio job whose starting spec is the composition, never on the kiosk queue.
+    auth = login(client)
+    job = wait_terminal(client, auth, accepted["request_id"])
+    assert job["kind"] == "bespoke" and job["session_id"] == sid and job["requested_by"].startswith("kiosk:")
+    assert job["spec"]["breed"]["id"] == "pug" and job["spec"]["colour"]["base"]["hex"] == comp["base_colour"]
+    assert [a["type"] for a in job["spec"]["accessories"]] == ["collar"]
 
 
 def test_parse(client):
     spec = default_spec("dog", "mixed", seed=5)
-    r = client.post(f"{P}/spec/parse", json={"species": "dog", "current_spec": spec,
+    r = client.post(f"{S}/spec/parse", json={"species": "dog", "current_spec": spec,
                                              "text": "A chunky corgi with floppy ears and blue eyes, loves socks",
-                                             "tapped_fields": ["ears.shape"]})
-    body = check(f"{P}/spec/parse", "post", r)
+                                             "tapped_fields": ["ears.shape"]}, headers=login(client))
+    body = check(f"{S}/spec/parse", "post", r)
     assert body["patch"]["breed"]["id"] == "corgi_pembroke"
     assert "ears.shape" not in body["changed_fields"]  # a tap always wins
     assert body["patch"]["eyes"]["colour"] == "blue"
@@ -78,15 +226,15 @@ def test_parse(client):
 
 
 def test_job_flow(client):
-    sid = new_session(client)
+    auth = login(client)
+    token = auth["Authorization"].split()[1]
     spec = default_spec("dog", "corgi_pembroke", seed=918273, pet_name="Biscuit")
-    created = submit(client, sid, spec)
-    assert created["generations_left"] == 2
+    created = submit(client, auth, spec)
     job_id = created["job_id"]
     # WebSocket progress stream ends at a terminal status, every frame a ProgressEvent.
     v = schema_validator("ProgressEvent")
     events = []
-    with client.websocket_connect(f"{P}/jobs/{job_id}/events") as ws:
+    with client.websocket_connect(f"{S}/jobs/{job_id}/events?token={token}") as ws:
         while True:
             try:
                 ev = json.loads(ws.receive_text())
@@ -98,8 +246,9 @@ def test_job_flow(client):
                 break
     assert events and events[-1]["status"] == "done"
     assert [e for e in events if e.get("preview_kind") == "concept"]
-    job = wait_terminal(client, job_id)
+    job = wait_terminal(client, auth, job_id)
     assert job["status"] == "done" and job["pct"] == 100
+    assert job["kind"] == "pipeline" and job["requested_by"] == "operator" and job["session_id"] is None
     assert job["result_url"] and "/r/" in job["result_url"]
     kinds = {a["kind"] for a in job["artefacts"]}
     for k in ("concept", "view", "glb", "albedo", "uv_obj", "3mf", "stl", "mask", "manifest"):
@@ -129,55 +278,199 @@ def test_job_flow(client):
     assert page["job_id"] == job_id and client.get(page["glb_url"]).status_code == 200
     assert client.get(f"{P}/r/{token}x").status_code in (404, 410)
     # Tweak keeps the seed.
-    tw = client.post(f"{P}/jobs/{job_id}/tweak", json={"session_id": sid, "patch": {"ears": {"shape": "drop"}}})
-    tweaked = check(f"{P}/jobs/{{job_id}}/tweak", "post", tw)
-    tjob = wait_terminal(client, tweaked["job_id"])
+    tw = client.post(f"{S}/jobs/{job_id}/tweak", json={"patch": {"ears": {"shape": "drop"}}}, headers=auth)
+    tweaked = check(f"{S}/jobs/{{job_id}}/tweak", "post", tw)
+    tjob = wait_terminal(client, auth, tweaked["job_id"])
     assert tjob["seed"] == spec["seed"] and tjob["spec"]["ears"]["shape"] == "drop"
     # Fulfil returns a ticket; the job becomes fulfilled.
-    ful = check(f"{P}/jobs/{{job_id}}/fulfil", "post", client.post(f"{P}/jobs/{job_id}/fulfil"))
+    ful = check(f"{S}/jobs/{{job_id}}/fulfil", "post", client.post(f"{S}/jobs/{job_id}/fulfil", headers=auth))
     assert ful["ticket"] and "figure.3mf" in ful["files"]
-    assert check(f"{P}/jobs/{{job_id}}", "get", client.get(f"{P}/jobs/{job_id}"))["status"] == "fulfilled"
+    assert check(f"{S}/jobs/{{job_id}}", "get", client.get(f"{S}/jobs/{job_id}", headers=auth))["status"] == "fulfilled"
+    # A WebSocket without a valid staff token is refused.
+    with pytest.raises(Exception):
+        with client.websocket_connect(f"{S}/jobs/{job_id}/events") as ws:
+            ws.receive_text()
 
 
-def test_session_cap_and_validation(client):
-    sid = new_session(client)
+def test_validation(client):
+    auth = login(client)
     spec = default_spec("cat", "siamese", seed=7, pet_name="Luna")
     bad = dict(spec, ears={"shape": "antenna", "size": "small", "tip": "pointed"})
-    r = client.post(f"{P}/jobs", json={"session_id": sid, "spec": bad})
+    r = client.post(f"{S}/jobs", json={"spec": bad}, headers=auth)
     assert r.status_code == 422
-    ids = [submit(client, sid, spec)["job_id"] for _ in range(3)]
-    r = client.post(f"{P}/jobs", json={"session_id": sid, "spec": spec})
-    assert r.status_code == 409
-    check(f"{P}/jobs", "post", r)
-    for j in ids:
-        wait_terminal(client, j)
-    assert client.get(f"{P}/jobs/nope").status_code == 404
-    assert client.post(f"{P}/jobs/nope/fulfil").status_code == 404
+    check(f"{S}/jobs", "post", r)
+    assert client.get(f"{S}/jobs/nope", headers=auth).status_code == 404
+    assert client.post(f"{S}/jobs/nope/fulfil", headers=auth).status_code == 404
 
 
-def test_staff(client):
-    assert client.get(f"{P}/staff/queue").status_code == 403
-    sid = new_session(client)
-    job = submit(client, sid, default_spec("dog", "pug", seed=3, pet_name="Mochi"))
-    wait_terminal(client, job["job_id"])
-    q = check(f"{P}/staff/queue", "get", client.get(f"{P}/staff/queue", headers={"X-Staff-Token": "test-staff"}))
-    assert any(j["job_id"] == job["job_id"] for j in q["recent"])
-    r = client.post(f"{P}/staff/jobs/{job['job_id']}/retry", headers={"X-Staff-Token": "test-staff"})
-    retried = check(f"{P}/staff/jobs/{{job_id}}/retry", "post", r)
-    wait_terminal(client, retried["job_id"])
+def test_studio_queue_and_retry(client):
+    auth = login(client, "curator")
+    job = submit(client, auth, default_spec("dog", "pug", seed=3, pet_name="Mochi"))
+    wait_terminal(client, auth, job["job_id"])
+    q = check(f"{S}/queue", "get", client.get(f"{S}/queue", headers=auth))
+    assert any(j["job_id"] == job["job_id"] and j["requested_by"] == "curator" for j in q["recent"])
+    r = client.post(f"{S}/jobs/{job['job_id']}/retry", headers=auth)
+    retried = check(f"{S}/jobs/{{job_id}}/retry", "post", r)
+    wait_terminal(client, auth, retried["job_id"])
+
+
+def test_genai_profiles(client):
+    """Per-job GenAI profiles (decision 113, API 3.3.0): Studio lists what it may run on; a job names one or gets
+    the default; a profile not offered is refused."""
+    auth = login(client)
+    offered = check(f"{S}/profiles", "get", client.get(f"{S}/profiles", headers=auth))
+    names = [p["name"] for p in offered["items"]]
+    assert offered["default"] == names[0] and all(isinstance(p["missing"], list) for p in offered["items"])
+    default_info = offered["items"][0]
+    assert {p["name"] for p in default_info["pipelines"]} >= {"single_view", "multiview"}  # mock offers both
+    assert sum(p["default"] for p in default_info["pipelines"]) == 1
+    spec = default_spec("dog", "beagle", seed=5, pet_name="Pick")
+    r = client.post(f"{S}/jobs", json={"spec": spec, "genai_profile": names[-1]}, headers=auth)
+    job = check(f"{S}/jobs", "post", r)
+    got = check(f"{S}/jobs/{{job_id}}", "get", client.get(f"{S}/jobs/{job['job_id']}", headers=auth))
+    assert got["genai_profile"] == names[-1]
+    default = check(f"{S}/jobs", "post", client.post(f"{S}/jobs", json={"spec": spec}, headers=auth))
+    assert check(f"{S}/jobs/{{job_id}}", "get", client.get(f"{S}/jobs/{default['job_id']}", headers=auth))["genai_profile"] == offered["default"]
+    bad = client.post(f"{S}/jobs", json={"spec": spec, "genai_profile": "no-such-profile"}, headers=auth)
+    assert bad.status_code == 422 and "not offered" in bad.text
+    single = check(f"{S}/jobs", "post", client.post(f"{S}/jobs", json={"spec": spec, "pipeline": "single_view"}, headers=auth))
+    assert check(f"{S}/jobs/{{job_id}}", "get", client.get(f"{S}/jobs/{single['job_id']}", headers=auth))["pipeline"] == "single_view"
+    assert client.post(f"{S}/jobs", json={"spec": spec, "pipeline": "turbo"}, headers=auth).status_code == 422
+    assert client.post(f"{S}/jobs", json={"spec": spec, "options": {"no_such_switch": True}}, headers=auth).status_code == 422
+    wait_terminal(client, auth, single["job_id"])
+    bad_batch = client.post(f"{S}/batches", json={"species": "dog", "breeds": ["beagle"], "genai_profile": "no-such-profile"}, headers=auth)
+    assert bad_batch.status_code == 422
+    wait_terminal(client, auth, job["job_id"])
+    wait_terminal(client, auth, default["job_id"])
+
+
+def _png() -> bytes:
+    import io
+
+    from PIL import Image
+
+    buf = io.BytesIO()
+    Image.new("RGB", (64, 64), (200, 140, 80)).save(buf, format="PNG")
+    return buf.getvalue()
+
+
+def test_manual_tasks(client):
+    """Manual mode (decision 111, API 3.2.0): the inbox, one task, and uploading its output."""
+    import io
+
+    from PIL import Image
+
+    auth = login(client)
+    listing = check(f"{S}/manual", "get", client.get(f"{S}/manual", params={"status": "all"}, headers=auth))
+    assert listing["pending"] == sum(t["status"] == "pending" for t in listing["items"])
+    missing = client.get(f"{S}/manual/no-such-task", headers=auth)
+    assert missing.status_code == 404 and check(f"{S}/manual/{{task_id}}", "get", missing)
+    gone = client.post(f"{S}/manual/no-such-task/result", files={"file": ("x.png", b"x", "image/png")}, headers=auth)
+    assert gone.status_code == 404 and check(f"{S}/manual/{{task_id}}/result", "post", gone)
+    views = next((t for t in listing["items"] if t["status"] == "pending" and t["expects"]["kind"] == "views"), None)
+    if views is not None:  # a four-view task (decision 114): one upload per slot, done when all are in
+        vurl = f"{S}/manual/{views['task_id']}/result"
+        no_slot = client.post(vurl, files={"file": ("front.png", _png(), "image/png")}, headers=auth)
+        assert no_slot.status_code == 422
+        for i, slot in enumerate(views["expects"]["slots"]):
+            r = check(f"{S}/manual/{{task_id}}/result", "post",
+                      client.post(vurl, params={"slot": slot}, files={"file": (f"{slot}.png", _png(), "image/png")}, headers=auth))
+            assert r["filled"] == views["expects"]["slots"][: i + 1]
+            assert r["status"] == ("submitted" if i == len(views["expects"]["slots"]) - 1 else "pending")
+    image = next((t for t in listing["items"] if t["status"] == "pending" and t["expects"]["kind"] == "image"), None)
+    if image is None:
+        return  # the backend on the mock profile raises no manual tasks; tests/server covers its round trip
+    task = check(f"{S}/manual/{{task_id}}", "get", client.get(f"{S}/manual/{image['task_id']}", headers=auth))
+    assert task["prompt"] and task["expects"]["accept"]
+    url = f"{S}/manual/{image['task_id']}/result"
+    bad = client.post(url, files={"file": ("concept.png", b"not an image", "image/png")}, headers=auth)
+    assert bad.status_code == 422 and check(f"{S}/manual/{{task_id}}/result", "post", bad)
+    buf = io.BytesIO()
+    Image.new("RGB", (64, 64), (200, 140, 80)).save(buf, format="PNG")
+    done = check(f"{S}/manual/{{task_id}}/result", "post",
+                 client.post(url, files={"file": ("concept.png", buf.getvalue(), "image/png")}, headers=auth))
+    assert done["status"] == "submitted" and done["result_name"] == "concept.png"
+    again = client.post(url, files={"file": ("concept.png", buf.getvalue(), "image/png")}, headers=auth)
+    assert again.status_code == 409
+
+def test_kiosk_payment_for_an_order(paying_client):
+    """Payment (decision 125): the session offers it; an order is paid with PayNow (a QR payload) or a card (a hosted
+    checkout); the result page is the customer's only once paid; the fake provider can be simulated."""
+    client = paying_client
+    r = client.post(f"{K}/sessions", json={"kiosk_id": "kiosk-1"})
+    sess = check(f"{K}/sessions", "post", r)
+    assert sess["payment"] == {"price": {"amount": "39.00", "currency": "SGD"}, "methods": ["paynow", "card"], "provider": "fake"}
+    rel = library(client, "dog")
+    cid = new_composition(client, sess["session_id"], sample(rel["manifest"], pet_name="Paid"))["composition_id"]
+    assert client.post(f"{K}/compositions/{cid}/payment", json={"method": "paynow"}).status_code == 409  # not ordered yet
+    assert client.get(f"{K}/compositions/{cid}/payment").status_code == 404
+    client.post(f"{K}/compositions/{cid}/export", json={"contact": {"email": "pay@example.com"}})
+
+    card = check(f"{K}/compositions/{{composition_id}}/payment", "post",
+                 client.post(f"{K}/compositions/{cid}/payment", json={"method": "card"}))
+    assert card["status"] == "pending" and card["checkout_url"] and card["qr"] is None
+    r = client.post(f"{K}/compositions/{cid}/payment", json={"method": "paynow"})  # switch method: replaces the card one
+    paynow = check(f"{K}/compositions/{{composition_id}}/payment", "post", r)
+    quoted = client.get(f"{K}/compositions/{cid}").json()["quote"]["total"]  # the figurine and its priced extras (decision 137)
+    assert paynow["method"] == "paynow" and paynow["qr"] and paynow["price"] == quoted
+    assert paynow["payment_id"] != card["payment_id"]
+    got = check(f"{K}/compositions/{{composition_id}}/payment", "get", client.get(f"{K}/compositions/{cid}/payment"))
+    assert got["payment_id"] == paynow["payment_id"] and got["status"] == "pending"
+
+    done = wait_composition(client, cid)
+    assert done["status"] == "ready" and done["result_url"] is None  # exported, not yet paid
+    assert done["payment"]["status"] == "pending"
+    paid = check(f"{K}/compositions/{{composition_id}}/payment/simulate", "post",
+                 client.post(f"{K}/compositions/{cid}/payment/simulate"))
+    assert paid["status"] == "paid" and paid["paid_at"]
+    after = client.get(f"{K}/compositions/{cid}").json()
+    assert after["payment"]["status"] == "paid" and after["result_url"]
+    r = client.post(f"{K}/compositions/{cid}/payment", json={"method": "paynow"})
+    assert r.status_code == 409  # already paid
+
+
+def test_kiosk_payments_off(client):
+    """Payments off (the default): no offer, no payment routes, the result page as soon as the export is done."""
+    sess = check(f"{K}/sessions", "post", client.post(f"{K}/sessions", json={"kiosk_id": "kiosk-1"}))
+    assert sess.get("payment") is None
+    rel = library(client, "dog")
+    cid = new_composition(client, sess["session_id"], sample(rel["manifest"]))["composition_id"]
+    client.post(f"{K}/compositions/{cid}/export", json={"contact": {"email": "pay@example.com"}})
+    assert client.post(f"{K}/compositions/{cid}/payment", json={"method": "paynow"}).status_code == 409
+    assert client.post(f"{K}/compositions/{cid}/payment/simulate").status_code == 403
 
 
 def test_every_documented_path_is_exercised():
-    exercised = {"/api/v1/health", "/api/v1/sessions", "/api/v1/breeds", "/api/v1/spec/parse", "/api/v1/jobs",
-                 "/api/v1/jobs/{job_id}", "/api/v1/jobs/{job_id}/events", "/api/v1/jobs/{job_id}/tweak",
-                 "/api/v1/jobs/{job_id}/fulfil", "/api/v1/r/{token}", "/api/v1/files/{key}",
-                 "/api/v1/staff/queue", "/api/v1/staff/jobs/{job_id}/retry"}
+    exercised = {f"{P}/health", f"{P}/r/{{token}}", f"{P}/files/{{key}}",
+                 f"{K}/sessions", f"{K}/breeds", f"{K}/ops", f"{K}/ops/orders/{{composition_id}}/reprint",
+                 f"{K}/library/{{species}}", f"{K}/library/{{species}}/families", f"{K}/library/{{species}}/parts",
+                 f"{K}/library/{{species}}/patterns", f"{K}/library/{{species}}/files/{{path}}", f"{K}/compositions",
+                 f"{K}/compositions/{{composition_id}}", f"{K}/compositions/{{composition_id}}/export",
+                 f"{K}/compositions/{{composition_id}}/bespoke", f"{K}/compositions/{{composition_id}}/payment",
+                 f"{K}/compositions/{{composition_id}}/payment/simulate", f"{K}/ops/orders/{{composition_id}}/ready",
+                 f"{K}/quote",  # tests/contract/test_pricing.py
+                 # customer accounts (decision 126): tests/contract/test_accounts.py
+                 *(f"/api/v1/account{p}" for p in ("/config", "/code", "/verify", "/oauth/{provider}", "/me", "/me/contact",
+                                                   "/me/contact/{channel}", "/me/providers/{provider}", "/sign-out",
+                                                   "/me/orders", "/me/devices")),
+                 f"{S}/auth/login", f"{S}/auth/me", f"{S}/breeds", f"{S}/spec/parse", f"{S}/jobs", f"{S}/jobs/{{job_id}}",
+                 f"{S}/jobs/{{job_id}}/events", f"{S}/jobs/{{job_id}}/tweak", f"{S}/jobs/{{job_id}}/fulfil",
+                 f"{S}/jobs/{{job_id}}/retry", f"{S}/queue", f"{S}/batches", f"{S}/batches/{{batch_id}}",
+                 f"{S}/batches/{{batch_id}}/review", f"{S}/library/{{species}}", f"{S}/library/{{species}}/{{kind}}/{{item_id}}",
+                 f"{S}/library/{{species}}/{{kind}}/{{item_id}}/publish", f"{S}/library/{{species}}/{{kind}}/{{item_id}}/unpublish",
+                 f"{S}/releases", f"{S}/manual", f"{S}/manual/{{task_id}}", f"{S}/manual/{{task_id}}/result",
+                 f"{S}/profiles",
+                 # the part library (decision 127): tests/contract/test_parts.py
+                 f"{S}/parts/{{species}}", f"{S}/parts/{{species}}/upload", f"{S}/parts/{{species}}/{{breed_id}}",
+                 f"{S}/parts/{{species}}/{{breed_id}}/parts/{{part_id}}", f"{S}/parts/{{species}}/{{breed_id}}/parts/{{part_id}}/guess",
+                 f"{S}/parts/{{species}}/{{breed_id}}/setup", f"{S}/parts/{{species}}/{{breed_id}}/commit",
+                 f"{S}/parts/{{species}}/{{breed_id}}/masks/{{uv_layout}}/{{name}}"}
     assert set(doc()["paths"]) == exercised
 
 
 @pytest.mark.parametrize("species", ["dog", "cat"])
 def test_specs_for_every_breed_validate(species):
-    from backend.core.breeds import all_breeds
+    from petpop_core.breeds import all_breeds
 
     for b in all_breeds(species):
         assert spec_errors(default_spec(species, b["id"], seed=1)) == [], b["id"]
