@@ -91,14 +91,14 @@ def prepare(breed: str, source: Path, arts: list[dict[str, Any]], names: dict[st
     offered, missing = [], {}
     for art in arts:
         try:
-            m = A.render(vm, art, H.MASK_PX)
+            m = A.render(vm, art, H.MASK_PX)   # 0 to 255, at the artwork's default size
         except (KeyError, ValueError) as exc:
             missing[art["name"]] = str(exc)
             continue
         if not m.any():
             missing[art["name"]] = f"no {art['colours']} on this head"
             continue
-        masks[art["name"]] = np.where(m, 255, 0).astype(np.uint8)
+        masks[art["name"]] = m
         offered.append(art["name"])
     texture["colours"] = {a["name"]: H.named(a["default_colour"], names) for a in arts if a["name"] in offered}
     return {"masks": masks, "texture": texture, "offered": offered, "missing": missing,

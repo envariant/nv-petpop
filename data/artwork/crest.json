@@ -3,7 +3,10 @@
   "colours": "crest",
   "about": "A coloured crest (topknot or fringe); breeds without a crest are left plain.",
   "default_colour": "#EBE6DC",
+  "size": {
+    "default": 0.6
+  },
   "features": [
-    {"kind": "region", "region": "crest", "optional": true}
+    {"kind": "region", "region": "crest", "optional": true, "grow": {"min": -0.045, "max": 0.03}}
   ]
 }

@@ -1336,3 +1336,20 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    where a hanging ear ends; the rest keep the old rule, which finds an erect ear's top (it agreed with the highest
    point on all 39) and a folded ear's turned-over tip (the eye-farthest point, also tried, took a pug's and a
    rottweiler's back root instead). Map version 4; step 07, ear_tips and step 08 run again.
+
+196. **The kiosk draws the artwork, the print draws it again, byte for byte (Nishant, 2026-12-10).** An artwork was
+   a mask drawn once per breed at step 08. The kiosk now draws it itself from the head's vector map, the artwork's
+   JSON and a size, so the customer can size each artwork they turn on (one slider each, 0 to 1), and the print draws
+   it from the same composition: the mask the customer saw is the mask that prints, to the byte.
+   petpop_library/artwork.py is the reference and packages/scene/src/artwork.ts follows it line for line, using
+   only + - * / and sqrt (exactly rounded in both languages) in the same order: periodic and natural cubic splines
+   solved by hand (the periodic one agrees with scipy's), a circle stepped by a rotation of literal constants, a
+   region grown by moving its outline along its normals (no distance transform), and a scanline fill on a 4 x 4
+   sub-sample grid, nonzero winding, each texel the share of its sub-samples inside (so edges are shaded, 0 to 255).
+   fixtures/artwork/ holds two real heads' maps and the sha256 of every artwork's mask on each at four sizes; the
+   Python and TypeScript tests both check against it (scripts/make_artwork_parity.py writes it). Any number of a
+   feature (grow, width, radius, an anchor's out) may be {"min", "max"}, and an artwork's "size": {"default"} is
+   where its kit starts. Every artwork has a range: brows and ears grow, the crest and the muzzle grow or shrink,
+   the ear tips' disc, the eye patches' reach, the blaze's width. The muzzle is only its shape (the nose is a layer
+   over it, decision 194's painter), so nothing cuts round the nose or the eyes. scripts/heads/artwork.py and
+   step 08 draw with the library now.

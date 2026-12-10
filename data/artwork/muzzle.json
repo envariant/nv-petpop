@@ -1,10 +1,12 @@
 {
   "name": "muzzle",
   "colours": "muzzle",
-  "about": "A coloured muzzle: the whole muzzle; the nose stays as it is.",
+  "about": "A coloured muzzle: the muzzle's whole shape. The nose is its own layer on top (the kit painter paints the eyes and nose over every marking), so nothing is cut out for it.",
   "default_colour": "#281E19",
+  "size": {
+    "default": 0.6
+  },
   "features": [
-    {"kind": "region", "region": "muzzle", "grow": 0.01},
-    {"kind": "region", "region": "nose", "op": "cut"}
+    {"kind": "region", "region": "muzzle", "grow": {"min": -0.035, "max": 0.04}}
   ]
 }

@@ -3,7 +3,10 @@
   "colours": "ears",
   "about": "Coloured ears: both ears whole.",
   "default_colour": "#3C2D23",
+  "size": {
+    "default": 0.75
+  },
   "features": [
-    {"kind": "region", "region": "ears"}
+    {"kind": "region", "region": "ears", "grow": {"min": -0.03, "max": 0.01}}
   ]
 }

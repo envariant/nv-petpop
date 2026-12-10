@@ -1,4 +1,5 @@
-"""Artwork on the vector maps (scripts/heads/artwork.py): anchors by node, features, and a mask per breed."""
+"""Artwork on the vector maps (petpop_library.artwork, scripts/heads/artwork.py): anchors by node, features, a mask per
+breed, and a size slider."""
 from __future__ import annotations
 
 import json
@@ -15,6 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import artwork as A  # noqa: E402
 import vector_maps as V  # noqa: E402
+from petpop_library import artwork as AW  # noqa: E402
 from test_vector_maps import synthetic_head  # noqa: E402
 
 
@@ -24,55 +26,59 @@ def vm(tmp_path_factory):
     return V.vector_map(V.layout(synthetic_head(folder), "testdog"), "testdog")
 
 
+def at(vm, a, size=0.5) -> np.ndarray:
+    return np.array(AW.anchor(vm, a, size))
+
+
 def test_an_anchor_is_a_node_between_nodes_on_the_spline_moved_out_by_the_regions_size(vm):
     eyes = np.array(vm["regions"]["eyes"])
-    size = A.size_of(vm, "eyes")
-    assert A.anchor(vm, ["eyes", 3]) == pytest.approx(eyes[3])
-    assert A.anchor(vm, ["eyes", 3, "R"]) == pytest.approx(eyes[3] * [-1, 1])
+    size = AW.size_of(vm, "eyes")
+    assert at(vm, ["eyes", 3]) == pytest.approx(eyes[3])
+    assert at(vm, ["eyes", 3, "R"]) == pytest.approx(eyes[3] * [-1, 1])
     centre = eyes.mean(0)
-    out = A.anchor(vm, ["eyes", 3, 0.5])
+    out = at(vm, ["eyes", 3, 0.5])
     assert np.linalg.norm(out - eyes[3]) == pytest.approx(0.5 * size)                  # out by half the eye's size
     assert np.linalg.norm(out - centre) > np.linalg.norm(eyes[3] - centre)             # and outward
-    assert np.linalg.norm(A.anchor(vm, ["eyes", 3, -0.2]) - centre) < np.linalg.norm(eyes[3] - centre)
-    assert A.anchor(vm, ["eyes", 3, "R", 0.5]) == pytest.approx(out * [-1, 1])
-    mid = A.anchor(vm, ["eyes", 3.5])
+    assert np.linalg.norm(at(vm, ["eyes", 3, -0.2]) - centre) < np.linalg.norm(eyes[3] - centre)
+    assert at(vm, ["eyes", 3, "R", 0.5]) == pytest.approx(out * [-1, 1])
+    mid = at(vm, ["eyes", 3.5])
     assert np.linalg.norm(mid - eyes[3]) < np.linalg.norm(eyes[4] - eyes[3])
-    assert A.anchor(vm, ["island", 0])[0] == pytest.approx(0, abs=1e-9)
-    assert A.anchor(vm, ["eyes", 0])[0] > centre[0]                                     # node 0: the inner corner
-    tip = A.anchor(vm, ["ears", "tip"])
+    assert at(vm, ["island", 0])[0] == pytest.approx(0, abs=1e-9)
+    assert at(vm, ["eyes", 0])[0] > centre[0]                                     # node 0: the inner corner
+    tip = at(vm, ["ears", "tip"])
     assert tip == pytest.approx(vm["landmarks"]["ears_tip"]) and tip[0] < 0
     with pytest.raises(KeyError, match="crest"):
-        A.anchor(vm, ["crest", 0])
+        AW.anchor(vm, ["crest", 0])
     with pytest.raises(ValueError, match="landmark"):
-        A.anchor(vm, ["eyes", "tip"])
+        AW.anchor(vm, ["eyes", "tip"])
 
 
 def test_a_landmark_on_an_outline_stands_for_its_node_and_takes_offsets(vm):
     marks = vm["landmark_nodes"]["muzzle"]
     assert set(marks) == {"nose_level", "widest"} and all(0 < k < 10 for k in marks.values())
     k = marks["nose_level"]
-    assert A.anchor(vm, ["muzzle", "nose_level"]) == pytest.approx(A.anchor(vm, ["muzzle", k]))
-    assert A.anchor(vm, ["muzzle", "nose_level+1.5", 0.2]) == pytest.approx(A.anchor(vm, ["muzzle", k + 1.5, 0.2]))
-    assert A.anchor(vm, ["muzzle", "nose_level-1"]) == pytest.approx(A.anchor(vm, ["muzzle", k - 1]))
-    left = A.anchor(vm, ["muzzle", "widest"])
-    assert left[0] < 0 and A.anchor(vm, ["muzzle", "widest", "R"]) == pytest.approx(left * [-1, 1])
+    assert at(vm, ["muzzle", "nose_level"]) == pytest.approx(at(vm, ["muzzle", k]))
+    assert at(vm, ["muzzle", "nose_level+1.5", 0.2]) == pytest.approx(at(vm, ["muzzle", k + 1.5, 0.2]))
+    assert at(vm, ["muzzle", "nose_level-1"]) == pytest.approx(at(vm, ["muzzle", k - 1]))
+    left = at(vm, ["muzzle", "widest"])
+    assert left[0] < 0 and at(vm, ["muzzle", "widest", "R"]) == pytest.approx(left * [-1, 1])
     with pytest.raises(ValueError, match="landmark"):
-        A.anchor(vm, ["muzzle", "mouth_corner"])
+        AW.anchor(vm, ["muzzle", "mouth_corner"])
 
 
 def test_a_disc_round_the_ear_tip_stays_on_the_ear(vm):
     tips = A.render(vm, {"features": [{"kind": "disc", "at": ["ears", "tip"], "radius": 0.45, "within": "ears",
                                        "mirror": True}]}, 512)
-    ears = A.region_mask(vm, "ears", A.Canvas(512))
-    assert tips.any() and not (tips & ~ears).any() and (tips == np.fliplr(tips)).all()
+    ears = A.render(vm, {"features": [{"kind": "region", "region": "ears"}]}, 512)
+    assert tips.any() and (tips <= ears).all() and (tips == np.fliplr(tips)).all()
 
 
 def test_a_band_has_its_width_at_each_anchor():
-    outline = A.band(np.array([[0.0, 0.0], [0.0, 1.0]]), [0.2, 0.4])
+    outline = np.array(AW.band([(0.0, 0.0), (0.0, 1.0)], [0.2, 0.4]))
     assert outline[:, 0].min() == pytest.approx(-0.2) and outline[:, 0].max() == pytest.approx(0.2)
     assert np.abs(outline[outline[:, 1] < 0.01, 0]).max() == pytest.approx(0.1)
     with pytest.raises(ValueError, match="one per anchor"):
-        A.band(np.array([[0.0, 0.0], [0.0, 1.0]]), [0.1, 0.2, 0.3])
+        AW.band([(0.0, 0.0), (0.0, 1.0)], [0.1, 0.2, 0.3])
 
 
 def test_an_artwork_on_the_axis_or_mirrored_is_symmetric_and_a_cut_takes_away(vm):
@@ -80,9 +86,10 @@ def test_an_artwork_on_the_axis_or_mirrored_is_symmetric_and_a_cut_takes_away(vm
                           {"kind": "region", "region": "muzzle", "grow": 0.01}]}
     m = A.render(vm, blaze, 512)
     assert m.any() and (m == np.fliplr(m)).mean() > 0.998
-    cut = A.render(vm, {"features": blaze["features"] + [{"kind": "region", "region": "nose", "op": "cut"}]}, 512)
-    nose = A.render(vm, {"features": [{"kind": "region", "region": "nose"}]}, 512)
-    assert not (cut & nose).any() and (cut | nose).sum() >= m.sum()
+    whole = AW.bits(vm, blaze, 128)   # the sub-samples, before the edges are shaded
+    cut = AW.bits(vm, {"features": blaze["features"] + [{"kind": "region", "region": "nose", "op": "cut"}]}, 128)
+    nose = AW.bits(vm, {"features": [{"kind": "region", "region": "nose"}]}, 128)
+    assert not (cut & nose).any() and ((cut | nose) >= whole).all()
     patch = {"features": [{"kind": "shape", "mirror": True,
                            "through": [["eyes", 0, 0.4], ["eyes", 2, 0.6], ["eyes", 4, 1.0], ["eyes", 6, 0.6]]}]}
     p = A.render(vm, patch, 512)

@@ -3,8 +3,10 @@
   "colours": "eyes",
   "about": "A dark patch round each eye, reaching further towards the ear.",
   "default_colour": "#281E19",
+  "size": {
+    "default": 0.4
+  },
   "features": [
-    {"kind": "shape", "mirror": true, "through": [["eyes", 0, 0.4], ["eyes", 2, 0.6], ["eyes", 4, 1.0], ["eyes", 6, 0.6]]},
-    {"kind": "region", "region": "eyes", "op": "cut"}
+    {"kind": "shape", "mirror": true, "through": [["eyes", 0, {"min": 0.2, "max": 0.7}], ["eyes", 2, {"min": 0.3, "max": 1.0}], ["eyes", 4, {"min": 0.5, "max": 1.75}], ["eyes", 6, {"min": 0.3, "max": 1.0}]]}
   ]
 }
