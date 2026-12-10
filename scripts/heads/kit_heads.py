@@ -57,6 +57,10 @@ def artworks(folder: Path = ARTWORK) -> list[dict[str, Any]]:
 
 
 def palette_names() -> dict[str, str]:
+    """The colours a kit's colours are named after: the master coat palette (decision 198), else the vocabulary's."""
+    import vector_coat as VC
+    if VC.master_palette():
+        return {c["name"]: c["hex"] for c in VC.master_palette()}
     vocab = json.loads((steps.ROOT / "data" / "schema" / "vocab.json").read_text())
     return {k: v["hex"] for k, v in vocab["palette"].items()}
 

@@ -47,7 +47,7 @@ KIT_TEXTURE = {"base": {"name": "yellow", "hex": "#E2B76E"}, "secondary": {"name
 BUST_BREED = "shiba_inu"
 BUST_TEXTURE = {"base": {"name": "tan", "hex": "#B8763A"}, "secondary": {"name": "white", "hex": "#F4EFE6"},
                 "tertiary": {"name": "black", "hex": "#1E1B1A"}, "pattern": "markings", "markings": ["coat_b", "own_ears"],
-                "colours": {"brows": {"name": None, "hex": "#C47832"}, "coat_b": {"name": "chocolate", "hex": "#61351C"}}}
+                "colours": {"brows": {"name": None, "hex": "#C47832"}, "coat_b": {"name": "liver", "hex": "#603112"}}}
 # the bust's vector map, for drawing its artwork at the customer's size (decision 196): a real step 07 map standing in,
 # as the proxy head has no map of its own, so the brows land where the beagle's would on its UVs
 BUST_MAP = ROOT / "fixtures" / "artwork" / "beagle.map.json"

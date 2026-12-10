@@ -435,7 +435,7 @@
    "size": 0.0,
    "on": null,
    "sizes": {},
-   "sha256": "f1128c870bb4a45faee6dd318386666618fb72cd4071b0dd4c4f44ca1d902c83"
+   "sha256": "396b870c2410b6b43d5388b5b73ed5c168f9cd28f213eaf8d05f45eecf28d40f"
   },
   {
    "breed": "australian_shepherd",
@@ -443,7 +443,7 @@
    "size": 0.0,
    "on": [],
    "sizes": {},
-   "sha256": "f1128c870bb4a45faee6dd318386666618fb72cd4071b0dd4c4f44ca1d902c83"
+   "sha256": "396b870c2410b6b43d5388b5b73ed5c168f9cd28f213eaf8d05f45eecf28d40f"
   },
   {
    "breed": "australian_shepherd",
@@ -451,7 +451,7 @@
    "size": 0.3,
    "on": null,
    "sizes": {},
-   "sha256": "91f4c711789028695e8f93c1ec6e97210066e6732aca970b4b012b630852cb57"
+   "sha256": "3877491229b204a98c88ab30579ce1adf8d3d07e39ddcb16fd27ba7febd20a6a"
   },
   {
    "breed": "australian_shepherd",
@@ -459,7 +459,7 @@
    "size": 0.3,
    "on": [],
    "sizes": {},
-   "sha256": "91f4c711789028695e8f93c1ec6e97210066e6732aca970b4b012b630852cb57"
+   "sha256": "3877491229b204a98c88ab30579ce1adf8d3d07e39ddcb16fd27ba7febd20a6a"
   },
   {
    "breed": "australian_shepherd",
@@ -467,7 +467,7 @@
    "size": 0.5,
    "on": null,
    "sizes": {},
-   "sha256": "1e5af7f1cde2cef79154e049bbcf7589229c78c797d6c1fb6e0edef2a713dbcc"
+   "sha256": "e7cd59ab5ff60119ce6b70e1e6588e32c0ee46710aa63cf66c0fe0e9cf326c4d"
   },
   {
    "breed": "australian_shepherd",
@@ -475,7 +475,7 @@
    "size": 0.5,
    "on": [],
    "sizes": {},
-   "sha256": "1e5af7f1cde2cef79154e049bbcf7589229c78c797d6c1fb6e0edef2a713dbcc"
+   "sha256": "e7cd59ab5ff60119ce6b70e1e6588e32c0ee46710aa63cf66c0fe0e9cf326c4d"
   },
   {
    "breed": "australian_shepherd",
@@ -483,7 +483,7 @@
    "size": 1.0,
    "on": null,
    "sizes": {},
-   "sha256": "462527558e20816915df1b637050eadad81855a6f2f4b2f2daf68e324d6bec6d"
+   "sha256": "de70b5a41959e1302dd69128aaf249fa67804b9faa1ce61fac97066a8f1fc6c8"
   },
   {
    "breed": "australian_shepherd",
@@ -491,7 +491,7 @@
    "size": 1.0,
    "on": [],
    "sizes": {},
-   "sha256": "462527558e20816915df1b637050eadad81855a6f2f4b2f2daf68e324d6bec6d"
+   "sha256": "de70b5a41959e1302dd69128aaf249fa67804b9faa1ce61fac97066a8f1fc6c8"
   },
   {
    "breed": "australian_shepherd",
@@ -499,7 +499,7 @@
    "size": 0.0,
    "on": null,
    "sizes": {},
-   "sha256": "01746332e8cfe19678865e047e611c121006e09cc0c4eefe1f3c106b265a47b7"
+   "sha256": "e8e4da9487909cd613cad3236e214a746d697a14ce31a338654e3b70fd8f5141"
   },
   {
    "breed": "australian_shepherd",
@@ -507,7 +507,7 @@
    "size": 0.0,
    "on": [],
    "sizes": {},
-   "sha256": "c481dc85b327ef2a795ce88f9147fd666fa349676de6c414d9a3f6279fc33a2f"
+   "sha256": "ab518fc0b4bc82bed38bcc6d3936a30d2902478ccbfb53ee3f21d1d15a4c0d9f"
   },
   {
    "breed": "australian_shepherd",
@@ -519,7 +519,7 @@
    "sizes": {
     "own_ears": 0.9
    },
-   "sha256": "b0e39d3df3389b26f63ad3e03cc1513523093d49f2d05ee4e09788bcc277113c"
+   "sha256": "e4ec8f13a56c7b6d10fc94caa7afbb9f9460bac773b9ed5096529bc0a09a9880"
   },
   {
    "breed": "australian_shepherd",
@@ -527,7 +527,7 @@
    "size": 0.3,
    "on": null,
    "sizes": {},
-   "sha256": "61c92a7c6e32aafec313922c8ae8dcf179c0e81ddf510be83638c1102e841a0c"
+   "sha256": "926df04c89ed0ddda7363c684ae9406c7a23c9f59112500561e1a8d4fb9295a5"
   },
   {
    "breed": "australian_shepherd",
@@ -535,7 +535,7 @@
    "size": 0.3,
    "on": [],
    "sizes": {},
-   "sha256": "2e6d01902d4ba6ef71e5eae7b77fcd0bb912d203c44f3a0f3c8e2cd73fa9a404"
+   "sha256": "8ec0368bccda18a4e3d7bf8bac1c0e9453a6da34eaced4d79f8f14bd8c49b876"
   },
   {
    "breed": "australian_shepherd",
@@ -547,7 +547,7 @@
    "sizes": {
     "own_ears": 0.9
    },
-   "sha256": "fec0899943f3fab83727c4d4804e23d08a11683c6c24f316e7d7d463ee54d6c8"
+   "sha256": "e367b82c05ffdebe9268490d13616649a5e92f66c27a0bbb72a95ed0a86ce272"
   },
   {
    "breed": "australian_shepherd",
@@ -555,7 +555,7 @@
    "size": 0.5,
    "on": null,
    "sizes": {},
-   "sha256": "e03b710ad944d9ceb34952dbd751b99b4ff07f7ba4955e02990f3cd273c184d7"
+   "sha256": "0044817b596d5326251c27abfb23e541aea099b8983c29f51b7a67649fb4f4c0"
   },
   {
    "breed": "australian_shepherd",
@@ -563,7 +563,7 @@
    "size": 0.5,
    "on": [],
    "sizes": {},
-   "sha256": "b6baa64b955d90925ebed70bc180f7c3e0a6e589c02841ef2b29cb51c3569581"
+   "sha256": "d06fc3fc132b8877ccd45e98071fd79e7df7665cce0fc15d60d798da82a47886"
   },
   {
    "breed": "australian_shepherd",
@@ -575,7 +575,7 @@
    "sizes": {
     "own_ears": 0.9
    },
-   "sha256": "76d15b082936cb1741185465fb12102b9b434cef705937278cf738bd20c4d7d1"
+   "sha256": "2773ca8649631400e9ab58fedc4b0dc92e474d9cd53803a29e3cf90cfdc7f873"
   },
   {
    "breed": "australian_shepherd",
@@ -583,7 +583,7 @@
    "size": 1.0,
    "on": null,
    "sizes": {},
-   "sha256": "06d4e82989bdbaaf6e5ae83c2e4ade7e9cc62a86d87fe567a154a31782cb080f"
+   "sha256": "f30af11d58bd591e9559fe71ca97addf110073257ecc2bd86c2c1483230650c7"
   },
   {
    "breed": "australian_shepherd",
@@ -591,7 +591,7 @@
    "size": 1.0,
    "on": [],
    "sizes": {},
-   "sha256": "fc47f398df517c675720de2f6b5949288c338cabbe1f2d8ec976245cf800e616"
+   "sha256": "e3d0eadb1d9e307d437ac2041c89dc8f4d16b40d7a0ff771b39c886321a8f620"
   },
   {
    "breed": "australian_shepherd",
@@ -603,7 +603,7 @@
    "sizes": {
     "own_ears": 0.9
    },
-   "sha256": "f6384a27152be7e1562adb2e23b4f5ef273428756b3cfa677a644abca2f3b29c"
+   "sha256": "1f5cbeb03d3e0129c6853d0d0b0c11f8060888fef421bfba7d3442836e7dc3ce"
   },
   {
    "breed": "australian_shepherd",
@@ -611,7 +611,7 @@
    "size": 0.0,
    "on": null,
    "sizes": {},
-   "sha256": "531dabeab7f696e3fa7c125ea3e4aaffc71e088dcec73f87b4533c9d50c48ff9"
+   "sha256": "8cd1c4dc63cb49772a1e15af02477555ea6c1dc1d51ad6478b61189c9f729328"
   },
   {
    "breed": "australian_shepherd",
@@ -631,7 +631,7 @@
    "sizes": {
     "own_muzzle": 0.9
    },
-   "sha256": "618d8c02c64d09a40b44c3a1e3f025656c89592f061d242431ad82e84575946f"
+   "sha256": "e0b92fa3e04ee4ed6362bab9fb848ecdfa4ecfdecef0b6ad4f1b635a50841475"
   },
   {
    "breed": "australian_shepherd",
@@ -639,7 +639,7 @@
    "size": 0.3,
    "on": null,
    "sizes": {},
-   "sha256": "531dabeab7f696e3fa7c125ea3e4aaffc71e088dcec73f87b4533c9d50c48ff9"
+   "sha256": "8cd1c4dc63cb49772a1e15af02477555ea6c1dc1d51ad6478b61189c9f729328"
   },
   {
    "breed": "australian_shepherd",
@@ -659,7 +659,7 @@
    "sizes": {
     "own_muzzle": 0.9
    },
-   "sha256": "618d8c02c64d09a40b44c3a1e3f025656c89592f061d242431ad82e84575946f"
+   "sha256": "e0b92fa3e04ee4ed6362bab9fb848ecdfa4ecfdecef0b6ad4f1b635a50841475"
   },
   {
    "breed": "australian_shepherd",
@@ -667,7 +667,7 @@
    "size": 0.5,
    "on": null,
    "sizes": {},
-   "sha256": "531dabeab7f696e3fa7c125ea3e4aaffc71e088dcec73f87b4533c9d50c48ff9"
+   "sha256": "8cd1c4dc63cb49772a1e15af02477555ea6c1dc1d51ad6478b61189c9f729328"
   },
   {
    "breed": "australian_shepherd",
@@ -687,7 +687,7 @@
    "sizes": {
     "own_muzzle": 0.9
    },
-   "sha256": "618d8c02c64d09a40b44c3a1e3f025656c89592f061d242431ad82e84575946f"
+   "sha256": "e0b92fa3e04ee4ed6362bab9fb848ecdfa4ecfdecef0b6ad4f1b635a50841475"
   },
   {
    "breed": "australian_shepherd",
@@ -695,7 +695,7 @@
    "size": 1.0,
    "on": null,
    "sizes": {},
-   "sha256": "531dabeab7f696e3fa7c125ea3e4aaffc71e088dcec73f87b4533c9d50c48ff9"
+   "sha256": "8cd1c4dc63cb49772a1e15af02477555ea6c1dc1d51ad6478b61189c9f729328"
   },
   {
    "breed": "australian_shepherd",
@@ -715,7 +715,7 @@
    "sizes": {
     "own_muzzle": 0.9
    },
-   "sha256": "618d8c02c64d09a40b44c3a1e3f025656c89592f061d242431ad82e84575946f"
+   "sha256": "e0b92fa3e04ee4ed6362bab9fb848ecdfa4ecfdecef0b6ad4f1b635a50841475"
   }
  ]
 }

@@ -2,7 +2,8 @@
 """A breed's coat as vectors (decision 197): its step 07 texture split into up to four colours, laid one on another.
 
 The texture (on the breed's step 07 UVs, the vector map's frame) is read at PX a side inside the island. The eyes and
-nose are left out (they are layers of their own over everything) and filled from the colours round them. The shading
+nose are left out (they are layers of their own over everything); once the colours are found, each eye's and the
+nose's area takes the colour round it (most of its edge), so no layer has a hole or a notch there. The shading
 baked into the texture is divided out first, twice over. The head's own shape (`geometry`, from its step 07 mesh: how
 deep each texel lies below the surface round it at several scales, how much of the sky the surface near it hides, and
 which way it faces) predicts the light the bake gave it: a robust fit of log luminance on those, with a level of its
@@ -11,7 +12,8 @@ Then Retinex: a step in log luminance under SHADE_STEP a texel is shading, a lar
 from the small steps alone. Then FINE_K colours by k-means in Lab, merged
 (see `merged`): a blend along the edge of two colours goes to them; neighbouring colours meeting at a soft edge are
 one colour, as shading divides a colour gradually and a marking sharply; tiny colours join their neighbours; at most
-MAX_COLOURS. A piece of a layer hugging the island's rim (RIM, RIM_SHARE) is the head turning away, not a marking; a
+MAX_COLOURS. A speck or a sliver of one colour (SPECK_PX, SLIVER_PX) takes the colour round it. A layer's colour is
+its core's: its texels furthest from colour A (FAR). A piece of a layer hugging the island's rim (RIM, RIM_SHARE) is the head turning away, not a marking; a
 narrow piece darker than colour A lying in deep occlusion (SHADOW_AO, SHADOW_PX) is a shadow (under an ear's edge).
 That leaves colour A (the largest, the bottom layer, the whole head) and up to three layers over it, largest first
 (coat_b, coat_c, coat_d). Each layer's
@@ -58,6 +60,7 @@ SOFT_EDGE = 2.0          # L* a texel (the median along an edge, raw texture): s
 SOFT_DE = 25.0           # but no two colours further apart than this are one
 SAME_DE = 19.0           # colours this close, meeting at an edge under SAME_EDGE, are one (sculpted fur, light)
 SAME_EDGE = 3.5
+ALIKE_DE = 10.0          # colours this close are one whatever the edge between them (a cream muzzle on a white blaze)
 FRAG = 0.25              # interleaved: the edge between two colours this long for each texel of the smaller one,
 FRAG_EDGE = 4.0          # and not sharper than this (no further apart than SOFT_DE): fur clumps, one colour
 THIN_PX = 2.5            # a piece nowhere wider than twice this is a crease
@@ -67,10 +70,16 @@ AO_DIRS, AO_STEPS = 16, 4
 FIT_ROUNDS = 8           # robust (Tukey) reweightings of the shading fit
 SHADOW_AO = 2.0          # a darker piece whose mean occlusion is this many deviations above the head's,
 SHADOW_PX = 8.0          # and nowhere wider than twice this, is a shadow (a band); a folded ear is wider
-TUNING = steps.ROOT / "data" / "coat" / "tuning.json"   # per breed, reviewed: any of the settings below, lower case
-TUNABLE = ("max_colours", "soft_edge", "soft_de", "same_de", "same_edge", "frag", "frag_edge", "min_share", "shadow_px")
+TUNING = steps.ROOT / "data" / "coat" / "tuning.json"
+PALETTE = steps.ROOT / "data" / "coat" / "palette.json"   # the master palette every coat colour maps to   # per breed, reviewed: any of the settings below, lower case
+TUNABLE = ("max_colours", "soft_edge", "soft_de", "same_de", "same_edge", "frag", "frag_edge", "min_share", "shadow_px",
+           "speck_px", "alike_de")
 BLEND_SHARE = 0.2        # a colour between two others, and no more of the head than this, is their edge
 MIN_SHARE = 0.01         # of the head
+SPECK_PX = 120           # a patch of one colour smaller than this (at PX), or nowhere wider than twice SLIVER_PX,
+SLIVER_PX = 4.5          # takes the colour round it: a speck or a sliver inside another colour is not a marking
+FAR = 0.75               # a layer's colour: its texels furthest from colour A, past this quantile (a spot's core,
+                         # not the blur round it: a dalmatian's spots are black, not grey)
 MODE_PX = 5              # the label smoothing window
 MIN_PIECE_PX = 24        # at PX: about 0.01% of the square
 MIN_HOLE_PX = 24
@@ -236,7 +245,8 @@ def merged(label: np.ndarray, lab: np.ndarray, use: np.ndarray, inside: np.ndarr
         de = lambda a, b: float(np.linalg.norm(cen[a] - cen[b]))  # noqa: E731
         area = {i: float(((label == i) & inside).sum()) for i in ids}
         soft = [(g, i, j) for (i, j), (g, n) in edges.items()
-                if (g < cfg["soft_edge"] and de(i, j) < cfg["soft_de"])
+                if de(i, j) < cfg["alike_de"]
+                or (g < cfg["soft_edge"] and de(i, j) < cfg["soft_de"])
                 or (de(i, j) < cfg["same_de"] and g < cfg["same_edge"])
                 or (n / max(min(area[i], area[j]), 1.0) >= cfg["frag"] and g < cfg["frag_edge"] and de(i, j) < cfg["soft_de"])]
         small = [i for i in ids if share[i] < cfg["min_share"]]
@@ -384,13 +394,95 @@ def vectorise(vm: dict[str, Any], texture: np.ndarray, log: list | None = None,
     return _vectorise(vm, texture, log, settings(vm.get("breed")), shape)
 
 
+def _surround(label: np.ndarray, m: np.ndarray, inside: np.ndarray) -> int | None:
+    """The colour most of a patch's edge meets (outside it, inside the island), or None."""
+    ring = ndimage.binary_dilation(m, iterations=2) & ~m & inside
+    return int(np.bincount(label[ring]).argmax()) if ring.any() else None
+
+
+def features_filled(label: np.ndarray, skip: np.ndarray, inside: np.ndarray) -> np.ndarray:
+    """Each eye's and the nose's area (the pieces of `skip`) in the colour round it."""
+    label = label.copy()
+    parts, n = ndimage.label(skip & inside)
+    for i in range(1, n + 1):
+        m = parts == i
+        c = _surround(label, m, inside)
+        if c is not None:
+            label[m] = c
+    return label
+
+
+def despeckled(label: np.ndarray, inside: np.ndarray, speck_px: float = SPECK_PX) -> np.ndarray:
+    """Every patch of one colour under `speck_px`, or nowhere wider than twice SLIVER_PX, in the colour round it,
+    smallest first, until none is left (a patch inside a speck goes with it)."""
+    label = label.copy()
+    for _ in range(8):
+        small = []
+        for k in np.unique(label[inside]):
+            parts, n = ndimage.label((label == k) & inside)
+            if n < 2 and k == np.bincount(label[inside]).argmax():
+                continue
+            sizes = ndimage.sum(np.ones_like(parts), parts, index=np.arange(1, n + 1))
+            for i in range(1, n + 1):
+                if sizes[i - 1] > 40 * speck_px:
+                    continue
+                m = parts == i
+                if sizes[i - 1] < speck_px or ndimage.distance_transform_edt(np.pad(m, 1)).max() < SLIVER_PX:
+                    small.append((sizes[i - 1], m))
+        if not small:
+            break
+        for _, m in sorted(small, key=lambda q: q[0]):
+            c = _surround(label, m, inside)
+            if c is not None:
+                label[m] = c
+    return label
+
+
 def _colours(rgb: np.ndarray, use: np.ndarray, inside: np.ndarray, raw_l: np.ndarray, log: list | None,
              cfg: dict[str, float]) -> tuple[np.ndarray, np.ndarray, int]:
-    """(the Retinex-deshaded texture, its coat colours' label (on `inside`), their count)."""
+    """(the Retinex-deshaded texture, its coat colours' label (on `inside`), their count): the eyes and nose in the
+    colour round them, specks and slivers in the colour round them."""
     rgb = deshade(rgb, use)
     lab = H.srgb_to_lab(np.stack([ndimage.median_filter(rgb[..., i], 5) for i in range(3)], -1))
     label, n = merged(fine_labels(lab, use, inside), lab, use, inside, raw_l, log, cfg)
-    return rgb, mode_filter(label, inside, n), n
+    label = features_filled(mode_filter(label, inside, n), ~use & inside, inside)
+    return rgb, despeckled(label, inside, cfg["speck_px"]), n
+
+
+def master_palette(path: Path | None = None) -> list[dict[str, str]]:
+    """The master palette every coat colour maps to (data/coat/palette.json: name, hex, family), or [] before one
+    is made."""
+    path = path or PALETTE
+    return json.loads(path.read_text())["colours"] if path.is_file() else []
+
+
+def _lab_of(h: str) -> np.ndarray:
+    return H.srgb_to_lab(np.array([[int(h[i:i + 2], 16) for i in (1, 3, 5)]], float))[0]
+
+
+def snapped(label: np.ndarray, hexes: list[str], use: np.ndarray, palette: list[dict[str, str]]
+            ) -> tuple[np.ndarray, list[str], list[str], int]:
+    """Each colour as its nearest master (Lab), colours on the same master one colour, renumbered by share (the
+    largest 0): (label, hexes, names, count)."""
+    pal = np.array([_lab_of(c["hex"]) for c in palette])
+    near = [int(np.argmin(np.linalg.norm(pal - _lab_of(h), axis=1))) for h in hexes]
+    masters = list(dict.fromkeys(near))
+    to = np.array([masters.index(m) for m in near])
+    merged_label = to[label]
+    share = [float((use & (merged_label == k)).sum()) for k in range(len(masters))]
+    order = sorted(range(len(masters)), key=lambda k: -share[k])
+    remap = np.zeros(len(masters), int)
+    remap[order] = np.arange(len(masters))
+    return (remap[merged_label], [palette[masters[k]]["hex"] for k in order], [palette[masters[k]]["name"] for k in order],
+            len(masters))
+
+
+def core_hex(rgb: np.ndarray, lab: np.ndarray, base: np.ndarray) -> str:
+    """A layer's colour: the median of its texels furthest from colour A's centre `base` (past the FAR quantile along
+    the way from it), its core and not the blend round its edge."""
+    axis = lab.mean(0) - base
+    d = (lab - base) @ (axis / (np.linalg.norm(axis) + 1e-9))
+    return H._hex(np.median(rgb[d >= np.quantile(d, FAR)], 0))
 
 
 def _vectorise(vm: dict[str, Any], texture: np.ndarray, log: list | None, cfg: dict[str, float],
@@ -417,9 +509,16 @@ def _vectorise(vm: dict[str, Any], texture: np.ndarray, log: list | None, cfg: d
     rgb, label, n = _colours(rgb, use, inside, raw_l, log, cfg)
     lab = H.srgb_to_lab(np.stack([ndimage.median_filter(rgb[..., i], 5) for i in range(3)], -1))
     hexes = []
+    base = lab[use & (label == 0)].mean(0)
     for k in range(n):
         m = use & (label == k)
-        hexes.append(colour_hex(rgb[m], lab[m], lab[m].mean(0)) if m.any() else colour_hex(rgb[use], lab[use], lab[use].mean(0)))
+        if not m.any():
+            hexes.append(colour_hex(rgb[use], lab[use], lab[use].mean(0)))
+        else:
+            hexes.append(colour_hex(rgb[m], lab[m], lab[m].mean(0)) if k == 0 else core_hex(rgb[m], lab[m], base))
+    names: list[str | None] = [None] * n
+    if master_palette():
+        label, hexes, names, n = snapped(label, hexes, use, master_palette())
     rim = inside & (ndimage.distance_transform_edt(inside) < RIM * PX * (1 - 2 * AW.MARGIN) / (2 * AW.EXT))
     edge = inside & ~ndimage.binary_erosion(inside, iterations=2)
     layers = []
@@ -433,6 +532,7 @@ def _vectorise(vm: dict[str, Any], texture: np.ndarray, log: list | None, cfg: d
         if ps:   # a colour all of whose pieces were dropped (shading, slivers) is no layer
             layers.append({"name": LAYERS[len(layers)], "hex": hexes[k], "label": k, "pieces": ps})
     return {"colours": [hexes[0]] + [ly["hex"] for ly in layers], "layers": layers,
+            "names": [names[0]] + [names[ly["label"]] for ly in layers],
             "label": label, "inside": inside, "skip": skip}
 
 
@@ -518,7 +618,7 @@ def main(argv: list[str] | None = None) -> int:
             coat = vectorise(vm, tex, shape=geometry(obj) if obj.is_file() else None)
             folder = args.out / b
             folder.mkdir(parents=True, exist_ok=True)
-            doc = {"breed_id": b, "colours": coat["colours"], "overrides": overrides(coat),
+            doc = {"breed_id": b, "colours": coat["colours"], "names": coat["names"], "overrides": overrides(coat),
                    "layers": [{k: v for k, v in ly.items() if k != "label"} for ly in coat["layers"]]}
             (folder / "coat.json").write_text(json.dumps(doc) + "\n")
             Image.fromarray(preview(vm, tex, coat)).save(folder / f"{b}__coat.png")

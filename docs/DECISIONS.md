@@ -1396,3 +1396,29 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    on, sizes)`). fixtures/artwork/ adds the australian shepherd, every fixture map carries its coat, and parity.json's
    `cases` hash each layer with every switch on, none, and one at a size of its own. Step 08 also uploads a mask per
    layer and per switch at the default size, which say what a head offers and paint where no map has shipped.
+   Nishant's review (2026-12-10): each eye's and the nose's area takes the colour most of its edge meets (they had
+   been filled from the nearest colours, leaving notches and holes: the rottweiler's nose, the lundehund's and the
+   old english sheepdog's eyes); a patch of one colour under 120 texels (of 512), or nowhere wider than 9, takes the
+   colour round it (the lakeland's light slivers inside its dark ears, the papillon's); colours under 10 apart (Lab)
+   are one whatever the edge between them (the papillon's cream muzzle on its white blaze); and a layer's colour is
+   its core's, its texels furthest from colour A (the top quarter), not a median that the blur round a small marking
+   pulls towards the coat (the dalmatian's spots are black, #343333, not grey). The lakeland's dark ear pieces were
+   rightly the breed's own ears (own_ears); a summary called them brows.
+198. **Every coat colour is one of 24 master colours, in three rows of eight (Nishant, 2026-12-10).** The vectorised
+   coats of the 129 breeds (decision 197) have 211 colours. `scripts/heads/coat_palette.py` gathers them with each
+   one's share of its head and proposed the fewest colours such that every coat colour lies within 14 (CIE76 Delta E,
+   Lab) of one: a greedy cover, then refined so each master is the mean of the colours it takes, weighted by share (a
+   speck's colour counts as 2% of a head, so a rare colour still places a master). That gave 18 (a colour moved 6.0 on
+   average, 15.8 at most; 13 gives 21, 10 gives 37, 16 gives 14 with moves up to 17.9). Nishant arranged them into three
+   rows of eight, each light to dark: neutrals (white, silver, oatmeal, taupe, grey, blue grey, slate, black), golds and
+   creams (cream, apricot, wheaten, marigold, golden, biscuit, fawn, sable) and reds and browns (ginger, flame, tan,
+   red, rust, brown, liver, chocolate). Silver, grey and blue grey come from the kiosk's swatches and golden is the
+   kiosk's gold; ginger, flame, tan and brown moved to the reds. That left the golds three short: cream, marigold and
+   biscuit were fitted to the coat colours with the other 21 fixed, seeded at the kiosk's cream, fawn and the golden
+   retriever's coat, which the kiosk's duller gold would have sent to flame (Delta E 23); marigold is that coat. Against
+   the 24 a colour moves 5.7 on average, 10.9 at the 95th percentile, 14.5 at most (`coat_palette.py --against
+   data/coat/palette.json`); silver, blue grey and golden are worn by no breed and are there for the kiosk.
+   `data/coat/palette.json` holds them; `vector_coat.py` snaps every layer's colour to its nearest master, merges
+   layers that snap to the same master, and writes each layer's master name with its colour; step 08's palette names
+   are the masters'. The kiosk's fur swatches are still vocab.json's twelve: offering these 24 there is a contract
+   change (the palette names are an enum in the PetSpec) and is not made yet.

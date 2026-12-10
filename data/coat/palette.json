@@ -1,0 +1,130 @@
+{
+  "about": "The master coat palette (decision 198): every breed's vector coat colour maps to its nearest colour here (Lab), and these are the colours offered in three rows of eight, each light to dark. Proposed by scripts/heads/coat_palette.py from all 129 breeds' coats (the fewest colours within Delta E 14 of every coat colour, each the mean of those it took), then arranged by Nishant: silver, grey and blue grey from the kiosk; golden at the kiosk's gold; ginger, flame, tan and brown with the reds; cream, marigold and biscuit fitted to the coat colours with the other 21 fixed (marigold is the golden retriever's coat). Measure a run against it with coat_palette.py --against.",
+  "families": [
+    "neutrals",
+    "golds",
+    "reds"
+  ],
+  "colours": [
+    {
+      "name": "white",
+      "hex": "#EFE6D9",
+      "family": "neutrals"
+    },
+    {
+      "name": "silver",
+      "hex": "#C9CCD1",
+      "family": "neutrals"
+    },
+    {
+      "name": "oatmeal",
+      "hex": "#CFC5B4",
+      "family": "neutrals"
+    },
+    {
+      "name": "taupe",
+      "hex": "#ADA08F",
+      "family": "neutrals"
+    },
+    {
+      "name": "grey",
+      "hex": "#8A8A8A",
+      "family": "neutrals"
+    },
+    {
+      "name": "blue_grey",
+      "hex": "#6F7F8F",
+      "family": "neutrals"
+    },
+    {
+      "name": "slate",
+      "hex": "#585652",
+      "family": "neutrals"
+    },
+    {
+      "name": "black",
+      "hex": "#292826",
+      "family": "neutrals"
+    },
+    {
+      "name": "cream",
+      "hex": "#F0E2C7",
+      "family": "golds"
+    },
+    {
+      "name": "apricot",
+      "hex": "#F9C886",
+      "family": "golds"
+    },
+    {
+      "name": "wheaten",
+      "hex": "#DDC3A1",
+      "family": "golds"
+    },
+    {
+      "name": "marigold",
+      "hex": "#FEAC01",
+      "family": "golds"
+    },
+    {
+      "name": "golden",
+      "hex": "#D9A441",
+      "family": "golds"
+    },
+    {
+      "name": "biscuit",
+      "hex": "#BA9B6E",
+      "family": "golds"
+    },
+    {
+      "name": "fawn",
+      "hex": "#CA9560",
+      "family": "golds"
+    },
+    {
+      "name": "sable",
+      "hex": "#937B5F",
+      "family": "golds"
+    },
+    {
+      "name": "ginger",
+      "hex": "#E79A4C",
+      "family": "reds"
+    },
+    {
+      "name": "flame",
+      "hex": "#EC8625",
+      "family": "reds"
+    },
+    {
+      "name": "tan",
+      "hex": "#B97433",
+      "family": "reds"
+    },
+    {
+      "name": "red",
+      "hex": "#B85716",
+      "family": "reds"
+    },
+    {
+      "name": "rust",
+      "hex": "#945022",
+      "family": "reds"
+    },
+    {
+      "name": "brown",
+      "hex": "#6A4C35",
+      "family": "reds"
+    },
+    {
+      "name": "liver",
+      "hex": "#603112",
+      "family": "reds"
+    },
+    {
+      "name": "chocolate",
+      "hex": "#442D1E",
+      "family": "reds"
+    }
+  ]
+}
