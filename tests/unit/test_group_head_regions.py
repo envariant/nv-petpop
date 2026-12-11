@@ -166,7 +166,9 @@ def test_votes_that_agree_with_the_rules_give_the_rules_regions_back(labelled):
     again, _ = G.label(m, None, onehot(lab))
     assert (again == lab).mean() > 0.97   # straightening runs along the neighbours, so a few faces may move
     drawn, _ = G.label(m, {"straighten": False})
-    assert (G.label(m, {"straighten": False}, onehot(drawn))[0] == drawn).all()
+    again = G.label(m, {"straighten": False}, onehot(drawn))[0]
+    moved = np.flatnonzero(again != drawn)   # the eyes' circles, made again from votes of circles, may shift a face
+    assert len(moved) < 0.005 * m.nf and set(drawn[moved]) | set(again[moved]) <= {G.EYES, G.BROWS, G.FACE}
 
 
 def test_votes_move_the_ears_but_never_the_rules_eyes_and_nose(labelled):
@@ -177,7 +179,8 @@ def test_votes_move_the_ears_but_never_the_rules_eyes_and_nose(labelled):
     v[lab == G.FACE] = onehot(np.array([G.EYES]))[0]   # ...and eye all over the face
     out, _ = G.label(m, {"straighten": False}, v)
     eyes, found = out == G.EYES, lab == G.EYES
-    assert eyes[found].all() and (eyes & ~found).sum() < 0.15 * found.sum()   # tidying may join a sliver to them
+    # tidying may join a sliver to them, and their circles, made again, may shift a face
+    assert (eyes ^ found).sum() < 0.15 * found.sum()
     assert ((out == G.NOSE) == (lab == G.NOSE)).all()
     assert not (out == G.EARS).any()
 
@@ -314,6 +317,8 @@ def test_an_edit_that_only_moves_faces_between_regions_regroups_the_conditioned_
     edited = tmp_path / "edited.obj"
     edited.write_text(obj_text(m.co, [f.tolist() for f in m.fv], [G.REGIONS[k] for k in lab]))
     regions = B.take_edit("toy", edited, source, folder)
+    lab, circle = G.round_eyes(m, lab)   # each eye a circle where it is painted (decision 199)
+    assert regions["eye_circle"] == circle
     assert regions["edited"]["changed"] == "regions" and regions["notes"] == []
     assert np.array_equal(np.asarray(regions["face_region"]), lab[regions["source_face"]])
     assert (folder / "toy__head.mtl").read_text() == "newmtl skin\nmap_Kd toy__head_basecolor.jpg\n"
@@ -336,7 +341,8 @@ def test_a_changed_shape_is_welded_and_regrouped(grouped, tmp_path):
     out = B.read_obj((folder / "toy__head.obj").read_text())
     assert len(out["v"]) == len(m.co) and len(out["faces"]) == len([f.tolist() for f in m.fv])
     assert out["mtllib"] == "mtllib h.mtl" and out["usemtl"] == "usemtl skin"
-    assert np.bincount(regions["face_region"], minlength=7).tolist() == np.bincount(lab, minlength=7).tolist()
+    rounded = G.round_eyes(G.Faces(co, m.fv), lab)[0]
+    assert np.bincount(regions["face_region"], minlength=7).tolist() == np.bincount(rounded, minlength=7).tolist()
 
 
 def test_a_shape_edit_on_one_mesh_keeps_the_current_labels(grouped, tmp_path):
@@ -349,8 +355,11 @@ def test_a_shape_edit_on_one_mesh_keeps_the_current_labels(grouped, tmp_path):
     before = json.loads((folder / "regions.json").read_text())
     regions = B.take_edit("toy", edited, source, folder)
     # the head's own vertices, only moved: every face keeps its identity (decision 171)
-    assert regions["edited"]["changed"] == "vertices" and regions["face_region"] == before["face_region"]
-    assert regions["source_face"] == before["source_face"]
+    rounded = G.round_eyes(G.Faces(co, [[c[0] for c in f] for f in grouped_obj["faces"]]),
+                           np.asarray(before["face_region"]))[0]   # the eyes made circles again where they are
+    by_source = dict(zip(regions["source_face"], regions["face_region"]))   # regrouped, the eyes' faces having moved
+    assert regions["edited"]["changed"] == "vertices"
+    assert [by_source[f] for f in before["source_face"]] == rounded.tolist()
     out = B.read_obj((folder / "toy__head.obj").read_text())
     assert np.allclose(out["v"], co, atol=1e-6) and out["usemtl"] == "usemtl skin"
 
@@ -728,3 +737,44 @@ def test_a_hand_shape_follows_a_repair_that_renumbers_its_vertices(grouped, tmp_
     others = np.ones(len(m.co), bool)
     others[new_of[1]] = False
     assert np.allclose(edit["v"][others], m.co[order][others], atol=1e-5)
+
+
+def flat_grid(n: int = 60, step: float = 0.5) -> G.Faces:
+    """A flat sheet of quads facing +Z, centred on the origin."""
+    xs = (np.arange(n + 1) - n / 2) * step
+    co = np.array([[x, y, 0.0] for y in xs for x in xs])
+    at = lambda i, j: j * (n + 1) + i   # noqa: E731
+    return G.Faces(co, [[at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)] for j in range(n) for i in range(n)])
+
+
+def test_a_painted_eye_is_measured_by_what_it_covers_seen_along_its_axis():
+    m = flat_grid()
+    square = (np.abs(m.fc[:, 0] - 5) < 2) & (np.abs(m.fc[:, 1] - 1) < 2)   # 4 x 4 mm
+    centre, axis, radius = G.eye_circle(m, square)
+    assert np.allclose(axis, [0, 0, 1]) and np.allclose(centre[:2], [5, 1], atol=0.05)
+    assert radius == pytest.approx(4 / np.sqrt(np.pi), rel=0.02)
+
+
+def test_each_eye_becomes_a_circle_of_the_nearest_size_where_it_was_painted_ringed_by_face():
+    m = flat_grid()   # 30 mm high: sizes 0.1, 0.2, 0.3 of it are 3, 6 and 9 mm
+    sizes = {"small": 0.1, "medium": 0.2, "large": 0.3}
+    lab = np.full(m.nf, G.FACE)
+    for sx in (-1, 1):
+        lab[(np.abs(m.fc[:, 0] - 7 * sx) < 4.5) & (np.abs(m.fc[:, 1]) < 3)] = G.EYES   # 9 x 6: radius 4.1, small
+        lab[(np.abs(m.fc[:, 0] - 7 * sx) < 4) & (m.fc[:, 1] > 3) & (m.fc[:, 1] < 5)] = G.BROWS   # touching it
+    lab[(np.abs(m.fc[:, 0]) < 2) & (m.fc[:, 1] < -10)] = G.MUZZLE
+    out, circle = G.round_eyes(m, lab, sizes)
+    assert circle["size"] == "small" and circle["radius"] == pytest.approx(3.0)
+    assert np.allclose(circle["centre_R"][:2], [-7, 0], atol=0.05) and np.allclose(circle["axis_R"], [0, 0, 1])
+    for sx in (-1, 1):
+        r = np.hypot(m.fc[:, 0] - 7 * sx, m.fc[:, 1])
+        assert ((out == G.EYES) & (np.sign(m.fc[:, 0]) == sx) == (r < 3)).all()   # the disc, every face in it
+    eye_corners = np.unique(np.concatenate([m.fv[f] for f in np.flatnonzero(out == G.EYES)]))
+    for k in (G.BROWS, G.MUZZLE):   # face rings the eyes; the brows give way, and stay one piece a side
+        assert not any(np.isin(m.fv[f], eye_corners).any() for f in np.flatnonzero(out == k))
+    assert (out == G.BROWS).any()
+    assert not [b for b in G.rule_breaks(m, out) if b.startswith(("eyes", "brows", "muzzle"))]   # the sheet has no nose
+    assert (out[lab == G.MUZZLE] == G.MUZZLE).all()
+    painted = np.hypot(np.abs(m.fc[:, 0]) - 7, m.fc[:, 1]) < 5.5   # a 5.5 mm eye snaps up to 6
+    bigger, circle = G.round_eyes(m, np.where(painted, G.EYES, G.FACE), sizes)
+    assert circle["size"] == "medium" and ((bigger == G.EYES) == (np.hypot(np.abs(m.fc[:, 0]) - 7, m.fc[:, 1]) < 6)).all()

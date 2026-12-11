@@ -121,3 +121,29 @@ def test_apply_makes_it_the_kit_head_with_these_masks_and_keeps_a_committed_kits
     obj = moved / BREED / f"{BREED}__head.obj"
     obj.write_text(obj.read_text() + "# edited\n")
     assert K.apply(moved, tmp_path / "08", doc, lib).startswith("skipped: kit version 1 is committed")
+
+
+def test_the_eye_mask_is_its_circle_not_its_faces():
+    # a flat 20 x 20 mm sheet of two coarse triangles a quad, its UVs the sheet itself
+    n, size = 10, 200
+    xs = np.linspace(-10, 10, n + 1)
+    v = np.array([[x, y, 0.0] for y in xs for x in xs])
+    vt = (v[:, :2] + 10) / 20
+    at = lambda i, j: j * (n + 1) + i   # noqa: E731
+    tris = []
+    for j in range(n):
+        for i in range(n):
+            a, b, c, d = at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)
+            tris += [[a, b, c], [a, c, d]]
+    faces = np.stack([np.array(tris), np.array(tris)], -1)
+    head = K.H.Head(v=v, vt=vt, faces=faces, texture=np.zeros((4, 4, 3), np.uint8))
+    centre = np.array([-5.0, 0.0, 0.0])
+    eyes = np.flatnonzero(np.linalg.norm(v[np.array(tris)].mean(1) - centre, axis=1) < 3.2)
+    circle = {"radius": 3.0, "centre_R": centre.tolist(), "axis_R": [0, 0, 1], "centre_L": [5.0, 0, 0],
+              "axis_L": [0, 0, 1]}
+    mask = K.eye_mask(head, eyes, np.zeros(0, int), circle, size)
+    texel = 20 / size
+    assert (mask / 255).sum() * texel ** 2 == pytest.approx(np.pi * 9, rel=0.01)   # the circle's area, not the faces'
+    soft = (mask > 0) & (mask < 255)
+    assert soft.any() and soft.sum() < 2 * np.pi * 3 / texel * 1.5   # one texel's edge round it
+    assert not mask[:, size // 2:].any()   # nothing on the other side, where no eye faces are

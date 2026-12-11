@@ -40,7 +40,8 @@ Later regions win where they overlap; pieces below 0.1 % of the half go to their
 straightened (quad_borders.py): each region's outline, nose, eyes, ears, crest, brows, muzzle in turn, moves to the
 nearby path along the mesh's edge loops that turns least, a closed loop where it can, so a border has at most one step
 (a turn and a turn back) beyond the corners the mesh's poles force on it, or as few as it can within 8 rings of where
-the rules drew it; regions.json's border_excess gives each outline's quarter turns beyond those. Writes to DIR/<breed>/
+the rules drew it; regions.json's border_excess gives each outline's quarter turns beyond those. Last each eye is
+made a circle where it lies, of one of three sizes (round_eyes, decision 199; eye_circle). Writes to DIR/<breed>/
 regions.json: the region names, face_region (one index per face, in the OBJ's face order, which Blender keeps), the
 landmarks, each region's share of the surface and notes on anything found by a fallback. --render adds review PNGs
 (front, side, top, three-quarter). Prints one "[regions] {json}" line per head as it finishes.
@@ -340,6 +341,102 @@ def fill_holes(m: Faces, mask: np.ndarray, share: float) -> np.ndarray:
         if m.fa[piece].sum() < limit:
             out |= piece
     return out
+
+
+# Decision 199: every eye a circle round where it is painted, its radius one of three sizes, as a share of the head's
+# height (the bust is printed to a set height, so a size is the same on every printed head); measured on the 129
+# hand-painted heads (the three means of their painted radii, clustered).
+EYE_SIZES = {"small": 0.052, "medium": 0.069, "large": 0.094}
+
+
+def eye_circle(m: Faces, mask: np.ndarray, px: int = 160) -> tuple[np.ndarray, np.ndarray, float]:
+    """A painted eye's centre, axis (the way it looks: its faces' area vector) and radius: of the circle with the area
+    of its silhouette seen along that axis (every face drawn flat on a grid px cells across, so a bulging eyeball
+    counts to its rim and a fold or a groove once), centred where the silhouette's centre is."""
+    faces = np.flatnonzero(mask)
+    vector = (m.fn[faces] * m.fa[faces, None]).sum(0)
+    axis = vector / max(float(np.linalg.norm(vector)), 1e-12)
+    u = np.cross(axis, [0.0, 1.0, 0.0] if abs(axis[1]) < 0.9 else [1.0, 0.0, 0.0])
+    u /= np.linalg.norm(u)
+    v = np.cross(axis, u)
+    origin = (m.fc[faces] * m.fa[faces, None]).sum(0) / m.fa[faces].sum()
+    corners = np.unique(np.concatenate([m.fv[f] for f in faces]))
+    flat = np.zeros((len(m.co), 2))
+    flat[corners] = (m.co[corners] - origin) @ np.stack([u, v], 1)
+    lo, hi = flat[corners].min(0), flat[corners].max(0)
+    step = float((hi - lo).max()) / px
+    gx, gy = np.meshgrid(lo[0] + step * (np.arange(px + 2) + 0.5), lo[1] + step * (np.arange(px + 2) + 0.5))
+    seen = np.zeros(gx.shape, bool)
+    for f in faces:
+        p = flat[m.fv[f]]
+        for k in range(1, len(p) - 1):   # each face a fan of triangles
+            a, b, c = p[0], p[k], p[k + 1]
+            i0, j0 = np.floor((np.minimum(np.minimum(a, b), c) - lo) / step).astype(int)
+            i1, j1 = np.ceil((np.maximum(np.maximum(a, b), c) - lo) / step).astype(int) + 1
+            x, y = gx[j0:j1, i0:i1], gy[j0:j1, i0:i1]
+            d = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1])
+            if abs(d) < 1e-15:
+                continue
+            w0 = ((b[1] - c[1]) * (x - c[0]) + (c[0] - b[0]) * (y - c[1])) / d
+            w1 = ((c[1] - a[1]) * (x - c[0]) + (a[0] - c[0]) * (y - c[1])) / d
+            seen[j0:j1, i0:i1] |= (w0 >= 0) & (w1 >= 0) & (w0 + w1 <= 1)
+    area = float(seen.sum()) * step * step
+    centre = origin + gx[seen].mean() * u + gy[seen].mean() * v
+    return centre, axis, float(np.sqrt(area / np.pi))
+
+
+def off_axis(m: Faces, centre: np.ndarray, axis: np.ndarray) -> np.ndarray:
+    """Every face centre's distance from the line through centre along axis."""
+    p = m.fc - centre
+    return np.linalg.norm(p - np.outer(p @ axis, axis), axis=1)
+
+
+def round_eyes(m: Faces, lab: np.ndarray, sizes: dict[str, float] | None = None) -> tuple[np.ndarray, dict | None]:
+    """lab with each eye made a circle (decision 199): centred where the eye is painted, looking the way it looks, its
+    radius the size in sizes (share of the head's height) nearest the painted eye's, the same both sides (the left the
+    mirror of the right, each the average of its own and the other's mirror image). The eye is the faces whose centres
+    lie within that radius of its axis, joined to the face nearest the axis; the nose keeps its faces. The eyes stay
+    ringed by face, as painted: what was eye outside the circle is face, and so is any brow, muzzle, crest or ear face
+    that shares a corner with the circle, or that the circle cuts off from the rest of its region. Returns the labels
+    and the circle (None, the labels unchanged, when an eye is missing on a side: rule_breaks says so)."""
+    sizes = sizes or EYE_SIZES
+    lab = np.asarray(lab, int)
+    left = m.fc[:, 0] < 0
+    sides = [(lab == EYES) & left, (lab == EYES) & ~left]
+    if not all(s.any() for s in sides) or not all(sizes.values()):
+        return lab, None
+    flip = np.array([-1.0, 1.0, 1.0])
+    (cR, nR, rR), (cL, nL, rL) = (eye_circle(m, s) for s in sides)
+    centre, axis, painted = (cR + cL * flip) / 2, nR + nL * flip, (rR + rL) / 2
+    axis /= max(float(np.linalg.norm(axis)), 1e-12)
+    height = float(np.ptp(m.co[:, 1]))
+    size = min(sizes, key=lambda k: abs(sizes[k] * height - painted))
+    radius = sizes[size] * height
+    out = lab.copy()
+    out[out == EYES] = FACE
+    for (c, n), side, was in (((centre, axis), left, sides[0]), ((centre * flip, axis * flip), ~left, sides[1])):
+        d = off_axis(m, c, n)
+        seed = int(np.argmin(np.where(was, d, np.inf)))
+        out[grow(m, (d < radius) & side & (lab != NOSE), [seed])] = EYES
+    corners = np.zeros(len(m.co), bool)
+    corners[np.concatenate([m.fv[f] for f in np.flatnonzero(out == EYES)])] = True
+    ring = np.array([corners[p].any() for p in m.fv]) & np.isin(out, (BROWS, MUZZLE, CREST, EARS))
+    out[ring] = FACE
+    moved = np.zeros(len(m.co), bool)   # the corners of every face the circles changed
+    moved[np.concatenate([m.fv[f] for f in np.flatnonzero(out != lab)] or [np.zeros(0, int)])] = True
+    by_moved = np.array([moved[p].any() for p in m.fv])
+    for k in (BROWS, MUZZLE, CREST, EARS):   # a piece the circles cut off (beside what they changed): face
+        comp, n = components(m, out == k)
+        for side in ((left, ~left) if k in PAIRED else (np.ones(m.nf, bool),)):
+            mine = [c for c in range(n) if side[comp == c].mean() > 0.5]
+            if len(mine) > 1:
+                largest = max(mine, key=lambda c: m.fa[comp == c].sum())
+                for c in mine:
+                    if c != largest and by_moved[comp == c].any():
+                        out[comp == c] = FACE
+    return out, {"size": size, "radius": round(radius, 3), "painted_radius": round(painted, 3),
+                 "share_of_height": sizes[size], "centre_R": centre.round(4).tolist(), "axis_R": axis.round(5).tolist(),
+                 "centre_L": (centre * flip).round(4).tolist(), "axis_L": (axis * flip).round(5).tolist()}
 
 
 ONE_PIECE = (MUZZLE, NOSE)       # decision 174, 175: exactly one patch over the whole head
@@ -773,12 +870,14 @@ def label(m_full: Faces, params: dict | None = None, votes: np.ndarray | None = 
     right = np.flatnonzero(~half)
     mirrored = m_full.fc[right] * [-1, 1, 1]
     out[right] = out[idx[_nearest(m_full.fc[idx], mirrored)]]
+    out, circle = round_eyes(m_full, out)   # decision 199
     area = m_full.fa.sum()
     found = {
         "landmarks": {"nose_tip": [0.0, *N[1:].round(3).tolist()],
                       "eye_R": E.round(3).tolist(), "eye_L": (E * [-1, 1, 1]).round(3).tolist(),
                       "stop": [0.0, *T[1:].round(3).tolist()]},
         "eye_radius": round(Re, 3),
+        "eye_circle": circle,
         "share": {REGIONS[k]: round(float(m_full.fa[out == k].sum() / area), 4) for k in range(7)},
         "border_excess": borders,
         "notes": notes + [f"rule: {b}" for b in rule_breaks(m_full, out)],

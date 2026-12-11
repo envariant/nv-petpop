@@ -27,6 +27,9 @@ library's import, commit and package), `condition_dog_heads.py` and `adaptive_sy
 `group_head_regions.py` (step 05, with `--sheets` and `--take-edit`), `unwrap_heads.py` (step 06),
 `vector_map_heads.py` with `vector_maps.py` and `uv_remap.py` (step 07), `sheets.py` (the contact sheets) and
 `steps.py`, the one list of steps and folders.
+Step 05 takes every eye in as a circle (decision 199): centred where it is painted, seen along its own axis, its
+radius the nearest of three sizes (a share of the head's height, `head_face_regions.EYE_SIZES`), ringed by face; the
+painting under `edits/` stays as painted, and regions.json's `eye_circle` keeps the circle for step 08's eye mask.
 Step 07 gives every head its own vector map (decision 189): the island a superellipse, each region a spline with a
 fixed number of nodes (`vector_maps.NODES`), symmetric across the axis, the eyes on one horizontal line; node k means
 the same place on every breed, so artwork drawn on the nodes carries over. The structure is fixed: a head whose
@@ -46,7 +49,7 @@ Every layer's colour is snapped to its nearest master colour in `data/coat/palet
 `coat_palette.py COAT_DIR OUT_DIR [RADIUS]` rebuilds from a run's `coat.json` files (`masters.json`: the masters and
 each breed colour's master and distance).
 Step 08 makes each step 07 head its breed's kit head (decision 194): its coat as vector layers (`vector_coat.py`,
-replacing the raster colour regions; eyes and nose from step 05's labels) and an artwork mask per
+replacing the raster colour regions; eyes and nose from step 05's labels, the eyes drawn as their circles) and an artwork mask per
 `data/artwork/*.json` the breed has the regions for and does not colour itself, all on its UVs, its map carrying the
 coat's layers, and a default texture with the coat on and each layer and artwork in its own colour. A plain run writes
 them to `08-kit/` with review images; `--apply` uploads the head, removes its template's old masks and uploads these;

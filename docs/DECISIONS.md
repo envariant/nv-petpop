@@ -1465,3 +1465,23 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    is changed, to commit again; a kit whose head differs is still skipped. A spot keeps the region its traced shape
    was in (the doberman's brow dots stay its own brows). Over the 129 coats: the same 247 pieces, 21,503 nodes down to
    11,614, 67 of them circles, all 88 right-hand pieces exact mirrors; release-dog-6 replaces release-dog-4.
+199. **Every eye is a circle, in one of three sizes (Nishant, 2026-12-11).** Step 05 takes each eye in as a circle
+   centred where it is painted: its axis the painted eye's area vector (the way it looks), its centre the centre of
+   its silhouette seen along that axis, its radius the size nearest the radius of that silhouette's area (every face
+   drawn flat, so a bulging eyeball counts to its rim and a fold or the groove round it once). The two eyes are one
+   circle mirrored (each side the average of its own and the other's mirror image). The eye is the faces whose centres
+   lie within the radius of the axis, joined to the face nearest it; the nose keeps its faces. Painted eyes are ringed
+   by face, and the circles keep them so: what was eye outside the circle is face, and so is any brow, muzzle, crest or
+   ear face that shares a corner with a circle or that a circle cuts off from its region (a piece elsewhere is left,
+   for rule_breaks to name). The sizes are a share of the head's height, since the bust is printed to a set height
+   (60 mm): small 0.052, medium 0.069, large 0.094, a radius of 3.1, 4.1 and 5.6 mm on the bust. They are the means of
+   the three clusters of the 129 hand-painted eyes' silhouette radii over head height (0.038 to 0.129, median 0.065):
+   50 small, 55 medium, 24 large; the median eye's radius moves 6 % to its size, the furthest (the pug's, 0.129 to
+   large) 27 %. The painting stays as painted under edits/; every take-in (and the rules' labelling of a new head)
+   rounds it again, and regions.json keeps the circle (`eye_circle`: size, radius, painted radius, each side's centre
+   and axis), which steps 06 and 07 carry. On the 129 heads the brows keep at least 58 % of their area (manchester
+   terrier, whose eyes grow to large) and the muzzle 92 %; no rule breaks. Step 08 draws the eye mask from the circle,
+   not the faces: each texel the point of the surface under it, its value the share of the texel inside its side's
+   circle seen along the axis, so the painted edge is the circle's, anti-aliased, where the faces' border steps across
+   a steep socket wall; drawn on the eye's faces and those within two triangles that face the eye's way (not the
+   hollow under a bulging eyeball the circle's line also passes).

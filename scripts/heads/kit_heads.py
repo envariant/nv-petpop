@@ -88,6 +88,51 @@ def labelled(folder: Path, tri_face: np.ndarray, region: str) -> np.ndarray:
     return np.flatnonzero(np.asarray(lab["face_region"])[tri_face] == lab["regions"].index(region))
 
 
+def eye_mask(head: H.Head, eyes: np.ndarray, nose: np.ndarray, circle: dict[str, Any], size: int = H.MASK_PX,
+             rings: int = 2) -> np.ndarray:
+    """The eyes' mask drawn from their circles (decision 199), not their faces: each texel the point of the surface
+    under it, its value the share of that texel within its side's circle (seen along the eye's axis), so the edge is
+    the circle's, smooth, wherever the faces' borders step. Drawn on the eye triangles, and on those within rings
+    triangles of them that face the eye's way (never the nose's): the eye's own patch of surface, not another the
+    circle's line passes (the hollow under a bulging eyeball)."""
+    tri = head.faces[:, :, 0]
+    near = np.zeros(len(tri), bool)
+    near[eyes] = True
+    for _ in range(rings):
+        corners = np.zeros(len(head.v), bool)
+        corners[tri[near].ravel()] = True
+        near |= corners[tri].any(1)
+    near[nose] = False
+    own = np.zeros(len(tri), bool)
+    own[eyes] = True
+    out = np.zeros((size, size))
+    uv = head.vt[head.faces[:, :, 1]] * size
+    uv[..., 1] = size - uv[..., 1]
+    for t in np.flatnonzero(near):
+        P = head.v[tri[t]]
+        side = "R" if P[:, 0].mean() < 0 else "L"
+        centre, axis, r = np.asarray(circle[f"centre_{side}"]), np.asarray(circle[f"axis_{side}"]), circle["radius"]
+        if not own[t] and float(np.cross(P[1] - P[0], P[2] - P[0]) @ axis) <= 0:
+            continue
+        a, b, c = uv[t]
+        den = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1])
+        if abs(den) < 1e-12:
+            continue
+        texel = float(np.sqrt(np.linalg.norm(np.cross(P[1] - P[0], P[2] - P[0])) / abs(den)))   # mm a texel
+        x0, y0 = np.clip(np.floor(uv[t].min(0)).astype(int), 0, size - 1)
+        x1, y1 = np.clip(np.ceil(uv[t].max(0)).astype(int), 0, size - 1)
+        xs, ys = np.meshgrid(np.arange(x0, x1 + 1) + 0.5, np.arange(y0, y1 + 1) + 0.5)
+        w0 = ((b[1] - c[1]) * (xs - c[0]) + (c[0] - b[0]) * (ys - c[1])) / den
+        w1 = ((c[1] - a[1]) * (xs - c[0]) + (a[0] - c[0]) * (ys - c[1])) / den
+        w2 = 1 - w0 - w1
+        inside = (w0 >= -1e-9) & (w1 >= -1e-9) & (w2 >= -1e-9)
+        q = w0[..., None] * P[0] + w1[..., None] * P[1] + w2[..., None] * P[2] - centre
+        d = np.linalg.norm(q - (q @ axis)[..., None] * axis, axis=-1)
+        cover = np.where(inside, np.clip((r - d) / max(texel, 1e-9) + 0.5, 0, 1), 0)
+        out[y0:y1 + 1, x0:x1 + 1] = np.maximum(out[y0:y1 + 1, x0:x1 + 1], cover)
+    return np.round(out * 255).astype(np.uint8)
+
+
 def switch_mask(vm: dict[str, Any], own: list[dict[str, Any]], switch: str) -> np.ndarray:
     """A region switch's mask: every coat layer's pieces it switches, at their default size."""
     feats = [{k: v for k, v in f.items() if k != "when"} for art in own for f in art["features"] if f.get("when") == switch]
@@ -103,6 +148,9 @@ def prepare(breed: str, source: Path, arts: list[dict[str, Any]], names: dict[st
     regions.eye_faces = labelled(folder, tri_face, "eyes")   # step 05's labels, checked by hand, over the colours
     regions.nose_faces = labelled(folder, tri_face, "nose")
     masks = {k: m for k, m in H.masks(head, regions).items() if k in (H.EYE, H.NOSE)}
+    circle = json.loads((folder / "regions.json").read_text()).get("eye_circle")
+    if circle and H.EYE in masks:   # the eyes as their circles, not their faces (decision 199)
+        masks[H.EYE] = eye_mask(head, regions.eye_faces, regions.nose_faces, circle)
     vm = json.loads((folder / "vector_map.json").read_text())
     coat = VC.vectorise(vm, head.texture, shape=VC.geometry(folder / f"{breed}__head.obj"))
     own, switches = VC.artworks(coat), VC.overrides(coat)

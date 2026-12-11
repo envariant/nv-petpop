@@ -11,7 +11,9 @@
 
 The regions are eyes, nose, brows, muzzle, ears, crest (a crest or topknot of hair; most breeds have none) and face
 (everything else). Blender labels each head (pipelines/blender/head_face_regions.py, which describes how) and each
-result is filed and printed the moment it is ready.
+result is filed and printed the moment it is ready. Every eye, labelled or painted, is then made a circle where it
+lies, of one of three sizes (head_face_regions.round_eyes, decision 199), ringed by face; regions.json's eye_circle
+gives it.
 
 Input (default var/imports/dog-heads/04-conditioned/passed/): <breed>/<breed>__head.obj with its MTL and textures, as
 scripts/heads/condition_dog_heads.py files them (Y up, Z front, mirrored about X = 0).
@@ -410,6 +412,8 @@ def take_edit(breed: str, edited_path: Path, source_obj: Path, folder: Path) -> 
     if match is not None:
         face_region = np.full(len(src["faces"]), G.FACE)
         face_region[match] = region
+        face_region, meta["eye_circle"] = G.round_eyes(   # decision 199: each eye a circle where it is painted
+            G.Faces((edit if moved else src)["v"], [[c[0] for c in f] for f in src["faces"]]), face_region)
         text, order = with_groups(source_text, face_region.tolist())
         co, polys = (edit if moved else src)["v"], [[c[0] for c in src["faces"][i]] for i in order]
         lab = face_region[order]
@@ -422,6 +426,8 @@ def take_edit(breed: str, edited_path: Path, source_obj: Path, folder: Path) -> 
         used = sorted({c[0] for f in edit["faces"] for c in f})
         welded, inverse = np.unique(edit["v"][used], axis=0, return_inverse=True)
         new_index = dict(zip(used, inverse.ravel().tolist()))
+        region, meta["eye_circle"] = G.round_eyes(
+            G.Faces(welded, [[new_index[c[0]] for c in f] for f in edit["faces"]]), region)
         order = [i for k in range(len(G.REGIONS)) for i in np.flatnonzero(region == k).tolist()]
         lines = [src["mtllib"] or "", f"o {breed}__head"]
         lines += [f"v {x:.6f} {y:.6f} {z:.6f}" for x, y, z in welded]
