@@ -70,10 +70,12 @@ AO_DIRS, AO_STEPS = 16, 4
 FIT_ROUNDS = 8           # robust (Tukey) reweightings of the shading fit
 SHADOW_AO = 2.0          # a darker piece whose mean occlusion is this many deviations above the head's,
 SHADOW_PX = 8.0          # and nowhere wider than twice this, is a shadow (a band); a folded ear is wider
+BELOW = 1.0              # of the head's height, 0 its lowest point: the coat's layers lie below this (a breed's tuning
+                         # lowers it where its texture's light reads as a marking higher up)
 TUNING = steps.ROOT / "data" / "coat" / "tuning.json"
 PALETTE = steps.ROOT / "data" / "coat" / "palette.json"   # the master palette every coat colour maps to   # per breed, reviewed: any of the settings below, lower case
 TUNABLE = ("max_colours", "soft_edge", "soft_de", "same_de", "same_edge", "frag", "frag_edge", "min_share", "shadow_px",
-           "speck_px", "alike_de")
+           "speck_px", "alike_de", "below")
 BLEND_SHARE = 0.2        # a colour between two others, and no more of the head than this, is their edge
 MIN_SHARE = 0.01         # of the head
 SPECK_PX = 120           # a patch of one colour smaller than this (at PX), or nowhere wider than twice SLIVER_PX,
@@ -94,9 +96,10 @@ GROW = {"min": -0.012, "max": 0.012}   # a layer's size slider: its pieces grow 
 OUT = steps.KIT / "coat"
 
 
-def geometry(obj: Path, px: int = PX) -> tuple[np.ndarray, np.ndarray]:
-    """The head's shape on its UVs, (px, px, F) features and where the mesh covers: each CAVITY_PX depth below the
-    blurred surface along the normal (per the head's size), each AO_PX occlusion, then the normal's three components."""
+def geometry(obj: Path, px: int = PX) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """The head's shape on its UVs, (px, px, F) features, where the mesh covers, and each texel's height on the head
+    (0 its lowest point, 1 its highest; Y is up). The features: each CAVITY_PX depth below the blurred surface along
+    the normal (per the head's size), each AO_PX occlusion, then the normal's three components."""
     from scipy.interpolate import griddata
     import vector_maps
     uv, faces, co = vector_maps.read_obj(obj)
@@ -129,7 +132,9 @@ def geometry(obj: Path, px: int = PX) -> tuple[np.ndarray, np.ndarray]:
             occ += best
         feats.append(occ / AO_DIRS)
     feats += [nor[..., i] for i in range(3)]
-    return np.stack(feats, -1), ok
+    lo, hi = float(co[:, 1].min()), float(co[:, 1].max())
+    height = np.where(ok, (pos[..., 1] - lo) / max(hi - lo, 1e-9), 1.0)
+    return np.stack(feats, -1), ok, height
 
 
 def unshaded(rgb: np.ndarray, use: np.ndarray, feats: np.ndarray, label: np.ndarray) -> np.ndarray:
@@ -395,9 +400,10 @@ def region_of(vm: dict[str, Any], rings: list[np.ndarray], regions: dict[str, np
 
 
 def vectorise(vm: dict[str, Any], texture: np.ndarray, log: list | None = None,
-              shape: tuple[np.ndarray, np.ndarray] | None = None) -> dict[str, Any]:
+              shape: tuple[np.ndarray, np.ndarray, np.ndarray] | None = None) -> dict[str, Any]:
     """The breed's coat: {"colours": [hex, ...] bottom first, "layers": [{name, hex, pieces: [{rings, region}]}]}, the
-    breed's tuning (data/coat/tuning.json) applied. `shape`: the head's geometry(), to divide its light out."""
+    breed's tuning (data/coat/tuning.json) applied. `shape`: the head's geometry(), to divide its light out (and to
+    keep the layers below a tuned height)."""
     return _vectorise(vm, texture, log, settings(vm.get("breed")), shape, pinned_masters(vm.get("breed")))
 
 
@@ -526,7 +532,7 @@ def core_hex(rgb: np.ndarray, lab: np.ndarray, base: np.ndarray) -> str:
 
 
 def _vectorise(vm: dict[str, Any], texture: np.ndarray, log: list | None, cfg: dict[str, float],
-               shape: tuple[np.ndarray, np.ndarray] | None = None, pinned: list[str] | None = None) -> dict[str, Any]:
+               shape: tuple[np.ndarray, np.ndarray, np.ndarray] | None = None, pinned: list[str] | None = None) -> dict[str, Any]:
     """vectorise, with these settings and the breed's reviewed master names (`pinned`)."""
     pinned = pinned or []
     from PIL import Image
@@ -541,13 +547,15 @@ def _vectorise(vm: dict[str, Any], texture: np.ndarray, log: list | None, cfg: d
     raw_l = H.srgb_to_lab(rgb)[..., 0]
     shadow = None
     if shape is not None:
-        feats, ok = shape
+        feats, ok, _ = shape
         first = _colours(rgb, use, inside, raw_l, None, cfg)[1]
         rgb = unshaded(rgb, use & ok, feats, first)
         ao = feats[..., len(CAVITY_PX):len(CAVITY_PX) + len(AO_PX)]
         ao = ((ao - ao[use & ok].mean(0)) / (ao[use & ok].std(0) + 1e-12)).mean(-1)
         shadow = np.where(ok, ao, 0.0)
     rgb, label, n = _colours(rgb, use, inside, raw_l, log, cfg)
+    if shape is not None and cfg["below"] < 1.0:   # above the tuned height the coat is colour A (reviewed: light)
+        label = np.where(inside & (shape[2] > cfg["below"]), 0, label)
     lab = H.srgb_to_lab(np.stack([ndimage.median_filter(rgb[..., i], 5) for i in range(3)], -1))
     hexes = []
     base = lab[use & (label == 0)].mean(0)

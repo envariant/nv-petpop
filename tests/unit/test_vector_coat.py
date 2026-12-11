@@ -107,6 +107,19 @@ def test_a_breeds_review_can_pin_its_masters():
     assert all(set(t.get("masters", [])) <= names for t in tuning.values())
 
 
+def test_a_breeds_review_can_keep_its_layers_low(tmp_path):
+    """`below` (decision 198): a coat layer lies under this share of the head's height; geometry gives each texel's."""
+    assert V.settings("beagle")["below"] == 1.0
+    assert V.settings("dandie_dinmont")["below"] < 1.0
+    obj = tmp_path / "quad.obj"   # a square standing up: its UV v is its height
+    obj.write_text("v 0 0 0\nv 1 0 0\nv 1 1 0\nv 0 1 0\nvt 0 0\nvt 1 0\nvt 1 1\nvt 0 1\nf 1/1 2/2 3/3 4/4\n")
+    _, ok, height = V.geometry(obj, 16)
+    column = height[:, 8][ok[:, 8]]
+    assert ok.mean() > 0.8 and column.size > 12
+    assert np.all(np.diff(column) < 0)                        # image rows run top to bottom
+    assert height[ok].min() < 0.1 and height[ok].max() > 0.9
+
+
 def test_the_kiosk_offers_the_master_palette():
     """vocab.json's fur palette, the PetSpec's colour names and the master palette are one list, in its rows' order."""
     root = Path(__file__).resolve().parents[2] / "data" / "schema"

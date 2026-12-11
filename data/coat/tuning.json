@@ -13,5 +13,29 @@
       "oatmeal"
     ],
     "why": "flat oatmeal throughout (Nishant, 2026-12-10): the rust arcs under the ears are the bake's shading of the ear folds, wider than the shadow test allows, and the coat lies between oatmeal and wheaten"
+  },
+  "poodle_standard": {
+    "max_colours": 1.0,
+    "masters": [
+      "oatmeal"
+    ],
+    "why": "flat oatmeal throughout (Nishant, 2026-12-11): the brown under the ears is a stray, the bake's shading of the ear folds"
+  },
+  "cesky_terrier": {
+    "max_colours": 2.0,
+    "masters": [
+      "grey",
+      "slate"
+    ],
+    "why": "grey and slate (Nishant, 2026-12-11): the dark is the coat's slate, not black"
+  },
+  "dandie_dinmont": {
+    "min_share": 0.03,
+    "below": 0.22,
+    "masters": [
+      "oatmeal",
+      "taupe"
+    ],
+    "why": "oatmeal, with taupe on the ear tips and under the jaw only (Nishant, 2026-12-11): the taupe band round the face and the tops of the ears under the fringe is the texture's light, so the layer lies in the lowest 22% of the head; the two dark stripes under the ears (about 2% of the head) are ear-fold shadow, merged into the colour round them"
   }
 }

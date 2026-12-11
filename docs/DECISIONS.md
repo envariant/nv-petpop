@@ -1435,3 +1435,11 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    (white, black, cream, red, tan, fawn, chocolate, ginger), re-saved in the breed data; golden keeps the kiosk's name,
    gold. A design already saved keeps the hex it was saved with. The parser's words follow the colours: rust, liver,
    brown, wheaten and slate are colours of their own now, no longer synonyms of red, chocolate, cream and blue grey.
+   Nishant's review of the 3D renders (2026-12-11) pinned three more: the poodle standard is flat oatmeal (its brown
+   under the ears is a stray), the cesky terrier grey and slate (not black), the dandie dinmont oatmeal and taupe. On
+   the dandie only the ear tips and the underside of the jaw are taupe; the taupe band round its face and over the
+   tops of its ears, under the fringe, is light the texture baked in. A review can now keep a breed's layers low:
+   `below` in data/coat/tuning.json is a share of the head's height (0 its lowest point; `geometry()` gives each
+   texel's), above which the coat is colour A; the dandie's is 0.22, with `min_share` 0.03 folding its two thin dark
+   ear-fold stripes into the colour round them. Their kits were applied without their heads (unchanged) and every kit
+   committed again, as a mask or map change marks every kit changed; release-dog-3 replaces release-dog-2.
