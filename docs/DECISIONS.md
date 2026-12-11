@@ -1481,7 +1481,10 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    wall, single faces stuck out as teeth, and the labrador's eye lay off its 8-node spline by 0.0172 (limit 0.017);
    cleaned, 0.0151. The old english sheepdog does not comply: its crest wraps round its eyes, which grow 13 % to
    medium, and its 40-node crest lies off its spline by 0.0307 (limit 0.028; 0.0305 whatever the band); its kit keeps
-   release-dog-6's head until its painting is changed. The sizes are a share of the head's height, since the bust is printed to a set height
+   release-dog-6's head until its painting is changed. Step 06 has `--labels-only` (Nishant, 2026-12-11): rolling the circles out
+   took three Blender unwraps of 129, 91 and 54 heads (4 h 45), only to carry labels the UVs do not depend on (ears
+   attached); a head whose vertices and faces are unchanged and whose unwrap kept step 05's labels now takes the new
+   ones in seconds, each face keeping its UVs (matched by its corners), its texture, renders and unwrap.json. The sizes are a share of the head's height, since the bust is printed to a set height
    (60 mm): small 0.052, medium 0.069, large 0.094, a radius of 3.1, 4.1 and 5.6 mm on the bust. They are the means of
    the three clusters of the 129 hand-painted eyes' silhouette radii over head height (0.038 to 0.129, median 0.065):
    50 small, 55 medium, 24 large; the median eye's radius moves 6 % to its size, the furthest (the pug's, 0.129 to

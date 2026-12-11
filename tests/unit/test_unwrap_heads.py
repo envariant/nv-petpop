@@ -192,3 +192,30 @@ def test_a_uv_outside_its_kernel_is_moved_into_it():
     assert flipped_count(pos, tris) == 0
     # two triangles that want it on opposite sides of the same line: nowhere to go, so it stays
     assert H.kernel_middle(pos, np.array([[0, 1, 4], [1, 0, 4]]), 4, 1.0) is None
+
+
+def test_new_labels_are_carried_onto_an_unwrap_without_unwrapping_again(tmp_path):
+    from PIL import Image
+    source, folder = tmp_path / "05" / "toy", tmp_path / "06" / "toy"
+    source.mkdir(parents=True)
+    folder.mkdir(parents=True)
+    head = "v 0 0 0\nv 1 0 0\nv 1 1 0\nv 0 1 0\nv 2 0 0\nv 2 1 0\n"
+    # step 06's: face A (eyes) then face B (face), each with its unwrapped UVs
+    (folder / "toy__head.obj").write_text(head + "vt 0.1 0.1\nvt 0.4 0.1\nvt 0.4 0.4\nvt 0.1 0.4\nvt 0.7 0.1\n"
+                                          "vt 0.7 0.4\ng eyes\nf 1/1 2/2 3/3 4/4\ng face\nf 2/2 5/5 6/6 3/3\n")
+    (folder / "regions.json").write_text(json.dumps({"regions": ["eyes", "face"], "face_region": [0, 1],
+                                                     "ear_border": {"from": "step 05's labels"}}))
+    (folder / "unwrap.json").write_text(json.dumps({"breed_id": "toy", "status": "unwrapped"}))
+    Image.new("RGB", (8, 8)).save(folder / "toy__head_basecolor.png")
+    # step 05 now calls both faces face: regrouped, B first (old UVs gone, as step 05 writes its own)
+    (source / "toy__head.obj").write_text(head + "vt 0 0\ng face\nf 2/1 5/1 6/1 3/1\nf 1/1 2/1 3/1 4/1\n")
+    (source / "regions.json").write_text(json.dumps({"regions": ["eyes", "face"], "face_region": [1, 1]}))
+    U.carry_labels("toy", source / "toy__head.obj", folder)
+    text = (folder / "toy__head.obj").read_text()
+    assert "g face\nf 2/2 5/5 6/6 3/3\nf 1/1 2/2 3/3 4/4" in text and "g eyes" not in text
+    assert text.count("vt ") == 6 and "vt 0 0" not in text
+    assert json.loads((folder / "regions.json").read_text())["face_region"] == [1, 1]
+    assert (folder / "toy__uv.png").is_file()
+    (source / "toy__head.obj").write_text(head.replace("v 2 1 0", "v 2 1 0.5") + "g face\nf 2 5 6 3\nf 1 2 3 4\n")
+    with pytest.raises(ValueError, match="vertices moved"):
+        U.carry_labels("toy", source / "toy__head.obj", folder)

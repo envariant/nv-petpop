@@ -5,6 +5,7 @@ colour into one new texture on the new UVs.
     python scripts/heads/06_unwrap.py [--breed beagle ...] [--jobs 4] [--size 2048] [--iterations 100] [--no-render]
                                       [--ears attached|rim|cut]
     python scripts/heads/06_unwrap.py --sheets      # rebuild review.html and the contact sheets only, no Blender
+    python scripts/heads/06_unwrap.py --labels-only [--breed ...]   # step 05's new labels onto the unwraps, no Blender
     (the same as python scripts/heads/unwrap_heads.py ...)
 
 Input (default var/imports/dog-heads/05-face-regions/): <breed>/<breed>__head.obj, grouped by face region, with its
@@ -29,7 +30,11 @@ and, over every head in the folder: review.html, contact/unwrap-NN.png, results.
 A head gets a note when its unwrap folds over itself (flipped faces) or lays part of it on nothing, when Minimum
 Stretch failed on every setting and Angle Based was used, when much of its surface is laid out at more than twice or
 less than half the head's mean texel density, or when the bake check differs from the artwork.
-Exit 0 when every selected head was unwrapped, 1 otherwise.
+--labels-only carries step 05's labels onto heads already unwrapped, without Blender (carry_labels): when step 05
+changed only labels (no vertex moved, no face added or removed) and the unwrap kept them as they were (ears
+attached), the UVs do not depend on them, so each face keeps its UVs and texture and only the OBJ's grouping,
+regions.json and the UV picture change. A head it cannot carry is named, to unwrap again.
+Exit 0 when every selected head was unwrapped (or carried), 1 otherwise.
 """
 from __future__ import annotations
 
@@ -236,6 +241,67 @@ def write_review(out: Path, results: list[dict[str, Any]]) -> list[Path]:
     return sheets.write(out, results, SHEET_VIEWS, "unwrap", caption, "unwrapped", legend)
 
 
+def _obj_parts(text: str) -> tuple[list[str], list[str], list[list[tuple[int, int]]]]:
+    """An OBJ's v lines, vt lines and faces as (vertex, vt) corners, 0-based (vt -1 where none)."""
+    v, vt, faces = [], [], []
+    for ln in text.splitlines():
+        if ln.startswith("v "):
+            v.append(ln)
+        elif ln.startswith("vt "):
+            vt.append(ln)
+        elif ln.startswith("f "):
+            corners = []
+            for c in ln.split()[1:]:
+                parts = c.split("/")
+                corners.append((int(parts[0]) - 1, int(parts[1]) - 1 if len(parts) > 1 and parts[1] else -1))
+            faces.append(corners)
+    return v, vt, faces
+
+
+def carry_labels(breed: str, source_obj: Path, folder: Path) -> dict[str, Any]:
+    """A head already unwrapped takes step 05's new labels without unwrapping again: its UVs, texture, renders and
+    unwrap.json are kept, the grouped OBJ becomes step 05's with each face's UVs as unwrapped (a face matched by its
+    corners, in order), regions.json step 05's, and the UV picture is drawn again. Only for a head whose unwrap kept
+    step 05's labels (ears attached) and whose mesh is unchanged (the same vertices, the same faces): raises
+    ValueError, naming why, for any other, which needs unwrapping again."""
+    old_regions = json.loads((folder / "regions.json").read_text())
+    if set(old_regions.get("ear_border") or {}) - {"from"}:
+        raise ValueError("its unwrap moved the ears' border (ears cut or rim): unwrap it again")
+    new_text, old_text = source_obj.read_text(), (folder / source_obj.name).read_text()
+    nv, _, nf = _obj_parts(new_text)
+    ov, ovt, of = _obj_parts(old_text)
+    if nv != ov:
+        raise ValueError("its vertices moved since it was unwrapped: unwrap it again")
+    uv_of = {tuple(c[0] for c in f): [c[1] for c in f] for f in of}
+    if len(nf) != len(of) or any(tuple(c[0] for c in f) not in uv_of for f in nf):
+        raise ValueError("its faces changed since it was unwrapped: unwrap it again")
+    lines, out, placed, k = new_text.splitlines(), [], False, 0
+    for i, ln in enumerate(lines):
+        if ln.startswith("vt "):
+            continue
+        if not placed and (ln.startswith(("vn ", "f ", "usemtl", "g "))) and any(x.startswith("v ") for x in lines[:i]):
+            out.extend(ovt)
+            placed = True
+        if ln.startswith("f "):
+            uvs = uv_of[tuple(c[0] for c in nf[k])]
+            corners = []
+            for c, t in zip(ln.split()[1:], uvs):
+                parts = c.split("/")
+                vn = parts[2] if len(parts) > 2 else ""
+                corners.append(f"{parts[0]}/{t + 1}" + (f"/{vn}" if vn else ""))
+            ln, k = "f " + " ".join(corners), k + 1
+        out.append(ln)
+    (folder / source_obj.name).write_text("\n".join(out) + "\n")
+    regions = json.loads((source_obj.parent / "regions.json").read_text())
+    (folder / "regions.json").write_text(json.dumps({
+        **regions, "ear_border": old_regions.get("ear_border") or {"from": "step 05's labels"},
+        "labels_carried": True}) + "\n")
+    uvs = np.array([[float(x) for x in t.split()[1:3]] for t in ovt])
+    loop_uv = np.array([uvs[uv_of[tuple(c[0] for c in f)][j]] for f in nf for j in range(len(f))])
+    uv_picture(folder, breed, loop_uv, np.array([len(f) for f in nf]), regions["face_region"])
+    return json.loads((folder / "unwrap.json").read_text())
+
+
 def run_chunk(chunk: list[str], sources: dict[str, Path], out: Path, args, executable: Path, env: dict[str, str],
               report) -> None:
     command = [str(executable), "--background", "--factory-startup", "--python-exit-code", "1", "--python",
@@ -272,6 +338,8 @@ def main(argv: list[str] | None = None) -> int:
                          "each ear opened along its rim; cut: each ear its own islands (decision 160)")
     ap.add_argument("--no-render", action="store_true", help="skip the review renders")
     ap.add_argument("--sheets", action="store_true", help="only rebuild review.html and the contact sheets")
+    ap.add_argument("--labels-only", action="store_true",
+                    help="no Blender: carry step 05's new labels onto heads already unwrapped (carry_labels)")
     args = ap.parse_args(argv)
     out = args.out.resolve()
     if args.sheets:
@@ -288,6 +356,18 @@ def main(argv: list[str] | None = None) -> int:
     unknown = set(selected) - set(sources)
     if unknown:
         raise SystemExit(f"no labelled head for {sorted(unknown)} in {args.source}: run step 05 first")
+    if args.labels_only:
+        failed = []
+        for breed in selected:
+            try:
+                carry_labels(breed, sources[breed], out / breed)
+                print(f"{breed}: step 05's labels carried onto its unwrap", flush=True)
+            except (ValueError, FileNotFoundError) as exc:
+                failed.append(breed)
+                print(f"{breed}: NOT CARRIED: {exc}", flush=True)
+        pages = write_review(out, everything(out))
+        print(f"{len(selected) - len(failed)} of {len(selected)} heads carried; {len(pages)} contact sheets")
+        return 1 if failed else 0
     out.mkdir(parents=True, exist_ok=True)
     log = out / "results.jsonl"   # a --breed run keeps the other heads' lines
     kept = [ln for ln in (log.read_text().splitlines() if log.is_file() else [])

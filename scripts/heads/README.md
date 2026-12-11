@@ -30,6 +30,10 @@ library's import, commit and package), `condition_dog_heads.py` and `adaptive_sy
 Step 05 takes every eye in as a circle (decision 199): centred where it is painted, seen along its own axis, its
 radius the nearest of three sizes (a share of the head's height, `head_face_regions.EYE_SIZES`), ringed by face; the
 painting under `edits/` stays as painted, and regions.json's `eye_circle` keeps the circle for step 08's eye mask.
+When step 05 changes only labels (no vertex moved, no face added or removed), `06_unwrap.py --labels-only` carries them
+onto the heads already unwrapped without Blender: with the ears attached the UVs do not depend on the labels, so a
+re-unwrap only passes them on (checked: a carried head and Blender's own unwrap of the same labels agree to 1e-6).
+Before any step 06 run after a label change, measure step 07's compliance on the current UVs first.
 Step 07 gives every head its own vector map (decision 189): the island a superellipse, each region a spline with a
 fixed number of nodes (`vector_maps.NODES`), symmetric across the axis, the eyes on one horizontal line; node k means
 the same place on every breed, so artwork drawn on the nodes carries over. The structure is fixed: a head whose
