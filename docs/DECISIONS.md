@@ -1476,10 +1476,10 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    that shares a corner with it, or that a circle cuts off from its region (a piece elsewhere is left, for rule_breaks
    to name). The band's edge is an arc round the circle: with only the faces sharing its corners given way, the
    affenpinscher's and cesky terrier's brows, crescents hugging the eye, kept the circle's steps and lay off their
-   12-node splines by 0.0178 and 0.0193 (limit 0.017); with the band, 0.0143 and 0.0086. The disc loses any face with one eye neighbour or
-   fewer and gains any with three or more (up to three rounds): where the circle's line runs along a steep socket
-   wall, single faces stuck out as teeth, and the labrador's eye lay off its 8-node spline by 0.0172 (limit 0.017);
-   cleaned, 0.0151. The old english sheepdog does not comply: its crest wraps round its eyes, which grow 13 % to
+   12-node splines by 0.0178 and 0.0193 (limit 0.017); with the band, 0.0143 and 0.0086. The disc gains any face with three or more eye
+   neighbours (up to three rounds): where the circle's line runs along a steep socket wall it left single-face
+   notches, and the labrador's eye lay off its 8-node spline by 0.0172 (limit 0.017); filled, 0.0151. Dropping the
+   single-face teeth as well broke the portuguese water dog's eye (0.017 to 0.0215), so the disc only fills. The old english sheepdog does not comply: its crest wraps round its eyes, which grow 13 % to
    medium, and its 40-node crest lies off its spline by 0.0307 (limit 0.028; 0.0305 whatever the band); its kit keeps
    release-dog-6's head until its painting is changed. Step 06 has `--labels-only` (Nishant, 2026-12-11): rolling the circles out
    took three Blender unwraps of 129, 91 and 54 heads (4 h 45), only to carry labels the UVs do not depend on (ears
