@@ -396,7 +396,9 @@ def round_eyes(m: Faces, lab: np.ndarray, sizes: dict[str, float] | None = None)
     """lab with each eye made a circle (decision 199): centred where the eye is painted, looking the way it looks, its
     radius the size in sizes (share of the head's height) nearest the painted eye's, the same both sides (the left the
     mirror of the right, each the average of its own and the other's mirror image). The eye is the faces whose centres
-    lie within that radius of its axis, joined to the face nearest the axis; the nose keeps its faces. The eyes stay
+    lie within that radius of its axis, joined to the face nearest the axis, less any face with one eye neighbour or
+    fewer and with any with three or more (a tooth or a notch where the line runs along a steep wall, which the eye's
+    8-node spline in step 07 cannot follow); the nose keeps its faces. The eyes stay
     ringed by face, as painted: what was eye outside the circle is face, and so is any brow, muzzle, crest or ear face
     near the eye within EYE_GAP faces of the circle (so the other region's edge there is an arc round it, not the
     circle's steps), that shares a corner with it, or that the circle cuts off from the rest of its region. Returns the
@@ -421,7 +423,14 @@ def round_eyes(m: Faces, lab: np.ndarray, sizes: dict[str, float] | None = None)
     for (c, n), side, was in (((centre, axis), left, sides[0]), ((centre * flip, axis * flip), ~left, sides[1])):
         d = off_axis(m, c, n)
         seed = int(np.argmin(np.where(was, d, np.inf)))
-        out[grow(m, (d < radius) & side & (lab != NOSE), [seed])] = EYES
+        disc = grow(m, (d < radius) & side & (lab != NOSE), [seed])
+        for _ in range(3):   # no tooth or notch of single faces where the circle's line runs along a steep wall
+            count = np.array([sum(disc[g] for g in m.fadj[f]) for f in range(m.nf)])
+            drop, add = disc & (count <= 1), ~disc & side & (lab != NOSE) & (count >= 3)
+            if not (drop.any() or add.any()):
+                break
+            disc = (disc & ~drop) | add
+        out[grow(m, disc, [seed])] = EYES
         band |= side & (d < radius + gap) & (np.linalg.norm(m.fc - c, axis=1) < 3 * radius)
     corners = np.zeros(len(m.co), bool)
     corners[np.concatenate([m.fv[f] for f in np.flatnonzero(out == EYES)])] = True

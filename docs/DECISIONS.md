@@ -1476,7 +1476,12 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    that shares a corner with it, or that a circle cuts off from its region (a piece elsewhere is left, for rule_breaks
    to name). The band's edge is an arc round the circle: with only the faces sharing its corners given way, the
    affenpinscher's and cesky terrier's brows, crescents hugging the eye, kept the circle's steps and lay off their
-   12-node splines by 0.0178 and 0.0193 (limit 0.017); with the band, 0.0143 and 0.0086. The sizes are a share of the head's height, since the bust is printed to a set height
+   12-node splines by 0.0178 and 0.0193 (limit 0.017); with the band, 0.0143 and 0.0086. The disc loses any face with one eye neighbour or
+   fewer and gains any with three or more (up to three rounds): where the circle's line runs along a steep socket
+   wall, single faces stuck out as teeth, and the labrador's eye lay off its 8-node spline by 0.0172 (limit 0.017);
+   cleaned, 0.0151. The old english sheepdog does not comply: its crest wraps round its eyes, which grow 13 % to
+   medium, and its 40-node crest lies off its spline by 0.0307 (limit 0.028; 0.0305 whatever the band); its kit keeps
+   release-dog-6's head until its painting is changed. The sizes are a share of the head's height, since the bust is printed to a set height
    (60 mm): small 0.052, medium 0.069, large 0.094, a radius of 3.1, 4.1 and 5.6 mm on the bust. They are the means of
    the three clusters of the 129 hand-painted eyes' silhouette radii over head height (0.038 to 0.129, median 0.065):
    50 small, 55 medium, 24 large; the median eye's radius moves 6 % to its size, the furthest (the pug's, 0.129 to
