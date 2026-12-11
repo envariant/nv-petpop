@@ -89,8 +89,14 @@ FAR = 0.75               # a layer's colour: its texels furthest from colour A, 
 MODE_PX = 5              # the label smoothing window
 MIN_PIECE_PX = 24        # at PX: about 0.01% of the square
 MIN_HOLE_PX = 24
-NODE_PX = 4.0            # a node every this many texels along an outline
+NODE_PX = 4.0            # a node every this many texels along an outline, at most
 MIN_NODES = 8
+SIMPLE_PX = 1.0          # at PX: a piece's spline keeps within this of its traced outline, on the fewest nodes that do
+SIMPLE_MIN = 5           # nodes: the fewest an outline's spline has
+SPOT_PX = 1000           # at PX, texels: a piece without holes smaller than this and as round as SPOT_ROUND (4 pi area
+SPOT_ROUND = 0.85        # over perimeter squared) is a spot, drawn as a circle of its area; a fleck is one always
+SPOT_NODES = 6           # nodes round a spot's circle: its spline within 0.4% of round
+PAIR_PX = 2.0            # at PX: a piece whose centre mirrors another's this closely, of much its area, is its mirror
 MAJORITY = 2 / 3
 RIM = 0.06               # map units: a piece touching the island's rim and lying almost all (RIM_SHARE) within
 RIM_SHARE = 0.85         # this of it is the shading where the head turns away, not a marking
@@ -347,22 +353,57 @@ def stacked(label: np.ndarray, k: int, inside: np.ndarray) -> np.ndarray:
     return own
 
 
+def _spline_gap(c: np.ndarray, nodes: np.ndarray) -> float:
+    """The furthest the periodic spline through `nodes` strays from the closed outline `c` (densely sampled), or it
+    from the spline, in texels: both ways, so a spline can neither cut a corner nor loop out past one."""
+    from scipy.spatial import cKDTree
+    curve = np.array(AW.Closed([tuple(q) for q in nodes]).ring(8))
+    return max(float(cKDTree(curve).query(c)[0].max()), float(cKDTree(c).query(curve)[0].max()))
+
+
+def fewest_nodes(c: np.ndarray, tol: float = SIMPLE_PX, least: int = SIMPLE_MIN) -> np.ndarray:
+    """Nodes, evenly spaced along the closed outline `c` (texels), as few as keep its spline within `tol` of it (a
+    search over the count, each tried at four starting points); at most one every NODE_PX, as the tracing had."""
+    closed = np.vstack([c, c[:1]])
+    seg = np.linalg.norm(np.diff(closed, axis=0), axis=1)
+    s = np.r_[0, np.cumsum(seg)]
+    length = float(s[-1])
+    fine = np.linspace(0, length, max(8, int(length * 4)), endpoint=False)   # the outline every quarter texel
+    dense = np.c_[np.interp(fine, s, closed[:, 0]), np.interp(fine, s, closed[:, 1])]
+
+    def at(m: int, phase: float) -> np.ndarray:
+        t = (np.arange(m) + phase) / m * length
+        return np.c_[np.interp(t, s, closed[:, 0]), np.interp(t, s, closed[:, 1])]
+
+    def best(m: int) -> tuple[float, np.ndarray]:
+        return min(((_spline_gap(dense, nd), i, nd) for i, nd in enumerate(at(m, ph) for ph in (0.0, 0.25, 0.5, 0.75))),
+                   key=lambda q: q[:2])[::2]
+
+    most = max(least, MIN_NODES, int(round(length / NODE_PX)))
+    gap, nodes = best(most)
+    if gap > tol:
+        return nodes
+    lo, hi = least, most        # hi always fits
+    while lo < hi:
+        mid = (lo + hi) // 2
+        g, nd = best(mid)
+        if g <= tol:
+            hi, nodes = mid, nd
+        else:
+            lo = mid + 1
+    return nodes
+
+
 def ring_of(mask: np.ndarray) -> np.ndarray | None:
-    """The outline of a solid mask (one piece, no holes) as resampled map points, anticlockwise; None if too small."""
+    """The outline of a solid mask (one piece, no holes) as the fewest spline nodes in the map that keep within
+    SIMPLE_PX of it, anticlockwise; None if too small."""
     from skimage import measure
     pad = np.pad(ndimage.gaussian_filter(mask.astype(float), 0.7), 2)
     cs = [c for c in measure.find_contours(pad, 0.5) if len(c) > 4 and np.allclose(c[0], c[-1])]
     if not cs:
         return None
     c = max(cs, key=len)[:-1] - 2
-    seg = np.linalg.norm(np.diff(np.vstack([c, c[:1]]), axis=0), axis=1)
-    length = seg.sum()
-    n = max(MIN_NODES, int(round(length / NODE_PX)))
-    s = np.r_[0, np.cumsum(seg)]
-    t = np.linspace(0, length, n, endpoint=False)
-    closed = np.vstack([c, c[:1]])
-    pts = np.c_[np.interp(t, s, closed[:, 0]), np.interp(t, s, closed[:, 1])]
-    p = to_map(pts)
+    p = to_map(fewest_nodes(c))
     if AW.signed_area([tuple(q) for q in p]) < 0:
         p = p[::-1]
     return np.round(p, 5)
@@ -421,6 +462,54 @@ def pieces(shape: np.ndarray, rim: np.ndarray | None = None, edge: np.ndarray | 
                 rings.append(r[::-1])
         out.append(rings)
     return out
+
+
+TEXELS = PX * (1 - 2 * AW.MARGIN) / (2 * AW.EXT)   # texels at PX a map unit
+
+
+def _shape(ring: np.ndarray) -> tuple[float, float, float, float]:
+    """The drawn outline's (area, perimeter, centre x, centre y), in map units: the spline through the ring's nodes."""
+    q = np.array(AW.Closed([tuple(map(float, r)) for r in ring]).ring())
+    x, y = q[:, 0], q[:, 1]
+    cross = x * np.roll(y, -1) - np.roll(x, -1) * y
+    a = cross.sum() / 2
+    per = float(np.linalg.norm(q - np.roll(q, -1, 0), axis=1).sum())
+    return abs(float(a)), per, float(((x + np.roll(x, -1)) * cross).sum() / (6 * a)), float(((y + np.roll(y, -1)) * cross).sum() / (6 * a))
+
+
+def spot_circle(rings: list[np.ndarray], always: bool = False) -> list[np.ndarray] | None:
+    """A spot's outline as a circle of its area round its centre (SPOT_NODES nodes, their spline's area matched), or
+    None if the piece is no spot: it has holes, or is SPOT_PX texels or more, or less round than SPOT_ROUND (a fleck,
+    `always`, is a spot whatever its shape)."""
+    if len(rings) != 1:
+        return None
+    area, per, cx, cy = _shape(rings[0])
+    if not always and (area * TEXELS * TEXELS >= SPOT_PX or 4 * np.pi * area / (per * per) < SPOT_ROUND):
+        return None
+    k = np.arange(SPOT_NODES) * 2 * np.pi / SPOT_NODES
+    unit = np.c_[np.cos(k), np.sin(k)]
+    drawn = _shape(unit)[0]                       # a unit circle's spline through SPOT_NODES nodes: a hair under pi
+    r = np.sqrt(area / drawn)
+    return [np.round(np.c_[cx + r * unit[:, 0], cy + r * unit[:, 1]], 5)]
+
+
+def mirror_pairs(ps: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Each piece on the right (x > 0) that mirrors one on the left (centres within PAIR_PX; areas within 5%, or
+    within a PAIR_PX band along the outline, which is more for a small piece) becomes that piece's exact mirror, so a
+    symmetric head keeps a symmetric coat whatever each piece's fitting."""
+    info = [_shape(p["rings"][0]) for p in ps]
+    tol = PAIR_PX / TEXELS
+    for i, (a, per, cx, cy) in enumerate(info):
+        if cx <= tol:
+            continue
+        cand = [j for j, (b, _, dx, dy) in enumerate(info)
+                if dx < -tol and abs(dx + cx) <= tol and abs(dy - cy) <= tol
+                and abs(b - a) <= max(0.05 * max(a, b), tol * per)]
+        if cand:
+            j = min(cand, key=lambda j: abs(info[j][2] + cx) + abs(info[j][3] - cy))
+            ps[i] = {**ps[i], "rings": [np.round(np.c_[-np.asarray(r)[::-1, 0], np.asarray(r)[::-1, 1]], 5)
+                                        for r in ps[j]["rings"]]}
+    return ps
 
 
 def region_of(vm: dict[str, Any], rings: list[np.ndarray], regions: dict[str, np.ndarray]) -> tuple[str | None, float]:
@@ -631,11 +720,13 @@ def _vectorise(vm: dict[str, Any], texture: np.ndarray, log: list | None, cfg: d
             found = pieces(ndimage.binary_opening(stacked(label, k, inside), iterations=1), rim, edge,
                            shadow if lum[k] < lum[0] else None, cfg["shadow_px"])
         ps = []
-        for rings in found:
+        for rings in found:   # a piece's region is its traced shape's, a spot's too
             region, share = region_of(vm, rings, {r: regions[r] for r in OVERRIDE_REGIONS if r in regions})
             if only is not None and region not in only:
                 continue
-            ps.append({"rings": [r.tolist() for r in rings], "region": region, "share": round(share, 3)})
+            rings = spot_circle(rings, always=k == fk) or rings
+            ps.append({"rings": rings, "region": region, "share": round(share, 3)})
+        ps = [{**p, "rings": [np.asarray(r).tolist() for r in p["rings"]]} for p in mirror_pairs(ps)]
         if ps:   # a colour all of whose pieces were dropped (shading, slivers) is no layer
             layers.append({"name": LAYERS[len(layers)], "hex": hexes[k], "label": k, "pieces": ps})
     return {"colours": [hexes[0]] + [ly["hex"] for ly in layers], "layers": layers,

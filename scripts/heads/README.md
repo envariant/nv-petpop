@@ -49,8 +49,10 @@ Step 08 makes each step 07 head its breed's kit head (decision 194): its coat as
 replacing the raster colour regions; eyes and nose from step 05's labels) and an artwork mask per
 `data/artwork/*.json` the breed has the regions for and does not colour itself, all on its UVs, its map carrying the
 coat's layers, and a default texture with the coat on and each layer and artwork in its own colour. A plain run writes
-them to `08-kit/` with review images; `--apply` uploads the head, removes its template's old masks and uploads these,
-leaving committed kits alone.
+them to `08-kit/` with review images; `--apply` uploads the head, removes its template's old masks and uploads these;
+a committed kit keeps its head, and takes the new masks, map and texture only if its head is this step 07 OBJ.
+Each coat outline is the spline through the fewest nodes within a texel of its trace, every spot a circle of its area,
+and a right-hand piece that mirrors a left one is its exact mirror.
 `uv_template_groups.py` grouped the unwrapped heads to share UV templates (decisions 184 and 188, superseded by 189),
 into `06-unwrapped/templates/`.
 `fit_template.py` is a prototype, not yet a step: it fits the border collie (the shared head template) to a head by

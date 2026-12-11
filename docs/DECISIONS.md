@@ -1452,3 +1452,16 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    finds them in the source texture at its own resolution: texels that many L* below the lightest colour round them,
    their colour the median of those texels, a layer of their own that skips the clean-up (the pointer's: 7, 43 taupe
    flecks). `blend_share` and `sliver_px` are tunable too. release-dog-4 replaces release-dog-3.
+   The coat's vectors are as simple as they can be (Nishant, 2026-12-11): each outline and hole is the periodic spline
+   through the fewest nodes, evenly spaced along its traced outline (a search over the count, four starting points
+   each), that keeps within a texel at 512 (SIMPLE_PX, about 0.4 mm on a print) of it both ways, where tracing put a
+   node every 4 texels. A spline through points on an outline needs its nodes closer where the outline turns sharply,
+   so an elongated piece keeps more (an ellipse of 120 by 70 texels: 20, from 77). Every spot is a circle of its area
+   round its centre, six nodes, the spline's own area matched: a fleck always, and any piece without holes under 1000
+   texels and as round as 0.85 (4 pi area over perimeter squared): the dalmatian's spots, the merle's patches, the
+   rottweiler's and doberman's brow dots. A piece on the right that mirrors one on the left (centres within 2 texels,
+   areas within 5%) is written as its exact mirror, so a symmetric head keeps a symmetric coat. Step 08's --apply now
+   updates a committed kit whose library head is the same step 07 OBJ: its masks, map and texture change and the kit
+   is changed, to commit again; a kit whose head differs is still skipped. A spot keeps the region its traced shape
+   was in (the doberman's brow dots stay its own brows). Over the 129 coats: the same 247 pieces, 21,503 nodes down to
+   11,614, 67 of them circles, all 88 right-hand pieces exact mirrors; release-dog-6 replaces release-dog-4.

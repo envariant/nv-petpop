@@ -165,24 +165,50 @@ def write(breed: str, out: Path, made: dict[str, Any]) -> dict[str, Any]:
     return doc
 
 
+def _head_unchanged(lib, breed: str, obj: bytes) -> bool:
+    """Whether the library's head for the breed was taken from exactly this step 07 OBJ (its stored source)."""
+    import io
+    import zipfile
+
+    from sqlalchemy import select
+
+    from backend.api.db import PartRow
+    with lib.db() as db:
+        row = db.scalar(select(PartRow).where(PartRow.species == "dog", PartRow.breed_id == breed, PartRow.kind == "head"))
+        key = row.source_key if row else None
+    if not key:
+        return False
+    z = zipfile.ZipFile(io.BytesIO(lib.store.get(key)))
+    stored = next((z.read(n) for n in z.namelist() if n.lower().endswith(".obj")), None)
+    return stored == obj
+
+
 def apply(source: Path, out: Path, doc: dict[str, Any], lib) -> str:
-    """Make the breed's step 07 head its kit head, with these masks and texture. Returns what happened."""
+    """Make the breed's step 07 head its kit head, with these masks and texture. Returns what happened. A committed
+    kit keeps its head: if the library's head is this step 07 OBJ, only its masks, map and texture change (the kit is
+    then changed, to commit again); if not, it is skipped."""
     from sqlalchemy import select
 
     from backend.api import models as m
     from backend.api.db import KitRow, MaskRow
     breed, layout = doc["breed_id"], doc["uv_layout"]
+    src = source / breed
+    coat_only = False
     with lib.db() as db:
         kit = db.get(KitRow, ("dog", breed))
-        if kit is not None and kit.committed_key:
-            return f"skipped: kit version {kit.version} is committed"
-    src = source / breed
-    files = [(f"{breed}__head.obj", (src / f"{breed}__head.obj").read_bytes()),
-             (f"{breed}__head.mtl", (src / f"{breed}__head.mtl").read_bytes()),
-             (f"{breed}__head_basecolor.png", (src / f"{breed}__head_basecolor.png").read_bytes())]
-    result = lib.upload("dog", files, "08-kit", breed_id=breed, scale=True, protect_existing=True)
-    if result.skipped or len(result.items) != 1:
-        raise RuntimeError(f"the head was refused: {result.skipped}")
+        committed = kit is not None and kit.committed_key
+        version = kit.version if kit is not None else None
+    if committed:
+        if not _head_unchanged(lib, breed, (src / f"{breed}__head.obj").read_bytes()):
+            return f"skipped: kit version {version} is committed and its head differs from step 07's"
+        coat_only = True
+    if not coat_only:
+        files = [(f"{breed}__head.obj", (src / f"{breed}__head.obj").read_bytes()),
+                 (f"{breed}__head.mtl", (src / f"{breed}__head.mtl").read_bytes()),
+                 (f"{breed}__head_basecolor.png", (src / f"{breed}__head_basecolor.png").read_bytes())]
+        result = lib.upload("dog", files, "08-kit", breed_id=breed, scale=True, protect_existing=True)
+        if result.skipped or len(result.items) != 1:
+            raise RuntimeError(f"the head was refused: {result.skipped}")
     with lib.db() as db:
         for row in db.scalars(select(MaskRow).where(MaskRow.species == "dog", MaskRow.uv_layout == layout)):
             if row.name not in doc["masks"]:
@@ -193,7 +219,7 @@ def apply(source: Path, out: Path, doc: dict[str, Any], lib) -> str:
     if result.skipped:
         raise RuntimeError(f"masks or map refused: {result.skipped}")
     lib.setup("dog", breed, m.PartKitSetup(texture=m.BreedTexture.model_validate(doc["texture"])))
-    return "applied"
+    return "coat applied (head unchanged)" if coat_only else "applied"
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -228,7 +254,8 @@ def main(argv: list[str] | None = None) -> int:
     ok = [r for r in results if r["status"] == "ready"]
     summary = {"heads": len(results), "ready": len(ok), "failed": [r["breed_id"] for r in results if r["status"] != "ready"],
                "applied": sum(r.get("library") == "applied" for r in ok) if lib is not None else "not asked",
-               "skipped": {r["breed_id"]: r["library"] for r in ok if r.get("library", "applied") != "applied"},
+               "coat_applied": sum(r.get("library", "").startswith("coat applied") for r in ok),
+               "skipped": {r["breed_id"]: r["library"] for r in ok if r.get("library", "applied").startswith("skipped")},
                "contact_sheets": len(pages)}
     (args.out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     print(json.dumps(summary, indent=2))

@@ -152,6 +152,41 @@ def test_a_breeds_review_can_name_its_layers_regions_and_loosen_its_clean_up():
     assert (V.despeckled(label, inside, V.SPECK_PX, 2.0)[50:56, 20:180] == 1).all()
 
 
+def test_an_outline_takes_the_fewest_nodes_that_keep_its_shape():
+    """Decision 198: a piece's spline keeps within SIMPLE_PX of its traced outline, on as few nodes as do."""
+    yy, xx = np.mgrid[:200, :200]
+    blob = ((yy - 100) / 60.0) ** 2 + ((xx - 100) / 35.0) ** 2 <= 1     # an ellipse: a long outline, a simple shape
+    traced = V.ring_of(blob)
+    assert traced is not None and V.SIMPLE_MIN <= len(traced) <= 24  # one every NODE_PX would be 77
+    from skimage import measure
+    c = max(measure.find_contours(np.pad(blob.astype(float), 2), 0.5), key=len)[:-1] - 2
+    assert V._spline_gap(c, V.fewest_nodes(c)) <= V.SIMPLE_PX
+    star = np.zeros((200, 200), bool)                                   # a wiggly one keeps more nodes
+    ang = np.arctan2(yy - 100, xx - 100)
+    star[np.hypot(yy - 100, xx - 100) <= 60 + 15 * np.cos(9 * ang)] = True
+    assert len(V.ring_of(star)) > len(traced)
+
+
+def test_a_spot_is_a_circle_of_its_area_and_a_pair_is_mirrored():
+    from petpop_library import artwork as AW
+    k = np.linspace(0, 2 * np.pi, 40, endpoint=False)
+    blob = np.c_[0.30 + 0.03 * np.cos(k), 0.10 + 0.022 * np.sin(k)]   # a small ellipse: round enough
+    area = V._shape(blob)[0]
+    circ = V.spot_circle([blob])
+    assert circ is not None and len(circ[0]) == V.SPOT_NODES
+    a, _, cx, cy = V._shape(circ[0])
+    assert abs(a - area) / area < 1e-3 and abs(cx - 0.30) < 1e-4 and abs(cy - 0.10) < 1e-4
+    long_ = np.c_[0.30 + 0.06 * np.cos(k), 0.10 + 0.008 * np.sin(k)]  # a streak is no spot, a fleck is one always
+    assert V.spot_circle([long_]) is None and V.spot_circle([long_], always=True) is not None
+    big = np.c_[0.3 * np.cos(k), 0.3 * np.sin(k)]
+    assert V.spot_circle([big]) is None and V.spot_circle([blob, blob[::-1] * 0.5]) is None
+    left = {"rings": [np.c_[-blob[:, 0], blob[:, 1]][::-1]], "region": None}
+    right = {"rings": [blob + 0.001], "region": None}                   # traced a hair apart
+    out = V.mirror_pairs([left, right])
+    assert np.allclose(np.asarray(out[1]["rings"][0]), np.c_[-np.asarray(left["rings"][0])[::-1, 0], np.asarray(left["rings"][0])[::-1, 1]], atol=1e-5)
+    assert AW.signed_area([tuple(q) for q in out[1]["rings"][0]]) > 0     # still anticlockwise
+
+
 def test_the_kiosk_offers_the_master_palette():
     """vocab.json's fur palette, the PetSpec's colour names and the master palette are one list, in its rows' order."""
     root = Path(__file__).resolve().parents[2] / "data" / "schema"

@@ -88,7 +88,7 @@ def test_artwork_names_may_not_take_a_colour_regions_name(tmp_path):
         K.artworks(tmp_path)
 
 
-def test_apply_makes_it_the_kit_head_with_these_masks_and_spares_committed_kits(mapped, tmp_path, monkeypatch):
+def test_apply_makes_it_the_kit_head_with_these_masks_and_keeps_a_committed_kits_head(mapped, tmp_path, monkeypatch):
     from backend.api.db import KitRow, MaskRow, PartRow, session_factory
     from backend.api.part_library import PartLibrary
     from backend.api.store import LocalStore
@@ -111,4 +111,13 @@ def test_apply_makes_it_the_kit_head_with_these_masks_and_spares_committed_kits(
         k = db.get(KitRow, ("dog", BREED))
         k.version, k.committed_key = 1, f"kits/dog/{BREED}/kit-1.json"
         db.commit()
-    assert K.apply(mapped, tmp_path / "08", doc, lib) == "skipped: kit version 1 is committed"
+    # a committed kit keeps its head: the same step 07 head takes the new coat, a different one is skipped
+    assert K.apply(mapped, tmp_path / "08", doc, lib) == "coat applied (head unchanged)"
+    with lib.db() as db:
+        assert db.get(KitRow, ("dog", BREED)).dirty
+    import shutil
+    moved = tmp_path / "moved"
+    shutil.copytree(mapped / BREED, moved / BREED)
+    obj = moved / BREED / f"{BREED}__head.obj"
+    obj.write_text(obj.read_text() + "# edited\n")
+    assert K.apply(moved, tmp_path / "08", doc, lib).startswith("skipped: kit version 1 is committed")
