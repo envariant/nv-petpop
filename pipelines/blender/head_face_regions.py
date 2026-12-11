@@ -347,6 +347,7 @@ def fill_holes(m: Faces, mask: np.ndarray, share: float) -> np.ndarray:
 # height (the bust is printed to a set height, so a size is the same on every printed head); measured on the 129
 # hand-painted heads (the three means of their painted radii, clustered).
 EYE_SIZES = {"small": 0.052, "medium": 0.069, "large": 0.094}
+EYE_GAP = 2.0   # the band of face round an eye, in faces (the square root of the median face's area): its edge an arc
 
 
 def eye_circle(m: Faces, mask: np.ndarray, px: int = 160) -> tuple[np.ndarray, np.ndarray, float]:
@@ -397,8 +398,9 @@ def round_eyes(m: Faces, lab: np.ndarray, sizes: dict[str, float] | None = None)
     mirror of the right, each the average of its own and the other's mirror image). The eye is the faces whose centres
     lie within that radius of its axis, joined to the face nearest the axis; the nose keeps its faces. The eyes stay
     ringed by face, as painted: what was eye outside the circle is face, and so is any brow, muzzle, crest or ear face
-    that shares a corner with the circle, or that the circle cuts off from the rest of its region. Returns the labels
-    and the circle (None, the labels unchanged, when an eye is missing on a side: rule_breaks says so)."""
+    near the eye within EYE_GAP faces of the circle (so the other region's edge there is an arc round it, not the
+    circle's steps), that shares a corner with it, or that the circle cuts off from the rest of its region. Returns the
+    labels and the circle (None, the labels unchanged, when an eye is missing on a side: rule_breaks says so)."""
     sizes = sizes or EYE_SIZES
     lab = np.asarray(lab, int)
     left = m.fc[:, 0] < 0
@@ -414,13 +416,16 @@ def round_eyes(m: Faces, lab: np.ndarray, sizes: dict[str, float] | None = None)
     radius = sizes[size] * height
     out = lab.copy()
     out[out == EYES] = FACE
+    band = np.zeros(m.nf, bool)
+    gap = EYE_GAP * float(np.sqrt(np.median(m.fa)))
     for (c, n), side, was in (((centre, axis), left, sides[0]), ((centre * flip, axis * flip), ~left, sides[1])):
         d = off_axis(m, c, n)
         seed = int(np.argmin(np.where(was, d, np.inf)))
         out[grow(m, (d < radius) & side & (lab != NOSE), [seed])] = EYES
+        band |= side & (d < radius + gap) & (np.linalg.norm(m.fc - c, axis=1) < 3 * radius)
     corners = np.zeros(len(m.co), bool)
     corners[np.concatenate([m.fv[f] for f in np.flatnonzero(out == EYES)])] = True
-    ring = np.array([corners[p].any() for p in m.fv]) & np.isin(out, (BROWS, MUZZLE, CREST, EARS))
+    ring = (np.array([corners[p].any() for p in m.fv]) | band) & np.isin(out, (BROWS, MUZZLE, CREST, EARS))
     out[ring] = FACE
     moved = np.zeros(len(m.co), bool)   # the corners of every face the circles changed
     moved[np.concatenate([m.fv[f] for f in np.flatnonzero(out != lab)] or [np.zeros(0, int)])] = True

@@ -1472,8 +1472,11 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    circle mirrored (each side the average of its own and the other's mirror image). The eye is the faces whose centres
    lie within the radius of the axis, joined to the face nearest it; the nose keeps its faces. Painted eyes are ringed
    by face, and the circles keep them so: what was eye outside the circle is face, and so is any brow, muzzle, crest or
-   ear face that shares a corner with a circle or that a circle cuts off from its region (a piece elsewhere is left,
-   for rule_breaks to name). The sizes are a share of the head's height, since the bust is printed to a set height
+   ear face near the eye within two faces of the circle (EYE_GAP, a face the square root of the median face's area),
+   that shares a corner with it, or that a circle cuts off from its region (a piece elsewhere is left, for rule_breaks
+   to name). The band's edge is an arc round the circle: with only the faces sharing its corners given way, the
+   affenpinscher's and cesky terrier's brows, crescents hugging the eye, kept the circle's steps and lay off their
+   12-node splines by 0.0178 and 0.0193 (limit 0.017); with the band, 0.0143 and 0.0086. The sizes are a share of the head's height, since the bust is printed to a set height
    (60 mm): small 0.052, medium 0.069, large 0.094, a radius of 3.1, 4.1 and 5.6 mm on the bust. They are the means of
    the three clusters of the 129 hand-painted eyes' silhouette radii over head height (0.038 to 0.129, median 0.065):
    50 small, 55 medium, 24 large; the median eye's radius moves 6 % to its size, the furthest (the pug's, 0.129 to
