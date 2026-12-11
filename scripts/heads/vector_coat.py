@@ -70,12 +70,16 @@ AO_DIRS, AO_STEPS = 16, 4
 FIT_ROUNDS = 8           # robust (Tukey) reweightings of the shading fit
 SHADOW_AO = 2.0          # a darker piece whose mean occlusion is this many deviations above the head's,
 SHADOW_PX = 8.0          # and nowhere wider than twice this, is a shadow (a band); a folded ear is wider
+FLECK_DL = 0.0           # L* below the texels round them: flecks in the coat's lightest colour, their own layer (a
+                         # breed's tuning turns it on: the pointer's ticked muzzle); 0 is off
+FLECK_SIGMA = 5.0        # at PX: the reach of the background a fleck is measured against
+FLECK_MIN_PX = 3         # at PX: a fleck smaller than this is the texture's grain
 BELOW = 1.0              # of the head's height, 0 its lowest point: the coat's layers lie below this (a breed's tuning
                          # lowers it where its texture's light reads as a marking higher up)
 TUNING = steps.ROOT / "data" / "coat" / "tuning.json"
 PALETTE = steps.ROOT / "data" / "coat" / "palette.json"   # the master palette every coat colour maps to   # per breed, reviewed: any of the settings below, lower case
 TUNABLE = ("max_colours", "soft_edge", "soft_de", "same_de", "same_edge", "frag", "frag_edge", "min_share", "shadow_px",
-           "speck_px", "alike_de", "below")
+           "speck_px", "sliver_px", "blend_share", "alike_de", "below", "fleck_dl")
 BLEND_SHARE = 0.2        # a colour between two others, and no more of the head than this, is their edge
 MIN_SHARE = 0.01         # of the head
 SPECK_PX = 120           # a patch of one colour smaller than this (at PX), or nowhere wider than twice SLIVER_PX,
@@ -199,10 +203,10 @@ def settings(breed: str | None = None) -> dict[str, float]:
     """The merge settings, with the breed's reviewed tuning (data/coat/tuning.json) over the defaults."""
     out = {k: float(globals()[k.upper()]) for k in TUNABLE}
     tuned = json.loads(TUNING.read_text()).get(breed or "", {}) if TUNING.is_file() else {}
-    unknown = set(tuned) - set(TUNABLE) - {"why", "masters"}
+    unknown = set(tuned) - set(TUNABLE) - {"why", "masters", "regions"}
     if unknown:
-        raise ValueError(f"{breed}: unknown coat settings {sorted(unknown)}; there are {list(TUNABLE)} and masters")
-    out.update({k: float(v) for k, v in tuned.items() if k not in ("why", "masters")})
+        raise ValueError(f"{breed}: unknown coat settings {sorted(unknown)}; there are {list(TUNABLE)}, masters and regions")
+    out.update({k: float(v) for k, v in tuned.items() if k not in ("why", "masters", "regions")})
     return out
 
 
@@ -211,6 +215,13 @@ def pinned_masters(breed: str | None) -> list[str]:
     between two masters takes the one review chose."""
     tuned = json.loads(TUNING.read_text()).get(breed or "", {}) if TUNING.is_file() else {}
     return list(tuned.get("masters", []))
+
+
+def layer_regions(breed: str | None) -> list[str] | None:
+    """The regions the breed's coat layers may lie in (data/coat/tuning.json `regions`, of OVERRIDE_REGIONS), or None
+    for anywhere: a piece mostly in none of them is the texture's light, not a marking."""
+    tuned = json.loads(TUNING.read_text()).get(breed or "", {}) if TUNING.is_file() else {}
+    return list(tuned["regions"]) if "regions" in tuned else None
 
 
 def merged(label: np.ndarray, lab: np.ndarray, use: np.ndarray, inside: np.ndarray, raw_l: np.ndarray,
@@ -239,7 +250,7 @@ def merged(label: np.ndarray, lab: np.ndarray, use: np.ndarray, inside: np.ndarr
         if len(ids) <= 2:
             break
         c = np.array([cen[i] for i in ids])
-        blends = [ids[k] for k in range(len(ids)) if share[ids[k]] < BLEND_SHARE and H._is_blend(c, k)]
+        blends = [ids[k] for k in range(len(ids)) if share[ids[k]] < cfg["blend_share"] and H._is_blend(c, k)]
         if not blends:
             break
         i = min(blends, key=lambda q: share[q])
@@ -357,8 +368,32 @@ def ring_of(mask: np.ndarray) -> np.ndarray | None:
     return np.round(p, 5)
 
 
+def flecks(texture: np.ndarray, host: np.ndarray, dl: float) -> tuple[np.ndarray, str | None]:
+    """The flecks in `host` (a colour's texels, at PX): texels of the source texture, at its own resolution, `dl` L*
+    or more below the texels round them, each grown by a texel at PX so it survives its outline; and their colour,
+    the median of those source texels (at PX a fleck is blurred into the colour round it)."""
+    from PIL import Image
+    n = texture.shape[0]
+    big = np.asarray(Image.fromarray(ndimage.binary_erosion(host, iterations=3).astype(np.uint8) * 255)
+                     .resize((n, n), Image.NEAREST)) > 127
+    big = ndimage.binary_erosion(big, iterations=max(1, n // PX * 2))
+    src = np.asarray(texture, float)[..., :3]
+    lab_src = H.srgb_to_lab(src)
+    light = lab_src[..., 0]
+    sig = FLECK_SIGMA * n / PX
+    bg = ndimage.gaussian_filter(np.where(big, light, 0.0), sig) / (ndimage.gaussian_filter(big.astype(float), sig) + 1e-6)
+    found = ndimage.binary_opening(big & (light < bg - dl))
+    small = np.asarray(Image.fromarray(found.astype(np.uint8) * 255).resize((PX, PX), Image.BOX)) > 80
+    lab, k = ndimage.label(small)
+    keep = np.isin(lab, 1 + np.flatnonzero(ndimage.sum(small, lab, np.arange(1, k + 1)) >= FLECK_MIN_PX)) if k else small
+    if not found.any():
+        return keep, None
+    return ndimage.binary_dilation(keep) & host, colour_hex(src[found], lab_src[found], lab_src[found].mean(0))
+
+
 def pieces(shape: np.ndarray, rim: np.ndarray | None = None, edge: np.ndarray | None = None,
-           shadow: np.ndarray | None = None, shadow_px: float = SHADOW_PX) -> list[list[np.ndarray]]:
+           shadow: np.ndarray | None = None, shadow_px: float = SHADOW_PX, min_px: int = MIN_PIECE_PX,
+           thin_px: float = THIN_PX) -> list[list[np.ndarray]]:
     """Each piece of a layer's shape: [outline, hole, ...], map points. With `rim` (the band along the island's
     edge) and `edge` (the texels on it), a piece touching the edge and lying almost all in the band is left out; with
     `shadow` (each texel's occlusion, in deviations from the head's), a band (under SHADOW_PX) whose mean is SHADOW_AO
@@ -367,8 +402,8 @@ def pieces(shape: np.ndarray, rim: np.ndarray | None = None, edge: np.ndarray | 
     out = []
     for i in range(1, n + 1):
         m = lab == i
-        width = ndimage.distance_transform_edt(np.pad(m, 1)).max() if m.sum() >= MIN_PIECE_PX else 0.0
-        if m.sum() < MIN_PIECE_PX or width < THIN_PX:
+        width = ndimage.distance_transform_edt(np.pad(m, 1)).max() if m.sum() >= min_px else 0.0
+        if m.sum() < min_px or width < thin_px:
             continue
         if rim is not None and (m & edge).any() and (m & rim).sum() >= RIM_SHARE * m.sum():
             continue
@@ -404,7 +439,8 @@ def vectorise(vm: dict[str, Any], texture: np.ndarray, log: list | None = None,
     """The breed's coat: {"colours": [hex, ...] bottom first, "layers": [{name, hex, pieces: [{rings, region}]}]}, the
     breed's tuning (data/coat/tuning.json) applied. `shape`: the head's geometry(), to divide its light out (and to
     keep the layers below a tuned height)."""
-    return _vectorise(vm, texture, log, settings(vm.get("breed")), shape, pinned_masters(vm.get("breed")))
+    breed = vm.get("breed")
+    return _vectorise(vm, texture, log, settings(breed), shape, pinned_masters(breed), layer_regions(breed))
 
 
 def _surround(label: np.ndarray, m: np.ndarray, inside: np.ndarray) -> int | None:
@@ -425,8 +461,8 @@ def features_filled(label: np.ndarray, skip: np.ndarray, inside: np.ndarray) -> 
     return label
 
 
-def despeckled(label: np.ndarray, inside: np.ndarray, speck_px: float = SPECK_PX) -> np.ndarray:
-    """Every patch of one colour under `speck_px`, or nowhere wider than twice SLIVER_PX, in the colour round it,
+def despeckled(label: np.ndarray, inside: np.ndarray, speck_px: float = SPECK_PX, sliver_px: float = SLIVER_PX) -> np.ndarray:
+    """Every patch of one colour under `speck_px`, or nowhere wider than twice `sliver_px`, in the colour round it,
     smallest first, until none is left (a patch inside a speck goes with it)."""
     label = label.copy()
     for _ in range(8):
@@ -440,7 +476,7 @@ def despeckled(label: np.ndarray, inside: np.ndarray, speck_px: float = SPECK_PX
                 if sizes[i - 1] > 40 * speck_px:
                     continue
                 m = parts == i
-                if sizes[i - 1] < speck_px or ndimage.distance_transform_edt(np.pad(m, 1)).max() < SLIVER_PX:
+                if sizes[i - 1] < speck_px or ndimage.distance_transform_edt(np.pad(m, 1)).max() < sliver_px:
                     small.append((sizes[i - 1], m))
         if not small:
             break
@@ -459,7 +495,7 @@ def _colours(rgb: np.ndarray, use: np.ndarray, inside: np.ndarray, raw_l: np.nda
     lab = H.srgb_to_lab(np.stack([ndimage.median_filter(rgb[..., i], 5) for i in range(3)], -1))
     label, n = merged(fine_labels(lab, use, inside), lab, use, inside, raw_l, log, cfg)
     label = features_filled(mode_filter(label, inside, n), ~use & inside, inside)
-    return rgb, despeckled(label, inside, cfg["speck_px"]), n
+    return rgb, despeckled(label, inside, cfg["speck_px"], cfg["sliver_px"]), n
 
 
 def master_palette(path: Path | None = None) -> list[dict[str, str]]:
@@ -532,8 +568,10 @@ def core_hex(rgb: np.ndarray, lab: np.ndarray, base: np.ndarray) -> str:
 
 
 def _vectorise(vm: dict[str, Any], texture: np.ndarray, log: list | None, cfg: dict[str, float],
-               shape: tuple[np.ndarray, np.ndarray, np.ndarray] | None = None, pinned: list[str] | None = None) -> dict[str, Any]:
-    """vectorise, with these settings and the breed's reviewed master names (`pinned`)."""
+               shape: tuple[np.ndarray, np.ndarray, np.ndarray] | None = None, pinned: list[str] | None = None,
+               only: list[str] | None = None) -> dict[str, Any]:
+    """vectorise, with these settings, the breed's reviewed master names (`pinned`) and the regions its layers may lie
+    in (`only`, None for anywhere)."""
     pinned = pinned or []
     from PIL import Image
     rgb = np.asarray(Image.fromarray(texture).convert("RGB").resize((PX, PX), Image.LANCZOS), float)
@@ -565,6 +603,16 @@ def _vectorise(vm: dict[str, Any], texture: np.ndarray, log: list | None, cfg: d
             hexes.append(colour_hex(rgb[use], lab[use], lab[use].mean(0)))
         else:
             hexes.append(colour_hex(rgb[m], lab[m], lab[m].mean(0)) if k == 0 else core_hex(rgb[m], lab[m], base))
+    fleck = None
+    if cfg["fleck_dl"] > 0 and n:   # flecks in the lightest colour, a layer of their own above it (tuned per breed)
+        light = [float(lab[use & (label == k)][:, 0].mean()) if (use & (label == k)).any() else -1.0 for k in range(n)]
+        fleck, fleck_hex = flecks(texture, use & (label == int(np.argmax(light))), cfg["fleck_dl"])
+        if fleck.any() and fleck_hex:
+            label = np.where(fleck, n, label)
+            hexes.append(fleck_hex)
+            n += 1
+        else:
+            fleck = None
     names: list[str | None] = [None] * n
     if master_palette():
         label, hexes, names, n = snapped(label, hexes, use, master_palette())
@@ -575,11 +623,18 @@ def _vectorise(vm: dict[str, Any], texture: np.ndarray, log: list | None, cfg: d
     edge = inside & ~ndimage.binary_erosion(inside, iterations=2)
     layers = []
     lum = [float(H.srgb_to_lab(np.array([[int(h[i:i + 2], 16) for i in (1, 3, 5)]], float))[0, 0]) for h in hexes]
+    fk = int(np.bincount(label[fleck]).argmax()) if fleck is not None else None
     for k in range(1, n):
-        layer = ndimage.binary_opening(stacked(label, k, inside), iterations=1)
+        if k == fk:   # flecks are small by nature: no opening, no shadow test, any piece of FLECK_MIN_PX
+            found = pieces(stacked(label, k, inside), rim, edge, None, cfg["shadow_px"], FLECK_MIN_PX, 0.0)
+        else:
+            found = pieces(ndimage.binary_opening(stacked(label, k, inside), iterations=1), rim, edge,
+                           shadow if lum[k] < lum[0] else None, cfg["shadow_px"])
         ps = []
-        for rings in pieces(layer, rim, edge, shadow if lum[k] < lum[0] else None, cfg["shadow_px"]):
+        for rings in found:
             region, share = region_of(vm, rings, {r: regions[r] for r in OVERRIDE_REGIONS if r in regions})
+            if only is not None and region not in only:
+                continue
             ps.append({"rings": [r.tolist() for r in rings], "region": region, "share": round(share, 3)})
         if ps:   # a colour all of whose pieces were dropped (shading, slivers) is no layer
             layers.append({"name": LAYERS[len(layers)], "hex": hexes[k], "label": k, "pieces": ps})

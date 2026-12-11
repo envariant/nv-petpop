@@ -120,6 +120,38 @@ def test_a_breeds_review_can_keep_its_layers_low(tmp_path):
     assert height[ok].min() < 0.1 and height[ok].max() > 0.9
 
 
+def test_flecks_in_a_light_colour_are_found_in_the_source_texture():
+    """`fleck_dl` (decision 198): darker flecks inside the lightest colour, at the texture's own resolution."""
+    from scipy import ndimage
+    f = 4
+    n = f * V.PX                                       # a 2048 texture for a 512 coat
+    tex = np.full((n, n, 3), 225, np.uint8)            # a white coat
+    spots = [(n // 4 + 3 * n // 20 * i, n // 4 + n // 8 * j) for i in range(4) for j in range(3)]
+    for y, x in spots:
+        tex[y - 2 * f:y + 2 * f, x - 2 * f:x + 2 * f] = (150, 140, 130)   # flecks 4 texels wide at PX
+    g = 7 * n // 8
+    tex[g:g + 2, g:g + 2] = (150, 140, 130)            # a grain: under a texel at PX
+    host = np.zeros((V.PX, V.PX), bool)
+    host[V.PX // 20:-V.PX // 20, V.PX // 20:-V.PX // 20] = True
+    found, hexed = V.flecks(tex, host, 7.0)
+    assert ndimage.label(found)[1] == len(spots)
+    assert all(found[y // f, x // f] for y, x in spots) and not found[g // f, g // f]
+    assert hexed is not None and int(hexed[1:3], 16) < 180   # their own colour, not the white's
+    assert V.flecks(np.full((n, n, 3), 225, np.uint8), host, 7.0)[1] is None
+
+
+def test_a_breeds_review_can_name_its_layers_regions_and_loosen_its_clean_up():
+    assert V.layer_regions("dachshund") == ["muzzle"] and V.layer_regions("beagle") is None
+    assert V.settings("beagle")["fleck_dl"] == 0.0 and V.settings("german_shorthaired_pointer")["fleck_dl"] > 0
+    assert V.settings("beagle")["blend_share"] == V.BLEND_SHARE and V.settings("beagle")["sliver_px"] == V.SLIVER_PX
+    tuning = json.loads(V.TUNING.read_text())
+    assert all(set(t.get("regions", [])) <= set(V.OVERRIDE_REGIONS) for t in tuning.values())
+    label, inside = square(200)
+    label[50:56, 20:180] = 1                            # a 6 px band: a sliver by default, kept when sliver_px is lower
+    assert (V.despeckled(label, inside)[50:56, 20:180] == 0).all()
+    assert (V.despeckled(label, inside, V.SPECK_PX, 2.0)[50:56, 20:180] == 1).all()
+
+
 def test_the_kiosk_offers_the_master_palette():
     """vocab.json's fur palette, the PetSpec's colour names and the master palette are one list, in its rows' order."""
     root = Path(__file__).resolve().parents[2] / "data" / "schema"

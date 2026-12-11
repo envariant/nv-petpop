@@ -40,7 +40,8 @@ divided out, split into up to four colours laid one on another, each layer's pie
 map; a piece mostly on one region (ears, eyes, brows, muzzle, crest) is the breed's own artwork for it. A plain run
 writes `08-kit/coat/` with review sheets (texture, the vectors drawn back, the pieces by region); a breed whose coat
 needs it gets reviewed settings in `data/coat/tuning.json` (the australian shepherd's merle; `masters` names a
-breed's master colours, colour A first; `below` keeps its layers under a share of the head's height).
+breed's master colours, colour A first; `below` keeps its layers under a share of the head's height; `regions` names
+the head regions its layers may lie in; `fleck_dl` keeps flecks in its lightest colour as a layer of their own).
 Every layer's colour is snapped to its nearest master colour in `data/coat/palette.json` (decision 198), which
 `coat_palette.py COAT_DIR OUT_DIR [RADIUS]` rebuilds from a run's `coat.json` files (`masters.json`: the masters and
 each breed colour's master and distance).

@@ -1443,3 +1443,12 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    texel's), above which the coat is colour A; the dandie's is 0.22, with `min_share` 0.03 folding its two thin dark
    ear-fold stripes into the colour round them. Their kits were applied without their heads (unchanged) and every kit
    committed again, as a mask or map change marks every kit changed; release-dog-3 replaces release-dog-2.
+   Two more (2026-12-11): the dachshund is liver with red along its muzzle, and the german shorthaired pointer keeps
+   the ticking on its white muzzle. The dachshund's red meets the liver at a soft edge 18 apart, which the default
+   `soft_de` (25) reads as light; its tuning lowers `soft_de` and `same_de` to 15, and `regions` (the head regions a
+   breed's layers may lie in) keeps the muzzle and drops the light rings round its eyes. The ticking is flecks a few
+   texels wide at the coat's resolution, which every clean-up removes (a colour between two others is their edge, a
+   small one merges, specks and slivers take the colour round them, pieces under 24 texels are dropped), so `fleck_dl`
+   finds them in the source texture at its own resolution: texels that many L* below the lightest colour round them,
+   their colour the median of those texels, a layer of their own that skips the clean-up (the pointer's: 7, 43 taupe
+   flecks). `blend_share` and `sliver_px` are tunable too. release-dog-4 replaces release-dog-3.

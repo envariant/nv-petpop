@@ -37,5 +37,17 @@
       "taupe"
     ],
     "why": "oatmeal, with taupe on the ear tips and under the jaw only (Nishant, 2026-12-11): the taupe band round the face and the tops of the ears under the fringe is the texture's light, so the layer lies in the lowest 22% of the head; the two dark stripes under the ears (about 2% of the head) are ear-fold shadow, merged into the colour round them"
+  },
+  "dachshund": {
+    "soft_de": 15.0,
+    "same_de": 15.0,
+    "regions": [
+      "muzzle"
+    ],
+    "why": "liver with red along the muzzle (Nishant, 2026-12-11): the muzzle's lighter red meets the liver at a soft edge, 18 apart, which the defaults take for light; the light rings round the eyes are not a marking"
+  },
+  "german_shorthaired_pointer": {
+    "fleck_dl": 7.0,
+    "why": "the ticking on the white muzzle stays (Nishant, 2026-12-11): flecks 7 L* or more darker than the white round them, found in the source texture, a layer of their own"
   }
 }
