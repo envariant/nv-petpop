@@ -231,14 +231,16 @@ def _head_unchanged(lib, breed: str, obj: bytes) -> bool:
     return stored == obj
 
 
-def apply(source: Path, out: Path, doc: dict[str, Any], lib) -> str:
+def apply(source: Path, out: Path, doc: dict[str, Any], lib, replace_committed: bool = False) -> str:
     """Make the breed's step 07 head its kit head, with these masks and texture. Returns what happened. A committed
     kit keeps its head: if the library's head is this step 07 OBJ, only its masks, map and texture change (the kit is
-    then changed, to commit again); if not, it is skipped."""
+    then changed, to commit again); if not, it is skipped, unless replace_committed: then the step 07 head replaces
+    it (never a head edited by hand in Studio), the committed version staying as it was stored, and the kit is
+    changed, to commit as its next version (decision 199)."""
     from sqlalchemy import select
 
     from backend.api import models as m
-    from backend.api.db import KitRow, MaskRow
+    from backend.api.db import KitRow, MaskRow, PartRow
     breed, layout = doc["breed_id"], doc["uv_layout"]
     src = source / breed
     coat_only = False
@@ -246,15 +248,25 @@ def apply(source: Path, out: Path, doc: dict[str, Any], lib) -> str:
         kit = db.get(KitRow, ("dog", breed))
         committed = kit is not None and kit.committed_key
         version = kit.version if kit is not None else None
+    replacing = False
     if committed:
-        if not _head_unchanged(lib, breed, (src / f"{breed}__head.obj").read_bytes()):
+        if _head_unchanged(lib, breed, (src / f"{breed}__head.obj").read_bytes()):
+            coat_only = True
+        elif not replace_committed:
             return f"skipped: kit version {version} is committed and its head differs from step 07's"
-        coat_only = True
+        else:
+            with lib.db() as db:
+                edited = [r.variant for r in db.scalars(select(PartRow).where(
+                    PartRow.species == "dog", PartRow.breed_id == breed, PartRow.kind == "head")) if r.edited]
+            if edited:
+                return f"skipped: its head ({', '.join(edited)}) was edited by hand in Studio"
+            replacing = True
     if not coat_only:
         files = [(f"{breed}__head.obj", (src / f"{breed}__head.obj").read_bytes()),
                  (f"{breed}__head.mtl", (src / f"{breed}__head.mtl").read_bytes()),
                  (f"{breed}__head_basecolor.png", (src / f"{breed}__head_basecolor.png").read_bytes())]
-        result = lib.upload("dog", files, "08-kit", breed_id=breed, scale=True, protect_existing=True)
+        # a committed kit's replacement is checked above (not edited); the library would refuse any committed kit
+        result = lib.upload("dog", files, "08-kit", breed_id=breed, scale=True, protect_existing=not replacing)
         if result.skipped or len(result.items) != 1:
             raise RuntimeError(f"the head was refused: {result.skipped}")
     with lib.db() as db:
@@ -267,7 +279,8 @@ def apply(source: Path, out: Path, doc: dict[str, Any], lib) -> str:
     if result.skipped:
         raise RuntimeError(f"masks or map refused: {result.skipped}")
     lib.setup("dog", breed, m.PartKitSetup(texture=m.BreedTexture.model_validate(doc["texture"])))
-    return "coat applied (head unchanged)" if coat_only else "applied"
+    return ("coat applied (head unchanged)" if coat_only else
+            f"applied (replacing committed kit version {version}'s head)" if replacing else "applied")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -277,6 +290,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--source", type=Path, default=steps.VECTOR_MAPPED)
     ap.add_argument("--out", type=Path, default=steps.KIT)
     ap.add_argument("--apply", action="store_true", help="make them the breeds' kit heads in the part library")
+    ap.add_argument("--replace-committed", action="store_true",
+                    help="with --apply: a committed kit's head too is replaced by step 07's (never one edited by hand)")
     args = ap.parse_args(argv)
     breeds = args.breed or sorted(d.name for d in args.source.iterdir() if (d / "remap.json").is_file()
                                   and json.loads((d / "remap.json").read_text()).get("status") == "mapped")
@@ -290,7 +305,7 @@ def main(argv: list[str] | None = None) -> int:
             r.update(status="ready", offered=doc["offered"], missing=sorted(doc["missing"]),
                      colours=len(doc["coat"]["colours"]))
             if lib is not None:
-                r["library"] = apply(args.source, args.out, doc, lib)
+                r["library"] = apply(args.source, args.out, doc, lib, args.replace_committed)
         except Exception as exc:   # one head's failure is reported; the next still runs
             r.update(status="failed", error=f"{type(exc).__name__}: {exc}")
         results.append(r)
@@ -301,7 +316,7 @@ def main(argv: list[str] | None = None) -> int:
     pages = sheets.write(args.out, results, ("painted", "every"), "kit", lambda r: f"{len(r['offered'])} artworks", "ready")
     ok = [r for r in results if r["status"] == "ready"]
     summary = {"heads": len(results), "ready": len(ok), "failed": [r["breed_id"] for r in results if r["status"] != "ready"],
-               "applied": sum(r.get("library") == "applied" for r in ok) if lib is not None else "not asked",
+               "applied": sum(r.get("library", "").startswith("applied") for r in ok) if lib is not None else "not asked",
                "coat_applied": sum(r.get("library", "").startswith("coat applied") for r in ok),
                "skipped": {r["breed_id"]: r["library"] for r in ok if r.get("library", "applied").startswith("skipped")},
                "contact_sheets": len(pages)}

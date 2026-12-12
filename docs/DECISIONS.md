@@ -1484,7 +1484,13 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    release-dog-6's head until its painting is changed. Step 06 has `--labels-only` (Nishant, 2026-12-11): rolling the circles out
    took three Blender unwraps of 129, 91 and 54 heads (4 h 45), only to carry labels the UVs do not depend on (ears
    attached); a head whose vertices and faces are unchanged and whose unwrap kept step 05's labels now takes the new
-   ones in seconds, each face keeping its UVs (matched by its corners), its texture, renders and unwrap.json. The sizes are a share of the head's height, since the bust is printed to a set height
+   ones in seconds, each face keeping its UVs (matched by its corners), its texture, renders and unwrap.json.
+   The circles change every mapped head's step 07 OBJ (its eyes' outlines are remapped onto their new splines, and
+   the faces regrouped), and the new masks fit only those UVs, so step 08 has `--replace-committed` (Nishant,
+   2026-12-11): with --apply, a committed kit's head is replaced by step 07's, never a head edited by hand in Studio;
+   the committed version stays in the store as it was (a kit document pins its files by key and hash) and the kit
+   commits as its next version. The griffon belge's and portuguese water dog's remaps needed `--budget 8000` (3000
+   stalled at 85 % and 82 %); the griffon belge squeezes to 0.232 of its share of texture in places (note at 0.25). The sizes are a share of the head's height, since the bust is printed to a set height
    (60 mm): small 0.052, medium 0.069, large 0.094, a radius of 3.1, 4.1 and 5.6 mm on the bust. They are the means of
    the three clusters of the 129 hand-painted eyes' silhouette radii over head height (0.038 to 0.129, median 0.065):
    50 small, 55 medium, 24 large; the median eye's radius moves 6 % to its size, the furthest (the pug's, 0.129 to

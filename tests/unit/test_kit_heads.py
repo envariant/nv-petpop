@@ -121,6 +121,19 @@ def test_apply_makes_it_the_kit_head_with_these_masks_and_keeps_a_committed_kits
     obj = moved / BREED / f"{BREED}__head.obj"
     obj.write_text(obj.read_text() + "# edited\n")
     assert K.apply(moved, tmp_path / "08", doc, lib).startswith("skipped: kit version 1 is committed")
+    # ...unless asked to replace it (decision 199): the committed version stays as stored, the kit is to commit again
+    assert not K._head_unchanged(lib, BREED, obj.read_bytes())
+    assert K.apply(moved, tmp_path / "08", doc, lib, replace_committed=True) == \
+        "applied (replacing committed kit version 1's head)"
+    with lib.db() as db:
+        head = db.scalars(select(PartRow).where(PartRow.breed_id == BREED, PartRow.kind == "head")).one()
+        k = db.get(KitRow, ("dog", BREED))
+        assert k.dirty and k.committed_key == f"kits/dog/{BREED}/kit-1.json"
+        head.edited = True   # a head edited by hand in Studio is never replaced
+        db.commit()
+    assert K._head_unchanged(lib, BREED, obj.read_bytes())   # the library's head is now this one
+    obj.write_text(obj.read_text() + "# again\n")
+    assert K.apply(moved, tmp_path / "08", doc, lib, replace_committed=True).startswith("skipped: its head")
 
 
 def test_the_eye_mask_is_its_circle_not_its_faces():
