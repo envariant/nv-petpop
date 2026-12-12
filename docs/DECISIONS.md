@@ -1466,9 +1466,17 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    was in (the doberman's brow dots stay its own brows). Over the 129 coats: the same 247 pieces, 21,503 nodes down to
    11,614, 67 of them circles, all 88 right-hand pieces exact mirrors; release-dog-6 replaces release-dog-4.
 199. **Every eye is a circle, in one of three sizes (Nishant, 2026-12-11).** Step 05 takes each eye in as a circle
-   centred where it is painted: its axis the painted eye's area vector (the way it looks), its centre the centre of
-   its silhouette seen along that axis, its radius the size nearest the radius of that silhouette's area (every face
-   drawn flat, so a bulging eyeball counts to its rim and a fold or the groove round it once). The two eyes are one
+   centred where it is painted: its axis the painted eye's area vector (the way it looks), its centre and radius those of the largest
+   circle that fits inside its silhouette seen along that axis (every face drawn flat, so a bulging eyeball counts to
+   its rim and a fold or the groove round it once; a hole filled), its radius then snapped down to the largest size not
+   above it (the smallest when every size is). The sizes, as shares of the head's height, are small 0.043, medium 0.058,
+   large 0.078: those inscribed radii on the 129 painted heads, clustered in three, each size its cluster's smallest
+   (small the 5th percentile: one outlier is below), so a snapped circle fits inside the paint; 53, 55 and 21 heads
+   take them, the median eye 0.88 of its inscribed radius, and seven heads painted smaller than small overflow it
+   (bloodhound 1.24, sheltie 1.14, standard poodle 1.12, the rest up to 1.10). The first run (2026-12-11) took the
+   radius of the silhouette's area and snapped it to the nearest of 0.052, 0.069 and 0.094, and Nishant found the eyes
+   almost all oversized; on 2026-12-12 he asked for the circle inside the paint, snapped down (the new eyes are a median
+   0.83 of the first run's; the mesh's own eye bowl was measured too, but noisily). The two eyes are one
    circle mirrored (each side the average of its own and the other's mirror image). The eye is the faces whose centres
    lie within the radius of the axis, joined to the face nearest it; the nose keeps its faces. Painted eyes are ringed
    by face, and the circles keep them so: what was eye outside the circle is face, and so is any brow, muzzle, crest or

@@ -345,15 +345,16 @@ def fill_holes(m: Faces, mask: np.ndarray, share: float) -> np.ndarray:
 
 # Decision 199: every eye a circle round where it is painted, its radius one of three sizes, as a share of the head's
 # height (the bust is printed to a set height, so a size is the same on every printed head); measured on the 129
-# hand-painted heads (the three means of their painted radii, clustered).
-EYE_SIZES = {"small": 0.052, "medium": 0.069, "large": 0.094}
+# hand-painted heads: the radius of the largest circle inside each painted eye, clustered in three, each size the
+# smallest in its cluster (small: the 5th percentile, one outlier below), so a circle snapped down fits inside the paint.
+EYE_SIZES = {"small": 0.043, "medium": 0.058, "large": 0.078}
 EYE_GAP = 2.0   # the band of face round an eye, in faces (the square root of the median face's area): its edge an arc
 
 
 def eye_circle(m: Faces, mask: np.ndarray, px: int = 160) -> tuple[np.ndarray, np.ndarray, float]:
-    """A painted eye's centre, axis (the way it looks: its faces' area vector) and radius: of the circle with the area
-    of its silhouette seen along that axis (every face drawn flat on a grid px cells across, so a bulging eyeball
-    counts to its rim and a fold or a groove once), centred where the silhouette's centre is."""
+    """A painted eye's centre, axis (the way it looks: its faces' area vector) and radius: of the largest circle that
+    fits inside its silhouette seen along that axis (every face drawn flat on a grid px cells across, so a bulging
+    eyeball counts to its rim and a fold or a groove once; a hole in it filled)."""
     faces = np.flatnonzero(mask)
     vector = (m.fn[faces] * m.fa[faces, None]).sum(0)
     axis = vector / max(float(np.linalg.norm(vector)), 1e-12)
@@ -381,9 +382,29 @@ def eye_circle(m: Faces, mask: np.ndarray, px: int = 160) -> tuple[np.ndarray, n
             w0 = ((b[1] - c[1]) * (x - c[0]) + (c[0] - b[0]) * (y - c[1])) / d
             w1 = ((c[1] - a[1]) * (x - c[0]) + (a[0] - c[0]) * (y - c[1])) / d
             seen[j0:j1, i0:i1] |= (w0 >= 0) & (w1 >= 0) & (w0 + w1 <= 1)
-    area = float(seen.sum()) * step * step
-    centre = origin + gx[seen].mean() * u + gy[seen].mean() * v
-    return centre, axis, float(np.sqrt(area / np.pi))
+    # numpy only (this runs in Blender's Python too): the outside is what the grid's edge reaches without crossing the
+    # eye; every other cell is in it, a hole too (a border of empty cells round the grid, so it reaches every side)
+    seen = np.pad(seen, 1)
+    gx, gy = np.meshgrid(lo[0] + step * (np.arange(-1, px + 3) + 0.5), lo[1] + step * (np.arange(-1, px + 3) + 0.5))
+    out = np.zeros_like(seen)
+    out[0, :] = out[-1, :] = out[:, 0] = out[:, -1] = True
+    out &= ~seen
+    while True:
+        grown = out.copy()
+        grown[1:] |= out[:-1]; grown[:-1] |= out[1:]; grown[:, 1:] |= out[:, :-1]; grown[:, :-1] |= out[:, 1:]
+        grown &= ~seen
+        if (grown == out).all():
+            break
+        out = grown
+    edge = out & ~(np.roll(out, 1, 0) & np.roll(out, -1, 0) & np.roll(out, 1, 1) & np.roll(out, -1, 1))
+    ex, ey = gx[edge], gy[edge]
+    px_in, py_in = gx[~out], gy[~out]
+    depth = np.empty(len(px_in))
+    for k in range(0, len(px_in), 2048):   # each inside cell's distance to the nearest outside one
+        depth[k:k + 2048] = np.sqrt(((px_in[k:k + 2048, None] - ex) ** 2 + (py_in[k:k + 2048, None] - ey) ** 2).min(1))
+    deepest = depth >= depth.max() - 1e-9 * step   # a ridge of equal depth: its middle
+    centre = origin + px_in[deepest].mean() * u + py_in[deepest].mean() * v
+    return centre, axis, float(max(depth.max() - 0.5 * step, 0.5 * step))
 
 
 def off_axis(m: Faces, centre: np.ndarray, axis: np.ndarray) -> np.ndarray:
@@ -393,8 +414,9 @@ def off_axis(m: Faces, centre: np.ndarray, axis: np.ndarray) -> np.ndarray:
 
 
 def round_eyes(m: Faces, lab: np.ndarray, sizes: dict[str, float] | None = None) -> tuple[np.ndarray, dict | None]:
-    """lab with each eye made a circle (decision 199): centred where the eye is painted, looking the way it looks, its
-    radius the size in sizes (share of the head's height) nearest the painted eye's, the same both sides (the left the
+    """lab with each eye made a circle (decision 199): the largest circle that fits inside the eye as painted, looking
+    the way it looks, its radius the largest size in sizes (share of the head's height) not above that circle's (the smallest when every size
+    is), the same both sides (the left the
     mirror of the right, each the average of its own and the other's mirror image). The eye is the faces whose centres
     lie within that radius of its axis, joined to the face nearest the axis, with any face that has three or more eye
     neighbours (a notch where the line runs along a steep wall, which the eye's 8-node spline in step 07 cannot
@@ -414,7 +436,8 @@ def round_eyes(m: Faces, lab: np.ndarray, sizes: dict[str, float] | None = None)
     centre, axis, painted = (cR + cL * flip) / 2, nR + nL * flip, (rR + rL) / 2
     axis /= max(float(np.linalg.norm(axis)), 1e-12)
     height = float(np.ptp(m.co[:, 1]))
-    size = min(sizes, key=lambda k: abs(sizes[k] * height - painted))
+    fits = [k for k in sizes if sizes[k] * height <= painted]   # snapped down: an eye is never drawn bigger than painted
+    size = max(fits, key=sizes.get) if fits else min(sizes, key=sizes.get)
     radius = sizes[size] * height
     out = lab.copy()
     out[out == EYES] = FACE

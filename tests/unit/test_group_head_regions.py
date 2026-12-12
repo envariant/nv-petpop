@@ -167,8 +167,9 @@ def test_votes_that_agree_with_the_rules_give_the_rules_regions_back(labelled):
     assert (again == lab).mean() > 0.97   # straightening runs along the neighbours, so a few faces may move
     drawn, _ = G.label(m, {"straighten": False})
     again = G.label(m, {"straighten": False}, onehot(drawn))[0]
-    moved = np.flatnonzero(again != drawn)   # the eyes' circles, made again from votes of circles, may shift a face
-    assert len(moved) < 0.005 * m.nf and set(drawn[moved]) | set(again[moved]) <= {G.EYES, G.BROWS, G.FACE}
+    moved = np.flatnonzero(again != drawn)   # the eyes' circles, made again from votes of circles, may shift a face,
+    # and with it the ring of face round them (which takes brow and muzzle faces)
+    assert len(moved) < 0.005 * m.nf and set(drawn[moved]) | set(again[moved]) <= {G.EYES, G.BROWS, G.MUZZLE, G.FACE}
 
 
 def test_votes_move_the_ears_but_never_the_rules_eyes_and_nose(labelled):
@@ -747,15 +748,20 @@ def flat_grid(n: int = 60, step: float = 0.5) -> G.Faces:
     return G.Faces(co, [[at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)] for j in range(n) for i in range(n)])
 
 
-def test_a_painted_eye_is_measured_by_what_it_covers_seen_along_its_axis():
+def test_a_painted_eye_is_measured_by_the_largest_circle_inside_it_seen_along_its_axis():
     m = flat_grid()
     square = (np.abs(m.fc[:, 0] - 5) < 2) & (np.abs(m.fc[:, 1] - 1) < 2)   # 4 x 4 mm
     centre, axis, radius = G.eye_circle(m, square)
     assert np.allclose(axis, [0, 0, 1]) and np.allclose(centre[:2], [5, 1], atol=0.05)
-    assert radius == pytest.approx(4 / np.sqrt(np.pi), rel=0.02)
+    assert radius == pytest.approx(2, rel=0.02)
+    pear = square | (np.hypot(m.fc[:, 0] - 5, m.fc[:, 1] - 5) < 1)   # a bump off its top: the circle stays put
+    centre, _, radius = G.eye_circle(m, pear)
+    assert np.allclose(centre[:2], [5, 1], atol=0.05) and radius == pytest.approx(2, rel=0.02)
+    ring = (np.hypot(m.fc[:, 0] - 5, m.fc[:, 1] - 1) < 4) & (np.hypot(m.fc[:, 0] - 5, m.fc[:, 1] - 1) > 1.5)
+    assert G.eye_circle(m, ring)[2] == pytest.approx(3.75, abs=0.3)   # a hole in it counts as eye
 
 
-def test_each_eye_becomes_a_circle_of_the_nearest_size_where_it_was_painted_ringed_by_face():
+def test_each_eye_becomes_a_circle_of_the_size_below_its_painted_one_where_it_was_painted_ringed_by_face():
     m = flat_grid()   # 30 mm high: sizes 0.1, 0.2, 0.3 of it are 3, 6 and 9 mm
     sizes = {"small": 0.1, "medium": 0.2, "large": 0.3}
     lab = np.full(m.nf, G.FACE)
@@ -775,6 +781,10 @@ def test_each_eye_becomes_a_circle_of_the_nearest_size_where_it_was_painted_ring
     assert (out == G.BROWS).any()
     assert not [b for b in G.rule_breaks(m, out) if b.startswith(("eyes", "brows", "muzzle"))]   # the sheet has no nose
     assert (out[lab == G.MUZZLE] == G.MUZZLE).all()
-    painted = np.hypot(np.abs(m.fc[:, 0]) - 7, m.fc[:, 1]) < 5.5   # a 5.5 mm eye snaps up to 6
-    bigger, circle = G.round_eyes(m, np.where(painted, G.EYES, G.FACE), sizes)
-    assert circle["size"] == "medium" and ((bigger == G.EYES) == (np.hypot(np.abs(m.fc[:, 0]) - 7, m.fc[:, 1]) < 6)).all()
+    r = np.hypot(np.abs(m.fc[:, 0]) - 7, m.fc[:, 1])
+    _, circle = G.round_eyes(m, np.where(r < 5.5, G.EYES, G.FACE), sizes)   # 5.5 mm, nearer 6, snaps down to 3
+    assert circle["size"] == "small"
+    bigger, circle = G.round_eyes(m, np.where(r < 6.5, G.EYES, G.FACE), sizes)
+    assert circle["size"] == "medium" and ((bigger == G.EYES) == (r < 6)).all()
+    _, circle = G.round_eyes(m, np.where(r < 2, G.EYES, G.FACE), sizes)   # below the smallest: the smallest
+    assert circle["size"] == "small"
