@@ -223,6 +223,25 @@ def test_studio_import_stores_obj_quads_and_triangulated_glb(tmp_path: Path):
     assert doc["scope"] == "head" and doc["problems"] == []  # a head alone commits as a head-only kit (decision 150)
 
 
+def test_a_uv_seam_in_an_obj_stays_split_in_its_glb():
+    """Decision 201: a vertex with a `vt` on each side of a seam becomes two vertices, so no triangle stretches across
+    the texture (one vertex per position kept one `vt` each, and the triangles along every head's cut spanned it)."""
+    import trimesh
+
+    from backend.api.part_library import obj_to_glb
+    # two quads sharing the edge v2-v5; the left quad has it at u = 1, the right one at u = 0 (the seam)
+    obj = "\n".join(["mtllib s.mtl", "o s", *(f"v {x} {y} 0" for y in (0, 1) for x in (0, 1, 2)),
+                     "vt 0 0", "vt 1 0", "vt 0 1", "vt 1 1", "vt 0 0", "vt 1 0", "vt 0 1", "vt 1 1", "usemtl m",
+                     "f 1/1 2/2 5/4 4/3", "f 2/5 3/6 6/8 5/7"]) + "\n"
+    files = [("s.obj", obj.encode()), ("s.mtl", b"newmtl m\nmap_Kd s.png\n"), ("s.png", image("png"))]
+    glb, _, _ = obj_to_glb("s.obj", obj.encode(), obj_groups(files)[0]["s.obj"])
+    mesh = trimesh.load(io.BytesIO(glb), file_type="glb", force="mesh", process=False)
+    assert len(mesh.vertices) == 8 and len(mesh.faces) == 4   # the seam's two vertices are each two
+    uv = mesh.visual.uv[mesh.faces]
+    assert np.ptp(uv[..., 0], axis=1).max() == pytest.approx(1)   # every triangle spans its own quad's UVs, no more
+    assert (uv.reshape(-1, 2).min(0), uv.reshape(-1, 2).max(0)) == (pytest.approx([0, 0]), pytest.approx([1, 1]))
+
+
 def test_commit_commits_new_and_changed_head_kits_once(tmp_path: Path, monkeypatch):
     """`commit` (H5): a dry run commits nothing; --apply commits each clean kit; a second run leaves them unchanged."""
     lib = PartLibrary(session_factory(f"sqlite:///{tmp_path / 'parts.db'}"), LocalStore(tmp_path / "store"), "test")

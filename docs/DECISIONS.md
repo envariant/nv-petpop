@@ -1517,3 +1517,15 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    step 07 notes, and its pictures say LOOSE. Only the rim's bend onto the superellipse still fails a head. The node
    counts stay fixed (decision 189). The first head it lets through is the Old English sheepdog, whose crest lies
    0.0337 off its 40-node spline (aimed for 0.028), so it gets its own step 07 map and circle eyes.
+
+201. **An OBJ's UV seams stay split in its GLB (2026-12-12).** The part library turned an uploaded OBJ into its GLB
+   with trimesh's `maintain_order`, which keeps one vertex per OBJ position: a vertex on a UV seam (a `vt` on each
+   side) kept one of the two, so the triangles along the seam took UVs from both sides and stretched across the whole
+   texture. Every step 07 head has its cut down the back of the head, and on all 129 in release-dog-9 between 181 and 514
+   triangles there bridged the texture: a dark zigzag down the back, in the kiosk, the order's spinning figure and the
+   print's `figure_uv.obj` alike (found walking four breeds through the kiosk to an order). The conversion now makes a
+   vertex per position and UV (the pug: 45,400 vertices become 45,532; the faces keep their order), and the seam's
+   normals still agree within about a degree, so it shades smooth. The few long triangles left (22 on the pug, at most
+   14 times the median UV stretch) are at the cut's two ends, where the unwrap pinches. Step 08's `--reupload-heads`
+   uploads each head again although its OBJ is unchanged (implying `--replace-committed`), so the library remakes
+   every head's GLB; the kits are committed again and packaged as the next release.

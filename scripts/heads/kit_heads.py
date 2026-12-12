@@ -3,6 +3,7 @@
 
     python scripts/heads/08_kit.py [--breed beagle ...]            # write each head's masks, texture and review
     python scripts/heads/08_kit.py --apply [--breed beagle ...]    # and make them the breeds' kit heads
+    python scripts/heads/08_kit.py --apply --reupload-heads        # and remake every head's GLB from its OBJ (decision 201)
 
 The kit's head is the step 07 head: the conditioned mesh (symmetric, quads), its UVs on the breed's vector map and its
 remapped colour. Its template (dog-<breed>-head-1) gets, all in those UVs, 1024 px:
@@ -231,12 +232,13 @@ def _head_unchanged(lib, breed: str, obj: bytes) -> bool:
     return stored == obj
 
 
-def apply(source: Path, out: Path, doc: dict[str, Any], lib, replace_committed: bool = False) -> str:
+def apply(source: Path, out: Path, doc: dict[str, Any], lib, replace_committed: bool = False, reupload: bool = False) -> str:
     """Make the breed's step 07 head its kit head, with these masks and texture. Returns what happened. A committed
     kit keeps its head: if the library's head is this step 07 OBJ, only its masks, map and texture change (the kit is
     then changed, to commit again); if not, it is skipped, unless replace_committed: then the step 07 head replaces
     it (never a head edited by hand in Studio), the committed version staying as it was stored, and the kit is
-    changed, to commit as its next version (decision 199)."""
+    changed, to commit as its next version (decision 199). reupload: the step 07 head replaces it even when the library's
+    head is from the same OBJ, made again by the current OBJ-to-GLB conversion (decision 201); implies replace_committed."""
     from sqlalchemy import select
 
     from backend.api import models as m
@@ -250,9 +252,9 @@ def apply(source: Path, out: Path, doc: dict[str, Any], lib, replace_committed: 
         version = kit.version if kit is not None else None
     replacing = False
     if committed:
-        if _head_unchanged(lib, breed, (src / f"{breed}__head.obj").read_bytes()):
+        if not reupload and _head_unchanged(lib, breed, (src / f"{breed}__head.obj").read_bytes()):
             coat_only = True
-        elif not replace_committed:
+        elif not (replace_committed or reupload):
             return f"skipped: kit version {version} is committed and its head differs from step 07's"
         else:
             with lib.db() as db:
@@ -292,6 +294,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--apply", action="store_true", help="make them the breeds' kit heads in the part library")
     ap.add_argument("--replace-committed", action="store_true",
                     help="with --apply: a committed kit's head too is replaced by step 07's (never one edited by hand)")
+    ap.add_argument("--reupload-heads", action="store_true",
+                    help="with --apply: upload every step 07 head again, an unchanged one too, so the library remakes its GLB "
+                         "(after a change to the OBJ-to-GLB conversion, decision 201); implies --replace-committed")
     args = ap.parse_args(argv)
     breeds = args.breed or sorted(d.name for d in args.source.iterdir() if (d / "remap.json").is_file()
                                   and json.loads((d / "remap.json").read_text()).get("status") == "mapped")
@@ -305,7 +310,7 @@ def main(argv: list[str] | None = None) -> int:
             r.update(status="ready", offered=doc["offered"], missing=sorted(doc["missing"]),
                      colours=len(doc["coat"]["colours"]))
             if lib is not None:
-                r["library"] = apply(args.source, args.out, doc, lib, args.replace_committed)
+                r["library"] = apply(args.source, args.out, doc, lib, args.replace_committed, args.reupload_heads)
         except Exception as exc:   # one head's failure is reported; the next still runs
             r.update(status="failed", error=f"{type(exc).__name__}: {exc}")
         results.append(r)

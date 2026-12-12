@@ -132,6 +132,15 @@ def test_apply_makes_it_the_kit_head_with_these_masks_and_keeps_a_committed_kits
         head.edited = True   # a head edited by hand in Studio is never replaced
         db.commit()
     assert K._head_unchanged(lib, BREED, obj.read_bytes())   # the library's head is now this one
+    assert K.apply(moved, tmp_path / "08", doc, lib, reupload=True).startswith("skipped: its head")
+    with lib.db() as db:
+        db.scalars(select(PartRow).where(PartRow.breed_id == BREED, PartRow.kind == "head")).one().edited = False
+        db.commit()
+    # the same head uploaded again, its GLB made anew (decision 201)
+    assert K.apply(moved, tmp_path / "08", doc, lib, reupload=True) == "applied (replacing committed kit version 1's head)"
+    with lib.db() as db:
+        db.scalars(select(PartRow).where(PartRow.breed_id == BREED, PartRow.kind == "head")).one().edited = True
+        db.commit()
     obj.write_text(obj.read_text() + "# again\n")
     assert K.apply(moved, tmp_path / "08", doc, lib, replace_committed=True).startswith("skipped: its head")
 

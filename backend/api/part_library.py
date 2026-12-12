@@ -167,8 +167,11 @@ def obj_to_glb(name: str, data: bytes, group: dict[str, Any]) -> tuple[bytes, by
     text = data.decode("utf-8", "replace")
     quads = sum(1 for line in text.splitlines() if line.startswith("f ") and len(line.split()) > 4)
     try:
+        # Not maintain_order: that keeps one vertex per OBJ position, so a vertex on a UV seam (two `vt`s) keeps one of
+        # them and the triangles along the seam stretch across the whole texture (decision 201). A vertex per position
+        # and UV splits the seam; the faces keep their order either way.
         loaded = trimesh.load(io.BytesIO(data), file_type="obj", resolver=trimesh.resolvers.ZipResolver(group["extra"]),
-                              process=False, maintain_order=True)
+                              process=False)
     except Exception as exc:  # noqa: BLE001
         raise ApiError(422, f"not a readable OBJ: {exc}") from exc
     scene = loaded if isinstance(loaded, trimesh.Scene) else trimesh.Scene([loaded])
