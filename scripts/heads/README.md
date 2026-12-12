@@ -36,9 +36,10 @@ re-unwrap only passes them on (checked: a carried head and Blender's own unwrap 
 Before any step 06 run after a label change, measure step 07's compliance on the current UVs first.
 Step 07 gives every head its own vector map (decision 189): the island a superellipse, each region a spline with a
 fixed number of nodes (`vector_maps.NODES`), symmetric across the axis, the eyes on one horizontal line; node k means
-the same place on every breed, so artwork drawn on the nodes carries over. The structure is fixed: a head whose
-regions the splines cannot follow within `vector_maps.LIMITS` is reported as not complying, and the counts are not
-raised for it (fix its painting at step 05 instead). A head that complies has its UVs moved onto its map and its
+the same place on every breed, so artwork drawn on the nodes carries over. The structure is fixed: the counts are not raised
+for a head. A region its spline cannot follow within the fit aimed for (`vector_maps.LIMITS`) keeps the spline anyway,
+simpler than the paint, and the head's notes call the border loose (decision 200; smooth its painting at step 05 for a
+closer fit). A head whose rim bends further than `RIM_BEND_LIMIT` does not comply. A head that complies has its UVs moved onto its map and its
 colour resampled; `07-vector-map/contact/` shows each head's layout, map and new texture.
 `artwork.py` draws an artwork described once on the map's nodes (`data/artwork/*.json`, decision 190) as a mask on
 every mapped head's UVs, into `var/imports/dog-heads/artwork/<name>/`.

@@ -21,8 +21,10 @@ From a head's UV layout (step 06) and its face regions:
 Regions stack in ORDER (later on top).
 
 The structure is fixed (Nishant, 2026-12-10): NODES are the fewest that fit all 129 heads of 2026-12, and a new
-breed is held to them. Its map complies when every painted border lies within LIMITS of its spline and the rim bends
-at most RIM_BEND_LIMIT; a breed that does not comply fails, and the counts are not raised for it.
+breed is held to them. LIMITS are the fit aimed for: a painted border further from its spline than its limit does not
+fail the head (Nishant, 2026-12-12, decision 200): the spline stands, simpler than the paint, and the map lists the
+border under "loose". Its map complies when the rim bends at most RIM_BEND_LIMIT; a breed that does not comply fails,
+and the counts are not raised for it.
 """
 from __future__ import annotations
 
@@ -434,8 +436,10 @@ def vector_map(lay: Layout, breed: str) -> dict[str, Any]:
         if r in PAIRED:
             dense = np.vstack([dense, dense * [-1, 1]])
         out["fit"][r] = max((deviation(warp(l), dense) for l in ls), key=lambda d: d[1])
-    breaches = [f"{r} lies off its spline by {m:.4f} (limit {LIMITS[r]})" for r, (_, m) in out["fit"].items()
-                if r in LIMITS and m > LIMITS[r]]
+    # decision 200: a border off its spline by more than its limit is loose, not a breach: the spline stands
+    out["loose"] = [f"{r} lies off its spline by {m:.4f} (aimed for {LIMITS[r]})" for r, (_, m) in out["fit"].items()
+                    if r in LIMITS and m > LIMITS[r]]
+    breaches = []
     if bent > RIM_BEND_LIMIT:
         breaches.append(f"its regions bend {bent:.4f} with the rim onto the superellipse (limit {RIM_BEND_LIMIT})")
     out["complies"], out["breaches"] = not breaches, breaches
@@ -484,6 +488,8 @@ def pictures(vm: dict[str, Any], lay: Layout, layout_png: Path, map_png: Path, s
         dr.line([(0, y), (size, y)], fill=(90, 90, 90))
     if not vm["complies"]:
         d.text((8, 8), "DOES NOT COMPLY", fill=(255, 110, 110))
+    elif vm.get("loose"):
+        d.text((8, 8), "LOOSE: " + ", ".join(x.split(" ")[0] for x in vm["loose"]), fill=(255, 200, 90))
     own.save(layout_png)
     img.save(map_png)
 

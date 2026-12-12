@@ -9,9 +9,10 @@ Input (default var/imports/dog-heads/06-unwrapped/): <breed>/<breed>__head.obj w
 and <breed>__head_basecolor.png.
 
 Each head's vector map (vector_maps.py) is drawn from its layout: the island a superellipse, every region a spline
-with a fixed number of nodes, symmetric across the axis, the eyes on one horizontal line. The structure is fixed: a
-head whose regions its splines cannot follow within the limits fails here (its map is written, marked, with its
-pictures, to look at), and the node counts are not raised for it. A head that complies has its UVs moved onto its map
+with a fixed number of nodes, symmetric across the axis, the eyes on one horizontal line. The structure is fixed: the node counts are not raised for
+a head. A region its spline cannot follow within the fit aimed for keeps the spline anyway (decision 200): the head is
+mapped, its notes and pictures say which border is loose and by how much. A head whose rim bends too far fails here
+(its map is written, marked, with its pictures, to look at). A head that complies has its UVs moved onto its map
 (uv_remap.py) and its colour resampled onto them.
 
 Output (default var/imports/dog-heads/07-vector-map/), per breed:
@@ -102,7 +103,7 @@ def map_head(breed: str, source: Path, out: Path, budget: int) -> dict[str, Any]
                 shutil.copy2(src / name, dst / name)
         V.overlay(vm, img, dst / f"{breed}__mapped.png", U.EXT, U.MARGIN)
         result.update(status="mapped", **stats, seconds=round(time.time() - t0, 1))
-        result["notes"] = notes(result)
+        result["notes"] = vm.get("loose", []) + notes(result)
     except Exception as exc:  # one head's failure must not stop the others
         result.update(status="failed", error=f"{type(exc).__name__}: {exc}", seconds=round(time.time() - t0, 1))
     (dst / "remap.json").write_text(json.dumps(result, indent=1) + "\n")

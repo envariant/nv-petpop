@@ -142,11 +142,19 @@ def test_a_synthetic_head_gets_a_symmetric_map_with_the_fixed_counts(tmp_path):
     assert muzzle[0, 0] == 0 and muzzle[10, 0] == 0
 
 
-def test_a_head_that_cannot_hold_to_the_structure_fails_and_is_not_remapped(tmp_path, monkeypatch):
+def test_a_border_its_spline_cannot_follow_is_loose_and_the_head_is_still_mapped(tmp_path, monkeypatch):
     lay = V.layout(synthetic_head(tmp_path), "testdog")
-    monkeypatch.setitem(V.LIMITS, "ears", 1e-6)
+    monkeypatch.setitem(V.LIMITS, "ears", 1e-6)   # decision 200: the spline stands, simpler than the paint
     vm = V.vector_map(lay, "testdog")
-    assert not vm["complies"] and vm["breaches"][0].startswith("ears lies off its spline")
+    assert vm["complies"] and not vm["breaches"] and vm["loose"][0].startswith("ears lies off its spline")
+    assert {r: len(n) for r, n in vm["regions"].items()} == {r: V.NODES[r] for r in vm["regions"]}
+
+
+def test_a_head_whose_rim_bends_too_far_fails_and_is_not_remapped(tmp_path, monkeypatch):
+    lay = V.layout(synthetic_head(tmp_path), "testdog")
+    monkeypatch.setattr(V, "RIM_BEND_LIMIT", -1.0)
+    vm = V.vector_map(lay, "testdog")
+    assert not vm["complies"] and vm["breaches"][0].startswith("its regions bend")
     with pytest.raises(ValueError, match="does not comply"):
         U.remap(lay, vm)
 

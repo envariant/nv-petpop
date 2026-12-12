@@ -1510,3 +1510,10 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    circle seen along the axis, so the painted edge is the circle's, anti-aliased, where the faces' border steps across
    a steep socket wall; drawn on the eye's faces and those within two triangles that face the eye's way (not the
    hollow under a bulging eyeball the circle's line also passes).
+
+200. **A spline that misses its fit is kept, not failed (Nishant, 2026-12-12).** Step 07's per-region fit limits
+   (`vector_maps.LIMITS`) become the fit aimed for: a painted border further from its spline than its limit leaves the
+   head mapped on the spline (the fixed node counts, simpler than the paint), listed in the map's `loose` and the head's
+   step 07 notes, and its pictures say LOOSE. Only the rim's bend onto the superellipse still fails a head. The node
+   counts stay fixed (decision 189). The first head it lets through is the Old English sheepdog, whose crest lies
+   0.0337 off its 40-node spline (aimed for 0.028), so it gets its own step 07 map and circle eyes.
