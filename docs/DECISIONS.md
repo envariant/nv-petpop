@@ -1529,3 +1529,14 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    14 times the median UV stretch) are at the cut's two ends, where the unwrap pinches. Step 08's `--reupload-heads`
    uploads each head again although its OBJ is unchanged (implying `--replace-committed`), so the library remakes
    every head's GLB; the kits are committed again and packaged as the next release.
+
+202. **A part's texture: 1024 on screen, 2048 in the print (Nishant, 2026-12-13).** The customer app painted each part
+   into a 256 px tile and the print into half the quality preset's `albedo_px` (512 on mock, 1024 on the GenAI
+   profiles), from masks drawn at 1024: a head's face, in the middle of its UV square, was about 100 texels across on
+   screen, and the 1024 masks sampled once per texel left their edges stair-stepped. Every part's tile is now 1024 on
+   screen (`kitFigure.ts` TILE), a kit mask's own size, so the masks and the artworks (drawn at 1024) are not
+   resampled; and 2048 in the print (`kit_figure.PRINT_TILE`, the cell with its gutter), whatever the profile, the
+   masks sampled up bilinearly as before. Gate 7 still bakes the screen's tiles at the print's rules and compares them
+   byte for byte. A mask the tile's own size is read pixel for pixel on screen (the bilinear weights are zero there),
+   and a layer's empty texels are skipped: a 1024 tile with 22 full-size masks repaints in about 100 ms on an M-series
+   Mac (185 ms without), 256 took 12.

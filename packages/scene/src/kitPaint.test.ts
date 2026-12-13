@@ -44,6 +44,16 @@ describe('painting a part', () => {
     expect([...sampleMask(m, 4)].map((x) => Math.round(x * 255))).toEqual([...m.data]);
     expect(sampleMask(m, 2)[0]).toBeCloseTo((0 + 16 + 64 + 80) / 4 / 255, 12);
   });
+  it('paints a tile its masks\' own size from their pixels, the same bytes as the print (decision 202)', () => {
+    const same = new Map<string, MaskImage>([
+      ['white_chest', img(4, 4, [0, 17, 255, 128, 3, 0, 0, 250, 77, 91, 0, 1, 255, 255, 0, 64])],
+      ['tricolour_c', img(4, 4, [255, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])],
+    ]);
+    expect([...sampleMask(same.get('white_chest')!, 4)]).toEqual([0, 17, 255, 128, 3, 0, 0, 250, 77, 91, 0, 1, 255, 255, 0, 64].map((v) => v / 255));
+    // kit_figure.paint_tile(4, t, the same masks), through its bilinear sampling
+    expect(rgbOf(paintKitTile(4, t, same))).toEqual([30, 27, 26, 44, 41, 40, 244, 239, 230, 137, 133, 128, 201, 119, 60, 200, 118, 58, 200, 118, 58,
+      243, 237, 227, 213, 155, 110, 216, 161, 119, 200, 118, 58, 200, 118, 59, 244, 239, 230, 244, 239, 230, 200, 118, 58, 211, 148, 101]);
+  });
   it('paints the same bytes as the print, stamps and all', () => {
     const rgba = paintKitTile(8, t, masks, '#3B2412', '#101010', part, stamps);
     expect(rgbOf(rgba)).toEqual(PYTHON);

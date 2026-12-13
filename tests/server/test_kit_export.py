@@ -112,6 +112,7 @@ def test_a_figure_of_part_kits_is_ordered_and_printed(backend):
     assert manifest["fidelity"] == ("high" if os.environ["PETPOP_BPY_PYTHON"] == BPY else "low")
     # the albedo: a tile per distinct part; the torso's is all colour B (its mask is white everywhere), the others A
     albedo = np.asarray(Image.open(io.BytesIO(store.get(f"jobs/{job_id}/albedo.png"))).convert("RGB"))
+    assert albedo.shape[0] % 2048 == 0 and albedo.shape[1] % 2048 == 0   # 2048 per part, whatever the preset (decision 202)
     colours = {tuple(int(x) for x in px) for px in albedo.reshape(-1, 3)[:: 97]}
     rgb = lambda h: tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))  # noqa: E731
     assert rgb(A) in colours and rgb(B) in colours

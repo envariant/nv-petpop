@@ -27,6 +27,9 @@ from . import parts as P
 SLOT_GROUP = {"torso": "body", "head": "head", "front_left": "leg_FL", "front_right": "leg_FR", "hind_left": "leg_BL",
               "hind_right": "leg_BR", "tail": "tail"}
 GROUPS = list(dict.fromkeys(SLOT_GROUP.values()))
+# Each part's cell of the print's albedo atlas, px, its gutter included (decision 202): the print gets 2048 per part,
+# whatever the GenAI profile's quality preset; the customer app paints 1024 per part on screen.
+PRINT_TILE = 2048
 EYE, NOSE = "eye", "nose"
 GUTTER = 4  # pixels of repeated edge around each part's painted square in the atlas
 
@@ -233,7 +236,7 @@ def slot_tiles(species: str, kit: dict[str, Any], comp: dict[str, Any], plan: di
 
 
 def build(species: str, kit: dict[str, Any], comp: dict[str, Any], read: Callable[[str], bytes],
-          mask_file: Callable[[str, str], str | None], tile: int = 512, schema_version: str | None = None,
+          mask_file: Callable[[str, str], str | None], tile: int = PRINT_TILE, schema_version: str | None = None,
           draw: Callable[..., np.ndarray | None] | None = None,
           bust_height_mm: float = 60.0, bust_sink_mm: float = 2.0):
     """(figure mesh in the print frame (mm, +Z up, the pet facing -Y), its coordinates, albedo atlas (h, w, 3) uint8)

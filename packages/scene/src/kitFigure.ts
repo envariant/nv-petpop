@@ -12,7 +12,7 @@ import { artworkOf, kitPlan, maskLayers, type Kit, type KitComposition, type Kit
 import { LANDMARK_SLOTS, kitLandmarks, paintKitTile, partBase, type KitSlot, type MaskImage } from './kitPaint';
 import { socketFrames } from './library';
 
-const TILE = 256;
+const TILE = 1024; // every part's tile on screen: a kit mask's size, so the masks are not resampled (decision 202)
 const ARTWORK_PX = 1024; // artwork.MASK_PX: drawn at a kit mask's size, then sampled as the masks are
 
 interface PartGeometry { geometry: THREE.BufferGeometry; base: BaseData }

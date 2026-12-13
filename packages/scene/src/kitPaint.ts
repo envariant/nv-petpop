@@ -19,6 +19,12 @@ const rgb = (hex: string): [number, number, number] => [1, 3, 5].map((i) => pars
 
 /** size x size values in [0, 1]: the mask sampled bilinearly at each texel centre, edges clamped (sample_mask). */
 export function sampleMask(m: MaskImage, size: number): Float64Array {
+  if (m.w === size && m.h === size) {
+    // each texel centre is a pixel centre: the bilinear weights are 0 (to rounding), so its value is the pixel's
+    const out = new Float64Array(size * size);
+    for (let i = 0; i < out.length; i++) out[i] = m.data[i] / 255;
+    return out;
+  }
   const axis = (n: number) => {
     const i0 = new Int32Array(size), i1 = new Int32Array(size), f = new Float64Array(size);
     for (let k = 0; k < size; k++) {
@@ -54,7 +60,9 @@ export function paintLayers(size: number, t: KitTexture, masks: Map<string, Mask
     if (!m) continue;
     const w = sampleMask(m, size);
     for (let i = 0; i < n; i++) {
-      for (let k = 0; k < 3; k++) img[i * 3 + k] = img[i * 3 + k] * (1 - w[i]) + colour[k] * w[i];
+      const a = w[i];
+      if (a === 0) continue; // x * (1 - 0) + c * 0 is x: most of a layer is off
+      for (let k = 0; k < 3; k++) img[i * 3 + k] = img[i * 3 + k] * (1 - a) + colour[k] * a;
     }
   }
   return img;
