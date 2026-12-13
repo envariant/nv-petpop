@@ -7,90 +7,90 @@
   1.0
  ],
  "masks": {
-  "beagle/blaze/0.0": "900f42328b2ddd9423b29033404f3a1423b0cfa39985ec87333f38c97f98e66d",
-  "beagle/blaze/0.3": "840f910336e9ac46f16d5b835a9a7398a1e64dd822b7a3c4a60c03ca1ee7ac90",
-  "beagle/blaze/0.5": "faf9e259a871cfb996b637d1f27741c0b14fd1cb0b9d91629909e4d6d951bbe4",
-  "beagle/blaze/1.0": "c7d7dbfcddb74f56ee88acb20423dc6d515906e43ea174c5e0254a7d12ae26d6",
-  "beagle/brows/0.0": "006725578d83efb2c43c9654820ce5e471538e72af67ff4bb5d9e9ffd436615a",
-  "beagle/brows/0.3": "70ddc26f6be01dd39c7f6cc0f54de56012a0e53f9b247c7c4433b361e52bae9f",
-  "beagle/brows/0.5": "52e61de60cb1cc704e34d8cdb8756f7012641b03d77d47c88d05c919f00c7b11",
-  "beagle/brows/1.0": "fbbf10eac7fdd3a15752c39719d940d020ed31e5b8f323f36ca3dcdd8ebced21",
+  "beagle/blaze/0.0": "1397b49b94a355e561c0df4a338747984ffa688766dda8274b0ee58408fd9aa8",
+  "beagle/blaze/0.3": "50f8713ba723c40d01d051f976ca2d89b8b4b93036b6789a2f68f6aeaa800a2e",
+  "beagle/blaze/0.5": "25f3d6723a3972c48935b963822d4abb243a5cb6965b96077a962f9dee199566",
+  "beagle/blaze/1.0": "2ea5cfd0ef5948ea3d566e554b111764a55233ba269929bb58025929718b283a",
+  "beagle/brows/0.0": "0ca6af76e0072f38b9a983eea6a5d94d94504c6853315b99a087609f149babbe",
+  "beagle/brows/0.3": "3df362ff2413095b04838c24b868e7304eff2831e04584cd76b83084ef3d58ca",
+  "beagle/brows/0.5": "3a216eafee3dd1b8e386c29dc79d58e3b33657885dd797cf42ba0af864c8f01d",
+  "beagle/brows/1.0": "fe74ddb68e638a4d330d0f11b3b9d4584d6f7f387f78103dd5dce86951b8d7e2",
   "beagle/crest/0.0": "4fe7b59af6de3b665b67788cc2f99892ab827efae3a467342b3bb4e3bc8e5bfe",
   "beagle/crest/0.3": "4fe7b59af6de3b665b67788cc2f99892ab827efae3a467342b3bb4e3bc8e5bfe",
   "beagle/crest/0.5": "4fe7b59af6de3b665b67788cc2f99892ab827efae3a467342b3bb4e3bc8e5bfe",
   "beagle/crest/1.0": "4fe7b59af6de3b665b67788cc2f99892ab827efae3a467342b3bb4e3bc8e5bfe",
-  "beagle/ear_tips/0.0": "3b539ac91a82b1e67e3b031e8387a2ef63b3eb4563b010f6b763e58c09f18875",
-  "beagle/ear_tips/0.3": "5c29042f43d25a8964f041442eb53f5dc821f5a1fe6f37769a2a37f816403c01",
-  "beagle/ear_tips/0.5": "c277614ac6a0b75a3658648881ddd4d708f7786c8bdb007066b989ce3bc59b2b",
-  "beagle/ear_tips/1.0": "8fd799ce505ed2ef276909b9a468c2f400b7989af4d8c81f839943ecda6c7ddd",
-  "beagle/ears/0.0": "ac1d0355109a7314dd19c213f76d2a22c74bad74aca8dfabfd315af90562b791",
-  "beagle/ears/0.3": "dfd14c11d51076a750545204a75ae5d9e18126e7b18d7cd532ce19e7f8b3db08",
-  "beagle/ears/0.5": "4d4fccf15585580e6ec5dcf17b94c74ea5aff4b4a179ee8f3aef941b3e65ef5a",
-  "beagle/ears/1.0": "a2efcc03e137ab63fc74262c95f67edb9f23824f9c363a8a4685d1bd30944dff",
-  "beagle/eye_patches/0.0": "45cb48534a000f4b8620ceb20bc906e1401ffca60a9263d5f7095f26818603ca",
-  "beagle/eye_patches/0.3": "958b3596806d93ac813b6d5dd0a6efef0eb5c9b5735e0156fa3ba52b3bbfb4ff",
-  "beagle/eye_patches/0.5": "b658dfcb9d4d9ab72cf14b7f93e6146cdd7ad84bbc894dc1c66031c81c77edf3",
-  "beagle/eye_patches/1.0": "2ed9647eb698735bc7cd5d1868b83cc5d477eb4a83378edce785c44408b3cf46",
-  "beagle/muzzle/0.0": "652a42490396f65d39759f6506eef4c833c54dfa068d399ef5f83b93abd43242",
-  "beagle/muzzle/0.3": "ebd503963d79d6247c21ee2f8d6b4b8b716e82ef6c1362f3dedb3daf587d8565",
-  "beagle/muzzle/0.5": "643b812faef1150de710abf1f32461fb866adaeee6139cc16ea4beccb77231fa",
-  "beagle/muzzle/1.0": "edb95481b4bce3d0cb8054deb4f9b21f38b46d6aca52baf552c82a355fd3520c",
-  "shih_tzu/blaze/0.0": "8a0152f8999b7ea2f0ba28a5ed34fd2023bb072b2ec4c14bb8615e94bef23cf8",
-  "shih_tzu/blaze/0.3": "19dcacd0998f44ddeeaedaa2875a9afe2ca1392181015897a9deafd9fab6f33f",
-  "shih_tzu/blaze/0.5": "1ad2123a289a7f3dc114eece65c326ce4f284d23f23667a3328ca4a15ea4fb14",
-  "shih_tzu/blaze/1.0": "d597d3aa8f0fa09c847f571dc1a2f13ace8407f4069a8f1aba03522a0e7a0571",
-  "shih_tzu/brows/0.0": "739d1fa604b9d99b11e97c686e0128ce2c316c3192cbaccf0b7afe86a8e1a6f5",
-  "shih_tzu/brows/0.3": "4bae7ea1b47c3b90d296fca19766d658fff51ea9baf4ebbdf574e5944246fc10",
-  "shih_tzu/brows/0.5": "97bf61fa57ff0a382209b91b26d3a16bafc78aff5dc9aa4ccd54fef9eff98abb",
-  "shih_tzu/brows/1.0": "0fc7671a03439f9b185705f58d68079bdad044645e2ca267c5c6a1167a4a9543",
-  "shih_tzu/crest/0.0": "1228058d85663acfac84c084ef38db433119d60511da8645bde6e01a03db63c4",
-  "shih_tzu/crest/0.3": "ddbab7cc6359c77bf998acf0eb9175bcec784491382650c800debbd6a56f37e5",
-  "shih_tzu/crest/0.5": "9032c85cc7181080d2c1859508b41ae95cbf00d9eaa05d5241155aa9e6c26760",
-  "shih_tzu/crest/1.0": "a3ac5383b721d07963fe4c66629bdcce9595069b5de034aced8373cc6c2c60d8",
-  "shih_tzu/ear_tips/0.0": "0811fcee984c7e021bf002fbc8fd3aeccbf1dce644b044aa0bf7875bd6fd9739",
-  "shih_tzu/ear_tips/0.3": "e160870a57975ab5c88652be0d625e6db06e906513a27c609ea677c8721d02c4",
-  "shih_tzu/ear_tips/0.5": "f9358fecf5d6be0aa699b6e54949d82e731e703be42c41456c0a4f808bd80a3f",
-  "shih_tzu/ear_tips/1.0": "8b6982c8311a96a87edffe95669f9bfdfbd47b100dad42e2af6c0faf4b19e511",
-  "shih_tzu/ears/0.0": "65bbafbf1b8aadb00767a44305c3ecd0115e899431934eb8291502b5fa14a234",
-  "shih_tzu/ears/0.3": "f1bdfc5f490424ce53da363a67746a0e3ca277ff77abacb45af73464ff603bf4",
-  "shih_tzu/ears/0.5": "6f27ccb921e57536a0cbad6f277f7aa854b84cfb8469b616c09540d82a17a456",
-  "shih_tzu/ears/1.0": "f972461031ae236e39d4e14767d6addb0124d5eb7e4b4a0db75201c7485954f7",
-  "shih_tzu/eye_patches/0.0": "6c86ca949ec02237c923c4527940e215f4802db62faa57b549d35a199bf63802",
-  "shih_tzu/eye_patches/0.3": "f57835465651f87387430dc7bfae8ad3c8b36f099ebb0b41ccc700c7f9362bde",
-  "shih_tzu/eye_patches/0.5": "7db8dd5157afead472c593eec65ab4b2b70455f51070f00c386154c267bcdc45",
-  "shih_tzu/eye_patches/1.0": "0a06c33a63f9213dd56869b7b4c12fcbe4f144946fdacd824db6dc68c3f68e04",
-  "shih_tzu/muzzle/0.0": "788db7af8c2f6853bdc4616beefa6b94cf107c666a9d7f563aba4f9648a8e8ea",
-  "shih_tzu/muzzle/0.3": "0ea5baf719a2dc58e8dec629eeebec7ebb62e5921d1d49f458f22347cdd82550",
-  "shih_tzu/muzzle/0.5": "138fe377ad7b298c3f4524336c8019e3d406ba564ba4604c9e9017e5b87549da",
-  "shih_tzu/muzzle/1.0": "e3190d7f82b92fcf24820207055770a3d73753d61e31ba87e0d67353ab7f246b",
-  "australian_shepherd/blaze/0.0": "b4374151693b3225053d616dcc0f4dae8184ac72c24fb886e68f326578975f29",
-  "australian_shepherd/blaze/0.3": "554193a3d1f0548f8d62a14b8a388781e478a305ca90d04a3c607cc8da495b7a",
-  "australian_shepherd/blaze/0.5": "f209d1597e19c052a0a78ab5a2a8ed64998f4532f555d7280ea106f90e91d970",
-  "australian_shepherd/blaze/1.0": "5fb3ae2a8ded1fc097cc905d523836d26b0d34c929cd76a5bf68e225717b5b90",
-  "australian_shepherd/brows/0.0": "443f09915aa5dc6a97be5c984cb8548b909d47ef87cb5b8b8f0b6e1c135116b2",
-  "australian_shepherd/brows/0.3": "5d2bbc5f89d67d07d6a8e4ecedfac84ef00603bf32cd3aec908e6e3a2d9baffc",
-  "australian_shepherd/brows/0.5": "be61b45f3d89de4d2acd788ed12c29b72bf326ef99dcaa13bcf22ecf6f5051b1",
-  "australian_shepherd/brows/1.0": "163938d687420652cd841c7912451ef95262d5024285c84272e6e1a484fc13ad",
+  "beagle/ear_tips/0.0": "0a56012bafad2a51f624d29c4fb8fd771b4a0ba796c13cf2b8189810171920bd",
+  "beagle/ear_tips/0.3": "4b2dce5bae35a5c0e4198de0f252b8d406a466f092d09b7483873f5793c3c35c",
+  "beagle/ear_tips/0.5": "705e1da5df4d304d78374e614d2cdecd384f51e8588a71c908911821cf7eb98b",
+  "beagle/ear_tips/1.0": "f0a070ef1015254bfcf03da47155392b620e11a397e5ad18b4c89ddc8b67ff94",
+  "beagle/ears/0.0": "376e0d251fbc43b1261567d471b5f250e188304ba04938bd294c70623d72bd9f",
+  "beagle/ears/0.3": "2b206ddc437f94dfcb70aa9e94abc687c9bf7ddc1eed80bb81bf61a710967e33",
+  "beagle/ears/0.5": "c3cb3776c55959f3ca4becba2b1d182d02595a8f03994c8477470bd025990ecb",
+  "beagle/ears/1.0": "e41dd841cd0a0d3ecda2ee640459daec9f1803e9d908b00b1e5d0642ee193944",
+  "beagle/eye_patches/0.0": "75133aa9cf8edf7f939be0bccae4a0d35c6543469f3a0b50e1e90870414c30ed",
+  "beagle/eye_patches/0.3": "87d6a20cfaaab36872ddc2f851eabd09eb911d8d1e88b46ee3a0ea463061bbcd",
+  "beagle/eye_patches/0.5": "23ed01902b39aaad0581654a605047eb8b20eb82c66f439170e8a9daf0fb3a32",
+  "beagle/eye_patches/1.0": "efbaa486e518f8d434d58ad6965cc19412601062630decda235a2cbc13e77fce",
+  "beagle/muzzle/0.0": "199946ead218dd58dbd20c7c7a871cee079697eb87d85d80b309459fdd33eb45",
+  "beagle/muzzle/0.3": "14bf89e6bfae9f5bf380d7729a33d3bd53b72a4619953c89fab7b2ac9b0f0833",
+  "beagle/muzzle/0.5": "59e4256abacd22d3dcc863083af84f4839c6ecbc5dc78654333330d2e6205b64",
+  "beagle/muzzle/1.0": "e416502c84c932bf60b37aa14050c95c77bbde731130ffc3c96d958e62184bba",
+  "shih_tzu/blaze/0.0": "58bb3d7836cc078afa88aac636baa606b9e1fe5aa37da6255703c598c2c65695",
+  "shih_tzu/blaze/0.3": "66ae05d0d597a67b2fc92a7dfa8b04e6fff8ce8ceab92386433ad74a83df69ba",
+  "shih_tzu/blaze/0.5": "100068d63f6497695e80dbad6d358bcae3a3a12617b5cf7c24d3a27f431f4232",
+  "shih_tzu/blaze/1.0": "e206a41a2e51eea3ee0aaebbab4be6409a0e92d559b30f0eda9938e267c5d485",
+  "shih_tzu/brows/0.0": "2090f83adb878080611e750f2c9107e95d15161a98c3b52c01e1aa20177833cc",
+  "shih_tzu/brows/0.3": "7a3e0c9cdef328d5a3500c0d11fb116cf6ffa82fd3b53b39f075523fe7eeab69",
+  "shih_tzu/brows/0.5": "403549ff3f9ca03715d66b2ee6dbf0904087833e5105297fa7e8b091adea9381",
+  "shih_tzu/brows/1.0": "2aa133d47086654af09b69a33af1d9b0e6e224b3fb3be2d93399e34147bf323b",
+  "shih_tzu/crest/0.0": "f562503337d92906808463b5c9f05a4687c4cbdeb999dab9465e60d28a1a6ed0",
+  "shih_tzu/crest/0.3": "ea8901c945ba20ce890f3bc9c28a9056e19bda2fa12b67c5bf7f394e9ddf170a",
+  "shih_tzu/crest/0.5": "b455b68f94ae2f9a1d228299de57f8c70c1420b25a6ede7f7665d8f4a3f1ce6d",
+  "shih_tzu/crest/1.0": "d9f03a3d0baeb1c9a8090d75d9ca196d74bcf10350fde3fd37ddd0d50c0bbc5f",
+  "shih_tzu/ear_tips/0.0": "1802fab0cbece2f06d334c79b12ce17734f8c40bc9c910ce94314b9db154f41c",
+  "shih_tzu/ear_tips/0.3": "2fb90590f49bce379e802f697ff1d554c63536c65bfdf4d21386e44fa2284709",
+  "shih_tzu/ear_tips/0.5": "8f80355fdb31ef34b6f7fdf23649f54e2a840061d36c57e6fa55d9e03614f7cb",
+  "shih_tzu/ear_tips/1.0": "b6617d9cd575b2739b259b6cc9d4d7b06127b8ce3efbf795bd592dce6414433e",
+  "shih_tzu/ears/0.0": "5bc9e05a67bb555e15e0e4a67bd18c458247d6f20a411cd135d2303fb3c8daab",
+  "shih_tzu/ears/0.3": "ec1ec5ef6d72d8df506997f57d3b640d8c95197b2fd8b31b2c97d2fba4b53e97",
+  "shih_tzu/ears/0.5": "36a961df4906885fa4b81ebb565699a53a814d577d4f6701ba747b87fd777e6c",
+  "shih_tzu/ears/1.0": "3f2e4003142eecb356ddb3121ebef882fa0cf026822e72796e718bb75dcea756",
+  "shih_tzu/eye_patches/0.0": "db98ab85b818298b5aa3aa2beb2247cbf12981ec35e1059b8271fe960ae0ac04",
+  "shih_tzu/eye_patches/0.3": "d72a9c15bbb04fd224adaa557cff12982b9ffb265c0de5d1be53260c3f11e87f",
+  "shih_tzu/eye_patches/0.5": "70c4140953fbdf15cee2dccb33ed7d6d6fd8fceb88e4d44df68297a722f14d22",
+  "shih_tzu/eye_patches/1.0": "038caf39a00110a5430b03f79a15d7e3daab297cf3bfbdd8bf433e6d3a4cb895",
+  "shih_tzu/muzzle/0.0": "c4fb77e23bd52ff85b8ab2e63871d1f7df3672b3d7ff459537d0212d90b820a2",
+  "shih_tzu/muzzle/0.3": "db129c0e71ccb1c37b2dce23ca58c3e46627636a5fbbef19d9982c03950cc309",
+  "shih_tzu/muzzle/0.5": "42577240a2bc77cc210316a88e5fc609f1e8356bf47ced7b1d2765b738fbed36",
+  "shih_tzu/muzzle/1.0": "d00135cba2b1b80fb496b45700a7cf86df9566c075da11237e6756b78fbaf12e",
+  "australian_shepherd/blaze/0.0": "7029c582d9b0b903c984770218e80182b2ba65e7dd3e0bb46ac1061be6ef871a",
+  "australian_shepherd/blaze/0.3": "d1bcf6a1c620e91a309a8e978d49187251f65de9cde6229be06874614a4e4319",
+  "australian_shepherd/blaze/0.5": "de3a35aab0da37d72a958e060a23abc2f1a1785495d5515a41c88a612b7a8952",
+  "australian_shepherd/blaze/1.0": "6a8093061dd14bd0d26247de3c572dda45d9ca01ceaa8b29701f07724115442d",
+  "australian_shepherd/brows/0.0": "6d2b2c9484f1116c38fa89916d4909ac960c8ba4172c510c95539ddc95f7f6c8",
+  "australian_shepherd/brows/0.3": "12a7e2607433dc7886bc0863d80c6d30ff2b39a4d86e7665556921ba2a653031",
+  "australian_shepherd/brows/0.5": "812b69a08ba3790c55143e7c294c2d2f91ffaf86114ae50c5bbd38aa906c9280",
+  "australian_shepherd/brows/1.0": "ab1904e13155cd6a5ef047d19629af3f9660623ea662d964fa28addd80cb533b",
   "australian_shepherd/crest/0.0": "4fe7b59af6de3b665b67788cc2f99892ab827efae3a467342b3bb4e3bc8e5bfe",
   "australian_shepherd/crest/0.3": "4fe7b59af6de3b665b67788cc2f99892ab827efae3a467342b3bb4e3bc8e5bfe",
   "australian_shepherd/crest/0.5": "4fe7b59af6de3b665b67788cc2f99892ab827efae3a467342b3bb4e3bc8e5bfe",
   "australian_shepherd/crest/1.0": "4fe7b59af6de3b665b67788cc2f99892ab827efae3a467342b3bb4e3bc8e5bfe",
-  "australian_shepherd/ear_tips/0.0": "0a65c32d20ab37f55311d079a08dabd2086168df13fd599ed2ea365223f4f3ef",
-  "australian_shepherd/ear_tips/0.3": "c1bbbd61fdc8e565485018a71d7acb83e93c0b0923b3a3bfaa189f793c2d1a9e",
-  "australian_shepherd/ear_tips/0.5": "d44ae8095e5572e973d0e3b31440aa200fb07ef41b24c1f24ae0b361c7906812",
-  "australian_shepherd/ear_tips/1.0": "62be8c066ea4d923b3ec00d86ca4809b323cbaff159f303bb749ccdc76d60f13",
-  "australian_shepherd/ears/0.0": "61d5feee14a8de91d6145f708aab4eb40773ec6bf37015ab995f727d2c28cc13",
-  "australian_shepherd/ears/0.3": "b229d72478072e35383c711635ef5a8608fb552691deee313283528ed9ba4431",
-  "australian_shepherd/ears/0.5": "7ec018d9d23519f08b04d78ba2aebcd789208757907420ed83b27da13963c06f",
-  "australian_shepherd/ears/1.0": "9279f2bd75eb92e065f9d5d47ae59ad878bfeb545fe9cd7d6d2c9a3daf573a53",
-  "australian_shepherd/eye_patches/0.0": "fe4575c664b3dafcd5292bb578db40c4067b62302b711df73b16d5d337b7300d",
-  "australian_shepherd/eye_patches/0.3": "5cb81f0b649582903c9e814be033f87a9deff906a72ba274374dd60c15930618",
-  "australian_shepherd/eye_patches/0.5": "8c615a3aa622522217febd81bdada58b5bf0135892e9cd67a73bd5f009bc4f74",
-  "australian_shepherd/eye_patches/1.0": "2e01906541ec21a3d621e1a04b20ee7e0e13328ea22929963ac70c29851f29c2",
-  "australian_shepherd/muzzle/0.0": "eb6564d8388748940f3cbf517fc608ca943d905c5b7c19cb0e6dd4dd02154af7",
-  "australian_shepherd/muzzle/0.3": "64f29740171e2cfd66338b5eaa23a369208fccc9ad5d27b1da9ce30d93ce4714",
-  "australian_shepherd/muzzle/0.5": "251f128ee4d0eda4651a1428917b5baa0dc33a2efbcf756799dbfd0446e27399",
-  "australian_shepherd/muzzle/1.0": "b057c775ef9aea5ebd2f084bd436f8db4d4f3dd3c78589f6db73623f6eaf11d9"
+  "australian_shepherd/ear_tips/0.0": "e88c3aba8fc00dec0d50c744abdbd795162c7f66564df3e02be46861ca791a1f",
+  "australian_shepherd/ear_tips/0.3": "b300cd447f5a35c86b046515146338cf638fb4581381fa85c2db2c15048625f0",
+  "australian_shepherd/ear_tips/0.5": "f2cbe74950fb82f76ccdb12561d58d5f3e991f5e99587fc29e7f772575ef623e",
+  "australian_shepherd/ear_tips/1.0": "a58bd6d95f45197f756df10d578dbeceedf50ed2c868fa4eb4d770c4d26337d7",
+  "australian_shepherd/ears/0.0": "bcbd79ff1571824ad92349c6960c2bb8799341d4a19debc785e70b1c32e44105",
+  "australian_shepherd/ears/0.3": "1db9a98e2447c7f8161b5ff71b6e86a63995f90e41c0d35dc54b48c4ebf1a970",
+  "australian_shepherd/ears/0.5": "79d081eea47b583f4c80980e99c5965b5927f62f37b1921a219d40533e5b55d9",
+  "australian_shepherd/ears/1.0": "8d0660379f0f220580aa163fcf9265228ffa56b103c4c5e377fc1480c8fecdb7",
+  "australian_shepherd/eye_patches/0.0": "528db1b3a9ee10d98020825dc1687ea84ef2d71a6fc3d7574892d29593054209",
+  "australian_shepherd/eye_patches/0.3": "b08d3aa6cfcc6b521a1084d2736547df69a22877b90d2aa575d8223e0cec2cdd",
+  "australian_shepherd/eye_patches/0.5": "7215087d19d1e66bbb33ac292c109eabc7ed1be4ab9811610b40f40608661146",
+  "australian_shepherd/eye_patches/1.0": "d85b70bbfc607b5514bc7499f01d1dcb0e5264d424de455c57035cb7e94c86b2",
+  "australian_shepherd/muzzle/0.0": "c3e7cf6e26314bbb4ceb37bcbe2e22227d105dba304a50020195146e9eeb7326",
+  "australian_shepherd/muzzle/0.3": "6a987287e84d1aaf666cc83a2a7b11c09d30ac9f7f524b9c5cee608c07d2cfbc",
+  "australian_shepherd/muzzle/0.5": "70dfd05f3b6be58f4e1f030e552a836f1dabb196aa77d862b97972d5fca85c26",
+  "australian_shepherd/muzzle/1.0": "0d24049be0f40127795b9d45d87044d43d71c9646eb4923cd31b7a848a9b0fcd"
  },
  "cases": [
   {
@@ -99,7 +99,7 @@
    "size": 0.0,
    "on": null,
    "sizes": {},
-   "sha256": "cb0f04393d0af03dc56067a14e422fd0155514c07d6fd8e3ea1266f731d9a865"
+   "sha256": "a5b22e7d5a404a5c075cc30c885eb8efb1948b90f8c64ccce6457df582fbf122"
   },
   {
    "breed": "beagle",
@@ -119,7 +119,7 @@
    "sizes": {
     "own_ears": 0.9
    },
-   "sha256": "2219b74778de923a0efaa28ccc13a1c8fce6907e697d89a8649d907c9ccb1b73"
+   "sha256": "d3bf023d5651d98bffbd6a86cc82358e1f229198f881741b4026ebf51dba0a92"
   },
   {
    "breed": "beagle",
@@ -127,7 +127,7 @@
    "size": 0.3,
    "on": null,
    "sizes": {},
-   "sha256": "cb0f04393d0af03dc56067a14e422fd0155514c07d6fd8e3ea1266f731d9a865"
+   "sha256": "a5b22e7d5a404a5c075cc30c885eb8efb1948b90f8c64ccce6457df582fbf122"
   },
   {
    "breed": "beagle",
@@ -147,7 +147,7 @@
    "sizes": {
     "own_ears": 0.9
    },
-   "sha256": "2219b74778de923a0efaa28ccc13a1c8fce6907e697d89a8649d907c9ccb1b73"
+   "sha256": "d3bf023d5651d98bffbd6a86cc82358e1f229198f881741b4026ebf51dba0a92"
   },
   {
    "breed": "beagle",
@@ -155,7 +155,7 @@
    "size": 0.5,
    "on": null,
    "sizes": {},
-   "sha256": "cb0f04393d0af03dc56067a14e422fd0155514c07d6fd8e3ea1266f731d9a865"
+   "sha256": "a5b22e7d5a404a5c075cc30c885eb8efb1948b90f8c64ccce6457df582fbf122"
   },
   {
    "breed": "beagle",
@@ -175,7 +175,7 @@
    "sizes": {
     "own_ears": 0.9
    },
-   "sha256": "2219b74778de923a0efaa28ccc13a1c8fce6907e697d89a8649d907c9ccb1b73"
+   "sha256": "d3bf023d5651d98bffbd6a86cc82358e1f229198f881741b4026ebf51dba0a92"
   },
   {
    "breed": "beagle",
@@ -183,7 +183,7 @@
    "size": 1.0,
    "on": null,
    "sizes": {},
-   "sha256": "cb0f04393d0af03dc56067a14e422fd0155514c07d6fd8e3ea1266f731d9a865"
+   "sha256": "a5b22e7d5a404a5c075cc30c885eb8efb1948b90f8c64ccce6457df582fbf122"
   },
   {
    "breed": "beagle",
@@ -203,7 +203,7 @@
    "sizes": {
     "own_ears": 0.9
    },
-   "sha256": "2219b74778de923a0efaa28ccc13a1c8fce6907e697d89a8649d907c9ccb1b73"
+   "sha256": "d3bf023d5651d98bffbd6a86cc82358e1f229198f881741b4026ebf51dba0a92"
   },
   {
    "breed": "beagle",
@@ -211,7 +211,7 @@
    "size": 0.0,
    "on": null,
    "sizes": {},
-   "sha256": "17ef247af8ffd531946439ae3150d44c753d24f896288f8cdb1a292018de237d"
+   "sha256": "bf368cccdf7ed3084b4957da0e5c6fe2a4cd58591a8f3df0acb5d030463c8a43"
   },
   {
    "breed": "beagle",
@@ -231,7 +231,7 @@
    "sizes": {
     "own_muzzle": 0.9
    },
-   "sha256": "2ff129cd3667f740d4b246f1e58b32227bec88ccf091d74f49684e477c1b85f0"
+   "sha256": "6aa7c40e1e050c4c6c5cd4d0416729f26e45197b6167a879e43bae7ed340cfaf"
   },
   {
    "breed": "beagle",
@@ -239,7 +239,7 @@
    "size": 0.3,
    "on": null,
    "sizes": {},
-   "sha256": "17ef247af8ffd531946439ae3150d44c753d24f896288f8cdb1a292018de237d"
+   "sha256": "bf368cccdf7ed3084b4957da0e5c6fe2a4cd58591a8f3df0acb5d030463c8a43"
   },
   {
    "breed": "beagle",
@@ -259,7 +259,7 @@
    "sizes": {
     "own_muzzle": 0.9
    },
-   "sha256": "2ff129cd3667f740d4b246f1e58b32227bec88ccf091d74f49684e477c1b85f0"
+   "sha256": "6aa7c40e1e050c4c6c5cd4d0416729f26e45197b6167a879e43bae7ed340cfaf"
   },
   {
    "breed": "beagle",
@@ -267,7 +267,7 @@
    "size": 0.5,
    "on": null,
    "sizes": {},
-   "sha256": "17ef247af8ffd531946439ae3150d44c753d24f896288f8cdb1a292018de237d"
+   "sha256": "bf368cccdf7ed3084b4957da0e5c6fe2a4cd58591a8f3df0acb5d030463c8a43"
   },
   {
    "breed": "beagle",
@@ -287,7 +287,7 @@
    "sizes": {
     "own_muzzle": 0.9
    },
-   "sha256": "2ff129cd3667f740d4b246f1e58b32227bec88ccf091d74f49684e477c1b85f0"
+   "sha256": "6aa7c40e1e050c4c6c5cd4d0416729f26e45197b6167a879e43bae7ed340cfaf"
   },
   {
    "breed": "beagle",
@@ -295,7 +295,7 @@
    "size": 1.0,
    "on": null,
    "sizes": {},
-   "sha256": "17ef247af8ffd531946439ae3150d44c753d24f896288f8cdb1a292018de237d"
+   "sha256": "bf368cccdf7ed3084b4957da0e5c6fe2a4cd58591a8f3df0acb5d030463c8a43"
   },
   {
    "breed": "beagle",
@@ -315,7 +315,71 @@
    "sizes": {
     "own_muzzle": 0.9
    },
-   "sha256": "2ff129cd3667f740d4b246f1e58b32227bec88ccf091d74f49684e477c1b85f0"
+   "sha256": "6aa7c40e1e050c4c6c5cd4d0416729f26e45197b6167a879e43bae7ed340cfaf"
+  },
+  {
+   "breed": "beagle",
+   "name": "eye",
+   "size": 0.0,
+   "on": null,
+   "sizes": {},
+   "sha256": "86426e9687fba52b4ad5908b7a6b6107c09bc355fa34aad15037401c81689888"
+  },
+  {
+   "breed": "beagle",
+   "name": "eye",
+   "size": 0.0,
+   "on": [],
+   "sizes": {},
+   "sha256": "86426e9687fba52b4ad5908b7a6b6107c09bc355fa34aad15037401c81689888"
+  },
+  {
+   "breed": "beagle",
+   "name": "eye",
+   "size": 0.3,
+   "on": null,
+   "sizes": {},
+   "sha256": "86426e9687fba52b4ad5908b7a6b6107c09bc355fa34aad15037401c81689888"
+  },
+  {
+   "breed": "beagle",
+   "name": "eye",
+   "size": 0.3,
+   "on": [],
+   "sizes": {},
+   "sha256": "86426e9687fba52b4ad5908b7a6b6107c09bc355fa34aad15037401c81689888"
+  },
+  {
+   "breed": "beagle",
+   "name": "eye",
+   "size": 0.5,
+   "on": null,
+   "sizes": {},
+   "sha256": "86426e9687fba52b4ad5908b7a6b6107c09bc355fa34aad15037401c81689888"
+  },
+  {
+   "breed": "beagle",
+   "name": "eye",
+   "size": 0.5,
+   "on": [],
+   "sizes": {},
+   "sha256": "86426e9687fba52b4ad5908b7a6b6107c09bc355fa34aad15037401c81689888"
+  },
+  {
+   "breed": "beagle",
+   "name": "eye",
+   "size": 1.0,
+   "on": null,
+   "sizes": {},
+   "sha256": "86426e9687fba52b4ad5908b7a6b6107c09bc355fa34aad15037401c81689888"
+  },
+  {
+   "breed": "beagle",
+   "name": "eye",
+   "size": 1.0,
+   "on": [],
+   "sizes": {},
+   "sha256": "86426e9687fba52b4ad5908b7a6b6107c09bc355fa34aad15037401c81689888"
   },
   {
    "breed": "shih_tzu",
@@ -323,7 +387,7 @@
    "size": 0.0,
    "on": null,
    "sizes": {},
-   "sha256": "cbd13f40985b3e8bc54b7fcc715a667fac449b6e3e82795bdccd5170e2cf31f2"
+   "sha256": "6b36259dc2987085411dc5bd3322d3a57d17d950064f17454c36a500106392dd"
   },
   {
    "breed": "shih_tzu",
@@ -343,7 +407,7 @@
    "sizes": {
     "own_ears": 0.9
    },
-   "sha256": "4b4ecc75a1d0194eadbbdcab595b8560c67fa0c5c0c85a4039b1617e09cd637d"
+   "sha256": "1d61180f664710b9ebee951a81035fcba910e0cd9b695fca08eba002755ea4ab"
   },
   {
    "breed": "shih_tzu",
@@ -351,7 +415,7 @@
    "size": 0.3,
    "on": null,
    "sizes": {},
-   "sha256": "cbd13f40985b3e8bc54b7fcc715a667fac449b6e3e82795bdccd5170e2cf31f2"
+   "sha256": "6b36259dc2987085411dc5bd3322d3a57d17d950064f17454c36a500106392dd"
   },
   {
    "breed": "shih_tzu",
@@ -371,7 +435,7 @@
    "sizes": {
     "own_ears": 0.9
    },
-   "sha256": "4b4ecc75a1d0194eadbbdcab595b8560c67fa0c5c0c85a4039b1617e09cd637d"
+   "sha256": "1d61180f664710b9ebee951a81035fcba910e0cd9b695fca08eba002755ea4ab"
   },
   {
    "breed": "shih_tzu",
@@ -379,7 +443,7 @@
    "size": 0.5,
    "on": null,
    "sizes": {},
-   "sha256": "cbd13f40985b3e8bc54b7fcc715a667fac449b6e3e82795bdccd5170e2cf31f2"
+   "sha256": "6b36259dc2987085411dc5bd3322d3a57d17d950064f17454c36a500106392dd"
   },
   {
    "breed": "shih_tzu",
@@ -399,7 +463,7 @@
    "sizes": {
     "own_ears": 0.9
    },
-   "sha256": "4b4ecc75a1d0194eadbbdcab595b8560c67fa0c5c0c85a4039b1617e09cd637d"
+   "sha256": "1d61180f664710b9ebee951a81035fcba910e0cd9b695fca08eba002755ea4ab"
   },
   {
    "breed": "shih_tzu",
@@ -407,7 +471,7 @@
    "size": 1.0,
    "on": null,
    "sizes": {},
-   "sha256": "cbd13f40985b3e8bc54b7fcc715a667fac449b6e3e82795bdccd5170e2cf31f2"
+   "sha256": "6b36259dc2987085411dc5bd3322d3a57d17d950064f17454c36a500106392dd"
   },
   {
    "breed": "shih_tzu",
@@ -427,7 +491,71 @@
    "sizes": {
     "own_ears": 0.9
    },
-   "sha256": "4b4ecc75a1d0194eadbbdcab595b8560c67fa0c5c0c85a4039b1617e09cd637d"
+   "sha256": "1d61180f664710b9ebee951a81035fcba910e0cd9b695fca08eba002755ea4ab"
+  },
+  {
+   "breed": "shih_tzu",
+   "name": "eye",
+   "size": 0.0,
+   "on": null,
+   "sizes": {},
+   "sha256": "a24cf767beb44af7850b74bdb0b9d419f705bf3c6e0d72e673c163816c2c55c2"
+  },
+  {
+   "breed": "shih_tzu",
+   "name": "eye",
+   "size": 0.0,
+   "on": [],
+   "sizes": {},
+   "sha256": "a24cf767beb44af7850b74bdb0b9d419f705bf3c6e0d72e673c163816c2c55c2"
+  },
+  {
+   "breed": "shih_tzu",
+   "name": "eye",
+   "size": 0.3,
+   "on": null,
+   "sizes": {},
+   "sha256": "a24cf767beb44af7850b74bdb0b9d419f705bf3c6e0d72e673c163816c2c55c2"
+  },
+  {
+   "breed": "shih_tzu",
+   "name": "eye",
+   "size": 0.3,
+   "on": [],
+   "sizes": {},
+   "sha256": "a24cf767beb44af7850b74bdb0b9d419f705bf3c6e0d72e673c163816c2c55c2"
+  },
+  {
+   "breed": "shih_tzu",
+   "name": "eye",
+   "size": 0.5,
+   "on": null,
+   "sizes": {},
+   "sha256": "a24cf767beb44af7850b74bdb0b9d419f705bf3c6e0d72e673c163816c2c55c2"
+  },
+  {
+   "breed": "shih_tzu",
+   "name": "eye",
+   "size": 0.5,
+   "on": [],
+   "sizes": {},
+   "sha256": "a24cf767beb44af7850b74bdb0b9d419f705bf3c6e0d72e673c163816c2c55c2"
+  },
+  {
+   "breed": "shih_tzu",
+   "name": "eye",
+   "size": 1.0,
+   "on": null,
+   "sizes": {},
+   "sha256": "a24cf767beb44af7850b74bdb0b9d419f705bf3c6e0d72e673c163816c2c55c2"
+  },
+  {
+   "breed": "shih_tzu",
+   "name": "eye",
+   "size": 1.0,
+   "on": [],
+   "sizes": {},
+   "sha256": "a24cf767beb44af7850b74bdb0b9d419f705bf3c6e0d72e673c163816c2c55c2"
   },
   {
    "breed": "australian_shepherd",
@@ -435,7 +563,7 @@
    "size": 0.0,
    "on": null,
    "sizes": {},
-   "sha256": "ef48cc4f50936bae4d66a85c0a25e18e9878b1ea7e39d919f2b0996a493717fc"
+   "sha256": "1fd2a494597fff887264dcaf505830422f2a4bebbef5843fc58f1b2ae44e6972"
   },
   {
    "breed": "australian_shepherd",
@@ -443,7 +571,7 @@
    "size": 0.0,
    "on": [],
    "sizes": {},
-   "sha256": "ef48cc4f50936bae4d66a85c0a25e18e9878b1ea7e39d919f2b0996a493717fc"
+   "sha256": "1fd2a494597fff887264dcaf505830422f2a4bebbef5843fc58f1b2ae44e6972"
   },
   {
    "breed": "australian_shepherd",
@@ -451,7 +579,7 @@
    "size": 0.3,
    "on": null,
    "sizes": {},
-   "sha256": "aa27831510fa75b1a3e92ed0e98bc35b87be2b0982853b94d12898cf42a0296a"
+   "sha256": "91cc8e1eda343f96fa5c629bd1d9115cd8ebd9413447c252ab62ad4f8d2956ee"
   },
   {
    "breed": "australian_shepherd",
@@ -459,7 +587,7 @@
    "size": 0.3,
    "on": [],
    "sizes": {},
-   "sha256": "aa27831510fa75b1a3e92ed0e98bc35b87be2b0982853b94d12898cf42a0296a"
+   "sha256": "91cc8e1eda343f96fa5c629bd1d9115cd8ebd9413447c252ab62ad4f8d2956ee"
   },
   {
    "breed": "australian_shepherd",
@@ -467,7 +595,7 @@
    "size": 0.5,
    "on": null,
    "sizes": {},
-   "sha256": "6fc88484819d4329aa293f9e3f3cdeb7db95f2cb2ff8f81efba9cb5048292981"
+   "sha256": "a4413c3e087da05583d6f720a63ef1cbb03a50fbb5a349dd6136a74c81f50938"
   },
   {
    "breed": "australian_shepherd",
@@ -475,7 +603,7 @@
    "size": 0.5,
    "on": [],
    "sizes": {},
-   "sha256": "6fc88484819d4329aa293f9e3f3cdeb7db95f2cb2ff8f81efba9cb5048292981"
+   "sha256": "a4413c3e087da05583d6f720a63ef1cbb03a50fbb5a349dd6136a74c81f50938"
   },
   {
    "breed": "australian_shepherd",
@@ -483,7 +611,7 @@
    "size": 1.0,
    "on": null,
    "sizes": {},
-   "sha256": "aef20fc23697626d4a9cb6f1a7188f76bb3f85a30f9d59daa82e54958e025f48"
+   "sha256": "0ed45bf6deba0830d7db27ddf10297778037e8e38d1e8b840258bfc852f91556"
   },
   {
    "breed": "australian_shepherd",
@@ -491,7 +619,7 @@
    "size": 1.0,
    "on": [],
    "sizes": {},
-   "sha256": "aef20fc23697626d4a9cb6f1a7188f76bb3f85a30f9d59daa82e54958e025f48"
+   "sha256": "0ed45bf6deba0830d7db27ddf10297778037e8e38d1e8b840258bfc852f91556"
   },
   {
    "breed": "australian_shepherd",
@@ -499,7 +627,7 @@
    "size": 0.0,
    "on": null,
    "sizes": {},
-   "sha256": "a1953a5819226a063783eee378734121eeb1c7dcf35b2c95f811b198b5793be4"
+   "sha256": "feab989794ca9685c2a83f298ea2c58d321a627690d532308c182f92389e4529"
   },
   {
    "breed": "australian_shepherd",
@@ -507,7 +635,7 @@
    "size": 0.0,
    "on": [],
    "sizes": {},
-   "sha256": "e1c9871f4b557ec5eb30904f1c7fda2f0c91bedb06b6d4e7138bd40258453d35"
+   "sha256": "4987d4fccd404e6a60526207d8e9c749fb03a0463f0c1e73be03f126cb7089fb"
   },
   {
    "breed": "australian_shepherd",
@@ -519,7 +647,7 @@
    "sizes": {
     "own_ears": 0.9
    },
-   "sha256": "ab380c4e937b58dd119001b2be9943bdb87155369807ecba22a333d952320c6f"
+   "sha256": "7b0ffcb44a1f29800f709f37853a0d4f17c550b4f8a97f28c6c6b2030378c33d"
   },
   {
    "breed": "australian_shepherd",
@@ -527,7 +655,7 @@
    "size": 0.3,
    "on": null,
    "sizes": {},
-   "sha256": "cc0f2316e00e99ef30da7cbe9cf9691e9ec34dc1c67bb99a63be46bf9a073bca"
+   "sha256": "a8ed11c0ab23ec92d25428975eec60bd5599dbf76263369ff08318d35d2520cc"
   },
   {
    "breed": "australian_shepherd",
@@ -535,7 +663,7 @@
    "size": 0.3,
    "on": [],
    "sizes": {},
-   "sha256": "f9bbef8b4c72c36ab89d8a12811bf848b2b4d2f0b8b57bbd5c35d5915f30438d"
+   "sha256": "88ee16915a1d0eba7d135f3ba7f4157e6b485e73715906ff5a9df484fc091a67"
   },
   {
    "breed": "australian_shepherd",
@@ -547,7 +675,7 @@
    "sizes": {
     "own_ears": 0.9
    },
-   "sha256": "2c0bf21c13c9fc9165cd45ca7e083d823200d9784dddc40529567b1cd05fc189"
+   "sha256": "067adb0e310ec39dd60c97f82e3e435ea97abdab8de409a541ac7cafbcded99e"
   },
   {
    "breed": "australian_shepherd",
@@ -555,7 +683,7 @@
    "size": 0.5,
    "on": null,
    "sizes": {},
-   "sha256": "00e7f1b1056d859a518fe4e8d74bec4e03fe9381ea4b587b44cf19d7cf82170a"
+   "sha256": "4b9e32b05f5849153b566834c4fe7af2b6a17cba572d545b23f3a3e0a4f2556e"
   },
   {
    "breed": "australian_shepherd",
@@ -563,7 +691,7 @@
    "size": 0.5,
    "on": [],
    "sizes": {},
-   "sha256": "d0ac6b34d71c34aaa6860fbb2af3f5ebccc1814cf7d7cba4b1a830b6c3520a53"
+   "sha256": "102592ba1b3309ede94900f45bce9e7d761fbe3ea629175afc5264e2d6370955"
   },
   {
    "breed": "australian_shepherd",
@@ -575,7 +703,7 @@
    "sizes": {
     "own_ears": 0.9
    },
-   "sha256": "92e46d1c5c5cf69d7272511a1499df107c6d6f4944abebd5be71e117d371135c"
+   "sha256": "5e393a1263cf9dfa3a7042736331809f4151f7e39a64688a15f0ae0973b084e6"
   },
   {
    "breed": "australian_shepherd",
@@ -583,7 +711,7 @@
    "size": 1.0,
    "on": null,
    "sizes": {},
-   "sha256": "d280e882409523adfa009cb16949335250a5c8259327045f855747ce7493fc32"
+   "sha256": "56a316f45b82d8bcdb430cb1cb33096a8c79aae34676d458c1b0df109d00ad2a"
   },
   {
    "breed": "australian_shepherd",
@@ -591,7 +719,7 @@
    "size": 1.0,
    "on": [],
    "sizes": {},
-   "sha256": "6241c516d9e6345467892ee62727875c0f2ebb2cd0564e61f3cb76543b46bd7c"
+   "sha256": "ed012fcb6c04d3dc5c32c5f63f64fb1dbd0af2affea657f96c3b6ee4a2f5f7dc"
   },
   {
    "breed": "australian_shepherd",
@@ -603,7 +731,7 @@
    "sizes": {
     "own_ears": 0.9
    },
-   "sha256": "c2e6a97b3ee662a7500de2fbec2dfa9e17fff54427c0cfde53389c5798657368"
+   "sha256": "2b1b516f25dcf19b1ca1d8d31a6f6b4c1df5bc860ca99ab9d27c20f10d731ada"
   },
   {
    "breed": "australian_shepherd",
@@ -611,7 +739,7 @@
    "size": 0.0,
    "on": null,
    "sizes": {},
-   "sha256": "2c96688ef02c083fd0e66f8ffb48c2a26898f141cadc0095cd6ff61f97123024"
+   "sha256": "7401efd52d60b96c87ea8d0fc0d5d3345ef4db40a631208182c2d997b4625685"
   },
   {
    "breed": "australian_shepherd",
@@ -631,7 +759,7 @@
    "sizes": {
     "own_muzzle": 0.9
    },
-   "sha256": "b4a8da09fd3aa95294790fc2c446eac147175d1c8935f5f070e7ab6fdcf65ff6"
+   "sha256": "420e10f9d0487626085c2e2d043097931ead5214aca4b279f116fed46a2ec547"
   },
   {
    "breed": "australian_shepherd",
@@ -639,7 +767,7 @@
    "size": 0.3,
    "on": null,
    "sizes": {},
-   "sha256": "2c96688ef02c083fd0e66f8ffb48c2a26898f141cadc0095cd6ff61f97123024"
+   "sha256": "7401efd52d60b96c87ea8d0fc0d5d3345ef4db40a631208182c2d997b4625685"
   },
   {
    "breed": "australian_shepherd",
@@ -659,7 +787,7 @@
    "sizes": {
     "own_muzzle": 0.9
    },
-   "sha256": "b4a8da09fd3aa95294790fc2c446eac147175d1c8935f5f070e7ab6fdcf65ff6"
+   "sha256": "420e10f9d0487626085c2e2d043097931ead5214aca4b279f116fed46a2ec547"
   },
   {
    "breed": "australian_shepherd",
@@ -667,7 +795,7 @@
    "size": 0.5,
    "on": null,
    "sizes": {},
-   "sha256": "2c96688ef02c083fd0e66f8ffb48c2a26898f141cadc0095cd6ff61f97123024"
+   "sha256": "7401efd52d60b96c87ea8d0fc0d5d3345ef4db40a631208182c2d997b4625685"
   },
   {
    "breed": "australian_shepherd",
@@ -687,7 +815,7 @@
    "sizes": {
     "own_muzzle": 0.9
    },
-   "sha256": "b4a8da09fd3aa95294790fc2c446eac147175d1c8935f5f070e7ab6fdcf65ff6"
+   "sha256": "420e10f9d0487626085c2e2d043097931ead5214aca4b279f116fed46a2ec547"
   },
   {
    "breed": "australian_shepherd",
@@ -695,7 +823,7 @@
    "size": 1.0,
    "on": null,
    "sizes": {},
-   "sha256": "2c96688ef02c083fd0e66f8ffb48c2a26898f141cadc0095cd6ff61f97123024"
+   "sha256": "7401efd52d60b96c87ea8d0fc0d5d3345ef4db40a631208182c2d997b4625685"
   },
   {
    "breed": "australian_shepherd",
@@ -715,22 +843,87 @@
    "sizes": {
     "own_muzzle": 0.9
    },
-   "sha256": "b4a8da09fd3aa95294790fc2c446eac147175d1c8935f5f070e7ab6fdcf65ff6"
+   "sha256": "420e10f9d0487626085c2e2d043097931ead5214aca4b279f116fed46a2ec547"
+  },
+  {
+   "breed": "australian_shepherd",
+   "name": "eye",
+   "size": 0.0,
+   "on": null,
+   "sizes": {},
+   "sha256": "f21fe22d03c7a13abbcd8df78e5df97b6741896acec4f306e9931dcc5e373661"
+  },
+  {
+   "breed": "australian_shepherd",
+   "name": "eye",
+   "size": 0.0,
+   "on": [],
+   "sizes": {},
+   "sha256": "f21fe22d03c7a13abbcd8df78e5df97b6741896acec4f306e9931dcc5e373661"
+  },
+  {
+   "breed": "australian_shepherd",
+   "name": "eye",
+   "size": 0.3,
+   "on": null,
+   "sizes": {},
+   "sha256": "f21fe22d03c7a13abbcd8df78e5df97b6741896acec4f306e9931dcc5e373661"
+  },
+  {
+   "breed": "australian_shepherd",
+   "name": "eye",
+   "size": 0.3,
+   "on": [],
+   "sizes": {},
+   "sha256": "f21fe22d03c7a13abbcd8df78e5df97b6741896acec4f306e9931dcc5e373661"
+  },
+  {
+   "breed": "australian_shepherd",
+   "name": "eye",
+   "size": 0.5,
+   "on": null,
+   "sizes": {},
+   "sha256": "f21fe22d03c7a13abbcd8df78e5df97b6741896acec4f306e9931dcc5e373661"
+  },
+  {
+   "breed": "australian_shepherd",
+   "name": "eye",
+   "size": 0.5,
+   "on": [],
+   "sizes": {},
+   "sha256": "f21fe22d03c7a13abbcd8df78e5df97b6741896acec4f306e9931dcc5e373661"
+  },
+  {
+   "breed": "australian_shepherd",
+   "name": "eye",
+   "size": 1.0,
+   "on": null,
+   "sizes": {},
+   "sha256": "f21fe22d03c7a13abbcd8df78e5df97b6741896acec4f306e9931dcc5e373661"
+  },
+  {
+   "breed": "australian_shepherd",
+   "name": "eye",
+   "size": 1.0,
+   "on": [],
+   "sizes": {},
+   "sha256": "f21fe22d03c7a13abbcd8df78e5df97b6741896acec4f306e9931dcc5e373661"
   }
  ],
  "print": {
   "breed": "beagle",
   "px": 2040,
   "masks": {
-   "blaze": "3d3b810ff1b4dd3b19940f61f850121b7a447b121e4c701030d4f9167c053798",
-   "brows": "7f14cc642497aa9b96526ddaa540d383187650466495bcfe51a2083c072115b0",
+   "blaze": "9f7cf958b505e6d61b9c3125e653ee0e49fee3cbee76276c6c62aa7aae44b87c",
+   "brows": "f387e9cbea8d13224e6c3b64ac5acb795342853d3a0750c78ea66d700b3dc5e2",
    "crest": "1471b416f9eb4d2cd07a9f947b1c4fa4064da395df9a9956a93a2ca3d1751ef6",
-   "ear_tips": "b576b1e1a84d353e5b1e0cb0039963224ac5f70ebd4b562a9be35c1a45eba659",
-   "ears": "474f3b7cbaec197fd221f2723cf873d6910a99ebc7b202061d3dffdc0ac1542f",
-   "eye_patches": "038697837d6d4199a3efd6d5540395404f5513845587de29a977edeae8ca5253",
-   "muzzle": "e08caacab918b6c06c43088676830347cd2ac9d2fef3f1ce28b67cef55fb31b9",
-   "coat_b": "f9e8cd45e3e0eacf329fde27a42ccff65ef975443ca082aca28697507c2f7976",
-   "coat_c": "c064a3b7b796815451caa9155eba461762c337e388bf6613dec2ed370b888899"
+   "ear_tips": "2bacd237d42708c7a2c7165ac3c468fbf86816a4a34d66f191b9468e08f9a266",
+   "ears": "7dd8e95bb50884f8351f959ac9d26692e1c599f8029c8a02bb40ffe250139414",
+   "eye_patches": "7612450baa48922034ecdf630a851c989593071e051ce60d31ad395579bfe6b1",
+   "muzzle": "ea8091dfa47fe2d365dcc19f887bb4b9a04c11b13e24e0f6f39788da9c13565d",
+   "coat_b": "478985382a04abd6240c74abef6b3a66c6b289face5c96c560d0dc187783714b",
+   "coat_c": "5626931a7dd4dc677b50dee4dc583a9a101d9bbbca072a86677bbc1233c12973",
+   "eye": "071b097d5bd44a9f77031bc98e17733a8ed416234949aa87dd52c12157c719e4"
   }
  }
 }

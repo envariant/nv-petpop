@@ -169,3 +169,33 @@ def test_the_eye_mask_is_its_circle_not_its_faces():
     soft = (mask > 0) & (mask < 255)
     assert soft.any() and soft.sum() < 2 * np.pi * 3 / texel * 1.5   # one texel's edge round it
     assert not mask[:, size // 2:].any()   # nothing on the other side, where no eye faces are
+
+
+def test_the_eyes_outline_is_their_circle_in_the_map_drawn_at_any_size():
+    """Decision 205: each eye's circle traced where it lies in the UVs, into the map's frame, EYE_NODES points a
+    periodic spline runs through; mirrored, it draws both eyes at any size."""
+    n = 10
+    xs = np.linspace(-10, 10, n + 1)
+    v = np.array([[x, y, 0.0] for y in xs for x in xs])
+    vt = (v[:, :2] + 10) / 20
+    at = lambda i, j: j * (n + 1) + i   # noqa: E731
+    tris = [t for j in range(n) for i in range(n) for t in ([at(i, j), at(i + 1, j), at(i + 1, j + 1)],
+                                                             [at(i, j), at(i + 1, j + 1), at(i, j + 1)])]
+    head = K.H.Head(v=v, vt=vt, faces=np.stack([np.array(tris)] * 2, -1), texture=np.zeros((4, 4, 3), np.uint8))
+    mid = v[np.array(tris)].mean(1)
+    eyes = np.flatnonzero((np.linalg.norm(mid - [5.0, 0, 0], axis=1) < 3.2) | (np.linalg.norm(mid - [-5.0, 0, 0], axis=1) < 3.2))
+    circle = {"radius": 3.0, "centre_R": [-5.0, 0, 0], "axis_R": [0, 0, 1], "centre_L": [5.0, 0, 0], "axis_L": [0, 0, 1]}
+    pts = np.array(K.eye_outline(head, eyes, np.zeros(0, int), circle, size=800))
+    scale = 2 * K.A.AW.EXT / (1 - 2 * K.A.AW.MARGIN)   # map units across the UV square, here 20 mm
+    assert pts.shape == (K.EYE_NODES, 2) and (pts[:, 0] > 0).all()   # the +x eye
+    r = np.linalg.norm(pts - [(15 / 20 - 0.5) * scale, 0.0], axis=1) / scale * 20   # mm from the eye's centre
+    assert np.abs(r - 3.0).max() < 20 / 800   # on the circle, within a traced texel
+    art = K.eye_artwork(pts.tolist())
+    vm = K.A.AW.release_map({"regions": {}, "island_nodes": [[-0.7, -0.7], [0.7, -0.7], [0.7, 0.7], [-0.7, 0.7]],
+                             "artworks": [art]})
+    for px in (256, 1024):
+        m = K.A.AW.mask(vm, art, px).astype(float) / 255
+        area = m.sum() * (20 / px) ** 2   # mm², the UV square being the 20 mm sheet
+        assert area == pytest.approx(2 * np.pi * 9, rel=0.01)   # both eyes, the mirror the other
+    with pytest.raises(ValueError):   # an eye is never switched
+        K.A.AW.release_map({**vm, "artworks": [{**art, "features": [{**art["features"][0], "when": "own_ears"}]}]})

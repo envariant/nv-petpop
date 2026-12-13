@@ -10,7 +10,9 @@ remapped colour. Its template (dog-<breed>-head-1) gets, all in those UVs, 1024 
   - the breed's coat as vectors (decision 197, vector_coat.py): colour A under up to three layers (coat_b, coat_c,
     coat_d), each its own colour; a mask per layer and one per region switch (own_<region>: the layers' pieces on that
     region, which on this breed replace the catalogue's artwork for it). They replace decision 151's `markings` and
-    `markings_c` regions. `eye` and `nose` from step 05's labels (checked by hand), not found by colour;
+    `markings_c` regions. `eye` and `nose` from step 05's labels (checked by hand), not found by colour; the eyes as
+    their circles (decision 199), each traced where it lies in the UVs into the map as an outline of EYE_NODES
+    points, the map's own artwork `eye`, so the kiosk and the print draw them at any size (decision 205);
   - an artwork mask per data/artwork/*.json the breed has the regions for (decision 193) and does not colour itself:
     brows, ears, ear_tips, eye_patches, muzzle, crest, blaze; each a marking the customer may switch on, in its own
     colour (decision 194), drawn at its default size;
@@ -89,13 +91,16 @@ def labelled(folder: Path, tri_face: np.ndarray, region: str) -> np.ndarray:
     return np.flatnonzero(np.asarray(lab["face_region"])[tri_face] == lab["regions"].index(region))
 
 
-def eye_mask(head: H.Head, eyes: np.ndarray, nose: np.ndarray, circle: dict[str, Any], size: int = H.MASK_PX,
-             rings: int = 2) -> np.ndarray:
-    """The eyes' mask drawn from their circles (decision 199), not their faces: each texel the point of the surface
-    under it, its value the share of that texel within its side's circle (seen along the eye's axis), so the edge is
-    the circle's, smooth, wherever the faces' borders step. Drawn on the eye triangles, and on those within rings
-    triangles of them that face the eye's way (never the nose's): the eye's own patch of surface, not another the
-    circle's line passes (the hollow under a bulging eyeball)."""
+EYE_NODES = 32        # an eye's outline in its map: a fixed node count, a periodic spline through them (decision 205)
+EYE_TRACE_PX = 4096   # the texels a side the eye's circle is traced at
+EYE_AREA_SLACK = 0.05  # the outline's area within this share of eye_mask's (its holes filled), or the head keeps eye_mask
+
+
+def _eye_triangles(head: H.Head, eyes: np.ndarray, nose: np.ndarray, circle: dict[str, Any], size: int, rings: int = 2):
+    """The texels of each triangle an eye is drawn on (the eye triangles, and those within rings triangles of them
+    that face the eye's way, never the nose's: the eye's own patch of surface, not another the circle's line passes,
+    such as the hollow under a bulging eyeball): (rows, columns, inside, the surface's distance from its side's eye
+    axis at each texel, mm a texel)."""
     tri = head.faces[:, :, 0]
     near = np.zeros(len(tri), bool)
     near[eyes] = True
@@ -106,13 +111,12 @@ def eye_mask(head: H.Head, eyes: np.ndarray, nose: np.ndarray, circle: dict[str,
     near[nose] = False
     own = np.zeros(len(tri), bool)
     own[eyes] = True
-    out = np.zeros((size, size))
     uv = head.vt[head.faces[:, :, 1]] * size
     uv[..., 1] = size - uv[..., 1]
     for t in np.flatnonzero(near):
         P = head.v[tri[t]]
         side = "R" if P[:, 0].mean() < 0 else "L"
-        centre, axis, r = np.asarray(circle[f"centre_{side}"]), np.asarray(circle[f"axis_{side}"]), circle["radius"]
+        centre, axis = np.asarray(circle[f"centre_{side}"]), np.asarray(circle[f"axis_{side}"])
         if not own[t] and float(np.cross(P[1] - P[0], P[2] - P[0]) @ axis) <= 0:
             continue
         a, b, c = uv[t]
@@ -129,9 +133,64 @@ def eye_mask(head: H.Head, eyes: np.ndarray, nose: np.ndarray, circle: dict[str,
         inside = (w0 >= -1e-9) & (w1 >= -1e-9) & (w2 >= -1e-9)
         q = w0[..., None] * P[0] + w1[..., None] * P[1] + w2[..., None] * P[2] - centre
         d = np.linalg.norm(q - (q @ axis)[..., None] * axis, axis=-1)
+        yield slice(y0, y1 + 1), slice(x0, x1 + 1), inside, d, texel
+
+
+def eye_mask(head: H.Head, eyes: np.ndarray, nose: np.ndarray, circle: dict[str, Any], size: int = H.MASK_PX,
+             rings: int = 2) -> np.ndarray:
+    """The eyes' mask drawn from their circles (decision 199), not their faces: each texel the point of the surface
+    under it, its value the share of that texel within its side's circle (seen along the eye's axis), so the edge is
+    the circle's, smooth, wherever the faces' borders step. A head whose circle eye_outline cannot trace keeps it."""
+    out = np.zeros((size, size))
+    r = circle["radius"]
+    for rows, cols, inside, d, texel in _eye_triangles(head, eyes, nose, circle, size, rings):
         cover = np.where(inside, np.clip((r - d) / max(texel, 1e-9) + 0.5, 0, 1), 0)
-        out[y0:y1 + 1, x0:x1 + 1] = np.maximum(out[y0:y1 + 1, x0:x1 + 1], cover)
+        out[rows, cols] = np.maximum(out[rows, cols], cover)
     return np.round(out * 255).astype(np.uint8)
+
+
+def eye_outline(head: H.Head, eyes: np.ndarray, nose: np.ndarray, circle: dict[str, Any], nodes: int = EYE_NODES,
+                size: int = EYE_TRACE_PX) -> list[list[float]] | None:
+    """The eye's circle where it lies in the head's UVs, in its vector map's frame (decision 205): the line where the
+    surface under the eye (eye_mask's triangles) is the circle's radius from its axis, traced at `size` texels a side,
+    its longest closed piece on the map's +x side, as `nodes` points evenly along it. A periodic spline through them,
+    mirrored, is the eyes, so they are drawn at any size. None when no closed line is found."""
+    from skimage import measure
+
+    d = np.full((size, size), np.inf)
+    for rows, cols, inside, dd, _ in _eye_triangles(head, eyes, nose, circle, size):
+        d[rows, cols] = np.where(inside, np.minimum(d[rows, cols], dd), d[rows, cols])
+    r = float(circle["radius"])
+    scale = 2.0 * A.AW.EXT / (1.0 - 2.0 * A.AW.MARGIN)   # map units across the UV square
+    best = None
+    for c in measure.find_contours(np.where(np.isfinite(d), d, 10.0 * r), r):
+        if len(c) < 8 or not np.allclose(c[0], c[-1]):
+            continue
+        # a texel's value is at its centre; row 0 is v = 1; map = (uv - 0.5) * scale
+        p = np.stack([((c[:, 1] + 0.5) / size - 0.5) * scale, (0.5 - (c[:, 0] + 0.5) / size) * scale], axis=1)
+        length = float(np.linalg.norm(np.diff(p, axis=0), axis=1).sum())
+        if p[:, 0].mean() > 0 and (best is None or length > best[0]):
+            best = (length, p[:-1])
+    if best is None:
+        return None
+    p = np.vstack([best[1], best[1][:1]])
+    s = np.concatenate([[0.0], np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))])
+    at = np.linspace(0.0, s[-1], nodes, endpoint=False)
+    return [[round(float(np.interp(t, s, p[:, 0])), 6), round(float(np.interp(t, s, p[:, 1])), 6)] for t in at]
+
+
+def filled(mask: np.ndarray) -> np.ndarray:
+    """A mask with its holes filled: what is shut inside its pieces (a fold or dent in the eye that faces away from its
+    axis, which eye_mask leaves out) at 255. An eye has no hole, and its outline none (decision 205)."""
+    from scipy import ndimage
+
+    on = mask > 127
+    return np.where(ndimage.binary_fill_holes(on) & ~on, 255, mask).astype(np.uint8)
+
+
+def eye_artwork(points: list[list[float]]) -> dict[str, Any]:
+    """The eyes as the map's own artwork (decision 205): the outline through the points, mirrored to the other side."""
+    return {"name": H.EYE, "features": [{"kind": "outline", "rings": [points], "mirror": True}]}
 
 
 def switch_mask(vm: dict[str, Any], own: list[dict[str, Any]], switch: str) -> np.ndarray:
@@ -150,12 +209,24 @@ def prepare(breed: str, source: Path, arts: list[dict[str, Any]], names: dict[st
     regions.nose_faces = labelled(folder, tri_face, "nose")
     masks = {k: m for k, m in H.masks(head, regions).items() if k in (H.EYE, H.NOSE)}
     circle = json.loads((folder / "regions.json").read_text()).get("eye_circle")
-    if circle and H.EYE in masks:   # the eyes as their circles, not their faces (decision 199)
-        masks[H.EYE] = eye_mask(head, regions.eye_faces, regions.nose_faces, circle)
     vm = json.loads((folder / "vector_map.json").read_text())
     coat = VC.vectorise(vm, head.texture, shape=VC.geometry(folder / f"{breed}__head.obj"))
     own, switches = VC.artworks(coat), VC.overrides(coat)
     vm = {**vm, "artworks": own}
+    eye = {"drawn": "faces"}
+    if circle and H.EYE in masks:   # the eyes as their circles, not their faces (decision 199)
+        traced = eye_mask(head, regions.eye_faces, regions.nose_faces, circle)
+        masks[H.EYE] = traced
+        points = eye_outline(head, regions.eye_faces, regions.nose_faces, circle)
+        if points is not None:   # drawn from the map at any size (decision 205)
+            art = eye_artwork(points)
+            drawn = A.AW.mask({**vm, "artworks": [*own, art]}, art, H.MASK_PX)
+            ratio = float(drawn.astype(np.int64).sum()) / max(float(filled(traced).astype(np.int64).sum()), 1.0)
+            eye = {"drawn": "mask", "area_vs_traced": round(ratio, 4)}   # the mask, unless the outline agrees
+            if abs(ratio - 1.0) <= EYE_AREA_SLACK:
+                vm = {**vm, "artworks": [*own, art]}
+                masks[H.EYE] = drawn
+                eye["drawn"] = "outline"
     for art in own:
         masks[art["name"]] = A.AW.mask(vm, art, H.MASK_PX)
     for sw in switches:
@@ -183,7 +254,7 @@ def prepare(breed: str, source: Path, arts: list[dict[str, Any]], names: dict[st
     pieces = sum(len(ly["pieces"]) for ly in coat["layers"])
     return {"masks": masks, "texture": texture, "offered": offered, "missing": missing, "map": A.AW.release_map(vm),
             "coat": {"colours": coat["colours"], "layers": [a["name"] for a in own], "switches": switches,
-                     "pieces": pieces}}
+                     "pieces": pieces}, "eye": eye}
 
 
 def painted(texture: dict[str, Any], masks: dict[str, np.ndarray], every: bool = False, size: int = 1024) -> np.ndarray:
@@ -209,7 +280,7 @@ def write(breed: str, out: Path, made: dict[str, Any]) -> dict[str, Any]:
     Image.fromarray(painted(made["texture"], made["masks"], every=True)).save(folder / f"{breed}__every.png")
     doc = {"breed_id": breed, "uv_layout": layout, "masks": files, "map": f"{layout}__map.json",
            "texture": made["texture"], "offered": made["offered"],
-           "missing": made["missing"], "coat": made["coat"]}
+           "missing": made["missing"], "coat": made["coat"], "eye": made["eye"]}
     (folder / "kit.json").write_text(json.dumps(doc, indent=2) + "\n")
     return doc
 

@@ -56,7 +56,7 @@ each breed colour's master and distance).
 Step 08 makes each step 07 head its breed's kit head (decision 194): its coat as vector layers (`vector_coat.py`,
 replacing the raster colour regions; eyes and nose from step 05's labels, the eyes drawn as their circles) and an artwork mask per
 `data/artwork/*.json` the breed has the regions for and does not colour itself, all on its UVs, its map carrying the
-coat's layers, and a default texture with the coat on and each layer and artwork in its own colour. A plain run writes
+coat's layers and the eyes' traced outline (decision 205, so they are drawn at any size, not sampled from a mask), and a default texture with the coat on and each layer and artwork in its own colour. A plain run writes
 them to `08-kit/` with review images; `--apply` uploads the head, removes its template's old masks and uploads these;
 a committed kit keeps its head, and takes the new masks, map and texture only if its head is this step 07 OBJ. `--replace-committed` lets a committed kit's head be replaced too (never one edited by hand in Studio), to commit as
 the kit's next version. `--reupload-heads` uploads every head again, an unchanged one too, so the library remakes its

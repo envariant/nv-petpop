@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Write fixtures/artwork/: three heads' vector maps (as a release carries them, each with its breed's coat layers,
-decision 197) and parity.json, the sha256 of every artwork's mask on each at sizes 0, 0.3, 0.5 and 1
+decision 197, and its eyes' outline, decision 205) and parity.json, the sha256 of every artwork's mask on each at sizes 0, 0.3, 0.5 and 1
 (petpop_library.artwork, 128 px), and `cases`: each coat layer at those sizes with every region switch on, with none,
 and with one at a size of its own, and `print`: every artwork and coat layer on the beagle at its default size, drawn
 at PRINT_PX, the print's painted square (decision 203). tests/unit/test_artwork_draw.py and packages/scene/src/artwork.test.ts both check
@@ -71,18 +71,14 @@ def print_masks(maps: dict[str, dict], arts: list[dict]) -> dict[str, str]:
 
 def main() -> None:
     sys.path.insert(0, str(ROOT / "scripts" / "heads"))
-    import vector_coat as VC
-    from PIL import Image
+    import kit_heads as K
     src = ROOT / "var" / "imports" / "dog-heads" / "07-vector-map"
     OUT.mkdir(parents=True, exist_ok=True)
     maps = {}
-    for b in HEADS:
-        vm = json.loads((src / b / "vector_map.json").read_text())
-        tex = np.asarray(Image.open(src / b / f"{b}__head_basecolor.png").convert("RGB"))
-        coat = VC.vectorise(vm, tex, shape=VC.geometry(src / b / f"{b}__head.obj"))
-        maps[b] = AW.release_map({**vm, "artworks": VC.artworks(coat)})
-        (OUT / f"{b}.map.json").write_text(json.dumps(maps[b], separators=(",", ":")) + "\n")
     arts = [json.loads(p.read_text()) for p in sorted((ROOT / "data" / "artwork").glob("*.json"))]
+    for b in HEADS:   # the map step 08 releases: the coat's layers and the eyes' outline (decision 205)
+        maps[b] = K.prepare(b, src, K.artworks(), K.palette_names())["map"]
+        (OUT / f"{b}.map.json").write_text(json.dumps(maps[b], separators=(",", ":")) + "\n")
     doc = {"px": PX, "sizes": SIZES, "masks": hashes(maps, arts), "cases": cases(maps),
            "print": {"breed": "beagle", "px": PRINT_PX, "masks": print_masks(maps, arts)}}
     (OUT / "parity.json").write_text(json.dumps(doc, indent=1) + "\n")

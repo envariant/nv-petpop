@@ -1561,3 +1561,19 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    mipmaps. The textures filter anisotropically (8x, or the GPU's most), so the head's sides stay sharp seen edge
    on, and the 3D view renders at up to 2x the CSS pixels (it was 1.5x), so a Retina screen gets its own pixels
    rather than the browser's enlargement.
+
+205. **The eyes are drawn from the vector map (Nishant, 2026-12-13).** With every part at 2048 (decision 204) the eye
+   was the one soft edge left: a 1024 mask, sampled up. Step 08 now traces each eye's circle (decision 199: round seen
+   along the eye's axis) where it lies in the head's UVs, the line where the surface under the eye is the circle's
+   radius from its axis, at 4096 texels a side, and puts it in the head's vector map as its own artwork `eye`: an
+   outline through 32 points evenly along the line (a periodic spline, as a coat layer's), mirrored for the other eye.
+   The kiosk and the print then draw it at the tile's size like any artwork (decision 203); the `eye` mask file is the
+   same drawing at 1024, for Studio, and a head whose line cannot be traced, or whose drawing's area is more than 5 %
+   off the traced mask's with its holes filled, keeps the traced mask (kit.json's `eye` says which). The traced mask
+   leaves a hole where a fold or dent inside the circle faces away from the axis (the airedale's, a sixth of its eye);
+   the outline fills it, as an eye has no hole. All 129 heads trace, their drawings 0.96 to 1.03 of the filled masks'
+   areas (median 1.00). The 32-point spline is within about 1.3 texels at 2048 of the traced line and smooths its
+   zigzag where it crosses a fold. A circle in the UVs would have been simpler, but the UVs are not conformal round the
+   eye: on eight breeds it lands 0.90 to 1.12 of the radius from the axis, an oval head-on. The flat top on the pug's eye in the print texture is the brow fold seen in UV, not
+   a flat eye: on the model the eye is round head-on. The nose stays a mask file. `fixtures/artwork/` is regenerated
+   from today's heads, the eye among the parity cases.
