@@ -53,16 +53,27 @@ export function sampleMask(m: MaskImage, size: number): Float64Array {
 export function paintLayers(size: number, t: KitTexture, masks: Map<string, MaskImage>, eye?: string, nose?: string): Float64Array {
   const n = size * size;
   const img = new Float64Array(n * 3);
-  const a = rgb(t.base.hex);
-  for (let i = 0; i < n; i++) img.set(a, i * 3);
-  for (const [name, colour] of maskLayers(t, eye, nose)) {
+  const [r, g, b] = rgb(t.base.hex);
+  for (let i = 0; i < n * 3; i += 3) {
+    img[i] = r;
+    img[i + 1] = g;
+    img[i + 2] = b;
+  }
+  for (const [name, [c0, c1, c2]] of maskLayers(t, eye, nose)) {
     const m = masks.get(name);
     if (!m) continue;
-    const w = sampleMask(m, size);
+    // a mask the tile's own size is read in place (sampleMask's own values, data / 255), without a copy: a 2048 tile
+    // is 4M texels (decision 204)
+    const own = m.w === size && m.h === size;
+    const w = own ? null : sampleMask(m, size);
+    const d = m.data;
     for (let i = 0; i < n; i++) {
-      const a = w[i];
+      const a = own ? d[i] / 255 : w![i];
       if (a === 0) continue; // x * (1 - 0) + c * 0 is x: most of a layer is off
-      for (let k = 0; k < 3; k++) img[i * 3 + k] = img[i * 3 + k] * (1 - a) + colour[k] * a;
+      const j = i * 3, o = 1 - a;
+      img[j] = img[j] * o + c0 * a;
+      img[j + 1] = img[j + 1] * o + c1 * a;
+      img[j + 2] = img[j + 2] * o + c2 * a;
     }
   }
   return img;

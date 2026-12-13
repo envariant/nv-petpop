@@ -1550,3 +1550,14 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    drawing one artwork at 2040 takes about 0.1 s in Python. `fixtures/artwork/parity.json` adds every artwork and coat
    layer on the beagle at 2040, which the print's and the kiosk's code both match. The eye and nose stay mask files at
    1024, sampled up: they are not drawn from the map.
+
+204. **A part's texture is 2048 on screen too (Nishant, 2026-12-13).** At 1024 the kiosk's figure still looked
+   pixellated. Every part's tile on screen is now 2048 (`kitFigure.ts` TILE), as in the print, and its artworks are
+   drawn at it (decision 203); the eye and nose mask files (1024) are sampled up, as in the print. Three more changes
+   go with it. The painter reads a mask the tile's own size in place and blends a texel's three channels in one step
+   (the same sums, so gate 7 still matches the print byte for byte): a 2048 tile with 22 full-size masks repaints in
+   about 185 ms on an M-series Mac (360 ms before this, 95 ms at 1024), and drawing one artwork at 2048 takes about
+   0.17 s. The painted textures kept drop from 96 to 24, as a 2048 one is about 22 MB of GPU memory with its
+   mipmaps. The textures filter anisotropically (8x, or the GPU's most), so the head's sides stay sharp seen edge
+   on, and the 3D view renders at up to 2x the CSS pixels (it was 1.5x), so a Retina screen gets its own pixels
+   rather than the browser's enlargement.

@@ -12,7 +12,8 @@ import { artworkOf, kitPlan, maskLayers, type Kit, type KitComposition, type Kit
 import { LANDMARK_SLOTS, kitLandmarks, paintKitTile, partBase, type KitSlot, type MaskImage } from './kitPaint';
 import { socketFrames } from './library';
 
-const TILE = 1024; // every part's tile on screen: a kit mask's size, so the masks are not resampled (decision 202)
+const TILE = 2048; // every part's tile on screen, as in the print (decisions 202, 204); its artworks are drawn at it
+const MAX_TEXTURES = 24; // painted tiles kept: 2048 RGBA with its mipmaps is about 22 MB of GPU memory each
 
 interface PartGeometry { geometry: THREE.BufferGeometry; base: BaseData }
 export interface KitHit { slot: KitSlot; p: [number, number, number] }
@@ -166,9 +167,10 @@ export class KitFigure {
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.magFilter = THREE.LinearFilter;
     tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.anisotropy = 8; // the head's sides, seen edge on, stay sharp (three clamps it to what the GPU offers)
     tex.generateMipmaps = true;
     tex.needsUpdate = true;
-    if (this.textures.size > 96) this.clearTextures();
+    if (this.textures.size >= MAX_TEXTURES) this.clearTextures();
     this.textures.set(key, tex);
     return tex;
   }

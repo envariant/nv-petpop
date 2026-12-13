@@ -28,8 +28,8 @@ SLOT_GROUP = {"torso": "body", "head": "head", "front_left": "leg_FL", "front_ri
               "hind_right": "leg_BR", "tail": "tail"}
 GROUPS = list(dict.fromkeys(SLOT_GROUP.values()))
 # Each part's cell of the print's albedo atlas, px, its gutter included (decision 202): the print gets 2048 per part,
-# whatever the GenAI profile's quality preset; the customer app paints 1024 per part on screen. The artworks are drawn
-# at the painted square's size (decision 203); the eye and nose mask files are 1024 and sampled up.
+# whatever the GenAI profile's quality preset; the customer app paints 2048 per part on screen too (decision 204). The
+# artworks are drawn at the painted square's size (decision 203); the eye and nose mask files are 1024 and sampled up.
 PRINT_TILE = 2048
 EYE, NOSE = "eye", "nose"
 GUTTER = 4  # pixels of repeated edge around each part's painted square in the atlas
