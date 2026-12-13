@@ -2,7 +2,8 @@
 """Write fixtures/artwork/: three heads' vector maps (as a release carries them, each with its breed's coat layers,
 decision 197) and parity.json, the sha256 of every artwork's mask on each at sizes 0, 0.3, 0.5 and 1
 (petpop_library.artwork, 128 px), and `cases`: each coat layer at those sizes with every region switch on, with none,
-and with one at a size of its own. tests/unit/test_artwork_draw.py and packages/scene/src/artwork.test.ts both check
+and with one at a size of its own, and `print`: every artwork and coat layer on the beagle at its default size, drawn
+at PRINT_PX, the print's painted square (decision 203). tests/unit/test_artwork_draw.py and packages/scene/src/artwork.test.ts both check
 their own masks against it: the kiosk and the print draw alike.
 
     python scripts/make_artwork_parity.py
@@ -24,6 +25,7 @@ OUT = ROOT / "fixtures" / "artwork"
 HEADS = ("beagle", "shih_tzu", "australian_shepherd")
 SIZES = (0.0, 0.3, 0.5, 1.0)
 PX = 128
+PRINT_PX = 2040   # kit_figure.PRINT_TILE less its gutters: an artwork is drawn at its tile's size (decision 203)
 
 
 def hashes(maps: dict[str, dict], arts: list[dict]) -> dict[str, str]:
@@ -54,6 +56,19 @@ def cases(maps: dict[str, dict]) -> list[dict]:
     return out
 
 
+def print_masks(maps: dict[str, dict], arts: list[dict]) -> dict[str, str]:
+    """The beagle's artworks and coat layers at their default sizes, PRINT_PX square."""
+    vm = maps["beagle"]
+    out = {}
+    for art in [*arts, *(vm.get("artworks") or [])]:
+        try:
+            m = AW.mask(vm, art, PRINT_PX)
+        except KeyError:
+            continue
+        out[art["name"]] = hashlib.sha256(m.tobytes()).hexdigest()
+    return out
+
+
 def main() -> None:
     sys.path.insert(0, str(ROOT / "scripts" / "heads"))
     import vector_coat as VC
@@ -68,7 +83,8 @@ def main() -> None:
         maps[b] = AW.release_map({**vm, "artworks": VC.artworks(coat)})
         (OUT / f"{b}.map.json").write_text(json.dumps(maps[b], separators=(",", ":")) + "\n")
     arts = [json.loads(p.read_text()) for p in sorted((ROOT / "data" / "artwork").glob("*.json"))]
-    doc = {"px": PX, "sizes": SIZES, "masks": hashes(maps, arts), "cases": cases(maps)}
+    doc = {"px": PX, "sizes": SIZES, "masks": hashes(maps, arts), "cases": cases(maps),
+           "print": {"breed": "beagle", "px": PRINT_PX, "masks": print_masks(maps, arts)}}
     (OUT / "parity.json").write_text(json.dumps(doc, indent=1) + "\n")
     print(f"{len(doc['masks'])} masks, {len(doc['cases'])} coat cases")
 

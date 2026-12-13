@@ -457,7 +457,7 @@ def mask(vm: dict[str, Any], art: dict[str, Any], px: int = 1024, size: float | 
 
 
 # ---------------------------------------------------------------------------------------------------- releases
-MASK_PX = 1024   # a kit's artwork is drawn at its masks' size, then sampled as they are (kitPaint.sampleMask)
+MASK_PX = 1024   # a kit mask's size; a kit's artwork is drawn at the size of the tile it paints (decision 203)
 MAP_KEYS = ("breed", "version", "regions", "island_nodes", "landmarks", "landmark_nodes", "artworks")
 COAT = ("coat_b", "coat_c", "coat_d")   # a breed's own coat layers (decision 197), painted in this order over colour A
 OWN = "own_"                           # own_<region>: a breed's own artwork for a region, a switch that paints nothing

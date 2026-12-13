@@ -1540,3 +1540,13 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    byte for byte. A mask the tile's own size is read pixel for pixel on screen (the bilinear weights are zero there),
    and a layer's empty texels are skipped: a 1024 tile with 22 full-size masks repaints in about 100 ms on an M-series
    Mac (185 ms without), 256 took 12.
+
+203. **The print draws a part's artworks at its own size (Nishant, 2026-12-13).** Decision 202 gave each part 2048 in the
+   print, but its artworks (every marking drawn from its head template's vector map, the breed's coat layers among
+   them) were still drawn at 1024 and sampled up to the 2040 px painted square, so the print's coat edges were the
+   1024 drawing's, blurred. An artwork is now drawn at the size of the tile it paints (`Release.artwork_mask`'s `px`,
+   which `kit_figure.slot_tiles` passes): 2040 in the print, 1024 on screen as before, and 128 in gate 7, which still
+   compares the two byte for byte. The vector maps are curves, so the finer drawing is sharper, not just bigger;
+   drawing one artwork at 2040 takes about 0.1 s in Python. `fixtures/artwork/parity.json` adds every artwork and coat
+   layer on the beagle at 2040, which the print's and the kiosk's code both match. The eye and nose stay mask files at
+   1024, sampled up: they are not drawn from the map.

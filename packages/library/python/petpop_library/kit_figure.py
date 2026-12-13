@@ -28,7 +28,8 @@ SLOT_GROUP = {"torso": "body", "head": "head", "front_left": "leg_FL", "front_ri
               "hind_right": "leg_BR", "tail": "tail"}
 GROUPS = list(dict.fromkeys(SLOT_GROUP.values()))
 # Each part's cell of the print's albedo atlas, px, its gutter included (decision 202): the print gets 2048 per part,
-# whatever the GenAI profile's quality preset; the customer app paints 1024 per part on screen.
+# whatever the GenAI profile's quality preset; the customer app paints 1024 per part on screen. The artworks are drawn
+# at the painted square's size (decision 203); the eye and nose mask files are 1024 and sampled up.
 PRINT_TILE = 2048
 EYE, NOSE = "eye", "nose"
 GUTTER = 4  # pixels of repeated edge around each part's painted square in the atlas
@@ -194,9 +195,10 @@ def slot_tiles(species: str, kit: dict[str, Any], comp: dict[str, Any], plan: di
                read: Callable[[str], bytes], mask_file: Callable[[str, str], str | None], size: int,
                draw: Callable[..., np.ndarray | None] | None = None) -> dict[str, tuple[str, np.ndarray]]:
     """Per slot, (tile key, (size, size, 3) uint8 painted tile): a slot shares its part's tile unless it has stamps of
-    its own. The customer app paints the same tiles (gate 7 compares them). `draw(uv_layout, name, size, on, sizes)`
-    draws an artwork on the template's vector map at the texture's size for it, the texture's markings `on` and their
-    `sizes` (Release.artwork_mask, decisions 196, 197), or None, when the mask file paints it."""
+    its own. The customer app paints the same tiles (gate 7 compares them). `draw(uv_layout, name, size, on, sizes,
+    px)` draws an artwork on the template's vector map at the texture's size for it, the texture's markings `on` and
+    their `sizes` (Release.artwork_mask, decisions 196, 197), `px` square, the tile's own size, so its edges are drawn
+    at the tile's resolution, not resampled (decision 203); or None, when the mask file paints it."""
     from PIL import Image
 
     plan = plan or P.compose_plan(kit, variants_for(kit, comp), comp["pose_id"], comp["preset_id"])
@@ -217,7 +219,7 @@ def slot_tiles(species: str, kit: dict[str, Any], comp: dict[str, Any], plan: di
             sizes = comp["texture"].get("sizes") or {}
             on = list(comp["texture"].get("markings") or [])
             for name in names:
-                drawn = draw(uvl, name, sizes.get(name), on, sizes) if draw else None
+                drawn = draw(uvl, name, sizes.get(name), on, sizes, size) if draw else None
                 if drawn is not None:
                     masks_of[uvl][name] = drawn
                     continue

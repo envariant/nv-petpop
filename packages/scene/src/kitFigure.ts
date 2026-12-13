@@ -3,7 +3,7 @@
 // on the floor. Geometry, masks and painted tiles are cached, so a colour or a spot repaints one tile and a shape
 // change re-places, without reloading. A slot shares its part's tile unless it has stamps of its own. An artwork the
 // release can draw (its head template's vector map and the artwork, decision 196) is drawn at the texture's size for it,
-// as the print draws it (Release.artwork_mask); any other marking is its mask file.
+// as the print draws it (Release.artwork_mask), at the tile's own size (decision 203); any other marking is its mask file.
 import * as THREE from 'three';
 import type { BaseData } from './atlas';
 import { loadGlb } from './glb';
@@ -13,7 +13,6 @@ import { LANDMARK_SLOTS, kitLandmarks, paintKitTile, partBase, type KitSlot, typ
 import { socketFrames } from './library';
 
 const TILE = 1024; // every part's tile on screen: a kit mask's size, so the masks are not resampled (decision 202)
-const ARTWORK_PX = 1024; // artwork.MASK_PX: drawn at a kit mask's size, then sampled as the masks are
 
 interface PartGeometry { geometry: THREE.BufferGeometry; base: BaseData }
 export interface KitHit { slot: KitSlot; p: [number, number, number] }
@@ -110,8 +109,9 @@ export class KitFigure {
 
   /** A marking's mask: an artwork drawn on the template's map at the texture's size for it, the texture's markings on
    *  (a coat layer's region pieces, decision 197), else its mask file (Release.artwork_mask). The map's own artworks
-   *  (the breed's coat) come first, then the release's. */
-  private async markingMask(layout: string, name: string, t: KitTexture): Promise<MaskImage | null> {
+   *  (the breed's coat) come first, then the release's. An artwork is drawn `px` square, the tile's size, so its
+   *  edges are the tile's own, not resampled (decision 203). */
+  private async markingMask(layout: string, name: string, t: KitTexture, px: number): Promise<MaskImage | null> {
     const map = this.manifest.maps?.find((x) => x.uv_layout === layout);
     const vm = map ? await this.vectorMap(map.file) : null;
     const art = vm ? ownArtwork(vm, name) ?? artworkOf(this.manifest, layout, name)?.art ?? null : null;
@@ -120,11 +120,11 @@ export class KitFigure {
       const whens = [...new Set(art.features.map((f) => f.when).filter((w): w is string => !!w))];
       const on = whens.filter((w) => t.markings.includes(w));
       const sizes = Object.fromEntries(whens.filter((w) => t.sizes?.[w] !== undefined).map((w) => [w, t.sizes![w]]));
-      const sig = JSON.stringify([t.sizes?.[name], on, sizes]);
+      const sig = JSON.stringify([t.sizes?.[name], on, sizes, px]);
       if (this.drawn.get(key)?.sig !== sig) {
         let m: MaskImage | null = null;
         try {
-          m = { data: artworkMask(vm, art, ARTWORK_PX, t.sizes?.[name], t.markings, t.sizes), w: ARTWORK_PX, h: ARTWORK_PX };
+          m = { data: artworkMask(vm, art, px, t.sizes?.[name], t.markings, t.sizes), w: px, h: px };
         } catch (e) {
           if (!(e instanceof MissingRegion)) throw e; // a region this head lacks: its mask file, if any
         }
@@ -147,7 +147,7 @@ export class KitFigure {
     const masks = new Map<string, MaskImage>();
     if (p.part.uv_layout) {
       for (const [name] of maskLayers(c.texture, c.eye_colour, c.nose_colour)) {
-        const m = await this.markingMask(p.part.uv_layout, name, c.texture);
+        const m = await this.markingMask(p.part.uv_layout, name, c.texture, size);
         if (m) masks.set(name, m);
       }
     }

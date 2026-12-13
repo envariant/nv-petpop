@@ -423,6 +423,9 @@ def test_a_head_templates_vector_map_ships_with_the_artworks_drawn_on_it(client)
     rel = Mem(manifest, ROOT)
     small, big = rel.artwork_mask("dog-azawakh-head-1", "brows", 0.0), rel.artwork_mask("dog-azawakh-head-1", "brows", 1.0)
     assert small is not None and small.shape == (1024, 1024) and int(big.sum()) > int(small.sum())
+    fine = rel.artwork_mask("dog-azawakh-head-1", "brows", 1.0, px=2040)   # the print's painted square (decision 203)
+    edge = lambda m: int(((m > 0) & (m < 255)).sum())   # noqa: E731
+    assert fine.shape == (2040, 2040) and edge(fine) > 1.5 * edge(big)   # drawn there: twice the texels along its edges
     assert rel.artwork_mask("dog-azawakh-head-1", "markings", 0.5) is None   # not an artwork: its mask file paints it
     assert not rel.artwork_mask("dog-azawakh-head-1", "crest", 0.5).any()  # optional, and the beagle's map has no crest
 

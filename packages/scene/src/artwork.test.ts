@@ -8,7 +8,9 @@ import { artworkMask, ownArtwork, paintOrder, type Artwork, type VectorMap } fro
 
 const root = resolve(__dirname, '../../..');
 interface Case { breed: string; name: string; size: number; on: string[] | null; sizes: Record<string, number>; sha256: string }
-const parity = JSON.parse(readFileSync(resolve(root, 'fixtures/artwork/parity.json'), 'utf8')) as { px: number; sizes: number[]; masks: Record<string, string>; cases: Case[] };
+const parity = JSON.parse(readFileSync(resolve(root, 'fixtures/artwork/parity.json'), 'utf8')) as {
+  px: number; sizes: number[]; masks: Record<string, string>; cases: Case[]; print: { breed: string; px: number; masks: Record<string, string> };
+};
 const HEADS = ['beagle', 'shih_tzu', 'australian_shepherd'];
 const arts = readdirSync(resolve(root, 'data/artwork')).filter((f) => f.endsWith('.json')).sort()
   .map((f) => JSON.parse(readFileSync(resolve(root, 'data/artwork', f), 'utf8')) as Artwork);
@@ -41,6 +43,18 @@ describe('artwork drawn from a vector map', () => {
       const got = createHash('sha256').update(artworkMask(vm, ownArtwork(vm, c.name)!, parity.px, c.size, c.on ?? undefined, c.sizes)).digest('hex');
       expect(got, JSON.stringify(c)).toBe(c.sha256);
     }
+  });
+
+  // decision 203: an artwork is drawn at its tile's size, the print's painted square among them
+  it("draws at the print's size as the print does", () => {
+    const vm = map(parity.print.breed);
+    const all = [...arts, ...(vm.artworks ?? [])];
+    for (const [name, want] of Object.entries(parity.print.masks)) {
+      const art = all.find((a) => a.name === name)!;
+      const got = createHash('sha256').update(artworkMask(vm, art, parity.print.px)).digest('hex');
+      expect(got, name).toBe(want);
+    }
+    expect(Object.keys(parity.print.masks).length).toBeGreaterThan(arts.length);
   });
 
   it('paints the coat first and the switches not at all', () => {

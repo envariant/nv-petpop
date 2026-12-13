@@ -41,6 +41,7 @@ def test_the_parity_fixture_is_current():
     maps = {b: head(b) for b in HEADS}
     assert P.hashes(maps, ARTS) == PARITY["masks"]
     assert P.cases(maps) == PARITY["cases"]
+    assert P.print_masks(maps, ARTS) == PARITY["print"]["masks"]   # each drawn at the print's size (decision 203)
 
 
 def test_a_coat_layer_gives_the_kiosks_bytes_with_its_switches_on_off_and_sized():

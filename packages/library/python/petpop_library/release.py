@@ -144,8 +144,9 @@ class Release:
         return next((mp["file"] for mp in self.manifest.get("maps") or [] if mp["uv_layout"] == uv_layout), None)
 
     def artwork_mask(self, uv_layout: str, name: str, size: float | None = None, on: list[str] | None = None,
-                     sizes: dict[str, float] | None = None):
-        """An artwork drawn on a template's vector map at this size (decision 196), as the kiosk draws it, or None when
+                     sizes: dict[str, float] | None = None, px: int | None = None):
+        """An artwork drawn on a template's vector map at this size (decision 196), `px` square (the tile it paints,
+        decision 203; a kit mask's size when None), as the kiosk draws it, or None when
         the release has no map for the template or no artwork of that name (the mask file paints it then). The map's
         own artworks (the breed's coat layers, decision 197) come first, then the release's; `on` and `sizes`, the
         texture's markings and sizes, switch a coat layer's region pieces on and size them."""
@@ -163,7 +164,7 @@ class Release:
         if art is None:
             return None
         try:
-            return AW.mask(vm, art, AW.MASK_PX, size, on, sizes)
+            return AW.mask(vm, art, px or AW.MASK_PX, size, on, sizes)
         except KeyError:   # a region this head lacks: nothing to draw
             return None
 
