@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Write fixtures/artwork/: three heads' vector maps (as a release carries them, each with its breed's coat layers,
-decision 197, its eyes' outline, decision 205, and its nose's, decision 206) and parity.json, the sha256 of every artwork's mask on each at sizes 0, 0.3, 0.5 and 1
+decision 197, its eyes' outline, decision 205, its nose's, decision 206,
+and its regions as its coat colours them, decision 207) and parity.json, the sha256 of every artwork's mask on each at sizes 0, 0.3, 0.5 and 1
 (petpop_library.artwork, 128 px), and `cases`: each coat layer at those sizes with every region switch on, with none,
 and with one at a size of its own, and `print`: every artwork and coat layer on the beagle at its default size, drawn
 at PRINT_PX, the print's painted square (decision 203). tests/unit/test_artwork_draw.py and packages/scene/src/artwork.test.ts both check

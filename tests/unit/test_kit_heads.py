@@ -230,3 +230,48 @@ def test_the_nose_is_its_faces_outline_as_a_simplified_spline_in_the_map():
     with pytest.raises(ValueError):   # a nose is never switched
         K.A.AW.release_map({**vm, "artworks": [{**art, "features": [{**art["features"][0], "when": "own_muzzle"}]}]})
     assert K.nose_outline(head, np.zeros(0, int)) == []
+
+
+def _ellipse(cx, cy, rx, ry, n, start=90.0, sign=1.0):
+    t = np.radians(start + sign * 360.0 * np.arange(n) / n)
+    return np.c_[cx + rx * np.cos(t), cy + ry * np.sin(t)].tolist()
+
+
+def test_a_region_the_coat_colours_is_redrawn_as_its_patch():
+    """Decision 207: a brow takes its coat patch as it is; the muzzle the patch's part inside its old outline, when
+    that covers most of it and holds the nose; a spot that does not leaves the muzzle as it was."""
+    AW = K.A.AW
+    vm = {"regions": {"muzzle": _ellipse(0, -0.3, 0.2, 0.15, 20),               # node 0 the top, down the left
+                      "nose": _ellipse(0, -0.22, 0.04, 0.03, 6),
+                      "brows": _ellipse(-0.15, 0.1, 0.07, 0.03, 12, 0.0, -1.0)},  # clockwise from the inner end
+          "island_nodes": _ellipse(0, 0, 0.7, 0.7, 64), "landmark_nodes": {"muzzle": {"nose_level": 3.0, "widest": 5.0}}}
+
+    def coat(*feats):
+        return {**vm, "artworks": [{"name": "coat_b", "features": [{"kind": "outline", **f} for f in feats]}]}
+
+    wide = {"rings": [_ellipse(0, -0.3, 0.24, 0.12, 64)], "when": "own_muzzle"}   # wider than the muzzle, not as tall
+    brow = {"rings": [_ellipse(-0.16, 0.12, 0.05, 0.035, 64)], "mirror": True, "when": "own_brows"}
+    out, rep = K.coat_regions(coat(wide, brow), ["own_brows", "own_muzzle"])
+    assert rep["muzzle"]["from"] == "coat" and rep["brows"]["from"] == "coat", rep
+    assert len(out["regions"]["muzzle"]) == 20 and len(out["regions"]["brows"]) == 12   # the fixed node counts
+
+    def m(v, feats):
+        return AW.mask(v, {"name": "x", "features": feats}, 512) > 127
+
+    def iou(a, b):
+        return (a & b).sum() / (a | b).sum()
+
+    muzzle = m(out, [{"kind": "region", "region": "muzzle"}])
+    clipped = m(vm, [{"kind": "region", "region": "muzzle"}]) & m(vm, [{"kind": "outline", "rings": wide["rings"]}])
+    assert iou(muzzle, clipped) > 0.97   # the patch, clipped to the old muzzle
+    brows = m(out, [{"kind": "region", "region": "brows"}])
+    assert iou(brows, m(vm, [{"kind": "outline", "rings": brow["rings"], "mirror": True}])) > 0.97   # the patch as it is
+    nodes = np.array(out["regions"]["muzzle"])
+    assert nodes[0, 0] == 0 and nodes[0, 1] > nodes[10, 1] and nodes[10, 0] == 0   # node 0 the top, node 10 the bottom
+    assert np.allclose(nodes[1:10], nodes[19:10:-1] * [-1, 1])   # symmetric
+    assert 0 < out["landmark_nodes"]["muzzle"]["nose_level"] < 10 and 0 < out["landmark_nodes"]["muzzle"]["widest"] < 10
+
+    spot = {"rings": [_ellipse(0, -0.4, 0.03, 0.03, 16)], "when": "own_muzzle"}   # a chin spot: misses the nose
+    out, rep = K.coat_regions(coat(spot), ["own_muzzle"])
+    assert rep["muzzle"]["from"] == "map" and "nose" in rep["muzzle"]["why"]
+    assert out["regions"]["muzzle"] == vm["regions"]["muzzle"] and out["landmark_nodes"] == vm["landmark_nodes"]

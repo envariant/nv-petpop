@@ -1591,3 +1591,23 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    (median 11), areas 0.97 to 1.01 of the faces' (median 0.995). The faces' outline is the shape: where the labels are
    jagged (the lowchen's, the keeshond's) the spline smooths them; where they have a real notch (the english toy
    terrier's sides) it keeps it, on more nodes. `fixtures/artwork/` is regenerated, the nose among the parity cases.
+
+207. **A region the coat colours is redrawn as its patch (Nishant, 2026-12-14).** Decision 197 made a coat piece lying
+   two thirds or more on a region the breed's own artwork for it (own_<region>) but left the region's outline as step
+   05's labels drew it, so the catalogue artworks placed on it (the blaze into the muzzle) missed the colour the
+   breed has there. Step 08 now redraws such a region in the head's released map as the patch, on its fixed nodes
+   (vector_maps.central and paired, as step 07 fits a region): the brows and crest take the patch as it is, one piece
+   a side for the brows and one across the middle for the crest; the muzzle takes the patch's part inside its old
+   outline, so a blaze's stripe up the forehead or a pug's mask round its eyes never becomes muzzle, and only when
+   that part covers two thirds of the old muzzle and holds the nose (95 %), so a chin spot does not shrink the muzzle
+   to it. The ears, eyes and nose are never redrawn from the coat: their regions are step 05's labels. A redrawn
+   region may overlap another region at most 2 % more of its area than the old one did; the muzzle's landmarks are
+   found again on its new outline (nose_level level with the nose's centre, widest the point nearest the old one,
+   which was found in 3D). A region that fails a test keeps its outline, and kit.json's `regions` says which and why.
+   Only the released map changes: the head's UVs and step 07's map stay, as the map's frame is the UV square. On
+   today's heads: 11 brows and 23 muzzles redrawn; six muzzles kept (the border terrier's chin, the petit
+   brabançon's, the cesky's and dalmatian's spots miss the nose; the dachshund's and sheltie's patches cover 0.61
+   and 0.34 of their muzzles). Where the paint has a notch (the doberman's and miniature pinscher's black bridge
+   down to the nose) the muzzle keeps it. The catalogue's muzzle and brows artworks stay withheld where the breed
+   has its own (decision 197); the blaze follows the new muzzle. `fixtures/artwork/` is regenerated: its three
+   heads' muzzles are redrawn.

@@ -9,7 +9,9 @@ The kit's head is the step 07 head: the conditioned mesh (symmetric, quads), its
 remapped colour. Its template (dog-<breed>-head-1) gets, all in those UVs, 1024 px:
   - the breed's coat as vectors (decision 197, vector_coat.py): colour A under up to three layers (coat_b, coat_c,
     coat_d), each its own colour; a mask per layer and one per region switch (own_<region>: the layers' pieces on that
-    region, which on this breed replace the catalogue's artwork for it). They replace decision 151's `markings` and
+    region, which on this breed replace the catalogue's artwork for it; the brows, muzzle or crest so coloured are
+    redrawn in the map as their patch, the muzzle clipped to its old outline, decision 207). They replace decision
+    151's `markings` and
     `markings_c` regions. `eye` and `nose` from step 05's labels (checked by hand), not found by colour; the eyes as
     their circles (decision 199), each traced where it lies in the UVs into the map as an outline of EYE_NODES
     points, the map's own artwork `eye`, so the kiosk and the print draw them at any size (decision 205); the nose
@@ -237,6 +239,118 @@ def nose_artwork(rings: list[list[list[float]]]) -> dict[str, Any]:
     return {"name": H.NOSE, "features": [{"kind": "outline", "rings": [r]} for r in rings]}
 
 
+REDEFINED = ("brows", "muzzle", "crest")   # regions a coat patch redefines (decision 207); never ears, eyes or nose
+CLIPPED = ("muzzle",)   # the patch's part inside the old outline (it never grows into a blaze's stripe or eye rings)
+REGION_PX = 1024        # the texels a side a patch is traced at
+REGION_COVER = 2 / 3    # a clipped patch covers this much of the old region at least, and NOSE_IN of the nose
+NOSE_IN = 0.95
+REGION_CLEAR = 0.02     # of the new region: the most more of it than of the old may overlap another region
+REGION_SPECK = 0.01     # of the new region: a piece smaller than this is a speck, left out
+
+
+def _rings_of(m: np.ndarray) -> list[np.ndarray]:
+    """A mask's pieces (0 to 1, at REGION_PX) as closed outlines in the map's frame, anticlockwise, first repeated
+    last, largest first; specks left out."""
+    import vector_coat as VC
+    from skimage import measure
+
+    out = []
+    for c in measure.find_contours(np.pad(m, 1), 0.5):
+        if len(c) < 8 or not np.allclose(c[0], c[-1]):
+            continue
+        q = VC.to_map(c - 1, REGION_PX)
+        a = A.AW.signed_area([tuple(t) for t in q])
+        out.append((abs(a), q if a > 0 else q[::-1]))
+    out.sort(key=lambda t: -t[0])
+    return [q for a, q in out if a >= REGION_SPECK * out[0][0]] if out else []
+
+
+def _region_mask(vm: dict[str, Any], region: str) -> np.ndarray:
+    return A.AW.mask(vm, {"name": region, "features": [{"kind": "region", "region": region}]}, REGION_PX) / 255.0
+
+
+def coat_regions(vm: dict[str, Any], switches: list[str]) -> tuple[dict[str, Any], dict[str, Any]]:
+    """The map with each region in REDEFINED that the breed's coat colours (its own_<region> switch: pieces lying
+    MAJORITY in it, decision 197) redrawn as those pieces (decision 207), on the region's fixed nodes; and a report
+    per region. A pair takes its pieces as they are, one a side; a CLIPPED region the pieces' part inside its old
+    outline, when that covers REGION_COVER of it and NOSE_IN of the nose; a central one is one piece across the axis.
+    The new region overlaps no other region more than the old did (REGION_CLEAR); the muzzle's landmarks are found
+    again on it. A region that fails any of these keeps its outline, and the report says why."""
+    import vector_maps as V
+    from scipy import ndimage
+
+    regions, marks = dict(vm["regions"]), {k: dict(v) for k, v in (vm.get("landmark_nodes") or {}).items()}
+    report: dict[str, Any] = {}
+    for r in REDEFINED:
+        sw = f"{A.AW.OWN}{r}"
+        if sw not in switches or r not in regions:
+            continue
+        feats = [{k: v for k, v in f.items() if k != "when"} for a in vm.get("artworks") or [] for f in a["features"]
+                 if f.get("when") == sw]
+        patch = A.AW.mask(vm, {"name": sw, "features": feats}, REGION_PX) / 255.0
+        old = _region_mask(vm, r)
+        m = np.minimum(patch, old) if r in CLIPPED else patch
+        m = np.where(ndimage.binary_fill_holes(m > 0.5), np.maximum(m, (m > 0.5).astype(float)), m)
+        on, was = m > 0.5, old > 0.5
+        why = None
+        if r in CLIPPED:
+            cover = float((on & was).sum()) / max(float(was.sum()), 1.0)
+            nose = _region_mask(vm, "nose") > 0.5 if "nose" in regions else None
+            held = float(on[nose].mean()) if nose is not None and nose.any() else 1.0
+            report[r] = {"cover": round(cover, 3), "nose_in": round(held, 3)}
+            if cover < REGION_COVER or held < NOSE_IN:
+                why = f"its patch covers {cover:.2f} of it and {held:.2f} of the nose"
+        for other in regions:
+            if why or other in (r, "nose" if r == "muzzle" else None):
+                continue
+            o = _region_mask(vm, other) > 0.5
+            grew = float((on & o).sum()) / max(float(on.sum()), 1.0) - float((was & o).sum()) / max(float(was.sum()), 1.0)
+            if grew > REGION_CLEAR:
+                why = f"its patch overlaps the {other} ({grew:.3f} more than it did)"
+        if not why:
+            half = REGION_PX // 2
+            if r in A.AW.PAIRED:
+                sides = [_rings_of(np.where(np.arange(REGION_PX) < half, m, 0.0)),
+                         _rings_of(np.where(np.arange(REGION_PX) >= half, m, 0.0))]
+                if any(len(s) != 1 for s in sides):
+                    why = f"its patch is {len(sides[0])} and {len(sides[1])} pieces a side, not one"
+                else:   # each side clockwise, the right mirrored onto the left (vector_maps.left_outline)
+                    ps = [sides[0][0][:-1][::-1], sides[1][0][:-1] * [-1.0, 1.0]]
+                    nodes = V.paired(r, [(P, np.c_[P, np.zeros(len(P))], None) for P in ps], V.NODES[r])
+            else:
+                rings = _rings_of(m)
+                if len(rings) != 1 or not len(V.axis_cuts(rings[0])) >= 2:
+                    why = f"its patch is {len(rings)} pieces, not one across the middle"
+                else:
+                    nodes = V.central(rings[0], V.NODES[r])
+                    if r == "muzzle" and "muzzle" in marks:
+                        marks["muzzle"] = muzzle_marks(vm, rings[0], marks["muzzle"])
+        report[r] = {**report.get(r, {}), "from": "coat" if not why else "map"} | ({"why": why} if why else {})
+        if not why:
+            regions[r] = np.round(nodes, 6).tolist()
+    return {**vm, "regions": regions, **({"landmark_nodes": marks} if marks else {})}, report
+
+
+def muzzle_marks(vm: dict[str, Any], outline: np.ndarray, old: dict[str, float]) -> dict[str, float]:
+    """The muzzle's landmarks (vector_maps.muzzle_landmarks) on its new outline, as fractional nodes down its left:
+    nose_level where it is level with the nose's centre, widest at its point nearest the old widest (that one is
+    found in 3D, which the map has not)."""
+    import vector_maps as V
+
+    n = V.NODES["muzzle"]
+    left = V.half_arcs(outline)[0][0]
+    out = dict(old)
+    if "nose" in vm["regions"]:
+        ring = np.array(A.AW.Closed(A.AW.nodes_of(vm, "nose")).ring(8))
+        k = V.level_crossing(left[:, 1], float(ring[:, 1].mean()))
+        if k is not None:
+            out["nose_level"] = round(V.arc_fraction(left, k) * n / 2, 6)
+    if "widest" in old:
+        w = np.array(A.AW.Closed(A.AW.nodes_of(vm, "muzzle")).at(old["widest"])[:2])
+        out["widest"] = round(V.arc_fraction(left, float(np.argmin(np.linalg.norm(left - w, axis=1)))) * n / 2, 6)
+    return out
+
+
 def switch_mask(vm: dict[str, Any], own: list[dict[str, Any]], switch: str) -> np.ndarray:
     """A region switch's mask: every coat layer's pieces it switches, at their default size."""
     feats = [{k: v for k, v in f.items() if k != "when"} for art in own for f in art["features"] if f.get("when") == switch]
@@ -256,7 +370,7 @@ def prepare(breed: str, source: Path, arts: list[dict[str, Any]], names: dict[st
     vm = json.loads((folder / "vector_map.json").read_text())
     coat = VC.vectorise(vm, head.texture, shape=VC.geometry(folder / f"{breed}__head.obj"))
     own, switches = VC.artworks(coat), VC.overrides(coat)
-    vm = {**vm, "artworks": own}
+    vm, redrawn = coat_regions({**vm, "artworks": own}, switches)   # a region the coat colours is its patch (decision 207)
     eye, nose = {"drawn": "faces"}, {"drawn": "faces"}
     if circle and H.EYE in masks:   # the eyes as their circles, not their faces (decision 199)
         traced = eye_mask(head, regions.eye_faces, regions.nose_faces, circle)
@@ -308,7 +422,7 @@ def prepare(breed: str, source: Path, arts: list[dict[str, Any]], names: dict[st
     pieces = sum(len(ly["pieces"]) for ly in coat["layers"])
     return {"masks": masks, "texture": texture, "offered": offered, "missing": missing, "map": A.AW.release_map(vm),
             "coat": {"colours": coat["colours"], "layers": [a["name"] for a in own], "switches": switches,
-                     "pieces": pieces}, "eye": eye, "nose": nose}
+                     "pieces": pieces}, "eye": eye, "nose": nose, "regions": redrawn}
 
 
 def painted(texture: dict[str, Any], masks: dict[str, np.ndarray], every: bool = False, size: int = 1024) -> np.ndarray:
@@ -334,7 +448,8 @@ def write(breed: str, out: Path, made: dict[str, Any]) -> dict[str, Any]:
     Image.fromarray(painted(made["texture"], made["masks"], every=True)).save(folder / f"{breed}__every.png")
     doc = {"breed_id": breed, "uv_layout": layout, "masks": files, "map": f"{layout}__map.json",
            "texture": made["texture"], "offered": made["offered"],
-           "missing": made["missing"], "coat": made["coat"], "eye": made["eye"], "nose": made["nose"]}
+           "missing": made["missing"], "coat": made["coat"], "eye": made["eye"], "nose": made["nose"],
+           "regions": made["regions"]}
     (folder / "kit.json").write_text(json.dumps(doc, indent=2) + "\n")
     return doc
 
