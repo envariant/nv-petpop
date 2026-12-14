@@ -12,7 +12,9 @@ remapped colour. Its template (dog-<breed>-head-1) gets, all in those UVs, 1024 
     region, which on this breed replace the catalogue's artwork for it). They replace decision 151's `markings` and
     `markings_c` regions. `eye` and `nose` from step 05's labels (checked by hand), not found by colour; the eyes as
     their circles (decision 199), each traced where it lies in the UVs into the map as an outline of EYE_NODES
-    points, the map's own artwork `eye`, so the kiosk and the print draw them at any size (decision 205);
+    points, the map's own artwork `eye`, so the kiosk and the print draw them at any size (decision 205); the nose
+    as its labelled faces' outline, smoothed and simplified to the fewest spline nodes that keep within a texel of it,
+    the map's own artwork `nose` (decision 206);
   - an artwork mask per data/artwork/*.json the breed has the regions for (decision 193) and does not colour itself:
     brows, ears, ear_tips, eye_patches, muzzle, crest, blaze; each a marking the customer may switch on, in its own
     colour (decision 194), drawn at its default size;
@@ -193,6 +195,48 @@ def eye_artwork(points: list[list[float]]) -> dict[str, Any]:
     return {"name": H.EYE, "features": [{"kind": "outline", "rings": [points], "mirror": True}]}
 
 
+NOSE_TRACE_PX = 4096   # the texels a side the nose's faces are traced at (a face's edge is about 7 of them)
+NOSE_BLUR_PX = 6.0     # at NOSE_TRACE_PX: the faces' outline smoothed over about a face, so their steps go
+NOSE_SIMPLE_PX = 4.0   # at NOSE_TRACE_PX (a texel at 1024): its spline keeps within this of it, on the fewest nodes
+NOSE_AREA_SLACK = 0.05  # the spline's area within this share of the faces', or the head keeps their mask
+
+
+def nose_outline(head: H.Head, nose: np.ndarray, size: int = NOSE_TRACE_PX) -> list[list[list[float]]]:
+    """The nose's painted faces as splines in the head's vector map (decision 206): the faces traced at `size` texels
+    a side, their outline smoothed over NOSE_BLUR_PX, each piece's outline (a nose has no holes: they are filled) as
+    the fewest nodes, evenly along it, whose periodic spline keeps within NOSE_SIMPLE_PX of it, anticlockwise."""
+    import vector_coat as VC
+    from scipy import ndimage
+    from skimage import measure
+
+    if not len(nose):
+        return []
+    pad = int(np.ceil(4 * NOSE_BLUR_PX)) + 2
+    uv = head.vt[head.faces[nose][:, :, 1]].reshape(-1, 2) * size
+    x0 = int(np.floor(uv[:, 0].min())) - pad
+    y0 = int(np.floor(size - uv[:, 1].max())) - pad
+    side = int(np.ceil(max(np.ptp(uv[:, 0]), np.ptp(uv[:, 1])))) + 2 * pad + 2
+    # the faces in a side x side window, its corner at texel (y0, x0) of the size x size square
+    vt = np.c_[(head.vt[:, 0] * size - x0) / side, (head.vt[:, 1] * size + y0 - size + side) / side]
+    faces = ndimage.binary_fill_holes(H.rasterise(vt, head.faces[nose], side) >= 0)
+    soft = ndimage.gaussian_filter(faces.astype(float), NOSE_BLUR_PX)
+    out = []
+    for c in measure.find_contours(soft, 0.5):
+        if len(c) < 8 or not np.allclose(c[0], c[-1]):
+            continue
+        nodes = VC.fewest_nodes(c[:-1], NOSE_SIMPLE_PX) + [y0, x0]
+        q = VC.to_map(nodes, size)
+        if A.AW.signed_area([tuple(t) for t in q]) < 0:
+            q = q[::-1]
+        out.append(np.round(q, 6).tolist())
+    return out
+
+
+def nose_artwork(rings: list[list[list[float]]]) -> dict[str, Any]:
+    """The nose as the map's own artwork (decision 206): an outline per piece, never mirrored (it spans the middle)."""
+    return {"name": H.NOSE, "features": [{"kind": "outline", "rings": [r]} for r in rings]}
+
+
 def switch_mask(vm: dict[str, Any], own: list[dict[str, Any]], switch: str) -> np.ndarray:
     """A region switch's mask: every coat layer's pieces it switches, at their default size."""
     feats = [{k: v for k, v in f.items() if k != "when"} for art in own for f in art["features"] if f.get("when") == switch]
@@ -213,7 +257,7 @@ def prepare(breed: str, source: Path, arts: list[dict[str, Any]], names: dict[st
     coat = VC.vectorise(vm, head.texture, shape=VC.geometry(folder / f"{breed}__head.obj"))
     own, switches = VC.artworks(coat), VC.overrides(coat)
     vm = {**vm, "artworks": own}
-    eye = {"drawn": "faces"}
+    eye, nose = {"drawn": "faces"}, {"drawn": "faces"}
     if circle and H.EYE in masks:   # the eyes as their circles, not their faces (decision 199)
         traced = eye_mask(head, regions.eye_faces, regions.nose_faces, circle)
         masks[H.EYE] = traced
@@ -227,6 +271,16 @@ def prepare(breed: str, source: Path, arts: list[dict[str, Any]], names: dict[st
                 vm = {**vm, "artworks": [*own, art]}
                 masks[H.EYE] = drawn
                 eye["drawn"] = "outline"
+    rings = nose_outline(head, regions.nose_faces) if H.NOSE in masks else []
+    if rings:   # the nose as its faces' spline, drawn from the map at any size (decision 206)
+        art = nose_artwork(rings)
+        drawn = A.AW.mask({**vm, "artworks": [*vm["artworks"], art]}, art, H.MASK_PX)
+        ratio = float(drawn.astype(np.int64).sum()) / max(float(masks[H.NOSE].astype(np.int64).sum()), 1.0)
+        nose = {"drawn": "mask", "nodes": [len(r) for r in rings], "area_vs_faces": round(ratio, 4)}
+        if abs(ratio - 1.0) <= NOSE_AREA_SLACK:
+            vm = {**vm, "artworks": [*vm["artworks"], art]}
+            masks[H.NOSE] = drawn
+            nose["drawn"] = "outline"
     for art in own:
         masks[art["name"]] = A.AW.mask(vm, art, H.MASK_PX)
     for sw in switches:
@@ -254,7 +308,7 @@ def prepare(breed: str, source: Path, arts: list[dict[str, Any]], names: dict[st
     pieces = sum(len(ly["pieces"]) for ly in coat["layers"])
     return {"masks": masks, "texture": texture, "offered": offered, "missing": missing, "map": A.AW.release_map(vm),
             "coat": {"colours": coat["colours"], "layers": [a["name"] for a in own], "switches": switches,
-                     "pieces": pieces}, "eye": eye}
+                     "pieces": pieces}, "eye": eye, "nose": nose}
 
 
 def painted(texture: dict[str, Any], masks: dict[str, np.ndarray], every: bool = False, size: int = 1024) -> np.ndarray:
@@ -280,7 +334,7 @@ def write(breed: str, out: Path, made: dict[str, Any]) -> dict[str, Any]:
     Image.fromarray(painted(made["texture"], made["masks"], every=True)).save(folder / f"{breed}__every.png")
     doc = {"breed_id": breed, "uv_layout": layout, "masks": files, "map": f"{layout}__map.json",
            "texture": made["texture"], "offered": made["offered"],
-           "missing": made["missing"], "coat": made["coat"], "eye": made["eye"]}
+           "missing": made["missing"], "coat": made["coat"], "eye": made["eye"], "nose": made["nose"]}
     (folder / "kit.json").write_text(json.dumps(doc, indent=2) + "\n")
     return doc
 

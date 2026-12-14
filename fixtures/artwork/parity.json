@@ -382,6 +382,70 @@
    "sha256": "86426e9687fba52b4ad5908b7a6b6107c09bc355fa34aad15037401c81689888"
   },
   {
+   "breed": "beagle",
+   "name": "nose",
+   "size": 0.0,
+   "on": null,
+   "sizes": {},
+   "sha256": "b0084b56f4c32dfb50ed0a0ad735d938b85b7ed9979336da7d87d8358087d4ce"
+  },
+  {
+   "breed": "beagle",
+   "name": "nose",
+   "size": 0.0,
+   "on": [],
+   "sizes": {},
+   "sha256": "b0084b56f4c32dfb50ed0a0ad735d938b85b7ed9979336da7d87d8358087d4ce"
+  },
+  {
+   "breed": "beagle",
+   "name": "nose",
+   "size": 0.3,
+   "on": null,
+   "sizes": {},
+   "sha256": "b0084b56f4c32dfb50ed0a0ad735d938b85b7ed9979336da7d87d8358087d4ce"
+  },
+  {
+   "breed": "beagle",
+   "name": "nose",
+   "size": 0.3,
+   "on": [],
+   "sizes": {},
+   "sha256": "b0084b56f4c32dfb50ed0a0ad735d938b85b7ed9979336da7d87d8358087d4ce"
+  },
+  {
+   "breed": "beagle",
+   "name": "nose",
+   "size": 0.5,
+   "on": null,
+   "sizes": {},
+   "sha256": "b0084b56f4c32dfb50ed0a0ad735d938b85b7ed9979336da7d87d8358087d4ce"
+  },
+  {
+   "breed": "beagle",
+   "name": "nose",
+   "size": 0.5,
+   "on": [],
+   "sizes": {},
+   "sha256": "b0084b56f4c32dfb50ed0a0ad735d938b85b7ed9979336da7d87d8358087d4ce"
+  },
+  {
+   "breed": "beagle",
+   "name": "nose",
+   "size": 1.0,
+   "on": null,
+   "sizes": {},
+   "sha256": "b0084b56f4c32dfb50ed0a0ad735d938b85b7ed9979336da7d87d8358087d4ce"
+  },
+  {
+   "breed": "beagle",
+   "name": "nose",
+   "size": 1.0,
+   "on": [],
+   "sizes": {},
+   "sha256": "b0084b56f4c32dfb50ed0a0ad735d938b85b7ed9979336da7d87d8358087d4ce"
+  },
+  {
    "breed": "shih_tzu",
    "name": "coat_b",
    "size": 0.0,
@@ -556,6 +620,70 @@
    "on": [],
    "sizes": {},
    "sha256": "a24cf767beb44af7850b74bdb0b9d419f705bf3c6e0d72e673c163816c2c55c2"
+  },
+  {
+   "breed": "shih_tzu",
+   "name": "nose",
+   "size": 0.0,
+   "on": null,
+   "sizes": {},
+   "sha256": "ee005240244fbc770d45648b0bf82f1619683ce1081f1fd87643c020b4e19dde"
+  },
+  {
+   "breed": "shih_tzu",
+   "name": "nose",
+   "size": 0.0,
+   "on": [],
+   "sizes": {},
+   "sha256": "ee005240244fbc770d45648b0bf82f1619683ce1081f1fd87643c020b4e19dde"
+  },
+  {
+   "breed": "shih_tzu",
+   "name": "nose",
+   "size": 0.3,
+   "on": null,
+   "sizes": {},
+   "sha256": "ee005240244fbc770d45648b0bf82f1619683ce1081f1fd87643c020b4e19dde"
+  },
+  {
+   "breed": "shih_tzu",
+   "name": "nose",
+   "size": 0.3,
+   "on": [],
+   "sizes": {},
+   "sha256": "ee005240244fbc770d45648b0bf82f1619683ce1081f1fd87643c020b4e19dde"
+  },
+  {
+   "breed": "shih_tzu",
+   "name": "nose",
+   "size": 0.5,
+   "on": null,
+   "sizes": {},
+   "sha256": "ee005240244fbc770d45648b0bf82f1619683ce1081f1fd87643c020b4e19dde"
+  },
+  {
+   "breed": "shih_tzu",
+   "name": "nose",
+   "size": 0.5,
+   "on": [],
+   "sizes": {},
+   "sha256": "ee005240244fbc770d45648b0bf82f1619683ce1081f1fd87643c020b4e19dde"
+  },
+  {
+   "breed": "shih_tzu",
+   "name": "nose",
+   "size": 1.0,
+   "on": null,
+   "sizes": {},
+   "sha256": "ee005240244fbc770d45648b0bf82f1619683ce1081f1fd87643c020b4e19dde"
+  },
+  {
+   "breed": "shih_tzu",
+   "name": "nose",
+   "size": 1.0,
+   "on": [],
+   "sizes": {},
+   "sha256": "ee005240244fbc770d45648b0bf82f1619683ce1081f1fd87643c020b4e19dde"
   },
   {
    "breed": "australian_shepherd",
@@ -908,6 +1036,70 @@
    "on": [],
    "sizes": {},
    "sha256": "f21fe22d03c7a13abbcd8df78e5df97b6741896acec4f306e9931dcc5e373661"
+  },
+  {
+   "breed": "australian_shepherd",
+   "name": "nose",
+   "size": 0.0,
+   "on": null,
+   "sizes": {},
+   "sha256": "4e0001fd2992f7e3e670302bd9d5f48650d3901c28eddbae1d52306d09a70e2a"
+  },
+  {
+   "breed": "australian_shepherd",
+   "name": "nose",
+   "size": 0.0,
+   "on": [],
+   "sizes": {},
+   "sha256": "4e0001fd2992f7e3e670302bd9d5f48650d3901c28eddbae1d52306d09a70e2a"
+  },
+  {
+   "breed": "australian_shepherd",
+   "name": "nose",
+   "size": 0.3,
+   "on": null,
+   "sizes": {},
+   "sha256": "4e0001fd2992f7e3e670302bd9d5f48650d3901c28eddbae1d52306d09a70e2a"
+  },
+  {
+   "breed": "australian_shepherd",
+   "name": "nose",
+   "size": 0.3,
+   "on": [],
+   "sizes": {},
+   "sha256": "4e0001fd2992f7e3e670302bd9d5f48650d3901c28eddbae1d52306d09a70e2a"
+  },
+  {
+   "breed": "australian_shepherd",
+   "name": "nose",
+   "size": 0.5,
+   "on": null,
+   "sizes": {},
+   "sha256": "4e0001fd2992f7e3e670302bd9d5f48650d3901c28eddbae1d52306d09a70e2a"
+  },
+  {
+   "breed": "australian_shepherd",
+   "name": "nose",
+   "size": 0.5,
+   "on": [],
+   "sizes": {},
+   "sha256": "4e0001fd2992f7e3e670302bd9d5f48650d3901c28eddbae1d52306d09a70e2a"
+  },
+  {
+   "breed": "australian_shepherd",
+   "name": "nose",
+   "size": 1.0,
+   "on": null,
+   "sizes": {},
+   "sha256": "4e0001fd2992f7e3e670302bd9d5f48650d3901c28eddbae1d52306d09a70e2a"
+  },
+  {
+   "breed": "australian_shepherd",
+   "name": "nose",
+   "size": 1.0,
+   "on": [],
+   "sizes": {},
+   "sha256": "4e0001fd2992f7e3e670302bd9d5f48650d3901c28eddbae1d52306d09a70e2a"
   }
  ],
  "print": {
@@ -923,7 +1115,8 @@
    "muzzle": "ea8091dfa47fe2d365dcc19f887bb4b9a04c11b13e24e0f6f39788da9c13565d",
    "coat_b": "478985382a04abd6240c74abef6b3a66c6b289face5c96c560d0dc187783714b",
    "coat_c": "5626931a7dd4dc677b50dee4dc583a9a101d9bbbca072a86677bbc1233c12973",
-   "eye": "071b097d5bd44a9f77031bc98e17733a8ed416234949aa87dd52c12157c719e4"
+   "eye": "071b097d5bd44a9f77031bc98e17733a8ed416234949aa87dd52c12157c719e4",
+   "nose": "ac377e06fcf0c291355a7a841d14b00e5bf0b25e29948f2c44ba46606bb07781"
   }
  }
 }

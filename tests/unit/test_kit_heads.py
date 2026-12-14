@@ -53,7 +53,8 @@ def test_a_head_gets_its_regions_from_its_labels_and_an_artwork_mask_per_region_
     assert set(made["offered"]) == {a["name"] for a in arts if a["colours"] not in overridden} - {"crest"}
     assert "markings" not in made["masks"] and "markings_c" not in made["masks"]   # the coat's layers replace them
     assert set(coat["layers"]) | set(coat["switches"]) <= set(made["masks"])
-    assert [a["name"] for a in made["map"].get("artworks") or []] == coat["layers"]   # drawn from the map
+    assert made["eye"]["drawn"] == "faces" and made["nose"]["drawn"] == "outline"   # no eye circle; the nose's faces
+    assert [a["name"] for a in made["map"].get("artworks") or []] == [*coat["layers"], "nose"]   # drawn from the map
     assert {"eye", "nose"} <= set(made["masks"]) and set(made["offered"]) <= set(made["masks"])
     for m in made["masks"].values():
         assert m.shape == (1024, 1024) and m.dtype == np.uint8 and m.any()
@@ -199,3 +200,33 @@ def test_the_eyes_outline_is_their_circle_in_the_map_drawn_at_any_size():
         assert area == pytest.approx(2 * np.pi * 9, rel=0.01)   # both eyes, the mirror the other
     with pytest.raises(ValueError):   # an eye is never switched
         K.A.AW.release_map({**vm, "artworks": [{**art, "features": [{**art["features"][0], "when": "own_ears"}]}]})
+
+
+def test_the_nose_is_its_faces_outline_as_a_simplified_spline_in_the_map():
+    """Decision 206: the nose's labelled faces traced, their stepped outline smoothed and kept as the fewest spline
+    nodes within NOSE_SIMPLE_PX of it, the map's own artwork `nose`, drawn at any size."""
+    n = 80   # a 20 mm sheet of 0.25 mm faces: at 512 texels a side, 6.4 a face, as a head's nose at NOSE_TRACE_PX
+    xs = np.linspace(-10, 10, n + 1)
+    v = np.array([[x, y, 0.0] for y in xs for x in xs])
+    vt = (v[:, :2] + 10) / 20
+    at = lambda i, j: j * (n + 1) + i   # noqa: E731
+    tris = np.array([t for j in range(n) for i in range(n) for t in ([at(i, j), at(i + 1, j), at(i + 1, j + 1)],
+                                                                      [at(i, j), at(i + 1, j + 1), at(i, j + 1)])])
+    head = K.H.Head(v=v, vt=vt, faces=np.stack([tris] * 2, -1), texture=np.zeros((4, 4, 3), np.uint8))
+    nose = np.flatnonzero(np.linalg.norm(v[tris].mean(1), axis=1) < 4.0)   # a disc of faces, its edge stepped
+    rings = K.nose_outline(head, nose, size=512)
+    scale = 2 * K.A.AW.EXT / (1 - 2 * K.A.AW.MARGIN)   # map units across the UV square, here 20 mm
+    assert len(rings) == 1 and 5 <= len(rings[0]) <= 16   # one piece, a few nodes, not one a step
+    pts = np.array(rings[0])
+    assert K.A.AW.signed_area([tuple(p) for p in pts]) > 0   # anticlockwise
+    r = np.linalg.norm(pts, axis=1) / scale * 20   # mm from the middle
+    assert np.abs(r - 4.0).max() < 0.25   # within a face of the faces' edge
+    art = K.nose_artwork(rings)
+    vm = K.A.AW.release_map({"regions": {}, "island_nodes": [[-0.7, -0.7], [0.7, -0.7], [0.7, 0.7], [-0.7, 0.7]],
+                             "artworks": [art]})
+    for px in (256, 2048):
+        area = (K.A.AW.mask(vm, art, px).astype(float) / 255).sum() * (20 / px) ** 2   # mm²
+        assert area == pytest.approx(np.pi * 16, rel=0.03)
+    with pytest.raises(ValueError):   # a nose is never switched
+        K.A.AW.release_map({**vm, "artworks": [{**art, "features": [{**art["features"][0], "when": "own_muzzle"}]}]})
+    assert K.nose_outline(head, np.zeros(0, int)) == []

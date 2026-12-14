@@ -462,6 +462,8 @@ MAP_KEYS = ("breed", "version", "regions", "island_nodes", "landmarks", "landmar
 COAT = ("coat_b", "coat_c", "coat_d")   # a breed's own coat layers (decision 197), painted in this order over colour A
 OWN = "own_"                           # own_<region>: a breed's own artwork for a region, a switch that paints nothing
 EYE = "eye"                            # a head's eyes, its own artwork: their circles traced into its map (decision 205)
+NOSE = "nose"                          # its nose, its own artwork: its painted faces' outline as a spline (decision 206)
+FEATURES = (EYE, NOSE)                 # the head's own artworks that are not its coat: outlines, never switched
 
 
 def is_switch(name: str | None) -> bool:
@@ -479,16 +481,18 @@ def paint_order(names: list[str | None]) -> list[str]:
 def release_map(vm: dict[str, Any]) -> dict[str, Any]:
     """What a release carries of a head's vector map (step 07): what its artwork is drawn from, the breed's own
     coat (decision 197): its layers as artworks of outlines, each named for its layer, each feature `when` one of the
-    breed's switches; and its eyes (decision 205): an artwork named `eye` of outlines, never switched."""
+    breed's switches; and its eyes and nose (decisions 205, 206): artworks named `eye` and `nose` of outlines, never
+    switched."""
     missing = [k for k in ("regions", "island_nodes") if k not in vm]
     if missing:
         raise ValueError(f"a vector map needs {', '.join(missing)}")
     for art in vm.get("artworks") or []:
-        if art.get("name") not in (*COAT, EYE):
-            raise ValueError(f"a map's own artwork is a coat layer ({', '.join(COAT)}) or its {EYE}, not {art.get('name')!r}")
+        if art.get("name") not in (*COAT, *FEATURES):
+            raise ValueError(f"a map's own artwork is a coat layer ({', '.join(COAT)}), its {EYE} or its {NOSE}, "
+                             f"not {art.get('name')!r}")
         for f in art.get("features") or []:
-            if art["name"] == EYE and (f.get("kind") != "outline" or f.get("when") is not None):
-                raise ValueError(f"{EYE}: its features are outlines, never switched")
+            if art["name"] in FEATURES and (f.get("kind") != "outline" or f.get("when") is not None):
+                raise ValueError(f"{art['name']}: its features are outlines, never switched")
             if f.get("kind") != "outline" or (f.get("when") is not None and not is_switch(f["when"])):
                 raise ValueError(f"{art['name']}: a coat layer's features are outlines, `when` an {OWN}<region> switch")
             outline_rings(f["rings"], 0.0)

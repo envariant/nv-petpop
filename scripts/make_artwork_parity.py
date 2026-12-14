@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Write fixtures/artwork/: three heads' vector maps (as a release carries them, each with its breed's coat layers,
-decision 197, and its eyes' outline, decision 205) and parity.json, the sha256 of every artwork's mask on each at sizes 0, 0.3, 0.5 and 1
+decision 197, its eyes' outline, decision 205, and its nose's, decision 206) and parity.json, the sha256 of every artwork's mask on each at sizes 0, 0.3, 0.5 and 1
 (petpop_library.artwork, 128 px), and `cases`: each coat layer at those sizes with every region switch on, with none,
 and with one at a size of its own, and `print`: every artwork and coat layer on the beagle at its default size, drawn
 at PRINT_PX, the print's painted square (decision 203). tests/unit/test_artwork_draw.py and packages/scene/src/artwork.test.ts both check
@@ -76,7 +76,7 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     maps = {}
     arts = [json.loads(p.read_text()) for p in sorted((ROOT / "data" / "artwork").glob("*.json"))]
-    for b in HEADS:   # the map step 08 releases: the coat's layers and the eyes' outline (decision 205)
+    for b in HEADS:   # the map step 08 releases: the coat's layers, the eyes' and the nose's outlines (decisions 205, 206)
         maps[b] = K.prepare(b, src, K.artworks(), K.palette_names())["map"]
         (OUT / f"{b}.map.json").write_text(json.dumps(maps[b], separators=(",", ":")) + "\n")
     doc = {"px": PX, "sizes": SIZES, "masks": hashes(maps, arts), "cases": cases(maps),

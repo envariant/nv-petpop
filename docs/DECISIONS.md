@@ -1577,3 +1577,17 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    eye: on eight breeds it lands 0.90 to 1.12 of the radius from the axis, an oval head-on. The flat top on the pug's eye in the print texture is the brow fold seen in UV, not
    a flat eye: on the model the eye is round head-on. The nose stays a mask file. `fixtures/artwork/` is regenerated
    from today's heads, the eye among the parity cases.
+
+206. **The nose is drawn from the vector map, as a simplified spline of its faces (Nishant, 2026-12-14).** After
+   decision 205 the nose was the one edge left sampled up from a 1024 mask, stepped on screen and in the print (the
+   airedale's top, the husky's). Step 08 now traces the nose's labelled faces (step 05's, checked by hand) at 4096
+   texels a side, where a face's edge is about 7 texels, smooths their outline over 6 texels so the steps between
+   faces go, and keeps it as the fewest nodes, evenly along it, whose periodic spline stays within 4 texels of it (one
+   at 1024), the same search as a coat layer's pieces (vector_coat.fewest_nodes). It goes in the head's vector map as
+   its own artwork `nose`: an outline per piece, not mirrored, as the nose spans the middle; a nose has no holes, so
+   any are filled. The kiosk and the print draw it at the tile's size like the eyes; the `nose` mask file is the same
+   drawing at 1024, for Studio, and a head whose spline's area is more than 5 % off its faces' keeps the faces' mask
+   (kit.json's `nose` says which, with the node count). All 129 heads take the spline: one piece each, 6 to 30 nodes
+   (median 11), areas 0.97 to 1.01 of the faces' (median 0.995). The faces' outline is the shape: where the labels are
+   jagged (the lowchen's, the keeshond's) the spline smooths them; where they have a real notch (the english toy
+   terrier's sides) it keeps it, on more nodes. `fixtures/artwork/` is regenerated, the nose among the parity cases.
