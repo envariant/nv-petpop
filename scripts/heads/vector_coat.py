@@ -68,6 +68,9 @@ CAVITY_PX = (2.0, 4.0, 8.0, 16.0, 32.0)   # geometry: depth below the surface ro
 AO_PX = (8, 24)          # and the sky the surface within this many texels hides (AO_DIRS directions, AO_STEPS out)
 AO_DIRS, AO_STEPS = 16, 4
 FIT_ROUNDS = 8           # robust (Tukey) reweightings of the shading fit
+UNSHADE = 1.0            # 1: the light the head's shape predicts is divided out before the colours are found; a breed's
+                         # tuning turns it off (0) where the fit takes a lit marking's colour for light (the russian toy's
+                         # tan bridge, a ridge, went to the chocolate)
 SHADOW_AO = 2.0          # a darker piece whose mean occlusion is this many deviations above the head's,
 SHADOW_PX = 8.0          # and nowhere wider than twice this, is a shadow (a band); a folded ear is wider
 FLECK_DL = 0.0           # L* below the texels round them: flecks in the coat's lightest colour, their own layer (a
@@ -79,7 +82,7 @@ BELOW = 1.0              # of the head's height, 0 its lowest point: the coat's 
 TUNING = steps.ROOT / "data" / "coat" / "tuning.json"
 PALETTE = steps.ROOT / "data" / "coat" / "palette.json"   # the master palette every coat colour maps to   # per breed, reviewed: any of the settings below, lower case
 TUNABLE = ("max_colours", "soft_edge", "soft_de", "same_de", "same_edge", "frag", "frag_edge", "min_share", "shadow_px",
-           "speck_px", "sliver_px", "blend_share", "alike_de", "below", "fleck_dl")
+           "speck_px", "sliver_px", "blend_share", "alike_de", "below", "fleck_dl", "unshade")
 BLEND_SHARE = 0.2        # a colour between two others, and no more of the head than this, is their edge
 MIN_SHARE = 0.01         # of the head
 SPECK_PX = 120           # a patch of one colour smaller than this (at PX), or nowhere wider than twice SLIVER_PX,
@@ -675,8 +678,9 @@ def _vectorise(vm: dict[str, Any], texture: np.ndarray, log: list | None, cfg: d
     shadow = None
     if shape is not None:
         feats, ok, _ = shape
-        first = _colours(rgb, use, inside, raw_l, None, cfg)[1]
-        rgb = unshaded(rgb, use & ok, feats, first)
+        if cfg["unshade"]:
+            first = _colours(rgb, use, inside, raw_l, None, cfg)[1]
+            rgb = unshaded(rgb, use & ok, feats, first)
         ao = feats[..., len(CAVITY_PX):len(CAVITY_PX) + len(AO_PX)]
         ao = ((ao - ao[use & ok].mean(0)) / (ao[use & ok].std(0) + 1e-12)).mean(-1)
         shadow = np.where(ok, ao, 0.0)

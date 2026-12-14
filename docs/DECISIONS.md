@@ -1611,3 +1611,16 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    down to the nose) the muzzle keeps it. The catalogue's muzzle and brows artworks stay withheld where the breed
    has its own (decision 197); the blaze follows the new muzzle. `fixtures/artwork/` is regenerated: its three
    heads' muzzles are redrawn.
+
+208. **A breed's review can turn the coat's shading fit off (reported by Nishant, 2026-12-14).** The russian toy's muzzle, redrawn
+   from its coat (decision 207), ended at the nose although its texture's flame runs up the bridge to a point between
+   the eyes. The coat vectoriser divides out the light the head's shape predicts before it finds the colours; the
+   bridge is a ridge the texture lights brightly, so the fit took its colour for light (L* 71 to 43), the flame there
+   fell between the chocolate and the flame, and the blend rule gave it to the chocolate. A new setting in
+   data/coat/tuning.json, `unshade` (1 by default, 0 off), skips the fit for a breed; the russian toy has it off with
+   two colours (the lit tan on the bridge and in the ears is then one with the flame) and its masters pinned, so its
+   colour stays flame; its muzzle now follows the whole shield (cover 0.83 of the old). A sweep of every head for
+   marking the fit turns to colour A inside the muzzle and brows found ten; the others are the fur's and the ear
+   folds' shading the fit is there to remove (australian terrier, cocker spaniel, norwich terrier), label order
+   (silky terrier), reviewed settings (dandie dinmont), or the dachshund's liver stripe down the bridge, which is
+   paint; the maltipoo's pale face and the petit brabançon's dark lower face are left as they are, for review.

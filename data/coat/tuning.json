@@ -49,5 +49,14 @@
   "german_shorthaired_pointer": {
     "fleck_dl": 7.0,
     "why": "the ticking on the white muzzle stays (Nishant, 2026-12-11): flecks 7 L* or more darker than the white round them, found in the source texture, a layer of their own"
+  },
+  "russian_toy": {
+    "unshade": 0.0,
+    "max_colours": 2.0,
+    "masters": [
+      "chocolate",
+      "flame"
+    ],
+    "why": "chocolate with a flame shield from the nose up the bridge to between the eyes (2026-12-14): the bridge is a lit ridge, so the shading fit took its colour for light and gave it to the chocolate, cutting the muzzle off at the nose; without the fit the lit tan is a third colour, one with the flame"
   }
 }

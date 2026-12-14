@@ -120,6 +120,13 @@ def test_a_breeds_review_can_keep_its_layers_low(tmp_path):
     assert height[ok].min() < 0.1 and height[ok].max() > 0.9
 
 
+def test_a_breeds_review_can_turn_the_shading_fit_off():
+    """`unshade` (decision 208): on by default; off where the fit takes a lit marking's colour for light."""
+    assert V.settings("beagle")["unshade"] == 1.0
+    assert V.settings("russian_toy")["unshade"] == 0.0
+    assert V.settings("russian_toy")["max_colours"] == 2.0
+
+
 def test_flecks_in_a_light_colour_are_found_in_the_source_texture():
     """`fleck_dl` (decision 198): darker flecks inside the lightest colour, at the texture's own resolution."""
     from scipy import ndimage
