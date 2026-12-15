@@ -514,7 +514,7 @@ class StudioLibrary:
             raise ApiError(409, {"release": problems})
         bundle, manifest = pack(species, number, items, self.store.get, lambda mid: get_mesh(self.store, species, mid),
                                 created_by=f"studio:{user.username}", notes=f"Published by {user.username} in PetPop Studio.",
-                                kits=kits, masks=masks, maps=maps, artworks=AW.catalogue())
+                                kits=kits, masks=masks, maps=maps, artworks=AW.catalogue(), thumbnails=self._thumbnails(species))
         version = manifest["release_version"]
         key = f"releases/{species}/{version}.tar"
         self.store.put(key, bundle)
@@ -532,6 +532,20 @@ class StudioLibrary:
                                      object_key=key, counts=counts, sha256=hashlib.sha256(bundle).hexdigest(), bytes=len(bundle)))
             db.commit()
             return self._release(db.get(LibraryReleaseRow, version))
+
+    def _thumbnails(self, species: str):
+        """Each kit's thumbnail for the release being packed (decision 210), kept in the store by what it is drawn
+        from, so a publish draws only the kits that changed since a thumbnail was last drawn."""
+        from petpop_library import thumbnails
+
+        def get(key: str) -> bytes | None:
+            k = f"library/{species}/{key}"
+            return self.store.get(k) if self.store.exists(k) else None
+
+        def put(key: str, data: bytes) -> None:
+            self.store.put(f"library/{species}/{key}", data)
+
+        return lambda manifest, read: thumbnails.kit_thumbnails(manifest, read, get, put)
 
     def _release(self, r: LibraryReleaseRow) -> m.ReleaseInfo:
         return m.ReleaseInfo(release_version=r.id, species=r.species, number=r.number, created_by=r.created_by,

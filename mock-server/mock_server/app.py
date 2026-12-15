@@ -31,6 +31,7 @@ from fastapi.responses import Response
 from backend.api import models as m
 from petpop_core.breeds import breed_doc, search
 from backend.api.contract import ApiError, check_sig, make_app, make_token, read_token, signed_file_url
+from backend.api.library import breed_thumbnails
 from petpop_core.parser import parse
 from backend.core.genai import ProfileError, profile_name, profiles_offered, resolve, resolve_options, resolve_pipeline
 from backend.core.paths import FIXTURES, ROOT, mock_speed
@@ -338,8 +339,9 @@ class MockApi:
 
     async def breeds(self, species: str, q: str | None) -> m.BreedList:
         items = search(species, q)
+        thumbs = breed_thumbnails(self.library.releases[species][0] if species in self.library.releases else None)
         return m.BreedList(species=species, accent=breed_doc(species)["accent"], total=len(items),
-                           items=[m.Breed(**b) for b in items])
+                           items=[m.Breed(**b, thumbnail_url=thumbs.get(b["id"])) for b in items])
 
     async def parse(self, req: m.ParseRequest) -> m.ParseResponse:
         r = parse(req.text, req.species, req.current_spec, req.tapped_fields)

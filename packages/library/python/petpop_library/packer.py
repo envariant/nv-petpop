@@ -52,18 +52,37 @@ def kit_files(kits: list[dict[str, Any]], masks: list[dict[str, Any]], read: Cal
     return sorted(kit_entries, key=lambda k: k["breed_id"]), mask_entries, files
 
 
+def add_thumbnails(manifest: dict[str, Any], files: dict[str, bytes],
+                   thumbnails: Callable[[dict[str, Any], Callable[[str], bytes]], dict[str, bytes]]) -> None:
+    """Each kit's thumbnail (decision 210) into a release being packed: `thumbnails(manifest, read)` gives breed_id ->
+    PNG; each is laid out as thumbs/kits/<breed_id>-<its hash>.png, named by content as the kiosk caches a release
+    file as immutable, and named by its kit's `thumbnail`."""
+    if not manifest.get("kits"):
+        return
+    drawn = thumbnails(manifest, files.__getitem__)
+    for kit in manifest["kits"]:
+        png = drawn.get(kit["breed_id"])
+        if png is not None:
+            path = f"thumbs/kits/{kit['breed_id']}-{hashlib.sha256(png).hexdigest()[:12]}.png"
+            files[path] = png
+            kit["thumbnail"] = path
+
+
 def pack(species: str, number: int, items: dict[str, list[dict[str, Any]]], read: Callable[[str], bytes],
          mesh_of: Callable[[str], tuple[BaseMesh, dict[str, Any]]], created_by: str, notes: str = "",
          created_at: str | None = None, key: bytes | None = None, kits: list[dict[str, Any]] | None = None,
          masks: list[dict[str, Any]] | None = None, maps: list[dict[str, Any]] | None = None,
-         artworks: list[dict[str, Any]] | None = None) -> tuple[bytes, dict[str, Any]]:
+         artworks: list[dict[str, Any]] | None = None,
+         thumbnails: Callable[[dict[str, Any], Callable[[str], bytes]], dict[str, bytes]] | None = None) -> tuple[bytes, dict[str, Any]]:
     """items: kind -> manifest entries whose file fields hold *source* keys for `read`; mesh_of(mesh_id) gives each
     mesh the families and part variants name, with its metadata (name, breeds, version, source_job, texture
     bytes, or `prebuilt`: its (entry, files) from content.mesh_entry). kits: [{"label", "doc"}] committed kit
     documents whose part files are source keys; masks: [{"uv_layout", "name", "key"}] (decision 133); maps:
     [{"uv_layout", "key"}], head templates' vector maps, laid out as maps/<uv_layout>.json, and artworks the catalogue
     drawn on them (decision 196). Part files are
-    laid out by content (parts/<sha256>.glb), so a part shared by several breeds is packed once.
+    laid out by content (parts/<sha256>.glb), so a part shared by several breeds is packed once. `thumbnails(manifest,
+    read)` gives each kit's thumbnail (breed_id -> PNG) from the release as packed (petpop_library.thumbnails,
+    decision 210; add_thumbnails).
     Returns (bundle, manifest)."""
     files: dict[str, bytes] = {}
     out: dict[str, list[dict[str, Any]]] = {}
@@ -103,6 +122,8 @@ def pack(species: str, number: int, items: dict[str, list[dict[str, Any]]], read
                          out["families"], out["region_deltas"], out["shell_parts"], out["pattern_layers"], notes=notes,
                          kits=kit_entries, masks=mask_entries, maps=map_entries,
                          artworks=artworks if map_entries else [])
+    if thumbnails:
+        add_thumbnails(m, files, thumbnails)
     bundle = release.pack(m, files, key=key)
     manifest, _ = release.read(bundle, key=key)  # the packed manifest carries the file list and hashes
     return bundle, manifest

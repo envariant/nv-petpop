@@ -199,15 +199,18 @@ export const handlers = [
       { status: 201 },
     );
   }),
-  http.get('/api/v1/kiosk/breeds', ({ request }) => {
+  http.get('/api/v1/kiosk/breeds', async ({ request }) => {
     const u = new URL(request.url);
     const species = u.searchParams.get('species') ?? 'dog';
     const q = (u.searchParams.get('q') ?? '').toLowerCase();
     const doc = breedDocs[species];
     if (!doc) return HttpResponse.json({ detail: 'bad species' }, { status: 422 });
+    // each breed's thumbnail from the release's kits (decision 210), as the backend gives it
+    const m = await manifest(species).catch(() => null);
+    const thumbs = new Map(((m as KitManifest | null)?.kits ?? []).filter((k) => k.thumbnail).map((k) => [k.breed_id, filesUrl(species) + k.thumbnail]));
     let items = doc.breeds.filter((b) => !q || b.label.toLowerCase().includes(q) || b.id.includes(q));
     items = items.sort((a, b) => (a.id === 'mixed' ? 1 : b.id === 'mixed' ? -1 : a.label.localeCompare(b.label)));
-    return HttpResponse.json({ species, accent: doc.accent, total: items.length, items });
+    return HttpResponse.json({ species, accent: doc.accent, total: items.length, items: items.map((b) => ({ ...b, thumbnail_url: thumbs.get(b.id) ?? null })) });
   }),
   // ------------------------------------------------------------------ library
   http.get('/api/v1/kiosk/library/:species', async ({ params }) => {

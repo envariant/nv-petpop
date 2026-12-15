@@ -759,6 +759,18 @@
       ],
       "title": "Species",
       "type": "string"
+     },
+     "thumbnail_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The breed's kit in its default design, rendered when the active release was packed (decision 210); null when the release has none.",
+      "title": "Thumbnail Url"
      }
     },
     "required": [
@@ -5986,6 +5998,10 @@
         },
         "label": {
          "type": "string"
+        },
+        "thumbnail": {
+         "description": "The breed's thumbnail, its kit's default design rendered when the release was packed (thumbs/kits/<breed_id>-<the first 12 of its sha256>.png, decision 210); absent before 3.3.",
+         "type": "string"
         }
        },
        "required": [
@@ -6202,12 +6218,13 @@
       "type": "array"
      },
      "release_schema": {
-      "description": "3.0 (decision 133) adds kits and masks; 3.1 (decision 150) carries kit-4 kits, a head-only kit among them; 3.2 (decision 196) the head templates' vector maps and the artworks drawn on them.",
+      "description": "3.0 (decision 133) adds kits and masks; 3.1 (decision 150) carries kit-4 kits, a head-only kit among them; 3.2 (decision 196) the head templates' vector maps and the artworks drawn on them. 3.3 (decision 210) gives each kit its breed's thumbnail.",
       "enum": [
        "2.0",
        "3.0",
        "3.1",
-       "3.2"
+       "3.2",
+       "3.3"
       ]
      },
      "release_version": {
@@ -7166,7 +7183,7 @@
  "info": {
   "description": "PetPop API (BRIEF Sections 9 and 17): /kiosk for the customer kiosk, /studio for staff. Source of truth: data/schema/openapi.json.",
   "title": "PetPop API",
-  "version": "3.26.0"
+  "version": "3.27.0"
  },
  "openapi": "3.1.0",
  "paths": {

@@ -82,6 +82,16 @@ def test_breeds(client):
     assert same == cats
 
 
+def test_a_breed_with_a_kit_has_its_thumbnail(client):
+    """Decision 210: a breed whose kit is in the active release shows its thumbnail, a file of that release."""
+    dogs = check(f"{K}/breeds", "get", client.get(f"{K}/breeds", params={"species": "dog"}))["items"]
+    with_thumb = {b["id"]: b["thumbnail_url"] for b in dogs if b.get("thumbnail_url")}
+    assert set(with_thumb) == {"labrador", "shiba_inu"}   # the fixture release's two kits
+    assert all(b.get("thumbnail_url") is None for b in dogs if b["id"] not in with_thumb)
+    r = client.get(with_thumb["shiba_inu"])
+    assert r.status_code == 200 and r.content[:8] == b"\x89PNG\r\n\x1a\n"
+
+
 def test_studio_auth(client):
     assert check(f"{S}/auth/login", "post", client.post(f"{S}/auth/login", json={"username": "operator", "password": "nope"})) \
         is not None

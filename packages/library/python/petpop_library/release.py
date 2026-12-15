@@ -51,12 +51,14 @@ def release_errors(manifest: dict[str, Any]) -> list[str]:
     kv = Draft202012Validator(load_schema("part_kit.schema.json"))  # each kit as Studio committed it (decision 133)
     files = {f["path"] for f in manifest.get("files", [])}
     for i, kit in enumerate(manifest.get("kits") or []):
-        doc = {k: v for k, v in kit.items() if k != "label"}
+        doc = {k: v for k, v in kit.items() if k not in ("label", "thumbnail")}   # the release's, not the kit's
         errs += [f"kits/{i}/{'/'.join(map(str, e.path)) or '<root>'}: {e.message}" for e in kv.iter_errors(doc)]
         errs += [f"kits/{i}: {p['mesh']['file']} is not in the release" for p in kit.get("parts", [])
                  if files and p.get("mesh", {}).get("file") not in files]
     errs += [f"masks: {mk['file']} is not in the release" for mk in manifest.get("masks") or [] if files and mk["file"] not in files]
     errs += [f"maps: {mp['file']} is not in the release" for mp in manifest.get("maps") or [] if files and mp["file"] not in files]
+    errs += [f"kits: {k['thumbnail']} is not in the release" for k in manifest.get("kits") or []
+             if files and k.get("thumbnail") and k["thumbnail"] not in files]
     return errs
 
 

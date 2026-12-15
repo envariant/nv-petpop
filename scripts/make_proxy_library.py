@@ -15,7 +15,8 @@ part library from the proxy parts (fixtures/parts/dog), each given side-projecti
 (white socks, chest and blaze), a texture, and a second torso shape; so the customer app and its tests have a figure
 of parts to design. It also carries a head-only kit (decision 150) for BUST_BREED, the proxy head alone with colour
 region masks as scripts/derive_head_regions.py makes them (markings, markings_c, eye, nose): a bust to design. Its
-files are also written to fixtures/parts/dog_bust/ for Studio's bust mode (decision 152).
+files are also written to fixtures/parts/dog_bust/ for Studio's bust mode (decision 152). Each kit carries its
+thumbnail (decision 210).
 
     python scripts/make_proxy_library.py [dog|cat ...]
 """
@@ -182,6 +183,10 @@ def build(species: str) -> Path:
                          region_deltas, shell_parts, pattern_layers,
                          notes="Proxy library on the proxy template mesh (no GenAI). Replaced by Studio releases (M8).",
                          kits=kits, masks=kit_masks, maps=maps, artworks=artworks)
+    from petpop_library import thumbnails  # noqa: PLC0415
+    from petpop_library.packer import add_thumbnails  # noqa: PLC0415
+
+    add_thumbnails(m, files, thumbnails.kit_thumbnails)   # each kit's thumbnail, as a Studio publish draws it (decision 210)
     bundle = release.pack(m, files, key=release.DEV_RELEASE_KEY.encode())
     OUT.mkdir(parents=True, exist_ok=True)
     out = OUT / f"release-{species}-1.tar"

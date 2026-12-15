@@ -23,7 +23,8 @@ crest, blaze) each take their own colour (decision 194); 3.25.0 gives a texture 
 and a kit its head templates' vector maps (`map_urls`) and the artworks drawn on them (`artworks`), so the kiosk and
 Studio draw each artwork at its size as the print does (decision 196); 3.26.0 widens a colour's name to the master
 coat palette's 24, three rows of eight, the names it shares with the old twelve taking the palette's shades (decision
-198)."""
+198); 3.27.0 gives a breed its thumbnail, `thumbnail_url`, from the active release, whose kits carry one each from
+release 3.3 (decision 210)."""
 from __future__ import annotations
 
 from datetime import datetime
@@ -31,7 +32,7 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, WithJsonSchema
 
-API_VERSION = "3.26.0"
+API_VERSION = "3.27.0"
 
 # Placeholders swapped for $refs to the JSON-Schema-derived components in contract.contract_openapi().
 PetSpec = Annotated[dict[str, Any], WithJsonSchema({"type": "object", "x-petpop-ref": "PetSpec"})]
@@ -171,6 +172,8 @@ class Breed(_M):
     label: str
     prompt_hint: str
     preset: dict[str, Any] = Field(description="Default values for every PetSpec field the breed fixes.")
+    thumbnail_url: str | None = Field(None, description="The breed's kit in its default design, rendered when the "
+                                      "active release was packed (decision 210); null when the release has none.")
 
 
 class BreedList(_M):

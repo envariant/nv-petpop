@@ -1444,6 +1444,11 @@ export interface components {
              * @enum {string}
              */
             species: "dog" | "cat";
+            /**
+             * Thumbnail Url
+             * @description The breed's kit in its default design, rendered when the active release was packed (decision 210); null when the release has none.
+             */
+            thumbnail_url?: string | null;
         };
         /** BreedList */
         BreedList: {
@@ -3306,6 +3311,8 @@ export interface components {
                 /** @enum {unknown} */
                 kit_version: "kit-3" | "kit-4";
                 label: string;
+                /** @description The breed's thumbnail, its kit's default design rendered when the release was packed (thumbs/kits/<breed_id>-<the first 12 of its sha256>.png, decision 210); absent before 3.3. */
+                thumbnail?: string;
             }[];
             /** @description Head templates' vector maps (step 07, decision 196): what the artworks are drawn from, on screen and in print alike. */
             maps?: {
@@ -3352,10 +3359,10 @@ export interface components {
                 version: number;
             }[];
             /**
-             * @description 3.0 (decision 133) adds kits and masks; 3.1 (decision 150) carries kit-4 kits, a head-only kit among them; 3.2 (decision 196) the head templates' vector maps and the artworks drawn on them.
+             * @description 3.0 (decision 133) adds kits and masks; 3.1 (decision 150) carries kit-4 kits, a head-only kit among them; 3.2 (decision 196) the head templates' vector maps and the artworks drawn on them. 3.3 (decision 210) gives each kit its breed's thumbnail.
              * @enum {unknown}
              */
-            release_schema: "2.0" | "3.0" | "3.1" | "3.2";
+            release_schema: "2.0" | "3.0" | "3.1" | "3.2" | "3.3";
             release_version: string;
             /** @description The segmentation schema (data/segmentation/) every mesh is labelled to; a kiosk refuses a release for another schema. */
             segmentation_version: string;

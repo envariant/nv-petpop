@@ -25,6 +25,12 @@ test('3 breed search (on-screen keyboard on a kiosk) and the Mixed tile', async 
   await page.getByTestId('attract').tap();
   await page.getByTestId('species-dog').tap();
   await expect(page.getByTestId('breed-mixed')).toBeAttached();
+  // a breed with a kit in the release shows its thumbnail (decision 210); one without keeps the silhouette
+  const thumb = page.getByTestId('breed-thumb-shiba_inu');
+  await thumb.scrollIntoViewIfNeeded();
+  await expect(thumb).toBeVisible();
+  await expect.poll(() => thumb.evaluate((img: HTMLImageElement) => (img.complete ? img.naturalWidth : 0))).toBeGreaterThan(0);
+  await expect(page.getByTestId('breed-thumb-corgi_pembroke')).toHaveCount(0);
   if (kiosk()) {
     await page.getByTestId('breed-search').tap();
     await typeOnKeyboard(page, 'cor');

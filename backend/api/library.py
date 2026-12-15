@@ -53,6 +53,14 @@ def media_type(path: str) -> str:
 
 
 # The listing models, from a release manifest alone (shared with the mock server).
+def breed_thumbnails(man: dict[str, Any] | None) -> dict[str, str]:
+    """breed_id -> the URL of its thumbnail in this release (release 3.3, decision 210); none before."""
+    if not man:
+        return {}
+    u = files_url(man["species"])
+    return {k["breed_id"]: u + k["thumbnail"] for k in man.get("kits") or [] if k.get("thumbnail")}
+
+
 def release_model(man: dict[str, Any]) -> m.LibraryRelease:
     return m.LibraryRelease(species=man["species"], release_version=man["release_version"],
                             segmentation_version=man["segmentation_version"], files_url=files_url(man["species"]), manifest=man)

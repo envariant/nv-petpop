@@ -1631,3 +1631,19 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    library, has 129 heads and mixed. The API now makes the table match the file whenever it starts: a breed the file
    adds is added, a changed label, preset or prompt hint is updated, and a breed the file drops is removed (no other
    table points at it; a composition keeps its breed id as text).
+
+210. **Each breed's thumbnail is rendered when a release is packed (Nishant, 2026-12-15).** The kiosk's breed index
+   showed a generic dog on every tile. Each release now carries a thumbnail per kit (release 3.3: the kit entry's
+   `thumbnail`, thumbs/kits/<breed_id>-<the first 12 of its sha256>.png, named by content as the kiosk caches a release
+   file as immutable), and the breed list gives each breed its `thumbnail_url` from the active release (API 3.27.0;
+   null for a breed without one, which keeps the silhouette, as Mixed does). A thumbnail is the kit's default design
+   (composition.sample_kit) composed and painted as the print is (kit_figure.build, the texture gate 7 checks against
+   the screen), its texture at 1024, rendered in Python (petpop_library.thumbnails) at a three-quarter view from a
+   little above, 256 square on a transparent ground: a z-buffer over every triangle at once (a head's triangles cover
+   a few pixels each at that size), the texture sampled per pixel, lit by interpolated normals, drawn at twice the size
+   and scaled down. No browser or Blender in the publish path, so the Studio host needs nothing new. It takes about
+   half a second a head; Studio keeps each thumbnail in its store under a hash of everything it is drawn from (the
+   renderer's version, the kit, its part files, its templates' masks and maps, the artworks), so a publish draws only
+   the kits that changed. The proxy releases in fixtures/library carry theirs too (make_proxy_library.py); rebuilding
+   the dog one also brought the shiba bust's map and masks up to the head pipeline's current output (decisions
+   205 to 207).

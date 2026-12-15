@@ -27,7 +27,7 @@ from petpop_core.spec import apply_patch, fill_colour_names
 
 from .bus import make_bus
 from .fulfilment import copy_bundle
-from .library import KioskLibrary
+from .library import KioskLibrary, breed_thumbnails
 from .studio_library import StudioLibrary
 from .db import (ArtefactRow, BreedRow, CompositionRow, JobRow, ManualTaskRow, PaymentRow, SessionRow, StaffUserRow, StageTimingRow, check_password, seed_breeds,
                  seed_staff, session_factory, utcnow)
@@ -317,7 +317,10 @@ class BackendApi:
     async def breeds(self, species: str, q: str | None) -> m.BreedList:
         with self.db() as db:
             rows = db.scalars(select(BreedRow).where(BreedRow.species == species)).all()
-        items = [{"id": r.id, "species": r.species, "label": r.label, "prompt_hint": r.prompt_hint, "preset": r.preset} for r in rows]
+        active = self.library.releases.active(species)
+        thumbs = breed_thumbnails(active.manifest if active else None)
+        items = [{"id": r.id, "species": r.species, "label": r.label, "prompt_hint": r.prompt_hint, "preset": r.preset,
+                  "thumbnail_url": thumbs.get(r.id)} for r in rows]
         if q:
             ql = q.strip().lower()
             items = [b for b in items if ql in b["label"].lower() or ql in b["id"]]

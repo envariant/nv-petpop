@@ -21,6 +21,8 @@ export interface KitPose extends PoseData { pose_id: string; label: string; vari
 export interface Kit {
   kit_version: string; scope?: 'figure' | 'head'; species: 'dog' | 'cat'; breed_id: string; label: string; version: number; parts: KitPart[];
   defaults: Record<Kind, string>; allowed?: Partial<Record<Kind, string[]>>; poses: KitPose[]; default_pose: string; texture?: KitTexture | null;
+  /** The breed's thumbnail, its default design rendered when the release was packed (release 3.3, decision 210). */
+  thumbnail?: string;
 }
 export interface KitMask { uv_layout: string; name: string; file: string }
 export interface KitShellItem { id: string; name: string; socket: string; kind: string; mesh: string; default_colour: string; thumbnail: string }
