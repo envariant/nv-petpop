@@ -1624,3 +1624,10 @@ Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
    folds' shading the fit is there to remove (australian terrier, cocker spaniel, norwich terrier), label order
    (silky terrier), reviewed settings (dandie dinmont), or the dachshund's liver stripe down the bridge, which is
    paint; the maltipoo's pale face and the petit brabançon's dark lower face are left as they are, for review.
+
+209. **The breeds table follows data/breeds on every start (reported by Nishant, 2026-12-15).** The kiosk's breed list
+   is the backend's breeds table, which `seed_breeds` filled from data/breeds/{species}.json only when it was empty,
+   so a database made before the library grew kept its first list: the local one had 62 dogs while the file, and the
+   library, has 129 heads and mixed. The API now makes the table match the file whenever it starts: a breed the file
+   adds is added, a changed label, preset or prompt hint is updated, and a breed the file drops is removed (no other
+   table points at it; a composition keeps its breed id as text).

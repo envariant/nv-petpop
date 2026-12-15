@@ -4,7 +4,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from typing import Any
 
-from sqlalchemy import JSON, BigInteger, Boolean, DateTime, Float, ForeignKey, Integer, String, Text, create_engine, event
+from sqlalchemy import JSON, BigInteger, Boolean, DateTime, Float, ForeignKey, Integer, String, Text, create_engine, event, select
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
 
@@ -472,15 +472,25 @@ def session_factory(url: str):
 
 
 def seed_breeds(factory) -> None:
+    """The breeds table made to match data/breeds/{species}.json on every start (decision 209): a breed added to the
+    file is added, a changed label, preset or hint is updated, and a breed the file no longer has is removed. It was
+    seeded once, into an empty table, so a database made before the library grew kept its first list."""
     from petpop_core.breeds import all_breeds
 
     with factory() as db:
-        if db.query(BreedRow).count():
-            return
         for species in ("dog", "cat"):
-            for b in all_breeds(species):
-                db.add(BreedRow(id=b["id"], species=species, label=b["label"], preset=b["preset"],
-                                prompt_hint=b["prompt_hint"]))
+            want = {b["id"]: b for b in all_breeds(species)}
+            have = {r.id: r for r in db.scalars(select(BreedRow).where(BreedRow.species == species))}
+            for bid, row in have.items():
+                if bid not in want:
+                    db.delete(row)
+            for bid, b in want.items():
+                row = have.get(bid)
+                if row is None:
+                    db.add(BreedRow(id=bid, species=species, label=b["label"], preset=b["preset"],
+                                    prompt_hint=b["prompt_hint"]))
+                elif (row.label, row.preset, row.prompt_hint) != (b["label"], b["preset"], b["prompt_hint"]):
+                    row.label, row.preset, row.prompt_hint = b["label"], b["preset"], b["prompt_hint"]
         db.commit()
 
 
