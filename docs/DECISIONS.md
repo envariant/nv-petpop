@@ -30,7 +30,9 @@ brief, is Nishant's call, or must not be undone. Never cite an entry by number.
   no adapter, so orders work with the GenAI host down.
 - **Screen and print paint the same pixels.** The Python and TypeScript painters and artwork drawers are
   byte-identical: only + - * / and sqrt, in the same order. Gate 7 and `fixtures/artwork/parity.json` check it. Any
-  change to one side changes the other in the same commit.
+  change to one side changes the other in the same commit. What the screen and the thumbnails add on top is not
+  printed (Nishant): each eye an iris (its colour, a black pupil) under a clear glossy hemisphere, from the head's eye
+  circle, and the nose glossy. The print paints the eye and nose masks.
 - **A composition JSON is the order record** and the only input to an export.
 - **One contract, one backend.** The hosted backend is this backend deployed (AWS Singapore, EC2 x86, Compose), with
   `PETPOP_DEPLOY` choosing cloud, studio or all. The shop only calls out to the cloud.

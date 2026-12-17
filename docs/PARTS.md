@@ -172,6 +172,7 @@ python scripts/heads/import_dog_heads.py import                # complete dry ru
 python scripts/heads/import_dog_heads.py import --apply        # import into the configured Studio database/artefact store
 python scripts/heads/import_dog_heads.py import --apply --commit  # also commit only complete, valid kits
 python scripts/heads/import_dog_heads.py commit [--apply]     # commit every new or changed kit with no problems
+python scripts/heads/import_dog_heads.py eyes [--apply]       # each head's eyes from its step 07 eye circle (step 08 sets them too)
 python scripts/heads/import_dog_heads.py package               # release preflight
 python scripts/heads/import_dog_heads.py package --apply       # sign and publish when every non-mixed breed is complete
 python scripts/heads/03_orient.py --breed doberman      # quad OBJ placed as in the library, for Blender

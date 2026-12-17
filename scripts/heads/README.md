@@ -29,7 +29,8 @@ library's import, commit and package), `condition_dog_heads.py` and `adaptive_sy
 `steps.py`, the one list of steps and folders.
 Step 05 takes every eye in as a circle: the largest circle inside the eye as painted, seen along its
 own axis, its radius snapped down to one of three sizes (a share of the head's height, `head_face_regions.EYE_SIZES`), ringed by face; the
-painting under `edits/` stays as painted, and regions.json's `eye_circle` keeps the circle for step 08's eye mask.
+painting under `edits/` stays as painted, and regions.json's `eye_circle` keeps the circle for step 08's eye mask, and for the head's eyes, which the screen and the
+thumbnails draw as irises under glossy domes.
 When step 05 changes only labels (no vertex moved, no face added or removed), `06_unwrap.py --labels-only` carries them
 onto the heads already unwrapped without Blender: with the ears attached the UVs do not depend on the labels, so a
 re-unwrap only passes them on (checked: a carried head and Blender's own unwrap of the same labels agree to 1e-6).
