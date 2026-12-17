@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Library coverage for M9 (BRIEF Section 16, docs/HANDOFF-M9.md): which breed presets a release covers, with a
-part kit (decisions 127 to 139) or a family on a labelled mesh, which breeds share a mesh, which are still only on
+part kit or a family on a labelled mesh, which breeds share a mesh, which are still only on
 the proxy template, which marking enumerations have a pattern layer, and which kits lack a mask their breed's
 texture names.
 

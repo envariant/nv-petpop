@@ -1,4 +1,4 @@
-"""Outgoing messages (decision 126): sign-in codes by email or SMS, and order notifications by push, email or SMS.
+"""Outgoing messages: sign-in codes by email or SMS, and order notifications by push, email or SMS.
 
     PETPOP_EMAIL   log (default: written to the log and kept in an outbox for tests) | ses (Amazon SES; PETPOP_EMAIL_FROM,
                    a verified sender; credentials from the EC2 instance role)

@@ -1,4 +1,4 @@
-"""Painting a figure of part kits (decisions 135, 139): masks sampled at texel centres, stamps that belong to a slot and
+"""Painting a figure of part kits: masks sampled at texel centres, stamps that belong to a slot and
 sit in its part's own frame, a tile of their own for slots with stamps, the mirror rule, extras and bespoke."""
 from __future__ import annotations
 
@@ -60,14 +60,14 @@ def test_a_stamp_paints_its_slot_and_only_its_slot(rel):
 
 
 def test_an_artwork_is_drawn_at_the_textures_size_for_it(rel):
-    """Decision 196: `draw` (Release.artwork_mask) gives an artwork's mask at the composition's size; None leaves the
+    """`draw` (Release.artwork_mask) gives an artwork's mask at the composition's size; None leaves the
     mask file to paint it."""
     kit = rel.kit("labrador")
     seen = []
 
     def draw(uvl, name, size, on, sizes, px):
         seen.append((name, size))
-        assert "brows" in on and sizes == {"brows": 1.0} and px == 64   # drawn at the tile's size (decision 203)
+        assert "brows" in on and sizes == {"brows": 1.0} and px == 64   # drawn at the tile's size
         return np.full((px, px), 255, np.uint8) if name == "brows" and size == 1.0 else None
 
     plain = KF.slot_tiles("dog", kit, comp_of(rel), None, rel.file, rel.mask_file, 64)
@@ -109,7 +109,7 @@ def test_bespoke_starts_from_a_figure_of_parts(rel):
 
 
 def test_a_marking_with_its_own_colour_paints_in_it_and_the_composition_carries_it(rel):
-    """Decision 194: a texture's `colours` gives a marking its own colour; the rest keep colour B; its `_c` stays C."""
+    """A texture's `colours` gives a marking its own colour; the rest keep colour B; its `_c` stays C."""
     t = {"base": {"hex": "#C8763A"}, "secondary": {"hex": "#F4EFE6"}, "tertiary": {"hex": "#1E1B1A"}, "pattern": "markings",
          "markings": ["brows", "ears"], "colours": {"brows": {"name": None, "hex": "#C47832"}}}
     layers = [(n, [int(x) for x in c]) for n, c in KF.mask_layers(t, None, None)]

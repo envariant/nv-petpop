@@ -139,7 +139,7 @@ def test_orientation_override_turns_toy_fox_face_from_x_to_z(tmp_path: Path):
 
 
 def test_a_roll_override_turns_about_the_front_axis_after_the_yaw(monkeypatch):
-    """Decision 147: a yaw about +Y, then a roll about +Z; the front stays the front, up tilts toward the side."""
+    """A yaw about +Y, then a roll about +Z; the front stays the front, up tilts toward the side."""
     monkeypatch.setattr(I, "import_config", lambda: {"overrides": {"x": {"yaw_degrees": 90, "roll_degrees": 10, "reason": "r"}}})
     pre, info = I.orientation_pre("x")
     R = pre[:3, :3]
@@ -220,11 +220,11 @@ def test_studio_import_stores_obj_quads_and_triangulated_glb(tmp_path: Path):
         assert "corgi_pembroke__head_roughness.jpg" in source.namelist()
         text = source.read("corgi_pembroke__head.obj").decode()
     assert text.count("\nf ") + text.startswith("f ") == 6
-    assert doc["scope"] == "head" and doc["problems"] == []  # a head alone commits as a head-only kit (decision 150)
+    assert doc["scope"] == "head" and doc["problems"] == []  # a head alone commits as a head-only kit
 
 
 def test_a_uv_seam_in_an_obj_stays_split_in_its_glb():
-    """Decision 201: a vertex with a `vt` on each side of a seam becomes two vertices, so no triangle stretches across
+    """A vertex with a `vt` on each side of a seam becomes two vertices, so no triangle stretches across
     the texture (one vertex per position kept one `vt` each, and the triangles along every head's cut spanned it)."""
     import trimesh
 

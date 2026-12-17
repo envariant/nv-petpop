@@ -323,7 +323,7 @@ def normalise_glb(data: bytes, cfg: dict[str, Any]) -> bytes:
     scale[3, 3] = 1.0
     m.apply_transform(scale @ move @ rot)
     if getattr(m.visual, "kind", None) == "texture":
-        # A provider's textured mesh (decision 108): keep its UVs and material, so no vertex merging or
+        # A provider's textured mesh: keep its UVs and material, so no vertex merging or
         # decimation; the provider's face limit bounds it, and Stage E only reads its geometry.
         return m.export(file_type="glb")
     m = trimesh.Trimesh(m.vertices, m.faces, process=True)

@@ -12,7 +12,7 @@
 The regions are eyes, nose, brows, muzzle, ears, crest (a crest or topknot of hair; most breeds have none) and face
 (everything else). Blender labels each head (pipelines/blender/head_face_regions.py, which describes how) and each
 result is filed and printed the moment it is ready. Every eye, labelled or painted, is then made a circle where it
-lies, of one of three sizes (head_face_regions.round_eyes, decision 199), ringed by face; regions.json's eye_circle
+lies, of one of three sizes (head_face_regions.round_eyes), ringed by face; regions.json's eye_circle
 gives it.
 
 Input (default var/imports/dog-heads/04-conditioned/passed/): <breed>/<breed>__head.obj with its MTL and textures, as
@@ -20,7 +20,7 @@ scripts/heads/condition_dog_heads.py files them (Y up, Z front, mirrored about X
 Output (default var/imports/dog-heads/05-face-regions/), per breed:
     <breed>__head.obj      the conditioned OBJ with its faces gathered into one "g <region>" block per region;
                            vertices, UVs, normals and every face's indices are the input's, only the face order changes
-    <breed>__head.mtl and its colour texture, copied (no normal, metallic or roughness maps: decision 186)
+    <breed>__head.mtl and its colour texture, copied (no normal, metallic or roughness maps)
     regions.json           region names, face_region (one region index per face of the grouped OBJ, in its order),
                            source_face (that face's index in the conditioned OBJ), landmarks, each region's share of
                            the surface, notes
@@ -51,20 +51,20 @@ duplicated along the regions' borders are welded back, and the head's folder is 
 The file is kept in var/imports/dog-heads/05-face-regions/edits/<breed>.obj, and a later batch run takes that edit in
 again instead of relabelling the breed; delete the file to have the breed labelled afresh.
 
-Painting is the easier way to correct a head (decision 170): --paint BREED writes
+Painting is the easier way to correct a head: --paint BREED writes
 05-face-regions/paint/<breed>.blend (pipelines/blender/paint_regions.py), the head coloured by its regions, open in
 Vertex Paint with X mirror and a palette of the regions (--open starts Blender on it). Paint the mistakes over, save,
 and --take-paint BREED (or BREED=FILE.blend) reads the colours back: each face takes the region whose colour most of its
 corners have (a corner whose colour is no region's, a soft brush's blend, does not count; a tie, or a face with no
 clean corner, keeps the region it had). The result goes in as a --take-edit of the regions would (kept under edits/,
-taken in again on every run, trusted by the segmenter, decision 169), and the painted file is kept beside it as
+taken in again on every run, trusted by the segmenter), and the painted file is kept beside it as
 edits/<breed>.blend. --paint on a painting not yet taken in never overwrites it: it is opened as it was left, back in Vertex Paint with
 its mirror, colours and palette whatever mode it was saved in. Once
 taken in, --paint starts a new file from the head as it now stands, fixes and regions included. The shape can be fixed in the same file
-(decision 171): vertices moved in Edit or Sculpt Mode, none added or removed. The moves are kept mirrored (of a vertex
+: vertices moved in Edit or Sculpt Mode, none added or removed. The moves are kept mirrored (of a vertex
 and its twin, the one that moved further wins), and the head's own OBJ is rewritten with them: the same vertices,
 faces, UVs, material and textures, the normals made again round the moves, then tidied as step 04 tidies a head
-(degenerate and crossing faces mended by moving vertices, decision 180). --take-paint all takes in every painting
+(degenerate and crossing faces mended by moving vertices). --take-paint all takes in every painting
 in paint/.
 
 A breed whose labelling needs a nudge gets parameter overrides under "face_regions" in
@@ -103,7 +103,7 @@ DEFAULT_SOURCE = steps.CONDITIONED / "passed"
 DEFAULT_OUT = steps.FACE_REGIONS
 EDITS = steps.FACE_REGION_EDITS
 PAINTER = ROOT / "pipelines" / "blender" / "paint_regions.py"
-TIDY_SHAPES = True   # a hand edit that moved vertices is tidied as step 04 tidies a head (decision 180)
+TIDY_SHAPES = True   # a hand edit that moved vertices is tidied as step 04 tidies a head
 MOVED = 1e-4    # mm: a vertex further than this from where it was has been moved (Blender keeps 32-bit floats)
 BLENDED = 0.1   # a painted corner further than this (sRGB, 0..1) from every region's colour is a blend: it does not count
 VOTES = steps.WORK / "views"   # scripts/heads/head_views.py: every head's views and the segmenter's votes
@@ -331,7 +331,7 @@ def _mirror_notes(co: np.ndarray, polys: list[list[int]], lab: np.ndarray) -> li
 
 def tidy_shape(text: str) -> tuple[str, dict[str, Any]] | None:
     """A head OBJ (the conditioned head's lines, the hand's positions) with its degenerate faces and faces that pass
-    through each other mended by moving vertices (condition_dog_heads.tidy_head, decision 180): the OBJ with the
+    through each other mended by moving vertices (condition_dog_heads.tidy_head): the OBJ with the
     tidied positions and their normals made again, and what the tidy did; None if it mended nothing (or there is
     no Blender)."""
     import tempfile
@@ -397,11 +397,11 @@ def take_edit(breed: str, edited_path: Path, source_obj: Path, folder: Path) -> 
             moved = True
             touched = np.linalg.norm(edit["v"] - src["v"], axis=1) > MOVED
             # made again round the moves: an editor's normals cannot be copied over line for line, since it numbers
-            # them in its own order and the head's faces keep the head's numbers (that scrambled them, decision 185)
+            # them in its own order and the head's faces keep the head's numbers (that scrambled them)
             normals = smooth_normals(edit["v"], src["faces"], src["vn"], touched)
             source_text = with_positions(source_text, edit["v"], normals)
             tidied = tidy_shape(source_text) if TIDY_SHAPES else None
-            if tidied:   # the hand's shape, its degenerate and crossing faces mended (decision 180)
+            if tidied:   # the hand's shape, its degenerate and crossing faces mended
                 source_text, meta["edited"]["tidied"] = tidied
                 edit["v"] = read_obj(source_text)["v"]
     if match is None and len(edit["faces"]) == len(src["faces"]) and float(dist.max()) < 1e-4:
@@ -412,7 +412,7 @@ def take_edit(breed: str, edited_path: Path, source_obj: Path, folder: Path) -> 
     if match is not None:
         face_region = np.full(len(src["faces"]), G.FACE)
         face_region[match] = region
-        face_region, meta["eye_circle"] = G.round_eyes(   # decision 199: each eye a circle where it is painted
+        face_region, meta["eye_circle"] = G.round_eyes(   # Each eye a circle where it is painted
             G.Faces((edit if moved else src)["v"], [[c[0] for c in f] for f in src["faces"]]), face_region)
         text, order = with_groups(source_text, face_region.tolist())
         co, polys = (edit if moved else src)["v"], [[c[0] for c in src["faces"][i]] for i in order]
@@ -451,7 +451,7 @@ def take_edit(breed: str, edited_path: Path, source_obj: Path, folder: Path) -> 
                 f"edit: {opened - was} more open edges than the conditioned head: the regions' borders moved apart")
     m = G.Faces(co, polys)
     breaks = G.rule_breaks(m, lab)
-    if breaks:   # decision 174: a hand edit that breaks the regions' rules is not taken, so it can be fixed
+    if breaks:   # A hand edit that breaks the regions' rules is not taken, so it can be fixed
         raise ValueError("the regions break the rules: " + " | ".join(breaks))
     meta["share"] = {name: round(float(m.fa[lab == k].sum() / m.fa.sum()), 4) for k, name in enumerate(G.REGIONS)}
     meta["notes"] = meta.get("notes", []) + _mirror_notes(co, polys, lab)
@@ -660,7 +660,7 @@ def spread_labels(faces: list[list[int]], lab: np.ndarray) -> np.ndarray:
 
 
 def follow_repair(breed: str, source_obj: Path, out: Path, votes_dir: Path = VOTES) -> list[str]:
-    """Carry what step 05 and the segmenter hold per face over to a head step 04 repaired (decision 176), using its
+    """Carry what step 05 and the segmenter hold per face over to a head step 04 repaired, using its
     repair.json (face_from: for each face of the repaired head, the face it was, -1 for a new one): the votes
     (votes_dir/<breed>/votes.npz; a new face has none), and a hand edit (edits/<breed>.obj, the old one kept in
     edits/before-repair/), whose labels move with their faces and whose new faces take the label most of their
@@ -669,7 +669,7 @@ def follow_repair(breed: str, source_obj: Path, out: Path, votes_dir: Path = VOT
     rep = json.loads((source_obj.parent / "repair.json").read_text())
     face_from = np.asarray(rep["face_from"], int)
     before, after = rep["faces"]
-    # which repair a file has followed; a tidy keeps every face, so its head's own hash tells it apart (decision 180)
+    # which repair a file has followed; a tidy keeps every face, so its head's own hash tells it apart
     rep_id = hashlib.sha1(face_from.tobytes() + rep.get("head_sha", "").encode()).hexdigest()[:16]
     did = []
     votes = votes_dir / breed / "votes.npz"
@@ -694,7 +694,7 @@ def follow_repair(breed: str, source_obj: Path, out: Path, votes_dir: Path = VOT
         tidied = (rep.get("tidied") or {}).get("moved_from")
         if (tidied is not None and before == after and np.array_equal(face_from, np.arange(after))
                 and r.get("edited", {}).get("changed") == "vertices"):
-            # a tidy (decision 180) under a hand edit that moved vertices: the edit keeps every vertex it moved, and
+            # a tidy under a hand edit that moved vertices: the edit keeps every vertex it moved, and
             # takes the tidy's move on every other
             e, head = read_obj(edit.read_text()), read_obj(source_obj.read_text())
             pos = e["v"].copy()
@@ -723,7 +723,7 @@ def follow_repair(breed: str, source_obj: Path, out: Path, votes_dir: Path = VOT
             faces = [[c[0] for c in f] for f in head["faces"]]
             new = spread_labels(faces, carried)
             note = ""
-            if moved:   # a repair that made no vertex (decision 180): the hand's moves follow their vertices
+            if moved:   # a repair that made no vertex: the hand's moves follow their vertices
                 old_at = head["v"].copy()   # where each vertex was before the repair's tidy moved it
                 for i, x, y, z in tidied or []:
                     old_at[i] = (x, y, z)
@@ -743,7 +743,7 @@ def follow_repair(breed: str, source_obj: Path, out: Path, votes_dir: Path = VOT
 
 
 def rules_to_fix(folder: Path) -> list[str]:
-    """The rules (decisions 174, 175) a head's regions break as step 05 left it: what its painting must fix to be taken."""
+    """The rules a head's regions break as step 05 left it: what its painting must fix to be taken."""
     head = read_obj((folder / f"{folder.name}__head.obj").read_text())
     lab = np.asarray(json.loads((folder / "regions.json").read_text())["face_region"])
     return G.rule_breaks(G.Faces(head["v"], [[c[0] for c in f] for f in head["faces"]]), lab)
@@ -865,19 +865,19 @@ def main(argv: list[str] | None = None) -> int:
                     help="only rebuild review.html and the contact sheets from what is in --out")
     ap.add_argument("--votes", nargs="?", type=Path, const=VOTES, metavar="DIR",
                     help="label from the face-region segmenter's votes, DIR/<breed>/votes.npz (default "
-                         "var/imports/dog-heads/views/, scripts/heads/head_views.py; decision 168), with the rules' "
+                         "var/imports/dog-heads/views/, scripts/heads/head_views.py), with the rules' "
                          "eyes and nose; a head without votes, or whose face_regions say votes: false, by the rules")
     ap.add_argument("--take-edit", nargs=2, action="append", default=[], metavar=("BREED", "FILE"),
                     help="take a head edited in Blender back in (repeatable); see above")
     ap.add_argument("--ignore-edits", action="store_true",
                     help="label the heads edited by hand afresh too, as if they were not (a shadow run to measure the "
-                         "labelling against them, decision 173); only with an --out other than step 05's own")
+                         "labelling against them); only with an --out other than step 05's own")
     ap.add_argument("--paint", action="append", default=[], metavar="BREED",
                     help="make a head ready to paint its regions in Blender, OUT/paint/<breed>.blend (repeatable)")
     ap.add_argument("--open", action="store_true", help="with --paint: open the painting in Blender")
     ap.add_argument("--follow-repair", action="append", default=[], metavar="BREED",
                     help="after 04_condition.py --repair: carry the votes and any hand edit over to the repaired "
-                         "head (decision 176), then label it again (repeatable; all: every head with a repair.json)")
+                         "head, then label it again (repeatable; all: every head with a repair.json)")
     ap.add_argument("--take-paint", action="append", default=[], metavar="BREED[=FILE]",
                     help="take a painted head back in (repeatable; FILE defaults to OUT/paint/<breed>.blend; "
                          "all: every painting in OUT/paint/)")
@@ -894,7 +894,7 @@ def main(argv: list[str] | None = None) -> int:
                       f"then --take-paint {b}", flush=True)
                 if fresh:
                     for line in rules_to_fix(out / b):
-                        print(f"    to fix (decisions 174, 175): {line}", flush=True)
+                        print(f"    to fix: {line}", flush=True)
             except (ValueError, RuntimeError) as exc:
                 print(f"{b}: {exc}", flush=True)
                 bad += 1
@@ -956,7 +956,7 @@ def main(argv: list[str] | None = None) -> int:
     kept = [ln for ln in (log.read_text().splitlines() if log.is_file() else [])
             if ln.strip() and json.loads(ln)["breed_id"] not in selected + edited]
     log.write_text("".join(ln + "\n" for ln in kept))
-    # every head gets its breed's ear profile (decision 165), under any override from the import config
+    # every head gets its breed's ear profile, under any override from the import config
     ears = ear_profiles.profiles()
     driver_params = {b: {**ears.get(b, {}), **params.get(b, {})} for b in selected if ears.get(b) or params.get(b)}
     params_path = None

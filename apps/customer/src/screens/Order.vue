@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// The order: Stage F runs at once; with payments on (decision 125) the customer pays first, by PayNow (a QR their
+// The order: Stage F runs at once; with payments on the customer pays first, by PayNow (a QR their
 // banking app scans) or by card (HitPay's checkout: opened in the app, a QR to scan on a kiosk), then gets the ticket
 // and the result QR. With payments off the shop takes payment at the counter.
 import { computed, onBeforeUnmount, watch } from 'vue';
@@ -13,7 +13,7 @@ const o = computed(() => d.order);
 const ready = computed(() => o.value?.status === 'ready');
 const p = computed(() => o.value?.payment ?? null);
 const needsPay = computed(() => !!s.payment && p.value?.status !== 'paid');
-// what this order costs: its own quote (the figurine and its priced extras, decision 137), else the session's price
+// what this order costs: its own quote (the figurine and its priced extras), else the session's price
 const price = computed(() => (d.order?.quote ? `S$${d.order.quote.total.amount}` : s.payment && `S$${s.payment.price.amount}`));
 const busy = computed(() => (o.value && o.value.status !== 'ready' && o.value.status !== 'failed') || p.value?.status === 'pending');
 let t = 0;
@@ -50,7 +50,7 @@ const sub = computed(() => {
         Something went wrong preparing the print. A member of staff can reprint ticket {{ o.ticket }}.
       </p>
 
-      <!-- payment (decision 125) -->
+      <!-- payment -->
       <section v-if="needsPay" class="flex w-full flex-col items-center gap-3 landscape:md:items-start" data-testid="order-pay">
         <div class="flex gap-2">
           <Chip :selected="p?.method === 'paynow' && p.status === 'pending'" test-id="pay-paynow" @click="d.pay('paynow')">PayNow</Chip>

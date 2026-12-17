@@ -1,4 +1,4 @@
-// Artwork drawn from a head's vector map (decisions 189 to 196), in the kiosk: petpop_library.artwork line for line,
+// Artwork drawn from a head's vector map, in the kiosk: petpop_library.artwork line for line,
 // so the screen's mask bytes are the print's. Only + - * / and Math.sqrt (exactly rounded in IEEE doubles), in the
 // same order as the Python; splines solved by hand; a circle from a rotation by literal constants. The module's
 // documentation is the Python's.
@@ -26,12 +26,12 @@ export interface Artwork { name: string; colours: string; about?: string; defaul
 export interface VectorMap {
   regions: Record<string, Pt[]>; island_nodes: Pt[]; landmarks?: Record<string, Pt>;
   landmark_nodes?: Record<string, Record<string, number>>; breed?: string;
-  /** The breed's own coat layers (decision 197): artworks of outlines, drawn like any other. */
+  /** The breed's own coat layers: artworks of outlines, drawn like any other. */
   artworks?: Artwork[];
 }
 export class MissingRegion extends Error {}
 
-/** A breed's own coat layers (decision 197), painted in this order over colour A. */
+/** A breed's own coat layers, painted in this order over colour A. */
 export const COAT = ['coat_b', 'coat_c', 'coat_d'];
 /** own_<region>: a breed's own artwork for a region, a switch that paints nothing itself. */
 export const OWN = 'own_';

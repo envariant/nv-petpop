@@ -1,4 +1,4 @@
-// Push notifications for signed-in app users (decision 126): Firebase Cloud Messaging on iOS and Android through
+// Push notifications for signed-in app users: Firebase Cloud Messaging on iOS and Android through
 // @capacitor-firebase/messaging; the token is registered with the account and dropped on sign-out. Browsers and
 // kiosks get none (the email or SMS still goes).
 import { AccountApi } from '@petpop/core';

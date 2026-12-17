@@ -41,7 +41,7 @@ straightened (quad_borders.py): each region's outline, nose, eyes, ears, crest, 
 nearby path along the mesh's edge loops that turns least, a closed loop where it can, so a border has at most one step
 (a turn and a turn back) beyond the corners the mesh's poles force on it, or as few as it can within 8 rings of where
 the rules drew it; regions.json's border_excess gives each outline's quarter turns beyond those. Last each eye is
-made a circle where it lies, of one of three sizes (round_eyes, decision 199; eye_circle). Writes to DIR/<breed>/
+made a circle where it lies, of one of three sizes (round_eyes; eye_circle). Writes to DIR/<breed>/
 regions.json: the region names, face_region (one index per face, in the OBJ's face order, which Blender keeps), the
 landmarks, each region's share of the surface and notes on anything found by a fallback. --render adds review PNGs
 (front, side, top, three-quarter). Prints one "[regions] {json}" line per head as it finishes.
@@ -93,10 +93,10 @@ PARAMS = {
     "ear_lead": 0.0,         # ...and its flood crosses creases this much deeper than the face's (fine relief): a solid
                              # lobe of locks (havanese) whose shallow grooves part it (the breed's face_regions says)
     "ear_flat": 0.04,        # a drop ear found as less than this share of the half is looked for from its fold
-    "votes": True,           # False: the rules alone, even where the segmenter's votes are given (decision 168)
+    "votes": True,           # False: the rules alone, even where the segmenter's votes are given
     "vote_sure": 0.8,        # with the segmenter's votes: a face is surely a region where this share of the pixels
-                             # showing it, and its mirror image, say so (decision 168)
-    "vote_keep": ("eyes", "nose"),   # with the votes: the regions the rules still decide (decision 169); a segmenter
+                             # showing it, and its mirror image, say so
+    "vote_keep": ("eyes", "nose"),   # with the votes: the regions the rules still decide; a segmenter
                              # retrained on hand-corrected eyes can be given them by leaving "eyes" out
     "eye_reach": 1.9,        # the eye socket reaches this many core radii from its pit
     "brow_band": 1.0,        # brow band width, in eye radii
@@ -112,7 +112,7 @@ PARAMS = {
     "crest_min": 0.03,       # the smallest crest, as a share of the half
     "min_piece": 0.001,      # pieces smaller than this share of the half join their neighbours
     "straighten": True,      # False: leave the borders face by face, as the rules drew them
-    # the breed's ear profile (scripts/heads/ear_profiles.py, decision 165), given by the step's script; None: unknown
+    # the breed's ear profile (scripts/heads/ear_profiles.py), given by the step's script; None: unknown
     "ear_carriage": None,    # erect | semi_erect | folded | rose | drop
     "ear_size": None,        # small | medium | large
     "ear_coat": None,        # bare | fringed | covered
@@ -343,7 +343,7 @@ def fill_holes(m: Faces, mask: np.ndarray, share: float) -> np.ndarray:
     return out
 
 
-# Decision 199: every eye a circle round where it is painted, its radius one of three sizes, as a share of the head's
+# Every eye a circle round where it is painted, its radius one of three sizes, as a share of the head's
 # height (the bust is printed to a set height, so a size is the same on every printed head); measured on the 129
 # hand-painted heads: the radius of the largest circle inside each painted eye, clustered in three, each size the
 # smallest in its cluster (small: the 5th percentile, one outlier below), so a circle snapped down fits inside the paint.
@@ -414,7 +414,7 @@ def off_axis(m: Faces, centre: np.ndarray, axis: np.ndarray) -> np.ndarray:
 
 
 def round_eyes(m: Faces, lab: np.ndarray, sizes: dict[str, float] | None = None) -> tuple[np.ndarray, dict | None]:
-    """lab with each eye made a circle (decision 199): the largest circle that fits inside the eye as painted, looking
+    """lab with each eye made a circle: the largest circle that fits inside the eye as painted, looking
     the way it looks, its radius the largest size in sizes (share of the head's height) not above that circle's (the smallest when every size
     is), the same both sides (the left the
     mirror of the right, each the average of its own and the other's mirror image). The eye is the faces whose centres
@@ -476,13 +476,13 @@ def round_eyes(m: Faces, lab: np.ndarray, sizes: dict[str, float] | None = None)
                  "centre_L": (centre * flip).round(4).tolist(), "axis_L": (axis * flip).round(5).tolist()}
 
 
-ONE_PIECE = (MUZZLE, NOSE)       # decision 174, 175: exactly one patch over the whole head
-AT_MOST_ONE = (CREST,)           # decision 175: none (most breeds) or one
-PAIRED = (EYES, BROWS, EARS)     # decision 175: exactly two, one each side, never one patch across the midline
+ONE_PIECE = (MUZZLE, NOSE)       # Exactly one patch over the whole head
+AT_MOST_ONE = (CREST,)           # None (most breeds) or one
+PAIRED = (EYES, BROWS, EARS)     # Exactly two, one each side, never one patch across the midline
 
 
 def rule_breaks(m: Faces, lab: np.ndarray) -> list[str]:
-    """What a whole head's regions break of decisions 174 and 175's rules: the muzzle and the nose are each exactly one
+    """What a whole head's regions break of the rules every head keeps: the muzzle and the nose are each exactly one
     patch (joined across edges, not at a corner), the crest at most one; the eyes, the brows and the ears are exactly
     two patches, one on each side of the midline, never one patch running across it. Any patch counts, however small.
     One message a broken rule, naming where (Blender's frame, as the painting shows it: X, -Z, Y of the OBJ, in mm),
@@ -608,7 +608,7 @@ def tidy(m: Faces, lab: np.ndarray, min_area: float) -> np.ndarray:
 
 def erect_ears(centre: np.ndarray, m: Faces, E: np.ndarray, Re: float, th: np.ndarray, fine: np.ndarray,
                features: np.ndarray, p: dict, coarse: np.ndarray | None = None) -> np.ndarray:
-    """An erect, semi-erect or rose ear (decision 165; a semi-erect ear's folded tip and a rose ear's folded-back flap
+    """An erect, semi-erect or rose ear (a semi-erect ear's folded tip and a rose ear's folded-back flap
     are the same thin sheet, and the fold is where it reaches furthest): from its tip, the point behind and above the
     eye furthest from the head's centre, the tip and the thin sheet joined to the thin faces near it are surely ear;
     surely not are what is further from the tip over the surface than the eye is, what is below the eye centre (two
@@ -698,7 +698,7 @@ def label(m_full: Faces, params: dict | None = None, votes: np.ndarray | None = 
     """Every face's region index (into REGIONS) and what was found. votes (faces x REGIONS, NaN where no view shows a
     face), the face-region segmenter's (scripts/heads/head_views.py), replace the rules' regions: a face and its
     mirror image together surely a region where their votes for it reach vote_sure, and the rest grown from those
-    over the concavity, so the creases bound them as they bound the rules' (decision 168); the eyes, the nose and
+    over the concavity, so the creases bound them as they bound the rules'; the eyes, the nose and
     the landmarks are still the rules'."""
     p = {**PARAMS, **(params or {})}
     S = m_full.S
@@ -759,7 +759,7 @@ def label(m_full: Faces, params: dict | None = None, votes: np.ndarray | None = 
         return None if best is None else best[1]
 
     # the eyes are the best bowl with a nose pad below and in front of it (a pocket left between a drop ear and the
-    # cheek can be a deeper bowl than the sockets, decision 179); with none, the best bowl, the nose grown below
+    # cheek can be a deeper bowl than the sockets); with none, the best bowl, the nose grown below
     bowls.sort(key=lambda t: -t[0])
     found = None
     for rank, (_, pit, bowl) in enumerate(bowls):
@@ -907,7 +907,7 @@ def label(m_full: Faces, params: dict | None = None, votes: np.ndarray | None = 
     right = np.flatnonzero(~half)
     mirrored = m_full.fc[right] * [-1, 1, 1]
     out[right] = out[idx[_nearest(m_full.fc[idx], mirrored)]]
-    out, circle = round_eyes(m_full, out)   # decision 199
+    out, circle = round_eyes(m_full, out)   # each eye a circle of one of three sizes
     area = m_full.fa.sum()
     found = {
         "landmarks": {"nose_tip": [0.0, *N[1:].round(3).tolist()],
@@ -1002,7 +1002,7 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--overrides", type=Path, help="JSON {breed: {param: value}}")
     ap.add_argument("--render", action="store_true")
     ap.add_argument("--votes", action="append", default=[],
-                    help="BREED=PATH (repeatable): the segmenter's votes.npz for that head (decision 168)")
+                    help="BREED=PATH (repeatable): the segmenter's votes.npz for that head")
     ap.add_argument("--given", action="append", default=[],
                     help="BREED (repeatable): render <work>/BREED/BREED__head.obj with the labels already in its "
                          "regions.json (a head taken back in after editing by hand) instead of labelling it")

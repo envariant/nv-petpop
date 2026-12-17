@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Sign in or create an account (decision 126): Apple, Google (in the app and the browser, not on a shared kiosk), or a
+// Sign in or create an account: Apple, Google (in the app and the browser, not on a shared kiosk), or a
 // six-digit code sent to an email or phone. The first sign-in to an address creates its account.
 import { computed, onMounted, ref } from 'vue';
 import type { Channel } from '@petpop/core';

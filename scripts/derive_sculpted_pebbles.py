@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The pebbles style as one sculpted pebble (decision 143), derived from the pebble breed database.
+"""The pebbles style as one sculpted pebble, derived from the pebble breed database.
 
     python scripts/derive_sculpted_pebbles.py [--src data/breeds/dog_pebbles_simple.json] [--out data/breeds/dog_pebbles_sculpted.json]
 
@@ -12,7 +12,7 @@ prompt's breed-specific shapes, colours, view and style, and rewrites:
 - the torso, legs and tail (already one pebble each) as "sculpted as a single ... pebble form", the legs with a softly
   scalloped fold at the wrist, the hock or the seated fold;
 - `--no extra forms` as `--no seams --no separate pieces`;
-- a breed with head forms of its own in data/breeds/dog_head_notes.json (decision 144: the Japanese Chin's feathering,
+- a breed with head forms of its own in data/breeds/dog_head_notes.json (the Japanese Chin's feathering,
   the Wire Fox Terrier's brows and beard, the poodles' topknot and coated ears...) gets those forms instead of the
   pebble prompt's ears and coat features, each set off by a softly scalloped fold, as in the anatomical style.
 Everything else in the database stays as it is (part_types, preset, surface, pebble_counts for the record). Every prompt
@@ -26,7 +26,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-NOTES = ROOT / "data/breeds/dog_head_notes.json"  # a breed's own head forms (decision 144), shared with the anatomical style
+NOTES = ROOT / "data/breeds/dog_head_notes.json"  # a breed's own head forms, shared with the anatomical style
 
 # Every head feature the pebble prompts use, as a feature of one sculpted pebble with its fold.
 FEATURES = {
@@ -96,7 +96,7 @@ def fold(form: str, how: str) -> str:
 
 def head(prompt: str, breed: str, own: dict | None = None) -> str:
     """`own`: the breed's head forms from dog_head_notes.json (`ears`, `extras`), replacing the pebble prompt's ear and
-    coat features as they do in the anatomical style (decision 144)."""
+    coat features as they do in the anatomical style."""
     lines = prompt.split("\n")
     m = re.match(r"^The head only of a stylised (.+?) figurine, made of exactly \w+ smooth, slightly rotund triangular pebble "
                  r"forms, like polished river stones, fused together with soft, visible seams\. Each pebble is gently bent, "
@@ -169,7 +169,7 @@ def derive(src: dict, forms: dict | None = None) -> dict:
     out = {k: v for k, v in src.items() if k != "breeds"}
     out["style"] = ("pebbles, sculpted: each part a single smooth, slightly rotund triangular pebble form, its features flowing "
                     "out of it with softly scalloped joins where folds would normally be; no seams")
-    out["derived_from"] = "dog_pebbles_simple.json (scripts/derive_sculpted_pebbles.py, decision 143)"
+    out["derived_from"] = "dog_pebbles_simple.json (scripts/derive_sculpted_pebbles.py)"
     out["breeds"] = breeds
     return out
 

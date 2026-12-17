@@ -105,7 +105,7 @@ class Mesh:
 
 def labels(breed: str, order: str = "05") -> np.ndarray:
     """Step 05's regions with step 06's ears (their border smoothed for the seam), in the face order of step `order`'s
-    OBJ. Step 05 was rerun after step 06 (decision 162's muzzle) and writes its faces grouped by region, so the two
+    OBJ. Step 05 was rerun after step 06 and writes its faces grouped by region, so the two
     orders differ: faces are matched by `source_face`, their index in the conditioned OBJ."""
     j5 = json.loads((TARGETS / breed / "regions.json").read_text())
     six_path = HEADS / "06-unwrapped" / breed / "regions.json"

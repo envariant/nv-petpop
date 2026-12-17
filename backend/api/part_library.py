@@ -1,16 +1,16 @@
-"""The Studio part library (decisions 127, 130): breeds as kits of parts. Curators upload labelled GLBs, Studio makes
+"""The Studio part library: breeds as kits of parts. Curators upload labelled GLBs, Studio makes
 the first guess at every joint (petpop_library.parts.auto_rig), the workbench edits rigs, poses and defaults, and a
 commit freezes a versioned kit (data/schema/part_kit.schema.json) that releases and the Blender composition script
 consume.
 
-Decision 130: the torsos, legs and tails are a shared library (breed id `shared`, files `shared__<kind>__<variant>.glb`)
+The torsos, legs and tails are a shared library (breed id `shared`, files `shared__<kind>__<variant>.glb`)
 that every breed draws on; each breed brings its own head. A breed's kit is its own parts plus the shared ones it does
 not override; it allows some shared variants per kind (first its part types in the breed database), stretches each
 shared part per axis to its proportions (first the size guess, petpop_library.part_sizes), and has a default texture
 configuration. A shared part's rig is the same for every breed, so editing it from any breed's workbench edits it for
 all.
 
-Decision 131: what a breed's kit starts with comes from the per-breed parts file (petpop_library.breed_parts,
+What a breed's kit starts with comes from the per-breed parts file (petpop_library.breed_parts,
 data/breeds/<species>_breed_parts.json), not the breed database. Each torso variant on a breed has named presets, the
 customers' shape choices: the default (the variant's stretch, no offsets) and others, each a stretch and offsets that
 move and turn the torso's sockets for this breed. A breed's head variants are its own.
@@ -50,7 +50,7 @@ SHARED_NOTE = ("The shared library: torsos, legs and tails every breed draws on.
 
 
 def sitting_pose(variant: str) -> dict[str, Any]:
-    """The breed database's pose: sitting, the hind legs folded (decision 130)."""
+    """The breed database's pose: sitting, the hind legs folded."""
     return {"pose_id": "sitting", "label": "Sitting", "legs": {s: 0 for s in P.LEG_SLOTS}, "head": ZERO_HEAD,
             "variants": {"hind_leg": variant}}
 
@@ -68,7 +68,7 @@ def _split_map_value(value: str) -> tuple[str, str]:
 
 def obj_groups(files: list[tuple[str, bytes]]) -> tuple[dict[str, dict[str, Any]], set[str]]:
     """Per .obj in an upload (by lower-case name): the MTL files it names and the textures they name, found among the
-    upload's files (decision 138). Returns ({obj: {"extra": {name: bytes}, "missing": [names]}}, names taken)."""
+    upload's files. Returns ({obj: {"extra": {name: bytes}, "missing": [names]}}, names taken)."""
     import posixpath  # noqa: PLC0415
     import re  # noqa: PLC0415
 
@@ -131,7 +131,7 @@ def _validate_obj_images(group: dict[str, Any]) -> None:
 
 
 def _preserve_obj_pbr(scene, group: dict[str, Any]) -> list[str]:
-    """Keep base colour only; use constant metal/rough values and no normal or metal/rough textures (decision 149)."""
+    """Keep base colour only; use constant metal/rough values and no normal or metal/rough textures."""
     import copy
 
     import trimesh
@@ -156,8 +156,8 @@ def _preserve_obj_pbr(scene, group: dict[str, Any]) -> list[str]:
 
 def obj_to_glb(name: str, data: bytes, group: dict[str, Any]) -> tuple[bytes, bytes, list[str]]:
     """An OBJ (with its MTL and textures) as a GLB, triangulated and textured, for Studio, the app and the print; and
-    the original zipped, quads and all, for Blender (decision 138). Base colour is the GLB's only texture; normal maps
-    stay in the source, and metallic and roughness are constant 0.9 factors with no texture (decisions 148, 149).
+    the original zipped, quads and all, for Blender. Base colour is the GLB's only texture; normal maps
+    stay in the source, and metallic and roughness are constant 0.9 factors with no texture.
     Returns (glb, source zip, notes)."""
     import zipfile  # noqa: PLC0415
 
@@ -168,7 +168,7 @@ def obj_to_glb(name: str, data: bytes, group: dict[str, Any]) -> tuple[bytes, by
     quads = sum(1 for line in text.splitlines() if line.startswith("f ") and len(line.split()) > 4)
     try:
         # Not maintain_order: that keeps one vertex per OBJ position, so a vertex on a UV seam (two `vt`s) keeps one of
-        # them and the triangles along the seam stretch across the whole texture (decision 201). A vertex per position
+        # them and the triangles along the seam stretch across the whole texture. A vertex per position
         # and UV splits the seam; the faces keep their order either way.
         loaded = trimesh.load(io.BytesIO(data), file_type="obj", resolver=trimesh.resolvers.ZipResolver(group["extra"]),
                               process=False)
@@ -299,7 +299,7 @@ class PartLibrary:
         return [1.0, 1.0, 1.0], False
 
     def _presets(self, kit: KitRow, r: PartRow) -> list[dict[str, Any]]:
-        """A torso's presets on this breed (decision 131), the default first, each stretch filled in: the default's is
+        """A torso's presets on this breed, the default first, each stretch filled in: the default's is
         the variant's own (set, or the size guess); another's is its own, or the default's when it has none."""
         if r.kind != "torso":
             return []
@@ -347,7 +347,7 @@ class PartLibrary:
             if r.kind == "head":
                 p["limits"] = rig.get("limits") or P.DEFAULT_HEAD_LIMITS
             parts.append(p)
-        # decision 150: a breed with only head parts (its own or shared) is a head-only kit, its head alone a bust
+        # A breed with only head parts (its own or shared) is a head-only kit, its head alone a bust
         scope = "head" if avail and all(r.kind == "head" for r in avail) else "figure"
         return {"kit_version": "kit-4", "scope": scope, "species": kit.species, "breed_id": kit.breed_id,
                 "version": kit.version + 1, "parts": parts, "defaults": self._defaults(kit, avail), "allowed": {k: v for k, v in allowed.items() if v},
@@ -399,9 +399,9 @@ class PartLibrary:
     # ------------------------------------------------------------------ upload and the first guess
     def upload(self, species: str, files: list[tuple[str, bytes]], user: str, breed_id: str | None = None,
                scale: bool = True, pre: np.ndarray | None = None, protect_existing: bool = False) -> m.PartUploadResult:
-        """`scale` (the default) fits each part to its size guess (decision 128: the breed's, or for the shared library
+        """`scale` (the default) fits each part to its size guess (the breed's, or for the shared library
         the median of the breeds using that variant); off for parts already in proportion (split from one figure).
-        Parts come as GLBs or as OBJs with the MTL and textures they name, in the same upload (decision 138). `pre` is
+        Parts come as GLBs or as OBJs with the MTL and textures they name, in the same upload. `pre` is
         a 4x4 applied to every part first (the draft script turns exports that face another way). `protect_existing`
         locks and refuses edited parts or committed kits inside this transaction, for unattended bulk imports."""
         taken: list[PartRow] = []
@@ -420,11 +420,11 @@ class PartLibrary:
                 if low.endswith((".mtl", ".jpg", ".jpeg")):
                     skipped.append(f"{name}: no OBJ in this upload names it")
                     continue
-                if low.endswith(".png"):  # a marking or pattern mask on a texture template (decision 133)
+                if low.endswith(".png"):  # a marking or pattern mask on a texture template
                     note = self._put_mask(db, species, name, data, user)
                     (done if note.startswith("mask") else skipped).append(f"{name}: {note}")
                     continue
-                if low.endswith("__map.json"):  # a head template's vector map (decision 196)
+                if low.endswith("__map.json"):  # a head template's vector map
                     note = self._put_map(db, species, name, data, user)
                     (done if note.startswith("map") else skipped).append(f"{name}: {note}")
                     continue
@@ -503,7 +503,7 @@ class PartLibrary:
             db.rollback()
         return m.PartUploadResult(items=items, breeds=sorted(breeds), skipped=skipped, notes=done + notes)
 
-    # ------------------------------------------------------------------ masks (decision 133)
+    # ------------------------------------------------------------------ masks
     def _put_mask(self, db, species: str, name: str, data: bytes, user: str) -> str:
         """Store <uv_layout>__<name>.png as a greyscale mask; a note saying what happened (starting "mask" when taken)."""
         from PIL import Image  # noqa: PLC0415
@@ -562,7 +562,7 @@ class PartLibrary:
         return {r.uv_layout: f"{signed_file_url(self.secret, r.key)}&v={(r.sha256 or '')[:12]}" for r in rows}
 
     def release_maps(self, species: str) -> list[dict[str, Any]]:
-        """The vector maps of the head templates a release's kits use (decision 196), as store keys."""
+        """The vector maps of the head templates a release's kits use, as store keys."""
         layouts = {m["uv_layout"] for m in self.release_items(species)[1]}
         with self.db() as db:
             rows = db.scalars(select(MapRow).where(MapRow.species == species, MapRow.uv_layout.in_(sorted(layouts)))).all()
@@ -584,7 +584,7 @@ class PartLibrary:
         return out
 
     def delete_mask(self, species: str, breed_id: str, uv_layout: str, name: str) -> m.PartKit:
-        """Remove a mask from one of this kit's templates (decision 152): its region is painted in the coat colour
+        """Remove a mask from one of this kit's templates: its region is painted in the coat colour
         again. Every kit of the species then has changes to commit, as when a mask is uploaded."""
         with self.db() as db:
             avail = self._available(db, species, breed_id)
@@ -599,7 +599,7 @@ class PartLibrary:
         return self.kit(species, breed_id, notes=[f"mask {name} removed from {uv_layout}"])
 
     def release_items(self, species: str) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-        """What a release carries (decision 133): every breed's latest committed kit, labelled, its part files as store
+        """What a release carries: every breed's latest committed kit, labelled, its part files as store
         keys; and every mask on the texture templates those kits' parts use, as store keys."""
         kits: list[dict[str, Any]] = []
         layouts: set[str] = set()

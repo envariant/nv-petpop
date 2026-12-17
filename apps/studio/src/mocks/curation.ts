@@ -46,7 +46,7 @@ function seed(): Promise<void> {
   return seeded;
 }
 
-/** A finished figurine's candidate (decision 119): its family on its own mesh, with mesh QC (deterministic
+/** A finished figurine's candidate: its family on its own mesh, with mesh QC (deterministic
  *  stand-in: a flat-faced breed's muzzle does not segment, as can happen on the real pipeline). */
 function candidates(b: MockBatch, f: MockBatch['figs'][number]): LibraryCandidate[] {
   const tag = f.job_id.slice(2, 8);

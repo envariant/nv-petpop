@@ -1,4 +1,4 @@
-"""Each breed's thumbnail, rendered when a release is packed (decision 210): its kit in its default design, composed and
+"""Each breed's thumbnail, rendered when a release is packed: its kit in its default design, composed and
 painted as the print is (kit_figure.build, the texture the kiosk paints, gate 7), at a three-quarter view from a
 little above, on a transparent ground. The kiosk's breed index shows it in place of a generic dog.
 

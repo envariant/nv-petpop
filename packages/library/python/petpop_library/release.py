@@ -48,7 +48,7 @@ def release_errors(manifest: dict[str, Any]) -> list[str]:
 
     v = Draft202012Validator(load_schema("release.schema.json"))
     errs = [f"{'/'.join(map(str, e.path)) or '<root>'}: {e.message}" for e in v.iter_errors(manifest)]
-    kv = Draft202012Validator(load_schema("part_kit.schema.json"))  # each kit as Studio committed it (decision 133)
+    kv = Draft202012Validator(load_schema("part_kit.schema.json"))  # each kit as Studio committed it
     files = {f["path"] for f in manifest.get("files", [])}
     for i, kit in enumerate(manifest.get("kits") or []):
         doc = {k: v for k, v in kit.items() if k not in ("label", "thumbnail")}   # the release's, not the kit's
@@ -135,22 +135,22 @@ class Release:
         return figure.load(self.file(self.item("meshes", mesh_id)["package"]))
 
     def kit(self, breed_id: str) -> dict[str, Any] | None:
-        """The breed's part kit in this release (release 3.0, decision 133), or None."""
+        """The breed's part kit in this release (release 3.0), or None."""
         return next((k for k in self.manifest.get("kits") or [] if k["breed_id"] == breed_id), None)
 
     def mask_file(self, uv_layout: str, name: str) -> str | None:
         return next((mk["file"] for mk in self.manifest.get("masks") or [] if mk["uv_layout"] == uv_layout and mk["name"] == name), None)
 
     def map_file(self, uv_layout: str) -> str | None:
-        """A head template's vector map (release 3.2, decision 196), or None."""
+        """A head template's vector map (release 3.2), or None."""
         return next((mp["file"] for mp in self.manifest.get("maps") or [] if mp["uv_layout"] == uv_layout), None)
 
     def artwork_mask(self, uv_layout: str, name: str, size: float | None = None, on: list[str] | None = None,
                      sizes: dict[str, float] | None = None, px: int | None = None):
-        """An artwork drawn on a template's vector map at this size (decision 196), `px` square (the tile it paints,
-        decision 203; a kit mask's size when None), as the kiosk draws it, or None when
+        """An artwork drawn on a template's vector map at this size, `px` square (the tile it paints;
+        a kit mask's size when None), as the kiosk draws it, or None when
         the release has no map for the template or no artwork of that name (the mask file paints it then). The map's
-        own artworks (the breed's coat layers, decision 197) come first, then the release's; `on` and `sizes`, the
+        own artworks (the breed's coat layers) come first, then the release's; `on` and `sizes`, the
         texture's markings and sizes, switch a coat layer's region pieces on and size them."""
         from . import artwork as AW
 

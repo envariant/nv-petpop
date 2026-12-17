@@ -6,7 +6,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 export GENAI_PROFILE="${GENAI_PROFILE:-mock}" PYTHONPATH="$ROOT:$ROOT/mock-server:$ROOT/packages/core/python:$ROOT/packages/library/python"
 PY="${PY:-$ROOT/.venv/bin/python}"
-# Logins and vendor keys from .env, only those (decision 153)
+# Logins and vendor keys from .env, only those
 . "$ROOT/scripts/dev_env.sh"
 "$ROOT/scripts/stop.sh" --quiet   # a previous run's leftovers would hold the ports
 EXITED="$(mktemp -t petpop-dev.XXXXXX)"

@@ -1,4 +1,4 @@
-"""Blender driver: the pairs of faces that pass through each other in each of some meshes (decision 180).
+"""Blender driver: the pairs of faces that pass through each other in each of some meshes.
 
     blender -b --factory-startup --python mesh_crossings.py -- HEAD.obj [HEAD.obj ...]
 

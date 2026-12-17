@@ -87,7 +87,7 @@ class FakeHost:
     def visual_hull(views: dict[str, bytes], n: int = 48) -> bytes:
         """Carve a voxel grid with the silhouettes of whichever orthographic views are given (Z up, front -Y); the mesh
         is the grid's outer surface, as a generator's would be (not a box per voxel: 300 k faces filling the volume,
-        which every surface step after it then works through, as the fake Tripo API once did; decision 117)."""
+        which every surface step after it then works through, as the fake Tripo API once did)."""
         import trimesh
 
         from .tripo_api import surface

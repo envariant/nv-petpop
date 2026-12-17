@@ -1,4 +1,4 @@
-"""Each breed's thumbnail, rendered when a release is packed (decision 210)."""
+"""Each breed's thumbnail, rendered when a release is packed."""
 import io
 from pathlib import Path
 

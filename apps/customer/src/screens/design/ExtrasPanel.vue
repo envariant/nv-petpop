@@ -5,7 +5,7 @@ import { useDesign } from '../../stores/design';
 import Swatches from './Swatches.vue';
 import { EYES, NOSES, SHELL_COLOURS } from './palettes';
 const d = useDesign();
-// either figure: a whole-figure composition or a figure of parts (decision 139)
+// either figure: a whole-figure composition or a figure of parts
 const c = computed(() => ({ shells: d.active?.shells ?? [], eye_colour: d.active?.eye_colour ?? '#3B2412', nose_colour: d.active?.nose_colour ?? '#1E1B1A' }));
 </script>
 

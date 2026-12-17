@@ -59,7 +59,7 @@ export const RELEASES: ReleaseInfo[] = [
   { release_version: 'release-dog-1', species: 'dog', number: 1, created_by: 'import:proxy', created_at: '2026-10-29T00:00:00Z', counts: { families: 4, region_deltas: 24, shell_parts: 5, pattern_layers: 10 }, bytes: 3502080, sha256: '', url: null },
 ];
 
-// ------------------------------------------------------------------ the part library (decision 127)
+// ------------------------------------------------------------------ the part library
 type G = { kind: PartKit['parts'][number]['kind']; variant: string; file: string; tris: number; joint?: unknown; attachments?: unknown; limits?: unknown; guess: unknown };
 /** The dog proxy kit with Python's first-guess rig (fixtures/parts/golden.json), as the workbench gets it. */
 export const PART_KIT = {
@@ -74,7 +74,7 @@ export const PART_KIT = {
   ],
   default_pose: 'standing', symmetry: true, version: 1, committed_at: '2026-11-03T09:00:00Z', committed_by: 'curator', dirty: true, problems: [], notes: [],
 } as unknown as PartKit;
-/** A head-only kit (decisions 150, 152): the proxy bust of fixtures/parts/dog_bust, its region masks and texture. */
+/** A head-only kit: the proxy bust of fixtures/parts/dog_bust, its region masks and texture. */
 const bustFile = (name: string) => assetUrl(`parts/dog_bust/${name}`);
 const BUST_LAYOUT = 'dog-shiba_inu-head-1';
 const BUST_MASKS = ['brows', 'eye', 'markings', 'markings_c', 'nose'];
@@ -86,7 +86,7 @@ export const BUST_KIT = {
   texture: { base: { name: 'tan', hex: '#B8763A' }, secondary: { name: 'white', hex: '#EFE6D9' }, tertiary: { name: 'black', hex: '#292826' }, pattern: 'markings', markings: [],
     colours: { brows: { name: null, hex: '#C47832' } }, sizes: {} },
   masks: { [BUST_LAYOUT]: BUST_MASKS },
-  // decision 196: the head's vector map and the artwork drawn on it at its size
+  // The head's vector map and the artwork drawn on it at its size
   map_urls: { [BUST_LAYOUT]: `${bustFile(`${BUST_LAYOUT}__map.json`)}?v=map` },
   artworks: [browsArtwork],
   mask_urls: { [BUST_LAYOUT]: Object.fromEntries(BUST_MASKS.map((n) => [n, `${bustFile(`${BUST_LAYOUT}__${n}.png`)}?v=${n}`])) },

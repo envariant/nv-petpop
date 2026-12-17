@@ -1,4 +1,4 @@
-"""Notifications (decision 126): an account's app installs get a push and its email a message; a guest who gave only a
+"""Notifications: an account's app installs get a push and its email a message; a guest who gave only a
 phone gets an SMS; each event goes once per channel; a stale push token is forgotten; staff marking an order ready
 sends the "ready to collect" message."""
 from __future__ import annotations

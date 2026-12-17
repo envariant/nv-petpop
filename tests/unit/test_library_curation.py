@@ -1,6 +1,6 @@
-"""Part-variant maths (BRIEF Section 16, decision 118): delta extraction and the QC metrics for variants of one mesh.
+"""Part-variant maths (BRIEF Section 16): delta extraction and the QC metrics for variants of one mesh.
 
-Curated figurines are meshes of their own (decision 119); part variants are only ever offsets within one mesh, so
+Curated figurines are meshes of their own; part variants are only ever offsets within one mesh, so
 they are tested on variants of the template mesh: the fixture pets' specs, morphed and roughened by the mock
 shape's noise."""
 from __future__ import annotations

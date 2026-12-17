@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Shape for a figure of part kits (decision 136): the body (each torso the breed offers, in each of its shapes), the
+// Shape for a figure of part kits: the body (each torso the breed offers, in each of its shapes), the
 // legs, tail and head when the breed offers more than one, and the pose. Each choice re-places the parts at once.
 import { computed } from 'vue';
 import { offered, partOf, type Kind } from '@petpop/scene';

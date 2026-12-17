@@ -8,7 +8,7 @@
 # The app image is linux/amd64 because Blender's bpy wheel has no Linux ARM build; on Apple Silicon Docker Desktop
 # runs it under emulation (PETPOP_PLATFORM overrides).
 #
-# Roles (decision 124, docs/DEPLOY.md): `make up` reads PETPOP_DEPLOY and starts the matching profiles.
+# Roles (docs/DEPLOY.md): `make up` reads PETPOP_DEPLOY and starts the matching profiles.
 #   all     api + worker-studio + worker-kiosk (one box)
 #   cloud   api + worker-kiosk: the customer app, kiosks, print exports (AWS EC2)
 #   studio  api + worker-studio: Studio in the shop, syncing with the cloud (PETPOP_CLOUD_URL, PETPOP_SYNC_TOKEN)

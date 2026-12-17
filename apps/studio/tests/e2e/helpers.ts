@@ -2,7 +2,7 @@ import { expect, type Page } from '@playwright/test';
 
 export const PASSWORD = 'petpop-dev';
 
-/** Type into a Studio text field (the system keyboard: Studio is a desk app, decision 122). */
+/** Type into a Studio text field (the system keyboard: Studio is a desk app). */
 export async function typeInto(page: Page, testId: string, text: string) {
   await page.getByTestId(testId).fill(text);
 }

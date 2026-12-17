@@ -1,7 +1,7 @@
-"""Colour regions of a generated head, from its own base-colour texture (decision 151).
+"""Colour regions of a generated head, from its own base-colour texture.
 
-The kit painter ignores a part's own texture (decision 135): it paints colour A everywhere, then masks in the part's
-template (decision 133). A generated head's texture is two or three flat colour areas, so its regions become masks:
+The kit painter ignores a part's own texture: it paints colour A everywhere, then masks in the part's
+template. A generated head's texture is two or three flat colour areas, so its regions become masks:
 
 - the surface colours are clustered in Lab; the largest cluster is the coat (colour A); up to two further colours, each
   at least MIN_REGION of the surface, clearly distinct (delta E >= MIN_DELTA_E) and not a blend of two others, become
@@ -341,7 +341,7 @@ def named(h: str, names: dict[str, str]) -> dict[str, str]:
 
 
 def texture(regions: Regions, names: dict[str, str]) -> dict[str, Any]:
-    """The kit's default texture (decision 132) for these regions: the detected colours, named after the nearest
+    """The kit's default texture for these regions: the detected colours, named after the nearest
     palette colour; the pattern `markings` when there is more than one colour."""
     def colour(h: str) -> dict[str, str]:
         return named(h, names)

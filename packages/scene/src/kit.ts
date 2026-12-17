@@ -1,5 +1,5 @@
-// Figures of part kits in the customer app (decisions 133 to 135): the kits a release carries, the composition 3.x
-// a customer builds from one (a bust of a head-only kit, decision 150), where each part goes, and which masks paint it. The twin of
+// Figures of part kits in the customer app: the kits a release carries, the composition 3.x
+// a customer builds from one (a bust of a head-only kit), where each part goes, and which masks paint it. The twin of
 // petpop_library/composition.py (check_kit, sample_kit) and petpop_library/kit_figure.py (variants_for, mask_layers);
 // the painting itself is kitPaint.ts.
 import * as THREE from 'three';
@@ -8,7 +8,7 @@ import { SLOTS, SLOT_KIND, placement, type AttachmentData, type JointData, type 
 
 export interface KitColour { name?: string | null; hex: string }
 export interface KitTexture { base: KitColour; secondary?: KitColour | null; tertiary?: KitColour | null; pattern?: string | null; markings: string[]; colours?: Record<string, KitColour>;
-  /** An artwork's size, 0 to 1, by name (decision 196); one not named is drawn at its default. */
+  /** An artwork's size, 0 to 1, by name; one not named is drawn at its default. */
   sizes?: Record<string, number> }
 export interface KitPreset { preset_id: string; label: string; stretch: Vec3; sockets?: Partial<Record<Slot, SocketOffset>> }
 export interface KitPart {
@@ -17,22 +17,22 @@ export interface KitPart {
 }
 export interface KitPose extends PoseData { pose_id: string; label: string; variants?: Partial<Record<Kind, string>> }
 /** A kit as a release 3.x carries it (data/schema/part_kit.schema.json, kit-3 or kit-4, plus its breed's label);
- *  scope `head` is a head-only kit, ordered as a bust (decision 150). */
+ *  scope `head` is a head-only kit, ordered as a bust. */
 export interface Kit {
   kit_version: string; scope?: 'figure' | 'head'; species: 'dog' | 'cat'; breed_id: string; label: string; version: number; parts: KitPart[];
   defaults: Record<Kind, string>; allowed?: Partial<Record<Kind, string[]>>; poses: KitPose[]; default_pose: string; texture?: KitTexture | null;
-  /** The breed's thumbnail, its default design rendered when the release was packed (release 3.3, decision 210). */
+  /** The breed's thumbnail, its default design rendered when the release was packed (release 3.3). */
   thumbnail?: string;
 }
 export interface KitMask { uv_layout: string; name: string; file: string }
 export interface KitShellItem { id: string; name: string; socket: string; kind: string; mesh: string; default_colour: string; thumbnail: string }
-/** A head template's vector map (release 3.2, decision 196): what its artworks are drawn on. */
+/** A head template's vector map (release 3.2): what its artworks are drawn on. */
 export interface KitMap { uv_layout: string; file: string }
 export interface KitManifest {
   release_version: string; species: 'dog' | 'cat'; kits?: Kit[]; masks?: KitMask[]; shell_parts?: KitShellItem[];
   maps?: KitMap[]; artworks?: Artwork[];
 }
-/** A spot or brush dab on one part, in that part's own frame (mm, before it is stretched and placed), decision 139. */
+/** A spot or brush dab on one part, in that part's own frame (mm, before it is stretched and placed). */
 export interface KitCompositionStamp { slot: Slot | 'torso'; p: [number, number, number]; r: number; colour: string }
 /** Composition 3.0 or 3.1 (data/schema/composition3.schema.json): 3.1 names its form; a bust has its head variant
  *  alone and no shape, pose, extras or spots. */
@@ -43,19 +43,19 @@ export interface KitComposition {
 }
 
 export const kitFor = (m: KitManifest, breedId: string): Kit | null => m.kits?.find((k) => k.breed_id === breedId) ?? null;
-/** A head-only kit (decision 150): its figures are busts. */
+/** A head-only kit: its figures are busts. */
 export const isHeadOnly = (kit: Kit): boolean => kit.scope === 'head';
 export const isBust = (c: KitComposition): boolean => c.form === 'bust';
 export const EYE = 'eye';
 export const NOSE = 'nose';
 
-/** A texture's own marking colours (decision 194) and artwork sizes (decision 196), copied, or nothing when it has none. */
+/** A texture's own marking colours and artwork sizes, copied, or nothing when it has none. */
 export const ownColours = (t: KitTexture): { colours?: Record<string, KitColour>; sizes?: Record<string, number> } => ({
   ...(t.colours && Object.keys(t.colours).length ? { colours: Object.fromEntries(Object.entries(t.colours).map(([k, v]) => [k, { ...v }])) } : {}),
   ...(t.sizes && Object.keys(t.sizes).length ? { sizes: { ...t.sizes } } : {}),
 });
 
-/** The artwork of this name a kit's head template can draw (decision 196): the release has the template's map and the
+/** The artwork of this name a kit's head template can draw: the release has the template's map and the
  *  artwork. Both the kiosk and the print draw then (Release.artwork_mask); otherwise the mask file paints it. */
 export const artworkOf = (m: KitManifest, layout: string, name: string): { art: Artwork; map: KitMap } | null => {
   const map = m.maps?.find((x) => x.uv_layout === layout);
@@ -84,7 +84,7 @@ export function offered(kit: Kit, kind: Kind): string[] {
 export const partOf = (kit: Kit, kind: Kind, variant: string): KitPart | undefined => kit.parts.find((p) => p.kind === kind && p.variant === variant);
 export const presetsOf = (kit: Kit, torsoVariant: string): KitPreset[] => partOf(kit, 'torso', torsoVariant)?.presets ?? [];
 
-/** Variants the pose swaps in win (a sitting pose folds the hind legs), decision 134. */
+/** Variants the pose swaps in win (a sitting pose folds the hind legs). */
 export function effectiveVariants(kit: Kit, c: KitComposition): Record<Kind, string> {
   const pose = kit.poses.find((p) => p.pose_id === c.pose_id);
   return { ...c.variants, ...(pose?.variants ?? {}) } as Record<Kind, string>;
@@ -126,8 +126,8 @@ export function markingsOf(m: KitManifest, kit: Kit): string[] {
 const rgb = (hex: string): [number, number, number] => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as [number, number, number];
 
 /** (mask name, colour) painted over colour A, in order (kit_figure.mask_layers): the breed's coat layers bottom up,
- *  then the pattern and other markings (own_<region> switches paint nothing, decision 197); a marking in colour B, or
- *  in its own colour when the texture's `colours` names it (decision 194); its `_c` mask in colour C. */
+ *  then the pattern and other markings (own_<region> switches paint nothing); a marking in colour B, or
+ *  in its own colour when the texture's `colours` names it; its `_c` mask in colour C. */
 export function maskLayers(t: KitTexture, eye?: string, nose?: string): [string, [number, number, number]][] {
   const b = t.secondary ?? t.base;
   const c = t.tertiary ?? b;

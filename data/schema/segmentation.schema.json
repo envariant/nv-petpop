@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://petpop.local/schema/segmentation.schema.json",
   "title": "SegmentationSchema",
-  "description": "The parts, landmarks, sockets and pattern regions every figurine mesh of one species is labelled to (BRIEF Sections 5, 6.5 and 10; decision 116). Meshes differ per figurine; this schema does not. Frozen before M9: changing a name or removing an entry is a version bump and a library migration.",
+  "description": "The parts, landmarks, sockets and pattern regions every figurine mesh of one species is labelled to (BRIEF Sections 5, 6.5 and 10). Meshes differ per figurine; this schema does not. Frozen before M9: changing a name or removing an entry is a version bump and a library migration.",
   "type": "object",
   "additionalProperties": false,
   "required": [

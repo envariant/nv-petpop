@@ -1,4 +1,4 @@
-// The screen paints a figure of parts as the print does, byte for byte (decisions 136, 139): paintKitTile against
+// The screen paints a figure of parts as the print does, byte for byte: paintKitTile against
 // petpop_library.kit_figure.paint_tile on the same masks, part and stamps (values from Python, below).
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
@@ -32,7 +32,7 @@ describe('painting a part', () => {
       ['tricolour', [244, 239, 230]], ['tricolour_c', [30, 27, 26]], ['white_chest', [244, 239, 230]], ['white_chest_c', [30, 27, 26]],
       ['eye', [59, 36, 18]], ['nose', [16, 16, 16]]]);
   });
-  it('paints a marking with its own colour in it, as the print does (decision 194)', () => {
+  it('paints a marking with its own colour in it, as the print does', () => {
     const own: KitTexture = { ...t, pattern: 'markings', markings: ['brows', 'ears'], colours: { brows: { name: null, hex: '#C47832' } } };
     // kit_figure.mask_layers on the same texture (tests/unit/test_kit_paint.py)
     expect(maskLayers(own).map(([n, c]) => [n, c])).toEqual([
@@ -44,7 +44,7 @@ describe('painting a part', () => {
     expect([...sampleMask(m, 4)].map((x) => Math.round(x * 255))).toEqual([...m.data]);
     expect(sampleMask(m, 2)[0]).toBeCloseTo((0 + 16 + 64 + 80) / 4 / 255, 12);
   });
-  it('paints a tile its masks\' own size from their pixels, the same bytes as the print (decision 202)', () => {
+  it('paints a tile its masks\' own size from their pixels, the same bytes as the print', () => {
     const same = new Map<string, MaskImage>([
       ['white_chest', img(4, 4, [0, 17, 255, 128, 3, 0, 0, 250, 77, 91, 0, 1, 255, 255, 0, 64])],
       ['tricolour_c', img(4, 4, [255, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])],

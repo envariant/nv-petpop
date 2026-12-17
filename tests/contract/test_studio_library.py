@@ -1,5 +1,5 @@
 """Studio's library (BRIEF Section 16, M8) through the contract, on the mock server and the real backend alike:
-a batch is generated and curated into library meshes (one per figurine, with its family; decision 119), a curator
+a batch is generated and curated into library meshes (one per figurine, with its family), a curator
 reviews, edits and publishes, an admin packs a release, and the kiosk switches to it and orders on a new mesh."""
 from __future__ import annotations
 

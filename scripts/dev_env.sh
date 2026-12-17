@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run a command with the logins and vendor keys from .env (decision 153): `scripts/dev_env.sh python -m backend.api`.
+# Run a command with the logins and vendor keys from .env: `scripts/dev_env.sh python -m backend.api`.
 # make dev sources it; make api and make worker run through it. Only DEV_ENV_KEYS are loaded, so the Docker stack's
 # database, storage and GenAI profile in the same file never reach a local run; a value already in the shell wins.
 # DEV_ENV_FILE=/dev/null skips the file.

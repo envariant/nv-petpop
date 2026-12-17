@@ -1,4 +1,4 @@
-"""Customer accounts (decision 126). No passwords: an account signs in with a one-time code sent to its email or phone,
+"""Customer accounts. No passwords: an account signs in with a one-time code sent to its email or phone,
 or with Sign in with Apple or Google.
 
 Uniqueness: an account's email and phone are stored only once verified (a code, or the provider's verified email) and
@@ -210,7 +210,7 @@ class Accounts:
             else:
                 row = db.scalar(select(AccountRow).where(AccountRow.email == email)) if email else None
                 if row:
-                    linked = provider  # the same verified email: one account (decision 126)
+                    linked = provider  # the same verified email: one account
                 else:
                     row = AccountRow(id="a_" + uuid.uuid4().hex[:16], email=email, created_at=utcnow())
                     db.add(row)

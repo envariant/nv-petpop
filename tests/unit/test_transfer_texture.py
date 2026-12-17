@@ -1,4 +1,4 @@
-"""Texture transfer (decision 108): a provider mesh's own colours land on the base UV layout, texture or vertex
+"""Texture transfer: a provider mesh's own colours land on the base UV layout, texture or vertex
 coloured, with glTF's base-colour factor applied; texels far from the provider surface fall back to flat."""
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-// Library mode in the viewer (BRIEF Section 16): one release mesh (decision 118: every family is built on a mesh of
+// Library mode in the viewer (BRIEF Section 16): one release mesh (every family is built on a mesh of
 // its own, labelled to one segmentation schema), its family delta and part variants, shell parts and pattern masks,
 // composed exactly as the export composes them (petpop_library.deltas / paint / accessories).
 import * as THREE from 'three';

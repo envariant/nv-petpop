@@ -1,4 +1,4 @@
-"""HitPay (decision 125) against a stubbed HTTP transport: the request each payment method sends, the status mapping,
+"""HitPay against a stubbed HTTP transport: the request each payment method sends, the status mapping,
 and webhook signatures (hex HMAC-SHA256 of the raw body keyed with the salt); then the webhook through a backend that
 takes payments, marking the order paid and sending its print bundle to the fulfilment folder."""
 from __future__ import annotations

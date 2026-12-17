@@ -84,7 +84,7 @@ type Palette = Record<string, { hex: string; prompt: string; synonyms: string[] 
 export const PALETTE = vocab.palette as Palette;
 export const EYE_PALETTE = vocab.eye_palette as Palette;
 /** The fur swatches, in vocab.json's order: the master coat palette's three rows of eight (neutrals, golds and creams,
- * reds and browns), each light to dark (data/coat/palette.json, decision 198). */
+ * reds and browns), each light to dark (data/coat/palette.json). */
 export const PALETTE_ORDER = Object.keys(PALETTE);
 export const PALETTE_ROW = 8;
 

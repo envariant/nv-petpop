@@ -54,7 +54,7 @@ def media_type(path: str) -> str:
 
 # The listing models, from a release manifest alone (shared with the mock server).
 def breed_thumbnails(man: dict[str, Any] | None) -> dict[str, str]:
-    """breed_id -> the URL of its thumbnail in this release (release 3.3, decision 210); none before."""
+    """breed_id -> the URL of its thumbnail in this release (release 3.3); none before."""
     if not man:
         return {}
     u = files_url(man["species"])
@@ -107,7 +107,7 @@ def aware(dt):
 class KioskLibrary:
     def __init__(self, s: Settings, db, bus, store, secret: str) -> None:
         self.s, self.db, self.bus, self.store, self.secret = s, db, bus, store, secret
-        self.payments_on: bool | None = None  # set by BackendApi (decision 125)
+        self.payments_on: bool | None = None  # set by BackendApi
         self.releases = rel.ReleaseStore(s.var / "releases", segmentation={sp: schema(sp)["schema_version"] for sp in ("dog", "cat")})
         self._stop = threading.Event()
 
@@ -145,7 +145,7 @@ class KioskLibrary:
         return out
 
     def quote(self, body: dict[str, Any]) -> m.Quote:
-        """The price of a composition, its extras named from the active release (decision 137)."""
+        """The price of a composition, its extras named from the active release."""
         r = self.releases.active(body.get("species", ""))
         return quote(body, r.manifest if r else None)
 
@@ -282,7 +282,7 @@ class KioskLibrary:
                 raise ApiError(409, "the order has no finished print bundle yet")
             copy_bundle(self.s.fulfil_dir, self.store, job.id, row.ticket or job.ticket)
             row.reprints += 1
-            row.collected_at = None  # a split deployment's shop pulls it again (decision 124)
+            row.collected_at = None  # a split deployment's shop pulls it again
             db.commit()
             st = self._status(db, row)
             return m.KioskOrder(composition_id=row.id, ticket=row.ticket, pet_name=row.pet_name, species=row.species,

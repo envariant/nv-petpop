@@ -3,7 +3,7 @@ versioning, and releases.
 
 - A batch is breeds x variants x seeds of `batch` jobs on the studio queue: the full pipeline (stages A to F, so
   every figurine has a GLB and a turntable for review), then `curate()` in the studio worker keeps the figurine's
-  own mesh (decision 119) with one family on it for its breed, runs the QC checks and files the family as a
+  own mesh with one family on it for its breed, runs the QC checks and files the family as a
   draft, or as auto-rejected with its reasons.
 - Curators accept, reject, tag and add breeds (breeds on one family share its mesh and are labelled so);
   publishing makes an item part of the next release. Editing a
@@ -68,7 +68,7 @@ def mesh_key(species: str, mesh_id: str, name: str) -> str:
 
 def put_mesh(store, mesh, meta: dict[str, Any], texture: bytes | None = None,
              prebuilt: tuple[dict[str, Any], dict[str, bytes]] | None = None) -> str:
-    """Keep a library mesh in Studio's store (decision 118): its figure package, metadata (name, source job) and its
+    """Keep a library mesh in Studio's store: its figure package, metadata (name, source job) and its
     release files, built here once (masks, texel maps and thumbnails take seconds) so packing a release is quick."""
     sp, mid = mesh.species, mesh.mesh_id
     store.put(mesh_key(sp, mid, "figure_mesh.npz"), figure.save(mesh))
@@ -110,7 +110,7 @@ def template_mesh(store, species: str):
 # --------------------------------------------------------------------------- curation (studio worker)
 
 def mesh_qc(manifest: dict[str, Any]) -> dict[str, Any]:
-    """QC of a figurine as a library mesh (decision 119): it must be the generated mesh (no fallback to the
+    """QC of a figurine as a library mesh: it must be the generated mesh (no fallback to the
     template), labelled validly to the schema, and printable."""
     met, fallback = manifest["metrics"], manifest.get("fallback", "none")
     reasons = []
@@ -129,7 +129,7 @@ def mesh_qc(manifest: dict[str, Any]) -> dict[str, Any]:
 
 
 def curate(db_factory, store, job_id: str) -> dict[str, Any]:
-    """File one finished batch figurine as a library mesh of its own (decision 119): its mesh, with the texture
+    """File one finished batch figurine as a library mesh of its own: its mesh, with the texture
     the pipeline made for it, and one family on that mesh for its breed, as a draft (or a rejection with QC
     reasons). Other breeds can be added to the family later; they then share the mesh and are labelled so."""
     with db_factory() as db:
@@ -498,9 +498,9 @@ class StudioLibrary:
     # ------------------------------------------------------------------ releases (Contract 1)
     def create_release(self, species: str, user: m.StaffUser, kits: list[dict[str, Any]] | None = None,
                        masks: list[dict[str, Any]] | None = None, maps: list[dict[str, Any]] | None = None) -> m.ReleaseInfo:
-        """Pack the published library and, from the part library (decision 133), every breed's committed kit and the
-        masks its parts' templates have, with their head templates' vector maps and the artworks drawn on them
-        (decision 196), into the species' next release."""
+        """Pack the published library and, from the part library, every breed's committed kit and the
+        masks its parts' templates have, with their head templates' vector maps and the artworks drawn on them,
+        into the species' next release."""
         from petpop_library import artwork as AW
 
         with self.db() as db:
@@ -534,7 +534,7 @@ class StudioLibrary:
             return self._release(db.get(LibraryReleaseRow, version))
 
     def _thumbnails(self, species: str):
-        """Each kit's thumbnail for the release being packed (decision 210), kept in the store by what it is drawn
+        """Each kit's thumbnail for the release being packed, kept in the store by what it is drawn
         from, so a publish draws only the kits that changed since a thumbnail was last drawn."""
         from petpop_library import thumbnails
 
@@ -560,9 +560,9 @@ class StudioLibrary:
 
 def release_entries(latest: dict[str, list], has_kits: bool = False) -> tuple[dict[str, list[dict[str, Any]]], list[str]]:
     """Manifest entries (with source keys) for the published rows; problems that block a release. A release with
-    part kits (decision 133) needs no whole-figure family; one with families needs a pattern layer."""
+    part kits needs no whole-figure family; one with families needs a pattern layer."""
     problems = []
-    # Part variants are optional (a generated mesh has none, decision 119) and only ever belong to their own mesh.
+    # Part variants are optional (a generated mesh has none) and only ever belong to their own mesh.
     regions = {(row.mesh_id, row.region): [] for row in latest["region"]}
     for row in latest["region"]:
         regions[(row.mesh_id, row.region)].append(row.id)
@@ -591,5 +591,5 @@ def release_entries(latest: dict[str, list], has_kits: bool = False) -> tuple[di
 
 
 def mesh_published(cands: list[m.LibraryCandidate]) -> bool:
-    """A figurine whose family, on its own mesh, is published (decision 119)."""
+    """A figurine whose family, on its own mesh, is published."""
     return any(c.kind == "family" and c.status == "published" for c in cands)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Step 07, vector-map: every head's own vector map, and its UVs and colour moved onto it (decision 189).
+"""Step 07, vector-map: every head's own vector map, and its UVs and colour moved onto it.
 
     python scripts/heads/07_vector_map.py [--breed beagle ...] [--jobs 4] [--budget 3000]
     python scripts/heads/07_vector_map.py --sheets      # rebuild the contact sheets only
@@ -10,7 +10,7 @@ and <breed>__head_basecolor.png.
 
 Each head's vector map (vector_maps.py) is drawn from its layout: the island a superellipse, every region a spline
 with a fixed number of nodes, symmetric across the axis, the eyes on one horizontal line. The structure is fixed: the node counts are not raised for
-a head. A region its spline cannot follow within the fit aimed for keeps the spline anyway (decision 200): the head is
+a head. A region its spline cannot follow within the fit aimed for keeps the spline anyway: the head is
 mapped, its notes and pictures say which border is loose and by how much. A head whose rim bends too far fails here
 (its map is written, marked, with its pictures, to look at). A head that complies has its UVs moved onto its map
 (uv_remap.py) and its colour resampled onto them.

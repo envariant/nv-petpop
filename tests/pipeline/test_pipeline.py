@@ -97,7 +97,7 @@ def test_resume_from_store_and_determinism(tmp_path, monkeypatch):
 
 
 def test_each_breed_keeps_its_own_mesh_labelled_to_one_schema(tmp_path):
-    """Decision 116: different breeds get different meshes (no shared topology), every one segmented to the
+    """Different breeds get different meshes (no shared topology), every one segmented to the
     species schema, with its own UVs, a part label per texel and landmarks inside their parts."""
     from petpop_library import figure
 

@@ -51,6 +51,7 @@ def test_breed_preset_counts_and_validity():
     assert 100 <= len(dogs) <= 200 and 22 <= len(cats) <= 30
     for b in dogs + cats:
         assert b["prompt_hint"].count(".") >= 1 and len(b["prompt_hint"]) < 200
+        assert 0 < len(b["short_label"]) <= 32   # fits the column; the screens e2e checks it fits two lines
         spec = default_spec(b["species"], b["id"], seed=1)
         w = morph_weights(spec)
         assert set(w) == set(vocab()["morph_targets"][b["species"]])

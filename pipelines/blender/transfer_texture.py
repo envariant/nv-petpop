@@ -1,4 +1,4 @@
-"""Stage F texture by transfer from a provider's textured mesh (decision 108), numpy only like project_texture.
+"""Stage F texture by transfer from a provider's textured mesh, numpy only like project_texture.
 
 A commercial image-to-model API returns the shape with its own texture, made against its own geometry. Each
 texel of the base mesh's fixed UV layout is placed on the wrapped mesh (Stage E), matched to the nearest point of

@@ -1,4 +1,4 @@
-"""Figurine meshes (decision 116): every figurine keeps its own mesh, labelled to the species segmentation schema.
+"""Figurine meshes: every figurine keeps its own mesh, labelled to the species segmentation schema.
 
 A figurine mesh has the same data shape as a template (meshkit.BaseMesh): positions, triangles with per-corner
 UVs, part weights (`groups`, named as the schema's parts), pattern-region values (`masks`), landmarks and shells.

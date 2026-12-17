@@ -1,10 +1,10 @@
 <script setup lang="ts">
-// The rigging workbench's viewport (decision 127). Assembled: the torso, every part on its slot in the previewed pose,
+// The rigging workbench's viewport. Assembled: the torso, every part on its slot in the previewed pose,
 // and a marker (a dot and the axis arrow) on each torso attachment. Part: the selected part alone, as authored, with
 // its pivot. Drag a marker with the gizmo (move, or rotate to turn the axis); the edit is shown live and saved when
-// the drag ends. Click a marker or a part to select it. Decision 130: the assembled figure shows each part stretched to
+// the drag ends. Click a marker or a part to select it. The assembled figure shows each part stretched to
 // this breed; a socket dragged on the stretched torso is saved in the torso's own (shared, unstretched) coordinates.
-// Decision 131: the torso shows the previewed preset (its stretch and socket offsets); where sockets are this breed's
+// The torso shows the previewed preset (its stretch and socket offsets); where sockets are this breed's
 // offsets (a shared torso, or a preset other than the default) a drag sets the offset instead.
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import * as THREE from 'three';

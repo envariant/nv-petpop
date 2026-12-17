@@ -1,4 +1,4 @@
-"""Seed the per-breed parts file (decision 131) from the breed database: each breed's part types offered and default,
+"""Seed the per-breed parts file from the breed database: each breed's part types offered and default,
 at their size guesses, the torso with its default preset, the sitting hind leg, its colours as the default texture.
 
     python scripts/make_breed_parts.py [--db data/breeds/dog_pebbles_simple.json] [--out data/breeds/dog_breed_parts.json]
@@ -17,7 +17,7 @@ sys.path[:0] = [str(ROOT / "packages/core/python"), str(ROOT / "packages/library
 
 from petpop_library import breed_parts as B  # noqa: E402
 
-NOTE = ("Which parts each breed uses (decision 131, docs/PARTS.md). Per kind: 'offer' (variants customers may choose; "
+NOTE = ("Which parts each breed uses (docs/PARTS.md). Per kind: 'offer' (variants customers may choose; "
         "the shared library's or the breed's own), 'default'. Per offered variant: 'stretch' [x, y, z] (null: the size "
         "guess). Per torso variant: 'presets', the shape choices, the first 'default'; each a 'stretch' (null: the "
         "variant's) and 'sockets': per slot {'translate': [x, y, z] mm, 'rotate': [x, y, z] degrees}. 'sitting': the hind "

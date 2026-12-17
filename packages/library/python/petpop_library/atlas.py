@@ -93,7 +93,7 @@ _MESH_MAPS: dict[tuple[str, int], TexelMap] = {}
 
 
 def mesh_texel_map(mesh: BaseMesh, size: int) -> TexelMap:
-    """The texel map of one library mesh in its own UVs (decision 116), cached by mesh_id."""
+    """The texel map of one library mesh in its own UVs, cached by mesh_id."""
     key = (mesh.mesh_id or mesh.topology_hash() + mesh.uv_hash(), size)
     if key not in _MESH_MAPS:
         if len(_MESH_MAPS) >= 8:

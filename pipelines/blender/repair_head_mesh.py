@@ -1,4 +1,4 @@
-"""Blender driver: close the cracks a conditioned head was left with (decision 176).
+"""Blender driver: close the cracks a conditioned head was left with.
 
     blender -b --factory-startup --python-exit-code 1 --python repair_head_mesh.py -- --input HEAD.obj --output OUT.obj \
         [--plug FACES.json [--fill grid|auto|zip] [--dome D]] [--tidy]
@@ -10,21 +10,20 @@ some holding loose slivers of faces joined to nothing. The repair, in quads wher
     vertices that lie within WELD mm of each other, and fills what is left open (triangulated, then joined into
     quads where the triangles allow); again, a ring wider each time, until the mesh is closed and manifold;
  3. keeps the head symmetric: the half X > 0 is deleted and the half X < 0 mirrored onto it, welded on the plane.
-With --plug (decision 177), first: the faces listed in FACES.json (OBJ face numbers from 0, as
+With --plug, first: the faces listed in FACES.json (OBJ face numbers from 0, as
 condition_dog_heads.passage finds them: the lining of a passage right through the head, such as eye sockets open
 from one side to the other) are deleted, and each opening left is capped: grid-filled with quads (an opening with an
 odd number of sides gets one edge split first), smoothed into a membrane over the rim, domed outward (the way its
 faces face, as the faces round it are wound) by DOME of its radius, as an eye would be. The same caps a tunnel that
-does not run through the head: the faces listed are then a band round it (condition_dog_heads.tunnel_band, decision
-179), which leaves two openings for each loop it is cut along. With --fill zip or auto an opening (every one, or
+does not run through the head: the faces listed are then a band round it (condition_dog_heads.tunnel_band), which leaves two openings for each loop it is cut along. With --fill zip or auto an opening (every one, or
 each narrower than SLOT of its length) is instead zipped shut: its two sides joined in quads along a seam down its
 middle, which stays between the walls of a narrow slot where a membrane would bulge into them; first, where an
-opening's rim turns back sharper than TIP (a slot's end), its walls are welded shut there (decision 180).
+opening's rim turns back sharper than TIP (a slot's end), its walls are welded shut there.
 Writes OUT.obj (no materials: the caller restores the MTL lines) and prints one line "[repair] {json}" with what it
 did, the mesh's open and non-manifold edges and pieces after, and how many pairs of faces pass through each other
 before and after (crossings: a cap must not cut through the head). Exit 1 if it could not close the mesh.
-Before the mirror, every doublet (a vertex on only two edges) is dissolved, its two faces merged (decision 180).
-With --tidy (decision 180), it only mends degenerate faces (as check_meshes.py counts them) and faces that pass
+Before the mirror, every doublet (a vertex on only two edges) is dissolved, its two faces merged.
+With --tidy, it only mends degenerate faces (as check_meshes.py counts them) and faces that pass
 through each other, by moving vertices: no face or vertex is added, removed or renumbered, so the OBJ's faces stay
 in order and whatever later steps hold per face stays put. Spot by spot (see tidy), the X > 0 half mirrored from the
 X < 0 half; each spot printed as "[tidy] {json}", and the report's "tidy" says how many of each were left and how
@@ -283,7 +282,7 @@ def crossings(bm) -> int:
 
 def dissolve_doublets(bm) -> int:
     """Every doublet (a vertex on only two edges, so two faces wrapped round it, folded onto each other: a pleat no
-    unwrap can lay flat) dissolved: its two faces merged into one, the vertex gone (decision 180). Returns how many."""
+    unwrap can lay flat) dissolved: its two faces merged into one, the vertex gone. Returns how many."""
     done = 0
     while True:
         v = next((v for v in bm.verts if len(v.link_edges) == 2 and len(v.link_faces) == 2
@@ -418,7 +417,7 @@ def spots(faces: set) -> list:
 
 
 def tidy(bm) -> dict:
-    """Degenerate faces and faces that pass through each other, mended by moving vertices only (decision 180): every
+    """Degenerate faces and faces that pass through each other, mended by moving vertices only: every
     face and vertex keeps its place, so whatever later steps hold per face stays put. Spot by spot (problem faces
     within SPOT mm, with their mirror images): crossing faces are smoothed (which opens a fold and draws apart two
     bumps pressed into each other), then a degenerate face's corners are relaxed along the surface; each with a
@@ -505,11 +504,11 @@ def main(argv):
     ap = argparse.ArgumentParser(prog="repair_head_mesh")
     ap.add_argument("--input", required=True)
     ap.add_argument("--output", required=True)
-    ap.add_argument("--plug", help="JSON list of the faces lining a passage, to delete and cap (decision 177)")
+    ap.add_argument("--plug", help="JSON list of the faces lining a passage, to delete and cap")
     ap.add_argument("--fill", choices=("grid", "auto", "zip"), default="grid",
                     help="how each opening is capped: grid-filled, zipped shut, or zipped where it is a narrow slot")
     ap.add_argument("--dome", type=float, default=DOME, help="a cap's height at its centre, as a share of its radius "
-                    "(0 for a tunnel's band, whose openings lie in narrow gaps: decision 179)")
+                    "(0 for a tunnel's band, whose openings lie in narrow gaps)")
     ap.add_argument("--tidy", action="store_true", help="only mend degenerate and crossing faces, by moving vertices "
                     "(no face or vertex is added, removed or renumbered)")
     args = ap.parse_args(argv)

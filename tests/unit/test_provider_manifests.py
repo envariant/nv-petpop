@@ -1,4 +1,4 @@
-"""Provider manifests (decision 109): every manifest in config/providers validates, and an equivalent API with a
+"""Provider manifests: every manifest in config/providers validates, and an equivalent API with a
 different wire format runs through the same ManifestProvider from its manifest alone; create_extras (e.g. a
 privacy flag) goes on every generation request."""
 from __future__ import annotations

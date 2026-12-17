@@ -63,7 +63,7 @@ ATLAS = 1024
 
 def mesh_entry(mesh: BaseMesh, name: str, breeds: list[str], version: int = 1, source_job: str | None = None,
                size: int = ATLAS, texture: bytes | None = None) -> tuple[dict[str, Any], dict[str, bytes]]:
-    """One release mesh (decision 116) and its files under meshes/<mesh_id>/: the viewer's binary and info, the
+    """One release mesh and its files under meshes/<mesh_id>/: the viewer's binary and info, the
     figure package the export reads, the pattern masks in the mesh's own UVs, its texture and a thumbnail."""
     from . import figure
     from .atlas import mesh_texel_map
@@ -103,7 +103,7 @@ def manifest(species: str, number: int, segmentation_version: str, created_by: s
              shell_parts: list[dict[str, Any]], pattern_layers: list[dict[str, Any]], notes: str = "",
              kits: list[dict[str, Any]] | None = None, masks: list[dict[str, Any]] | None = None,
              maps: list[dict[str, Any]] | None = None, artworks: list[dict[str, Any]] | None = None) -> dict[str, Any]:
-    """A release 3.3 manifest (decisions 118, 133, 196, 210; the kits' thumbnails are added by packer.pack). Each mesh lists the breeds of every family built on it, so breeds
+    """A release 3.3 manifest (the kits' thumbnails are added by packer.pack). Each mesh lists the breeds of every family built on it, so breeds
     that share a mesh say so. `kits`: each breed's committed part kit (kit-4, its part files as release paths, plus
     its label); `masks`: the marking and pattern masks on the texture templates those parts use; `maps`: the head
     templates' vector maps and `artworks` the artworks drawn on them, at the customer's size, on screen and in print."""

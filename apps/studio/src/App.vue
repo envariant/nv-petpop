@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// PetPop Studio (staff, decision 122): the curation workspace and the one-off figurine flow behind a staff login.
+// PetPop Studio (staff): the curation workspace and the one-off figurine flow behind a staff login.
 // Desktop first: a top bar, screens that use the width, the system keyboard; it still works on a tablet.
 import { onMounted, ref } from 'vue';
 import { AppFrame } from '@petpop/ui-vue';

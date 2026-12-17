@@ -40,7 +40,7 @@ class BaseMesh:
     masks: np.ndarray         # (k, n)
     landmarks: dict[str, int]
     mesh_id: str = ""          # a figurine mesh's identity (petpop_library.figure); "" for a template
-    schema_version: str = ""   # the segmentation schema its parts follow (decision 116)
+    schema_version: str = ""   # the segmentation schema its parts follow
     source: str = ""           # "generated" (Stage D's mesh) or "template" (the morphed template as a figurine)
 
     def group(self, name: str) -> np.ndarray:
@@ -88,7 +88,7 @@ def raster_uv(base: BaseMesh, values: np.ndarray, size: int, per_face: bool = Fa
     """Rasterise per-vertex (n, C) or per-triangle (t, C) values into the UV atlas. Returns (img, coverage).
 
     Triangles are drawn in index order and a later triangle overwrites an earlier one, exactly as a loop over
-    them would; consecutive triangles are evaluated together in batches, so large figurine meshes (decision 116)
+    them would; consecutive triangles are evaluated together in batches, so large figurine meshes
     rasterise in seconds."""
     vals = values if values.ndim == 2 else values[:, None]
     c = vals.shape[1]

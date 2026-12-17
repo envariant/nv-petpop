@@ -1,8 +1,8 @@
 <script setup lang="ts">
-// A breed's default texture configuration (decision 131), edited in the workbench: up to three colours (each a swatch
+// A breed's default texture configuration, edited in the workbench: up to three colours (each a swatch
 // and a name), the pattern, and the markings (names the per-part masks are made for: blaze, socks, ...). Every change
 // is saved as it is made; the kit then has changes to commit. Edits go to a working copy at once and are sent one save
-// at a time, the latest copy each time, so quick edits never undo each other. With `regions` (a bust, decision 152) the
+// at a time, the latest copy each time, so quick edits never undo each other. With `regions` (a bust) the
 // colours are named for the head's regions and the pattern and markings stay as the region masks set them.
 import { computed, ref, watch } from 'vue';
 import type { PartKit } from '@petpop/core';

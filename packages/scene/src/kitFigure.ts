@@ -1,9 +1,9 @@
-// A figure of part kits on screen (decisions 136, 139): every part's GLB, placed by the kit (kitPlan), painted as the
+// A figure of part kits on screen: every part's GLB, placed by the kit (kitPlan), painted as the
 // print is (kitPaint.ts: its texture template's masks, then its slot's stamps), extras on the figure's sockets, stood
 // on the floor. Geometry, masks and painted tiles are cached, so a colour or a spot repaints one tile and a shape
 // change re-places, without reloading. A slot shares its part's tile unless it has stamps of its own. An artwork the
-// release can draw (its head template's vector map and the artwork, decision 196) is drawn at the texture's size for it,
-// as the print draws it (Release.artwork_mask), at the tile's own size (decision 203); any other marking is its mask file.
+// release can draw (its head template's vector map and the artwork) is drawn at the texture's size for it,
+// as the print draws it (Release.artwork_mask), at the tile's own size; any other marking is its mask file.
 import * as THREE from 'three';
 import type { BaseData } from './atlas';
 import { loadGlb } from './glb';
@@ -12,7 +12,7 @@ import { artworkOf, kitPlan, maskLayers, type Kit, type KitComposition, type Kit
 import { LANDMARK_SLOTS, kitLandmarks, paintKitTile, partBase, type KitSlot, type MaskImage } from './kitPaint';
 import { socketFrames } from './library';
 
-const TILE = 2048; // every part's tile on screen, as in the print (decisions 202, 204); its artworks are drawn at it
+const TILE = 2048; // every part's tile on screen, as in the print; its artworks are drawn at it
 const MAX_TEXTURES = 24; // painted tiles kept: 2048 RGBA with its mipmaps is about 22 MB of GPU memory each
 
 interface PartGeometry { geometry: THREE.BufferGeometry; base: BaseData }
@@ -109,9 +109,9 @@ export class KitFigure {
   }
 
   /** A marking's mask: an artwork drawn on the template's map at the texture's size for it, the texture's markings on
-   *  (a coat layer's region pieces, decision 197), else its mask file (Release.artwork_mask). The map's own artworks
+   *  (a coat layer's region pieces), else its mask file (Release.artwork_mask). The map's own artworks
    *  (the breed's coat) come first, then the release's. An artwork is drawn `px` square, the tile's size, so its
-   *  edges are the tile's own, not resampled (decision 203). */
+   *  edges are the tile's own, not resampled. */
   private async markingMask(layout: string, name: string, t: KitTexture, px: number): Promise<MaskImage | null> {
     const map = this.manifest.maps?.find((x) => x.uv_layout === layout);
     const vm = map ? await this.vectorMap(map.file) : null;

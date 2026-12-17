@@ -13,7 +13,7 @@ describe('part placement', () => {
     const torso = by('torso');
     type G = { slot: Slot; pose: object; joint_twist: number; stretch: number[] | null; torso_stretch: number[] | null; offset: SocketOffset | null; matrix: number[] };
     expect((golden.placements as G[]).some((g) => g.stretch)).toBe(true); // stretched cases are in the golden data
-    expect((golden.placements as G[]).some((g) => g.offset)).toBe(true); // and socket offsets (decision 131)
+    expect((golden.placements as G[]).some((g) => g.offset)).toBe(true); // and socket offsets
     for (const g of golden.placements as G[]) {
       const part = { ...by(SLOT_KIND[g.slot]).joint!, twist: g.joint_twist };
       const m = placement(part, torso.attachments![g.slot], g.slot, g.pose, g.stretch, g.torso_stretch, g.offset);

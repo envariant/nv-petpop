@@ -1,4 +1,4 @@
-"""Draft a breed's figure from parts exported one at a time (decisions 128, 130; docs/PARTS.md section 1a).
+"""Draft a breed's figure from parts exported one at a time (docs/PARTS.md section 1a).
 
     python scripts/draft_parts.py --files ~/exports/corgi [--shared ~/exports/shared] --out var/drafts/corgi_pembroke
         [--breed corgi_pembroke] [--species dog] [--front +z|-z|+x|-x] [--keep-scale] [--fuse]
@@ -69,7 +69,7 @@ def draft(files: list[Path], out: Path, species: str = "dog", breed: str | None 
     turn = np.eye(4)
     turn[:3, :3] = P.rot([0, 1, 0], FRONT[front])
     shared, own, notes, breeds = [], [], [], set()
-    named = {p.name: p for p in files}  # and every OBJ's MTL and textures, beside it (decision 138)
+    named = {p.name: p for p in files}  # and every OBJ's MTL and textures, beside it
     for d in {p.parent for p in files if p.suffix.lower() == ".obj"}:
         for p in sorted(d.iterdir()):
             if p.suffix.lower() in (".mtl", ".png", ".jpg", ".jpeg"):

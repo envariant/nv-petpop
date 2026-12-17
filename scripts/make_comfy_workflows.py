@@ -105,7 +105,7 @@ def concept() -> dict:
 
 
 def concept_txt2img() -> dict:
-    """Plain txt2img (S3 setting c3, decision 86): no proxy init, no depth; the background is removed afterwards."""
+    """Plain txt2img (S3 setting c3): no proxy init, no depth; the background is removed afterwards."""
     g = Graph()
     ckpt = g.add("CheckpointLoaderSimple", "checkpoint")
     g.bind("checkpoint", ckpt, "ckpt_name", "")
@@ -132,7 +132,7 @@ def concept_txt2img() -> dict:
 
 
 def matte_birefnet() -> dict:
-    """Foreground mask from ComfyUI core's background removal (BiRefNet, decision 98); the worker applies it."""
+    """Foreground mask from ComfyUI core's background removal (BiRefNet); the worker applies it."""
     g = Graph()
     img = g.add("LoadImage", "image")
     g.bind("image", img, "image", "")
@@ -186,7 +186,7 @@ def views_mvadapter() -> dict:
     g.bind("mv_vae", vae, "vae_name", "")
     sched = g.add("DiffusersMVSchedulerLoader", "mv scheduler", pipeline=[pipe, 0], scheduler_name="DPMSolverMultistep",
                   shift_snr=True, shift_mode="interpolated", shift_scale=8.0)
-    # VAE slicing off: the node calls pipeline.enable_vae_slicing(), which diffusers 0.42 no longer has (decision 95).
+    # VAE slicing off: the node calls pipeline.enable_vae_slicing(), which diffusers 0.42 no longer has.
     model = g.add("DiffusersMVModelMakeup", "mv adapter", pipeline=[pipe, 0], scheduler=[sched, 0], autoencoder=[vae, 0],
                   load_mvadapter=True, num_views=4, enable_vae_slicing=False, enable_vae_tiling=False)
     g.bind("mv_adapter_repo", model, "adapter_path", "")
@@ -201,7 +201,7 @@ def views_mvadapter() -> dict:
                             ("height", "height", 768), ("steps", "steps", 30), ("cfg", "cfg", 6.0), ("seed", "seed", 0)):
         g.bind(name, s, field, ph)
     # ViewSelector keeps azimuths 0, 90, 180, 270 in that order. MV-Adapter's 90 shows the pet's left side (nose
-    # toward image left), which is the brief's left view (camera at +X) and Hunyuan3D-2mv's (decision 96).
+    # toward image left), which is the brief's left view (camera at +X) and Hunyuan3D-2mv's.
     for i, v in enumerate(["front", "left", "back", "right"]):
         one = g.add("ImageFromBatch", f"pick {v}", image=[s, 0], batch_index=i, length=1)
         g.outputs[f"view_{v}"] = g.add("SaveImage", f"view_{v}", images=[one, 0], filename_prefix=f"petpop/mv_{v}")

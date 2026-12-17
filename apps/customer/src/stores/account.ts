@@ -1,4 +1,4 @@
-// The customer's account (decision 126): sign-in by email or phone code, or with Apple or Google; the profile, its
+// The customer's account: sign-in by email or phone code, or with Apple or Google; the profile, its
 // orders and push. In the app the sign-in is remembered on the device; on a kiosk it lasts until the session ends.
 import { defineStore } from 'pinia';
 import { ref } from 'vue';

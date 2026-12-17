@@ -18,7 +18,7 @@ from fastapi.responses import Response
 from sqlalchemy import func, select
 
 from backend.api import models as m
-from petpop_core.breeds import breed_doc
+from petpop_core.breeds import breed_doc, rank
 from backend.core.config import Settings
 from backend.core.genai import ProfileError, profile_name, profiles_offered, resolve, resolve_options, resolve_pipeline
 from backend.api.contract import ApiError, check_sig, make_token, read_token, signed_file_url
@@ -133,7 +133,7 @@ class BackendApi:
             return m.Session(session_id=row.id, kiosk_id=row.kiosk_id, started_at=aware(row.started_at), idle_policy=POLICY,
                              bespoke_enabled=self.s.kiosk_bespoke, payment=pay.offer(self.payments))
 
-    # ------------------------------------------------------------------ payment for an order (decision 125)
+    # ------------------------------------------------------------------ payment for an order
     def order_payable(self, row: CompositionRow) -> bool:
         with self.db() as db:
             return pay.payable(db, row.id, self.payments is not None)
@@ -319,16 +319,8 @@ class BackendApi:
             rows = db.scalars(select(BreedRow).where(BreedRow.species == species)).all()
         active = self.library.releases.active(species)
         thumbs = breed_thumbnails(active.manifest if active else None)
-        items = [{"id": r.id, "species": r.species, "label": r.label, "prompt_hint": r.prompt_hint, "preset": r.preset,
-                  "thumbnail_url": thumbs.get(r.id)} for r in rows]
-        if q:
-            ql = q.strip().lower()
-            items = [b for b in items if ql in b["label"].lower() or ql in b["id"]]
-            items.sort(key=lambda b: (not b["label"].lower().startswith(ql),
-                                      not any(w.startswith(ql) for w in b["label"].lower().split()), b["label"]))
-        else:
-            items.sort(key=lambda b: b["label"])
-        items = [b for b in items if b["id"] != "mixed"] + [b for b in items if b["id"] == "mixed"]
+        items = rank([{"id": r.id, "species": r.species, "label": r.label, "short_label": r.short_label or r.label,
+                       "prompt_hint": r.prompt_hint, "preset": r.preset, "thumbnail_url": thumbs.get(r.id)} for r in rows], q)
         return m.BreedList(species=species, accent=breed_doc(species)["accent"], total=len(items), items=[m.Breed(**b) for b in items])
 
     async def parse(self, req: m.ParseRequest) -> m.ParseResponse:
@@ -357,7 +349,7 @@ class BackendApi:
     @staticmethod
     def _profile(requested: str | None, pipeline: str | None = None, options: dict[str, bool] | None = None,
                  kind: str = "pipeline") -> tuple[str, str | None, dict[str, bool]]:
-        """The profile, pipeline and quality switches a new Studio job runs (decisions 113 to 115); 422 when not offered."""
+        """The profile, pipeline and quality switches a new Studio job runs; 422 when not offered."""
         try:
             profile = resolve(requested)
             return profile, resolve_pipeline(profile, pipeline, kind), resolve_options(profile, options)
@@ -473,7 +465,7 @@ class BackendApi:
             media = "model/gltf-binary"
         return Response(data, media_type=media, headers={"Cache-Control": "private, max-age=3600"})
 
-    # ------------------------------------------------------------------ manual mode (decision 111)
+    # ------------------------------------------------------------------ manual mode
     def _manual(self, row: ManualTaskRow, job: JobRow) -> m.ManualTask:
         p = row.packet
         return m.ManualTask(task_id=row.id, job_id=row.job_id, status=row.status, capability=p["capability"], title=p["title"],

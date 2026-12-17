@@ -65,7 +65,7 @@ class Settings:
     seed_proxy_library: bool  # a fresh kiosk also loads the committed proxy releases (fixtures/library/)
     genai: Profile
     quality: dict
-    # Where this process runs (decision 124): "all" (one box: make dev, demos), "cloud" (the customer app, kiosks and
+    # Where this process runs: "all" (one box: make dev, demos), "cloud" (the customer app, kiosks and
     # print exports on AWS) or "studio" (Studio and its GenAI worker in the shop, syncing with the cloud).
     deploy: str = "all"
     cloud_url: str = ""  # studio: the cloud API it syncs with
@@ -79,7 +79,7 @@ class Settings:
 
 
 def settings_for(profile: str, base: Settings | None = None) -> Settings:
-    """The settings of a job that runs on `profile` (decision 113): the process's settings with that profile's
+    """The settings of a job that runs on `profile`: the process's settings with that profile's
     GenAI configuration and quality preset."""
     import dataclasses
 

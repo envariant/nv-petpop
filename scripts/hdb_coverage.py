@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""How many of Singapore's HDB-approved dog breeds the breed list makes (decision 146).
+"""How many of Singapore's HDB-approved dog breeds the breed list makes.
 
     python scripts/hdb_coverage.py [--strict]
 

@@ -1,12 +1,12 @@
 <script setup lang="ts">
-// Markings for a figure of part kits (decision 136): the coat (colour A), the markings' colour (B) and a third (C) for
+// Markings for a figure of part kits: the coat (colour A), the markings' colour (B) and a third (C) for
 // tricolour patterns, which markings are on (those the breed's parts have masks for), and the eyes and nose when
 // the head has masks for them. A marking with a colour of its own (a head's artwork options: brows, ears, eye
-// patches, muzzle, crest, blaze; decision 194) gets its own colour row while it is on; the rest share colour B. An
-// artwork the release can draw on the head (decision 196) gets a size slider too, drawn here as it prints. A breed with
-// a coat of its own (decision 197) has its layers (Coat 2 to 4, each its own colour row) and a switch per region its
+// patches, muzzle, crest, blaze) gets its own colour row while it is on; the rest share colour B. An
+// artwork the release can draw on the head gets a size slider too, drawn here as it prints. A breed with
+// a coat of its own has its layers (Coat 2 to 4, each its own colour row) and a switch per region its
 // coat draws (the breed's ears, muzzle, ...), on by default; switched off, the region shows the coat beneath.
-// Painted on screen as in print. A bust (decision 150) is designed here alone.
+// Painted on screen as in print. A bust is designed here alone.
 import { computed } from 'vue';
 import { label } from '@petpop/core';
 import { COAT, EYE, NOSE, OWN, artworkOf, defaultSize, isSwitch, markingsOf } from '@petpop/scene';
@@ -17,7 +17,7 @@ import { EYES, FUR, FUR_ROW, NOSES } from './palettes';
 const d = useDesign();
 const c = computed(() => d.kitComposition!);
 const masks = computed(() => (d.kitManifest().masks ?? []).filter((m) => d.kit!.parts.some((p) => p.uv_layout === m.uv_layout)).map((m) => m.name));
-// the pattern's mask (a bust's detected `markings` region, decision 151) is always on: its colour is the choice
+// the pattern's mask (a bust's detected `markings` region) is always on: its colour is the choice
 const markings = computed(() => [...new Set([...markingsOf(d.kitManifest(), d.kit!), ...c.value.texture.markings])].filter((m) => m !== c.value.texture.pattern));
 const own = computed(() => c.value.texture.colours ?? {});
 // markings on that have their own colour, each with a row; colour B is offered while anything else uses it

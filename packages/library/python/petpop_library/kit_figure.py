@@ -1,11 +1,11 @@
-"""A figure of part kits (decision 135): the parts of a composition 3.0 placed, painted and joined into one mesh with
+"""A figure of part kits: the parts of a composition 3.0 placed, painted and joined into one mesh with
 one albedo atlas, as a figure mesh (petpop_library.figure) the print export takes like any other.
 
 Placement is the kit's (parts.compose_plan: stretch, the torso shape's socket offsets, the pose), the figure stood on
-the floor. Painting is per part in its own UVs, its texture template's (decision 129): colour A everywhere, the
+the floor. Painting is per part in its own UVs, its texture template's: colour A everywhere, the
 texture's pattern and markings where their masks are, in colour B, a mask named `<name>_c` in colour C, the head's
-`eye` and `nose` masks in the eye and nose colours (decision 133), then the customer's spots and brush dabs
-(decision 139): a stamp belongs to one slot and sits in that part's own frame (mm, before placement), so it stays put
+`eye` and `nose` masks in the eye and nose colours, then the customer's spots and brush dabs
+: a stamp belongs to one slot and sits in that part's own frame (mm, before placement), so it stays put
 when the pose, the shape or the other parts change. Each distinct part, and each slot with stamps of its own, gets a
 tile of the atlas and its UVs move into it, inset by a gutter of repeated edge pixels so a UV on its tile's edge never
 samples the next one; a mirrored right leg without stamps of its own shares its left leg's tile. The customer app
@@ -27,10 +27,10 @@ from . import parts as P
 SLOT_GROUP = {"torso": "body", "head": "head", "front_left": "leg_FL", "front_right": "leg_FR", "hind_left": "leg_BL",
               "hind_right": "leg_BR", "tail": "tail"}
 GROUPS = list(dict.fromkeys(SLOT_GROUP.values()))
-# Each part's cell of the print's albedo atlas, px, its gutter included (decision 202): the print gets 2048 per part,
-# whatever the GenAI profile's quality preset; the customer app paints 2048 per part on screen too (decision 204). The
-# artworks are drawn at the painted square's size (decision 203); the eyes and nose are artworks of the map
-# too (decisions 205, 206); a mask file, 1024, is sampled up only for a head whose map lacks one.
+# Each part's cell of the print's albedo atlas, px, its gutter included: the print gets 2048 per part,
+# whatever the GenAI profile's quality preset; the customer app paints 2048 per part on screen too. The
+# artworks are drawn at the painted square's size; the eyes and nose are artworks of the map
+# too; a mask file, 1024, is sampled up only for a head whose map lacks one.
 PRINT_TILE = 2048
 EYE, NOSE = "eye", "nose"
 GUTTER = 4  # pixels of repeated edge around each part's painted square in the atlas
@@ -42,7 +42,7 @@ def hex_rgb(h: str) -> np.ndarray:
 
 
 def variants_for(kit: dict[str, Any], comp: dict[str, Any]) -> dict[str, str]:
-    """The composition's variants, less those its pose swaps in (the pose's win, decision 134)."""
+    """The composition's variants, less those its pose swaps in (the pose's win)."""
     pose = next(p for p in kit["poses"] if p["pose_id"] == (comp.get("pose_id") or kit["default_pose"]))
     swapped = pose.get("variants") or {}
     return {k: v for k, v in comp["variants"].items() if k not in swapped}
@@ -50,8 +50,8 @@ def variants_for(kit: dict[str, Any], comp: dict[str, Any]) -> dict[str, str]:
 
 def mask_layers(texture: dict[str, Any], eye: str | None, nose: str | None) -> list[tuple[str, np.ndarray]]:
     """(mask name, colour) to paint over colour A, in order: the breed's coat layers bottom up, then the pattern and
-    the other markings (artwork.paint_order; own_<region> switches paint nothing, decision 197), each in colour B (its
-    `_c` mask in colour C) unless the texture's `colours` gives it its own (decision 194), then the eyes and nose."""
+    the other markings (artwork.paint_order; own_<region> switches paint nothing), each in colour B (its
+    `_c` mask in colour C) unless the texture's `colours` gives it its own, then the eyes and nose."""
     from .artwork import paint_order
 
     b = texture.get("secondary") or texture["base"]
@@ -198,8 +198,8 @@ def slot_tiles(species: str, kit: dict[str, Any], comp: dict[str, Any], plan: di
     """Per slot, (tile key, (size, size, 3) uint8 painted tile): a slot shares its part's tile unless it has stamps of
     its own. The customer app paints the same tiles (gate 7 compares them). `draw(uv_layout, name, size, on, sizes,
     px)` draws an artwork on the template's vector map at the texture's size for it, the texture's markings `on` and
-    their `sizes` (Release.artwork_mask, decisions 196, 197), `px` square, the tile's own size, so its edges are drawn
-    at the tile's resolution, not resampled (decision 203); or None, when the mask file paints it."""
+    their `sizes` (Release.artwork_mask), `px` square, the tile's own size, so its edges are drawn
+    at the tile's resolution, not resampled; or None, when the mask file paints it."""
     from PIL import Image
 
     plan = plan or P.compose_plan(kit, variants_for(kit, comp), comp["pose_id"], comp["preset_id"])
@@ -244,7 +244,7 @@ def build(species: str, kit: dict[str, Any], comp: dict[str, Any], read: Callabl
           bust_height_mm: float = 60.0, bust_sink_mm: float = 2.0):
     """(figure mesh in the print frame (mm, +Z up, the pet facing -Y), its coordinates, albedo atlas (h, w, 3) uint8)
     for a composition 3.x. `read(path)` gives a release file; `mask_file(uv_layout, name)` the path of a mask or None.
-    A bust (decision 150) is the head alone, upright, scaled to `bust_height_mm`, centred over the disc and sunk
+    A bust is the head alone, upright, scaled to `bust_height_mm`, centred over the disc and sunk
     `bust_sink_mm` into it so the fuse joins them."""
     plan = P.compose_plan(kit, variants_for(kit, comp), comp.get("pose_id"), comp.get("preset_id"))
     inner = tile - 2 * GUTTER

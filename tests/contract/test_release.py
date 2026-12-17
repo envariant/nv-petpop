@@ -54,7 +54,7 @@ def test_bundle_is_signed_schema_valid_and_complete(bundle):
 
 
 def test_every_mesh_is_labelled_to_the_schema_and_lists_who_shares_it(bundle):
-    """Decision 118: each release mesh is its own (content-hashed) mesh on the species' segmentation schema; its
+    """Each release mesh is its own (content-hashed) mesh on the species' segmentation schema; its
     viewer binary, info and figure package agree; and it lists every breed of every family built on it."""
     _, manifest, files = bundle
     sch = figure.schema(manifest["species"])

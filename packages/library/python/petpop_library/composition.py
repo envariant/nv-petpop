@@ -1,9 +1,9 @@
 """Compositions (BRIEF Section 16, contract 2): the kiosk's order record and the only input to a library export.
 
 A composition names one release; every id in it must exist there, in the right region. Shared by the backend and
-the mock server so both refuse the same compositions. Composition 3.0 (decision 134) is a figure of part kits: the
+the mock server so both refuse the same compositions. Composition 3.0 is a figure of part kits: the
 breed's kit in the release, a variant per kind it allows, the torso's shape, a pose and a texture. Composition 3.1
-(decision 150) names its form: a figure, or a bust, a head-only kit's head and texture alone.
+ names its form: a figure, or a bust, a head-only kit's head and texture alone.
 """
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from typing import Any
 
 from petpop_core.schemas import composition_errors
 
-KIT_VERSIONS = ("3.0", "3.1")  # compositions of part kits (decisions 134, 150)
+KIT_VERSIONS = ("3.0", "3.1")  # compositions of part kits
 
 
 def is_kit(body: dict[str, Any]) -> bool:
@@ -92,7 +92,7 @@ def check_kit(manifest: dict[str, Any], body: dict[str, Any]) -> list[str]:
     torso = next((p for p in kit["parts"] if p["kind"] == "torso" and p["variant"] == body["variants"]["torso"]), None)
     if torso and body["preset_id"] not in {x["preset_id"] for x in torso.get("presets") or [{"preset_id": "default"}]}:
         errs.append(f"preset_id: torso {torso['variant']} has no shape {body['preset_id']}")
-    shells = {s["id"] for s in manifest["shell_parts"]}  # extras on a figure of parts (decision 139)
+    shells = {s["id"] for s in manifest["shell_parts"]}  # extras on a figure of parts
     errs += [f"shells: unknown {s['part_id']}" for s in body.get("shells") or [] if s["part_id"] not in shells]
     return errs
 
@@ -173,7 +173,7 @@ def to_spec(manifest: dict[str, Any], body: dict[str, Any], seed: int) -> dict[s
     species = body["species"]
     breed = body.get("breed_id") if body.get("breed_id") in {b["id"] for b in all_breeds(species)} else "mixed"
     spec = default_spec(species, breed, seed=seed, pet_name=body.get("pet_name") or None)
-    if is_kit(body):  # a figure of parts or a bust (decisions 139, 150): its texture's colours and markings
+    if is_kit(body):  # a figure of parts or a bust: its texture's colours and markings
         texture = body["texture"]
         spec["colour"]["base"] = {"name": "custom", "hex": texture["base"]["hex"].upper()}
         if texture.get("secondary"):

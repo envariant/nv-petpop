@@ -1,4 +1,4 @@
-/* The responsive frame (decision 122). Sizes are rem, so the type scale follows the mode: a kiosk scales with its
+/* The responsive frame. Sizes are rem, so the type scale follows the mode: a kiosk scales with its
    screen (about 24 px on a 1080x1920 portrait kiosk), the app keeps the platform's 16 px. */
 html[data-mode='kiosk'] { font-size: clamp(16px, calc(min(100vw, 56.25vh) / 45), 32px); }
 html[data-mode='app'] { font-size: 16px; }

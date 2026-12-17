@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A master coat palette proposed from every breed's vector coat (decision 198): each breed's colours (vector_coat.py
+"""A master coat palette proposed from every breed's vector coat: each breed's colours (vector_coat.py
 output, run without a palette) gathered with their share of the head; the fewest colours such that every coat colour
 lies within RADIUS (CIE76 Delta E, Lab) of one (a greedy cover), refined (each the mean of the colours it takes,
 weighted by share; a marking counts at least 2%), in hue families (neutrals under chroma 13; golds and reds either

@@ -1,4 +1,4 @@
-"""Part kits (decision 127): each breed is a set of parts, head, torso, front leg, hind leg and tail, assembled at
+"""Part kits: each breed is a set of parts, head, torso, front leg, hind leg and tail, assembled at
 joints. This module is the geometry both Studio and the export rely on; packages/scene/src/parts.ts is its TypeScript
 twin (golden-tested against it).
 
@@ -18,7 +18,7 @@ its frame onto the attachment's frame; the pose then turns it about the attachme
 Legs are authored as the pet's LEFT legs; the right ones are their mirror image in X, pivot and axis mirrored, and their
 pose twist mirrored too, so a symmetric pose has the same index on both sides.
 
-Scope (decision 150, kit-4): a kit is a 'figure' (every kind) or, for a breed with only head parts, a 'head' kit: checked
+Scope (kit-4): a kit is a 'figure' (every kind) or, for a breed with only head parts, a 'head' kit: checked
 for its head alone and composed as the head in its own frame, the customer's bust.
 """
 from __future__ import annotations
@@ -43,14 +43,14 @@ FRONT = np.array([0.0, 0.0, 1.0])
 UP = np.array([0.0, 1.0, 0.0])
 MIRROR = np.diag([-1.0, 1.0, 1.0])
 DEFAULT_HEAD_LIMITS = {"yaw": [-35.0, 35.0], "pitch": [-25.0, 25.0], "roll": [-20.0, 20.0]}
-SHARED = "shared"  # the breed id of the shared library: torsos, legs and tails every breed draws on (decision 130)
+SHARED = "shared"  # the breed id of the shared library: torsos, legs and tails every breed draws on
 SITTING = "sitting_fold"  # the breed database's sitting hind leg (part_types.hind_leg_sitting)
 NAME = re.compile(r"^(?P<breed>[a-z0-9_]+)__(?P<kind>head|torso|front_leg|fore_leg|hind_leg_sitting|hind_leg|tail)"
                   r"(?:__(?P<variant>[a-z0-9_]{1,40}))?\.(?:glb|obj)$")
 
 
 def uv_layout(species: str, breed_id: str, kind: str) -> str:
-    """The texture template a part's UVs follow (decision 129): every head its breed's own (so are its masks: blaze,
+    """The texture template a part's UVs follow: every head its breed's own (so are its masks: blaze,
     mask, spots), every other kind one layout shared across breeds and variants."""
     return f"{species}-{breed_id}-head-1" if kind == "head" else f"{species}-{kind}-1"
 
@@ -61,7 +61,7 @@ MASK_NAME = re.compile(r"^(?P<layout>(?P<species>[a-z]+)-(?:[a-z0-9_]+-head|tors
 
 def parse_mask_name(name: str) -> tuple[str, str, str] | None:
     """(species, uv_layout, mask name) from <uv_layout>__<name>.png, e.g. dog-corgi_pembroke-head-1__white_blaze.png or
-    dog-torso-1__white_chest.png (decision 133)."""
+    dog-torso-1__white_chest.png."""
     mt = MASK_NAME.match(name.lower())
     return (mt["species"], mt["layout"], mt["name"]) if mt else None
 
@@ -125,7 +125,7 @@ class Joint:
         return Joint(MIRROR @ self.point, MIRROR @ self.axis, -self.twist)
 
     def stretched(self, s) -> Joint:
-        """The joint on its part stretched by `s` per axis (decision 130): the point moves with the mesh, and the axis,
+        """The joint on its part stretched by `s` per axis: the point moves with the mesh, and the axis,
         a direction drawn on the mesh, too."""
         if s is None:
             return self
@@ -137,7 +137,7 @@ def _r(v, nd: int = 3) -> list[float]:
     return [round(float(x), nd) for x in v]
 
 
-# --------------------------------------------------------------------------- socket offsets (decision 131)
+# --------------------------------------------------------------------------- socket offsets
 def euler(deg) -> np.ndarray:
     """Rotation by Euler angles in degrees, [x, y, z], applied about X, then Y, then Z (fixed axes): Rz @ Ry @ Rx
     (three.js order 'ZYX')."""
@@ -164,7 +164,7 @@ def twist_for(axis, ref) -> float:
 
 
 def offset_socket(attach: Joint, offset: dict[str, Any] | None) -> Joint:
-    """A torso socket moved by a breed's offset (decision 131): `translate` (mm, figure frame) and `rotate` (Euler
+    """A torso socket moved by a breed's offset: `translate` (mm, figure frame) and `rotate` (Euler
     degrees, see euler) turning the socket's whole frame (axis and twist) about its own position."""
     if not offset:
         return attach
@@ -210,8 +210,8 @@ def placement(part: Joint, attach: Joint, slot: str, pose: dict[str, Any] | None
               torso_stretch=None, socket_offset=None) -> tuple[np.ndarray, np.ndarray]:
     """(R, t) taking the part's (stretched, mirrored) coordinates to figure coordinates: x' = R (x - pivot) + position,
     as R x + t. `stretch` and `torso_stretch` scale the part and the torso per axis (a breed's proportions on shared
-    parts, decision 130); `socket_offset` then moves and turns the slot's socket on the stretched torso (a torso
-    preset's, decision 131); `placement_matrix` folds the stretch and the mirror into one 4x4."""
+    parts); `socket_offset` then moves and turns the slot's socket on the stretched torso (a torso
+    preset's); `placement_matrix` folds the stretch and the mirror into one 4x4."""
     part, attach = part.stretched(stretch), offset_socket(attach.stretched(torso_stretch), socket_offset)
     if slot in MIRRORED:
         part = part.mirrored()
@@ -391,7 +391,7 @@ def auto_rig(parts: dict[str, tuple[np.ndarray, np.ndarray]], torso: tuple[np.nd
 
     `in_place` says which parts were split from one figure with the torso (True: all, False: none, or a set of keys).
     Those are found against the torso, and the default variant of each kind sets the torso's attachment for its slot.
-    A part exported on its own (decision 128) sits about its own origin, so its pivot comes from its shape alone and
+    A part exported on its own sits about its own origin, so its pivot comes from its shape alone and
     its slot's attachment from the torso's shape. With `ground` (the floor's height; 0 for a torso fitted to its size
     guess), such a leg's pivot is then slid along its axis until the leg, standing in its slot, touches the floor:
     every variant shares its slot's socket, so a folded sitting leg and a standing one each reach the ground."""
@@ -430,7 +430,7 @@ def auto_rig(parts: dict[str, tuple[np.ndarray, np.ndarray]], torso: tuple[np.nd
 
 
 def kit_scope(kit: dict[str, Any]) -> str:
-    """'figure' or 'head' (decision 150); kits before kit-4 are figures."""
+    """'figure' or 'head'; kits before kit-4 are figures."""
     return kit.get("scope") or "figure"
 
 
@@ -498,14 +498,14 @@ def kit_problems(kit: dict[str, Any]) -> list[str]:
 
 # --------------------------------------------------------------------------- composing a figure from a kit
 def torso_presets(torso: dict[str, Any]) -> list[dict[str, Any]]:
-    """A torso's presets (decision 131), the default first; a kit without them has one: its stretch, no offsets."""
+    """A torso's presets, the default first; a kit without them has one: its stretch, no offsets."""
     return torso.get("presets") or [{"preset_id": "default", "label": "Standard", "stretch": torso.get("stretch"), "sockets": {}}]
 
 
 def compose_plan(kit: dict[str, Any], variants: dict[str, str] | None = None, pose_id: str | None = None,
                  preset_id: str | None = None) -> dict[str, Any]:
     """Which mesh goes where for a committed kit, the chosen variants, a pose (the kit's default otherwise) and a torso
-    preset (the customer's shape choice, decision 131; the default otherwise): one entry per instance (the torso, the
+    preset (the customer's shape choice; the default otherwise): one entry per instance (the torso, the
     head, four legs, the tail), each with the 4x4 matrix (row-major, glTF frame) that takes the part's own coordinates
     to the figure, its stretch and the right legs' mirror included. Variants: the kit's defaults, then the pose's own
     (a sitting pose folds the hind legs), then the caller's."""
@@ -514,7 +514,7 @@ def compose_plan(kit: dict[str, Any], variants: dict[str, str] | None = None, po
     if pose is None:
         raise ValueError(f"pose {pid} is not in the kit's allowed list")
     by = {(p["kind"], p["variant"]): p for p in kit["parts"]}
-    if kit_scope(kit) == "head":  # a bust (decision 150): the head alone, in its own frame, stretched
+    if kit_scope(kit) == "head":  # a bust: the head alone, in its own frame, stretched
         v = (variants or {}).get("head") or kit["defaults"].get("head")
         head = by.get(("head", v))
         if head is None:

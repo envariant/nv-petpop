@@ -1,4 +1,4 @@
-"""Customer accounts (decision 126, API 3.10.0) against both servers: codes by email and phone, Sign in with Apple and
+"""Customer accounts (API 3.10.0) against both servers: codes by email and phone, Sign in with Apple and
 Google (fake tokens), one account per email and per phone, linking, profile, contacts, sign-out, deletion, and orders
 placed as a guest (a contact is required) or as an account."""
 from __future__ import annotations

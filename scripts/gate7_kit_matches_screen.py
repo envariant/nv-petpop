@@ -1,4 +1,4 @@
-"""Gate 7: print matches screen for a figure of part kits (decisions 135, 139). Every slot's tile as the customer app
+"""Gate 7: print matches screen for a figure of part kits. Every slot's tile as the customer app
 painted it (apps/customer/tests/gate7: the masks of its texture, the spots on its part), against the export's
 (petpop_library.kit_figure.slot_tiles) from the same composition 3.0, byte for byte.
 

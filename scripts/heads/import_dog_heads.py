@@ -16,9 +16,9 @@ audit, blender-audit and oriented-obj are also preparation steps 01 to 03 (scrip
 03_orient.py), which write their reports to the steps' numbered folders. Without --apply, import, commit and package
 are dry runs. Imports refuse to replace an edited part or a breed with a
 committed kit. Commit commits every breed's kit that is new or changed since its last commit and has no problems (after
-the curator's pass over its colour regions, decision 151). Packaging includes every committed dog kit, but refuses to
+the curator's pass over its colour regions). Packaging includes every committed dog kit, but refuses to
 publish until every non-mixed breed has a complete, clean, committed kit; a head alone is a head-only kit, sold as a
-bust (decision 150). Normalisation and import reports live under var/imports/dog-heads/.
+bust. Normalisation and import reports live under var/imports/dog-heads/.
 """
 from __future__ import annotations
 

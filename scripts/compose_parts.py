@@ -1,4 +1,4 @@
-"""Compose figures from a committed part kit (decision 127, docs/PARTS.md section 3): every part on its slot in a pose,
+"""Compose figures from a committed part kit (docs/PARTS.md section 3): every part on its slot in a pose,
 the right legs mirrored, joined, optionally fused into one watertight surface, then your own final edits.
 
     python scripts/compose_parts.py --kit kit-3.json --files ~/kits/corgi --out out/ [--variants torso=long_low] [--preset stocky]
@@ -7,7 +7,7 @@ the right legs mirrored, joined, optionally fused into one watertight surface, t
 --kit       a committed kit (Studio, Parts, Commit; the store's kits/<species>/<breed>/kit-<n>.json)
 --files     where the part GLBs are: a folder (matched by the kit's file names or <breed>__<kind>[__<variant>].glb),
             or the artefact store root (var/artefacts) holding the kit's keys. A part uploaded as an OBJ has its
-            original beside it (<key>.obj.zip): Blender composes from that, quads as authored (decision 138)
+            original beside it (<key>.obj.zip): Blender composes from that, quads as authored
 --modify    a Python file with modify(obj, job): runs in Blender on the joined figure, the last authoring step
 Writes <out>/<breed>__<pose>.glb (and .stl), stood on the floor (y = 0), and <out>/<breed>__<pose>.plan.json (what went where). Blender's bpy
 (PETPOP_BPY_PYTHON) does the work when it is there; a trimesh stand-in otherwise (no voxel fuse, no --modify).
@@ -43,7 +43,7 @@ def resolve(entry: dict, kit: dict, files: Path) -> Path:
 
 
 def resolve_source(entry: dict, files: Path, glb: Path) -> Path | None:
-    """The zipped original of a part uploaded as an OBJ (decision 138), when it is there: Blender reads it, quads kept."""
+    """The zipped original of a part uploaded as an OBJ, when it is there: Blender reads it, quads kept."""
     src = entry.get("source")
     if not src:
         return None
@@ -121,7 +121,7 @@ def main() -> None:
     ap.add_argument("--files", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--variants", nargs="*", default=[], help="kind=variant ...")
-    ap.add_argument("--preset", help="the torso preset, the shape (decision 131); the default otherwise")
+    ap.add_argument("--preset", help="the torso preset, the shape; the default otherwise")
     g = ap.add_mutually_exclusive_group()
     g.add_argument("--pose")
     g.add_argument("--all-poses", action="store_true")

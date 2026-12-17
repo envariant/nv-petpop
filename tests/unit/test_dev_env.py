@@ -1,4 +1,4 @@
-"""make dev reads the logins from .env, and the configured staff password wins on restart (decision 153)."""
+"""make dev reads the logins from .env, and the configured staff password wins on restart."""
 from __future__ import annotations
 
 import subprocess

@@ -5,7 +5,7 @@ import dogs from '@data/breeds/dog.json';
 
 export const SPEC = biscuit as unknown as PetSpec;
 export const CORGI = (dogs.breeds as unknown as Breed[]).find((b) => b.id === 'corgi_pembroke')!;
-/** The fixture release's head-only kit (decision 150): designed as a bust. */
+/** The fixture release's head-only kit: designed as a bust. */
 export const SHIBA = (dogs.breeds as unknown as Breed[]).find((b) => b.id === 'shiba_inu')!;
 
 /** A finished library order (the Order screen once Stage F is done), with the fixture pack's figurine. */
@@ -16,10 +16,10 @@ export const ORDER_READY = {
   artefacts: [], previews: { glb: '/fixtures/biscuit/figure.glb', thumbnail: '/fixtures/biscuit/thumbnail.png' }, error: null, composition: {},
 } as unknown as CompositionStatus;
 
-/** A signed-in customer (decision 126): email and Google. */
+/** A signed-in customer: email and Google. */
 export const ACCOUNT = { account_id: 'a_story', name: 'Sam', email: 'sam@example.com', phone: null, providers: ['google' as const], created_at: '2026-11-01T09:00:00Z' };
 
-/** The same order, exported but waiting for its PayNow payment (decision 125). */
+/** The same order, exported but waiting for its PayNow payment. */
 export const PAY_OFFER = { price: { amount: '39.00', currency: 'SGD' as const }, methods: ['paynow', 'card'] as ('paynow' | 'card')[], provider: 'fake' as const };
 export const ORDER_PAYING = {
   ...ORDER_READY, result_url: null,

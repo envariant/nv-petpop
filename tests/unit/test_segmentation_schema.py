@@ -1,4 +1,4 @@
-"""The segmentation schema (decision 116) is valid and matches the template meshes that transfer it."""
+"""The segmentation schema is valid and matches the template meshes that transfer it."""
 import json
 
 import jsonschema

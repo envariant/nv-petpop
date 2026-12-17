@@ -1,7 +1,7 @@
 """FastAPI app: the /api/v1 contract, both built SPAs from the same origin (customer app at /, studio at /studio/), and
 Prometheus /metrics.
 
-PETPOP_DEPLOY picks what this process serves (decision 124): "all" (one box), "cloud" (the customer app and /kiosk,
+PETPOP_DEPLOY picks what this process serves: "all" (one box), "cloud" (the customer app and /kiosk,
 the kiosk export worker, the /sync routes the shop calls) or "studio" (Studio and /studio, the studio worker, and the
 sync agent that talks to the cloud). One contract either way: a route of the other role answers 404."""
 from __future__ import annotations
@@ -67,7 +67,7 @@ def create_app(embed_worker: bool | None = None, s: Settings | None = None, sync
 
     @app.post("/api/v1/payments/hitpay/webhook", include_in_schema=False)
     async def hitpay_webhook(request: Request) -> JSONResponse:
-        """HitPay's dashboard webhook (decision 125): the provider's server, not an app, so not in the app contract."""
+        """HitPay's dashboard webhook: the provider's server, not an app, so not in the app contract."""
         ok = impl.payment_webhook(await request.body(), request.headers.get("Hitpay-Signature"))
         return JSONResponse({"ok": ok}, status_code=200 if ok else 401)
     stats = {"requests": 0, "started": time.time()}

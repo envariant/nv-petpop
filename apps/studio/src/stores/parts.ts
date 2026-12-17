@@ -1,4 +1,4 @@
-// The part library (decision 127): the kits of a species, the breed open in the rigging workbench, what is selected
+// The part library: the kits of a species, the breed open in the rigging workbench, what is selected
 // in it, and the edits (saved as they are made, so a closed tab loses nothing).
 import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
@@ -50,7 +50,7 @@ export const useParts = defineStore('parts', () => {
   function variantOf(kind: Kind): string {
     return preview.value[kind] ?? pose.value?.variants?.[kind] ?? kit.value?.defaults[kind] ?? 'default';
   }
-  /** Whether a customer may choose this variant on this breed (decision 130). */
+  /** Whether a customer may choose this variant on this breed. */
   function allowed(kind: Kind, variant: string): boolean {
     return (kit.value?.allowed?.[kind] ?? []).includes(variant);
   }
@@ -68,7 +68,7 @@ export const useParts = defineStore('parts', () => {
     await setup({ texture: t });
   }
 
-  // ---- torso presets (decision 131): the customers' shape choices, each a stretch and socket offsets
+  // ---- torso presets: the customers' shape choices, each a stretch and socket offsets
   const presetId = ref<string>('default'); // the preset previewed
   const presets = computed<Preset[]>(() => torso.value?.presets ?? []);
   const preset = computed<Preset | null>(() => presets.value.find((p) => p.preset_id === presetId.value) ?? presets.value[0] ?? null);
@@ -222,7 +222,7 @@ export const useParts = defineStore('parts', () => {
     const r = await run(() => StudioApi.partKitSetup(species.value, kit.value!.breed_id, body));
     if (r) kit.value = r;
   }
-  /** A head-only kit (decision 150) is shown as a bust, painted with its colour regions (decision 152). */
+  /** A head-only kit is shown as a bust, painted with its colour regions. */
   const bust = computed(() => kit.value?.scope === 'head');
   const bustOriginal = ref(false); // show the bust in the head's own generated texture instead of its regions
   const bustEye = ref('#3B2412'); // preview colours for the eyes and nose (the customer picks them)

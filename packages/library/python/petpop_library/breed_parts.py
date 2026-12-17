@@ -1,4 +1,4 @@
-"""Which parts each breed uses (decision 131): data/breeds/<species>_breed_parts.json, kept apart from the breed
+"""Which parts each breed uses: data/breeds/<species>_breed_parts.json, kept apart from the breed
 database (data/breeds/<species>_pebbles_simple.json), which describes bodies. Per breed and kind: the variants it
 offers and its default; per offered variant, its stretch (null: the size guess, petpop_library.part_sizes); per torso
 variant, its named presets (the customers' shape choices), each a stretch and socket offsets (translation and rotation

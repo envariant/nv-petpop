@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# make up / make down: Docker Compose for this box's role (decision 124, docs/DEPLOY.md). Reads the env file, picks
+# make up / make down: Docker Compose for this box's role (docs/DEPLOY.md). Reads the env file, picks
 # the Compose profiles from PETPOP_DEPLOY and from whether the stores and TLS are local, then runs compose.
 #   scripts/compose.sh up      build and start, wait for health
 #   scripts/compose.sh down    stop everything this project started, whatever the profiles

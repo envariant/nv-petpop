@@ -1,4 +1,4 @@
-// Loading one release mesh for library mode (BRIEF Section 16, decision 118): its binary, info, pattern masks, own
+// Loading one release mesh for library mode (BRIEF Section 16): its binary, info, pattern masks, own
 // texture and texel map, with deltas and shell parts fetched on demand and cached.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';

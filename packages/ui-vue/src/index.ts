@@ -1,4 +1,4 @@
-// @petpop/ui-vue (decision 122): the responsive frame and mode, touch primitives, keyboard and three.js views.
+// @petpop/ui-vue: the responsive frame and mode, touch primitives, keyboard and three.js views.
 import './frame.css';
 export * from './mode';
 export { default as AppFrame } from './AppFrame.vue';

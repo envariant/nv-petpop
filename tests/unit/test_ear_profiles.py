@@ -1,4 +1,4 @@
-"""Each breed's ear profile (scripts/heads/ear_profiles.py, decision 165), read from the breed data and corrected by the
+"""Each breed's ear profile (scripts/heads/ear_profiles.py), read from the breed data and corrected by the
 import config."""
 from __future__ import annotations
 

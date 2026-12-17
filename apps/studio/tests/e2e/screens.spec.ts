@@ -308,7 +308,7 @@ test('14 rigging: joints, symmetry, a pose, commit', async ({ page }) => {
   await expect(page.getByTestId('rig-commit-button')).toBeDisabled(); // nothing new to commit
 });
 
-test('14b bust: a head-only kit shows its colour regions; masks replaced, removed and added; committed (decision 152)', async ({ page }) => {
+test('14b bust: a head-only kit shows its colour regions; masks replaced, removed and added; committed', async ({ page }) => {
   await signInHome(page, 'curator');
   await page.getByTestId('nav-parts').tap();
   // a cat: test 15 gives dogs a shared body, which makes every dog head a figure
@@ -333,7 +333,7 @@ test('14b bust: a head-only kit shows its colour regions; masks replaced, remove
   await expect(page.getByTestId('texture-secondary-hex')).toBeVisible();
   await page.getByTestId('texture-base-hex').fill('#202020');
   await expect(page.getByTestId('rig-error')).toHaveCount(0);
-  // an artwork drawn on the head's vector map (decision 196): its default size, which the customer's slider starts from
+  // an artwork drawn on the head's vector map: its default size, which the customer's slider starts from
   await expect(page.getByTestId('region-brows-size')).toHaveValue('0.45');
   await page.getByTestId('region-brows-size').fill('0.7');
   await expect(page.getByTestId('region-brows-size')).toHaveValue('0.7');
@@ -357,7 +357,7 @@ test('14b bust: a head-only kit shows its colour regions; masks replaced, remove
   await expect(page.getByTestId('rig-notice')).toContainText('Committed Siamese kit');
 });
 
-test('15 shared library: shared torsos, legs and tails, a breed head, stretched to the breed (decision 130)', async ({ page }) => {
+test('15 shared library: shared torsos, legs and tails, a breed head, stretched to the breed', async ({ page }) => {
   await signInHome(page, 'curator');
   await page.getByTestId('nav-parts').tap();
   await page.getByTestId('parts-species-dog').tap();
@@ -410,7 +410,7 @@ test('15 shared library: shared torsos, legs and tails, a breed head, stretched 
   await expect(page.getByTestId('stretch-reset-front_leg')).toBeVisible();
   await page.getByTestId('stretch-reset-front_leg').tap();
   await expect(page.getByTestId('stretch-reset-front_leg')).toBeHidden();
-  // a shape preset for customers (decision 131): its own stretch, and a socket moved for this breed (symmetry mirrors it)
+  // a shape preset for customers: its own stretch, and a socket moved for this breed (symmetry mirrors it)
   await page.getByTestId('preset-add').tap();
   await expect(page.getByTestId('preset-label')).toBeVisible();
   await page.getByTestId('preset-label').fill('Stocky');

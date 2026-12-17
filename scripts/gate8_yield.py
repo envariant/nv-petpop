@@ -1,5 +1,5 @@
 """Gate 8 on a GenAI host (BRIEF Section 16): 20 generated figurines yield at least 15 published meshes with valid
-segmentation and no manual mesh edits (decision 119: each figurine is a library mesh of its own, with its family).
+segmentation and no manual mesh edits (each figurine is a library mesh of its own, with its family).
 
 Runs a 20-figurine batch (20 dog breeds, preset, one seed) through the studio worker on the active GenAI profile,
 accepts and publishes every family that passed QC (no curator edits), and counts the published meshes. On the Mac this

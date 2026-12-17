@@ -14,7 +14,7 @@ library's placement, symmetry plane X = 0):
 
 Output (default var/imports/dog-heads/04-conditioned/):
     passed/<breed>/     <breed>__head.obj (conditioned, mirrored, welded; quads), its MTL and colour texture (no normal,
-                        metallic or roughness maps: decision 186), report.json
+                        metallic or roughness maps), report.json
     failed/<breed>/     <breed>__head_best.obj and .blend (the best attempt; in the .blend the failing seam vertices
                         are selected: Tab into Edit Mode), <breed>__head_oriented.obj (to start over by hand), the
                         MTL and textures, report.json with every attempt's verdict
@@ -22,13 +22,13 @@ Output (default var/imports/dog-heads/04-conditioned/):
     results.jsonl       one line per breed, as each finishes
     summary.json        written at the end
 A passed head whose mesh is left with cracks (open or non-manifold edges, loose pieces) has them closed and stays
-symmetric (pipelines/blender/repair_head_mesh.py, decision 176); its repair.json maps each face to the one it was.
+symmetric (pipelines/blender/repair_head_mesh.py); its repair.json maps each face to the one it was.
 A passage right through the head (eye sockets open from one side to the other) is plugged the same way, its openings
-capped (decision 177), and every other tunnel (an ear fused to the cheek, a hole in an ear) is cut out along a band
-round its shortest loop and its mirror, the openings capped, until the head has none (genus 0, decision 179).
+capped, and every other tunnel (an ear fused to the cheek, a hole in an ear) is cut out along a band
+round its shortest loop and its mirror, the openings capped, until the head has none (genus 0).
 Doublets (a vertex on only two edges: two faces folded round it) are dissolved, their two faces merged. Last,
 degenerate faces (needles, slivers, faces folded over) and faces that pass through each other are mended by moving
-vertices only, no face added or removed, the head kept symmetric (a tidy, decision 180).
+vertices only, no face added or removed, the head kept symmetric (a tidy).
 --repair does only that to heads already filed. A breed already filed under passed/ or failed/ is skipped (resume),
 unless --force; --retry-failed redoes failed/.
 A head judged acceptable by eye although its seam fails the checks is listed under "conditioning" in
@@ -66,7 +66,7 @@ DEFAULT_SOURCE = steps.ORIENTED
 DEFAULT_OUT = steps.CONDITIONED
 MAX_TUNNEL_CUTS = 4
 PASSAGE_DOMES = (0.25, 0.1, 0.0)   # a passage's caps: domed like eyes, lower where the dome would cross the head
-BAND_WIDTHS = (0.3, 0.5, 0.8, 1.2)   # mm each side of a tunnel's loop (decisions 179, 180)
+BAND_WIDTHS = (0.3, 0.5, 0.8, 1.2)   # mm each side of a tunnel's loop
 DEFAULT_ATTEMPTS = "NEGATIVE:2,POSITIVE:2,NEGATIVE:4,POSITIVE:4,NEGATIVE:6,POSITIVE:6"
 
 
@@ -118,7 +118,7 @@ MTL_MAPS = ("map_", "bump", "norm", "disp", "decal", "refl")   # MTL keywords th
 
 
 def colour_only_mtl(text: str) -> tuple[str, list[str]]:
-    """An MTL with every texture line but map_Kd dropped (decision 186), and the files its map_Kd lines name."""
+    """An MTL with every texture line but map_Kd dropped, and the files its map_Kd lines name."""
     lines, kept = [], []
     for ln in text.splitlines():
         word = ln.split(None, 1)[0].lower() if ln.strip() else ""
@@ -131,8 +131,7 @@ def colour_only_mtl(text: str) -> tuple[str, list[str]]:
 
 
 def copy_colour_material(source: Path, folder: Path) -> list[str]:
-    """Every MTL in source written into folder with only its colour texture, and those textures copied (decision
-    186); the files written."""
+    """Every MTL in source written into folder with only its colour texture, and those textures copied; the files written."""
     written = []
     for mtl in sorted(source.glob("*.mtl")):
         text, textures = colour_only_mtl(mtl.read_text())
@@ -317,7 +316,7 @@ def _mirror(t: dict[str, Any], loop: list[int]) -> list[int] | None:
 
 def passage(text: str, samples: int = 60, max_share: float = 0.25) -> list[int]:
     """The faces lining a passage through the head, or [] if it has none: a tunnel from one side to the other that
-    crosses the midline (eye sockets open right through the skull, decision 177). A loop (_tunnel_loops, shortest
+    crosses the midline (eye sockets open right through the skull). A loop (_tunnel_loops, shortest
     first) is a passage's when it and its mirror image (x -> -x) cut off a piece that is not the largest, holds under
     max_share of the faces, has faces on both sides of the midline and is a tube (a disc
     cut off by a loop that crosses the midline and its mirror is not a passage), and the line from the middle of the cut on one
@@ -366,14 +365,14 @@ def _euler(faces: list[list[int]], canon: np.ndarray, which: np.ndarray) -> int:
 
 def tunnel_bands(text: str, widths: tuple[float, ...] = (0.5,), most: int = 8, apart: float = 0.6,
                  samples: int = 60, kinds: tuple[str, ...] = ("hole", "bridge")) -> Iterator[dict[str, Any]]:
-    """Where a tunnel that does not run through the head could be cut (decision 179), best first: the faces of a
+    """Where a tunnel that does not run through the head could be cut, best first: the faces of a
     band about width mm each side of one of its loops and of that loop's mirror image (x -> -x), so the head stays
     symmetric. Taking the band out and capping each opening it leaves (repair_head_mesh.py --plug) cuts a bridge (an
     ear fused to the cheek: the loop runs round the bridge, its middle inside the solid), leaving a gap of about
     2 * width, or closes a hole (the loop runs round the hole, its middle in air). A band must come out leaving the
     head in one piece with two openings per loop, and its edge is rounded (a face beside it on two sides or more is
     taken in), so no cap has a notch in its rim. Loops are taken by kind in the order kinds gives (holes first: a
-    hole closed is hidden, a bridge cut can show where it reached the surface, decision 180), shortest first, up to
+    hole closed is hidden, a bridge cut can show where it reached the surface), shortest first, up to
     most of each kind that lie apart (a loop of the same kind whose middle lies within apart mm of one taken, or of
     its mirror, is the same cut), each at every width in turn. Yields {"faces", "loop_mm", "kind": "bridge" or "hole", "centre", "openings", "width_mm"};
     nothing for a head with no tunnel."""
@@ -478,7 +477,7 @@ def _inside(point: np.ndarray, v: np.ndarray, faces: list[list[int]], rays: int 
 def face_map(before: str, after: str) -> list[int]:
     """For each face of the repaired head (after), the face of the head it was repaired from (before) with the same
     corners, or -1 for a face the repair made. A corner is matched to the vertex within 0.0001 mm of it; a head whose
-    faces are the same corners in the same order (a tidy only moves vertices: decision 180) keeps every face."""
+    faces are the same corners in the same order (a tidy only moves vertices) keeps every face."""
     from scipy.spatial import cKDTree
     v0, f0 = _faces(before)
     v1, f1 = _faces(after)
@@ -494,7 +493,7 @@ def face_map(before: str, after: str) -> list[int]:
 
 def vertex_map(before: str, after: str) -> list[int]:
     """For each vertex of the repaired head (after), the vertex of the head it was repaired from (before) within
-    0.0001 mm of it, or -1 for a new one: a hand edit's moves follow their vertices (decision 180)."""
+    0.0001 mm of it, or -1 for a new one: a hand edit's moves follow their vertices."""
     from scipy.spatial import cKDTree
     v0, v1 = _faces(before)[0], _faces(after)[0]
     dist, near = cKDTree(v0).query(v1)
@@ -502,7 +501,7 @@ def vertex_map(before: str, after: str) -> list[int]:
 
 
 def doublets(text: str) -> int:
-    """How many vertices lie on only two edges (two faces wrapped round them, folded: decision 180)."""
+    """How many vertices lie on only two edges (two faces wrapped round them, folded)."""
     v, faces = _faces(text)
     _, canon = np.unique(v, axis=0, return_inverse=True)
     canon = canon.ravel()
@@ -559,14 +558,14 @@ def tidy_head(text: str, work: Path, executable: Path,
         return None
     v0, v1 = _faces(text)[0], _faces(result)[0]
     moved = np.flatnonzero(np.linalg.norm(v1 - v0, axis=1) > 1e-5)   # not the export's rounding (32-bit floats)
-    # where each vertex the tidy moved was, so a hand edit that moved vertices too can keep its own (decision 180)
+    # where each vertex the tidy moved was, so a hand edit that moved vertices too can keep its own
     t["moved_from"] = [[int(i), *map(float, v0[i])] for i in moved]
     return result, t
 
 
 def repair_head(breed: str, folder: Path, executable: Path, env: dict[str, str]) -> dict[str, Any] | None:
-    """Close the cracks a passed head was left with (decision 176), plug a passage right through it (decision 177)
-    and cut out its other tunnels (decision 179): pipelines/blender/repair_head_mesh.py, in place. None for a sound
+    """Close the cracks a passed head was left with, plug a passage right through it
+    and cut out its other tunnels: pipelines/blender/repair_head_mesh.py, in place. None for a sound
     head with no tunnel. Writes repair.json (what was wrong, what it did, and for each face of the repaired head the face it was, face_from, -1 for a new one, so what
     later steps hold per face can follow) and adds a summary to report.json. RuntimeError if the mesh could not be
     closed or a tunnel stays; the head is then left as it was."""
@@ -583,7 +582,7 @@ def repair_head(breed: str, folder: Path, executable: Path, env: dict[str, str])
         did.update(loose_faces=done["loose_faces"], cut_faces=done["cut_faces"])
         if done.get("doublets"):
             did["doublets"] = done["doublets"]
-    elif doublets(current):   # a sound head with pleats: the repairer dissolves them (decision 180)
+    elif doublets(current):   # a sound head with pleats: the repairer dissolves them
         result, done, tail = _run_repairer(current, work, executable, env)
         if done and result and healthy(defects(result)) and genus(result) == genus(current) \
                 and done["crossings"][1] <= done["crossings"][0]:
@@ -743,7 +742,7 @@ def repair_note(fixed: dict[str, Any] | None) -> str:
 
 
 def repair_passed(breeds: list[str], out: Path) -> int:
-    """--repair: close the cracks of heads already filed under passed/ (decision 176); a sound head is left as it is."""
+    """--repair: close the cracks of heads already filed under passed/; a sound head is left as it is."""
     executable, env = blender()
     bad = 0
     for breed in breeds:
@@ -783,7 +782,7 @@ def main(argv: list[str] | None = None) -> int:
     group.add_argument("--force", action="store_true", help="redo breeds already filed under passed/ or failed/")
     group.add_argument("--retry-failed", action="store_true", help="redo the breeds filed under failed/")
     group.add_argument("--repair", action="store_true",
-                       help="only close the cracks of heads already filed under passed/ (decision 176), in place; "
+                       help="only close the cracks of heads already filed under passed/, in place; "
                             "then 05_face_regions.py --follow-repair carries step 05 and the views over")
     args = ap.parse_args(argv)
     if args.repair:

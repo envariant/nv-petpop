@@ -1,4 +1,4 @@
-"""Composition 3.1 (decision 150): a form, figure or bust; a bust is a head and a texture, nothing else."""
+"""Composition 3.1: a form, figure or bust; a bust is a head and a texture, nothing else."""
 from __future__ import annotations
 
 from petpop_core.schemas import composition_errors

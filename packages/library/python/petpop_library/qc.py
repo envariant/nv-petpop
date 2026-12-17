@@ -21,7 +21,7 @@ from .deltas import REGIONS
 from .extract import PartsSet, normalised_weights
 from .meshkit import BaseMesh, load_base
 
-# Auto-reject thresholds, calibrated on the pipeline's fixture pack (DECISIONS 76). A region failing any of them is
+# Auto-reject thresholds, calibrated on the pipeline's fixture pack. A region failing any of them is
 # rejected before review; the curator sees the metric and can still override. Tails are exempt from symmetry
 # (a curled or sickle tail is meant to be asymmetric).
 THRESHOLDS: dict[str, float] = {"symmetry_mm": 3.0, "boundary_strain": 2.0, "self_intersections": 0}

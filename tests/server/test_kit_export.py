@@ -1,4 +1,4 @@
-"""A figure of part kits end to end on the backend (decisions 133 to 135): parts and a mask uploaded in Studio, the
+"""A figure of part kits end to end on the backend: parts and a mask uploaded in Studio, the
 kit committed and released, a composition 3.0 ordered at the kiosk, and the kiosk worker's export: the parts placed,
 painted per part (the mask in colour B, the rest in colour A) and printed."""
 from __future__ import annotations
@@ -83,7 +83,7 @@ def test_a_figure_of_part_kits_is_ordered_and_printed(backend):
 
     comp = sample_kit(rel["manifest"], "beagle", pet_name="Kit")
     assert comp["texture"]["markings"] == ["white_chest"] and comp["texture"]["secondary"]["hex"] == B
-    # an extra on its socket and spots on the head and a leg (decision 139)
+    # an extra on its socket and spots on the head and a leg
     collar = next(x for x in rel["manifest"]["shell_parts"] if x["kind"] == "collar")
     comp["shells"] = [{"part_id": collar["id"], "colour": "#DD3333"}]
     comp["stamps"] = [{"slot": "head", "p": [0.0, 0.0, 30.0], "r": 8.0, "colour": "#FFFFFF"},
@@ -112,7 +112,7 @@ def test_a_figure_of_part_kits_is_ordered_and_printed(backend):
     assert manifest["fidelity"] == ("high" if os.environ["PETPOP_BPY_PYTHON"] == BPY else "low")
     # the albedo: a tile per distinct part; the torso's is all colour B (its mask is white everywhere), the others A
     albedo = np.asarray(Image.open(io.BytesIO(store.get(f"jobs/{job_id}/albedo.png"))).convert("RGB"))
-    assert albedo.shape[0] % 2048 == 0 and albedo.shape[1] % 2048 == 0   # 2048 per part, whatever the preset (decision 202)
+    assert albedo.shape[0] % 2048 == 0 and albedo.shape[1] % 2048 == 0   # 2048 per part, whatever the preset
     colours = {tuple(int(x) for x in px) for px in albedo.reshape(-1, 3)[:: 97]}
     rgb = lambda h: tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))  # noqa: E731
     assert rgb(A) in colours and rgb(B) in colours
@@ -147,7 +147,7 @@ def half_png() -> bytes:
 
 
 def test_a_bust_of_a_head_only_kit_is_ordered_and_printed(backend):
-    """Decision 150: a breed with only a head commits as a head-only kit; a composition 3.1 bust of it is quoted as a
+    """A breed with only a head commits as a head-only kit; a composition 3.1 bust of it is quoted as a
     bust (no shape or pose lines), exported as the head alone, its markings in colour B, scaled to the bust height and
     sunk into the disc."""
     c, worker = backend

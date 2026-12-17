@@ -5,7 +5,7 @@
 - flat: the PetSpec colours painted over the pattern regions (no views needed).
 - hy_paint (optional, NVIDIA only): Hunyuan3D-Paint through the profile's ComfyUI workflow.
 - transfer: the texture a provider made for its own mesh, kept as it is in the mesh's own UVs (Stage E stores it
-  as provider_albedo.png; decisions 108 and 116).
+  as provider_albedo.png).
 
 Every backend paints the figurine mesh Stage E produced (petpop_library.figure), whatever its source.
 """

@@ -1,4 +1,4 @@
-// A composition of parts (decision 134): the variants a pose swaps in. Painting is kitPaint.test.ts.
+// A composition of parts: the variants a pose swaps in. Painting is kitPaint.test.ts.
 import { describe, expect, it } from 'vitest';
 import { effectiveVariants, type Kit, type KitComposition } from './kit';
 

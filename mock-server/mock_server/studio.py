@@ -1,7 +1,7 @@
 """Studio's library in the mock server (BRIEF Section 16, M8): the real StudioLibrary (curation, review, editors,
 publish, releases) on a private SQLite database and store, with batch figurines that "finish" on a script from
-the fixture pack instead of running the pipeline. Curation then runs for real on the fixture pet's own mesh
-(decision 119), so the mock's QC, meshes and release bundles are the backend's, computed from real pipeline output."""
+the fixture pack instead of running the pipeline. Curation then runs for real on the fixture pet's own mesh,
+so the mock's QC, meshes and release bundles are the backend's, computed from real pipeline output."""
 from __future__ import annotations
 
 import json

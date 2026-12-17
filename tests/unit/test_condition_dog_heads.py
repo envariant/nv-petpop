@@ -197,7 +197,7 @@ def test_each_repaired_vertex_is_traced_to_the_vertex_it_was_and_doublets_are_co
 
 def test_a_tidy_that_only_moves_vertices_keeps_every_face():
     before = cube()
-    moved = before.replace("v 1 1 1", "v 1.02 0.98 1.01")   # the same faces, one corner moved (decision 180)
+    moved = before.replace("v 1 1 1", "v 1.02 0.98 1.01")   # the same faces, one corner moved
     assert moved != before and C.face_map(before, moved) == list(range(6))
 
 

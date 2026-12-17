@@ -1,4 +1,4 @@
-"""scripts/hdb_coverage.py and data/breeds/sg_hdb_approved_dogs.json (decision 146): every breed it names is in the
+"""scripts/hdb_coverage.py and data/breeds/sg_hdb_approved_dogs.json: every breed it names is in the
 breed list, and every approved breed has a breed of its own or is a resized one."""
 import importlib.util
 import json

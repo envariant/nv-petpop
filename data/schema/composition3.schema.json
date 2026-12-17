@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://petpop.local/schema/composition3.schema.json",
-  "title": "PetPop composition 3.0 and 3.1: a figure of part kits, or a breed's head as a bust (decisions 134, 150)",
-  "description": "The kiosk's order record for a breed with a part kit in the release (release 3.0): the breed's kit, a variant per kind, the torso's shape (preset), a pose and a texture, with extras on the figure and spots painted on its parts (decision 139). The only input to its print export. Variants a pose swaps in (sitting folds the hind legs) override the composition's for those kinds. Composition 3.1 (decision 150) names its form: 'figure' (as 3.0) or 'bust', a head-only kit's head alone on the base disc: its head variant and texture, eyes and nose, with no torso shape, pose, extras or spots.",
+  "title": "PetPop composition 3.0 and 3.1: a figure of part kits, or a breed's head as a bust",
+  "description": "The kiosk's order record for a breed with a part kit in the release (release 3.0): the breed's kit, a variant per kind, the torso's shape (preset), a pose and a texture, with extras on the figure and spots painted on its parts. The only input to its print export. Variants a pose swaps in (sitting folds the hind legs) override the composition's for those kinds. Composition 3.1 names its form: 'figure' (as 3.0) or 'bust', a head-only kit's head alone on the base disc: its head variant and texture, eyes and nose, with no torso shape, pose, extras or spots.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -51,7 +51,7 @@
         "figure",
         "bust"
       ],
-      "description": "3.1: what is printed (decision 150). A bust is a head-only kit's head on the base disc."
+      "description": "3.1: what is printed. A bust is a head-only kit's head on the base disc."
     },
     "species": {
       "enum": [
@@ -165,7 +165,7 @@
           "additionalProperties": {
             "$ref": "#/$defs/colour"
           },
-          "description": "A marking's own colour, by its mask's name; a marking not named here takes the secondary colour (decision 194)."
+          "description": "A marking's own colour, by its mask's name; a marking not named here takes the secondary colour."
         },
         "sizes": {
           "type": "object",
@@ -178,7 +178,7 @@
             "minimum": 0,
             "maximum": 1
           },
-          "description": "An artwork's size, 0 to 1, by its name; one not named here is drawn at its default size (decision 196)."
+          "description": "An artwork's size, 0 to 1, by its name; one not named here is drawn at its default size."
         }
       }
     },
@@ -217,7 +217,7 @@
     "stamps": {
       "type": "array",
       "maxItems": 400,
-      "description": "Spots and brush dabs, painted after the texture in this order (decision 139). Each belongs to one slot and sits in that part's own frame (mm, the part's mesh before it is stretched and placed), so it stays put when the pose, the shape or other parts change; a slot's part changing to another variant takes its stamps with it. Symmetry writes the mirrored stamp explicitly (a leg's on the other leg at the same place, a centre part's at -x).",
+      "description": "Spots and brush dabs, painted after the texture in this order. Each belongs to one slot and sits in that part's own frame (mm, the part's mesh before it is stretched and placed), so it stays put when the pose, the shape or other parts change; a slot's part changing to another variant takes its stamps with it. Symmetry writes the mirrored stamp explicitly (a leg's on the other leg at the same place, a centre part's at -x).",
       "items": {
         "type": "object",
         "additionalProperties": false,

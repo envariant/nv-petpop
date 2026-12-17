@@ -1,4 +1,4 @@
-"""Composing a figure from a part kit (decision 127): the plan (what goes where), the trimesh stand-in, and Blender
+"""Composing a figure from a part kit: the plan (what goes where), the trimesh stand-in, and Blender
 (bpy, when PETPOP_BPY_PYTHON has it): the same figure, a voxel fuse into one watertight print, and the modify hook."""
 from __future__ import annotations
 

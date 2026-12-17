@@ -33,7 +33,7 @@ export function familyFor(manifest: ReleaseManifest, breedId: string): string {
 }
 
 /** The part in a region of one mesh whose tags best match the breed preset, else the family default. Part variants
- *  never cross meshes (decision 118). */
+ *  never cross meshes. */
 export function partFor(manifest: ReleaseManifest, region: string, preset: unknown, fallback?: string, meshId?: string): string | undefined {
   const parts = manifest.region_deltas.filter((d: DeltaItem) => d.region === region && (!meshId || d.mesh_id === meshId));
   for (const slot of REGION_SLOTS[region] ?? []) {
@@ -72,7 +72,7 @@ export function startingComposition(manifest: ReleaseManifest, breed: Breed, pet
   }
   for (const m of markings) if (MARKING_LAYERS[m]) add(MARKING_LAYERS[m], m === 'dark_mask' ? undefined : m === 'points' ? undefined : WHITE);
   const nose = NOSE_HEX[(get(preset, 'nose.colour') as string) ?? 'black'] ?? NOSE_HEX.black;
-  // A mesh with its own texture (a curated figurine, decision 119) already wears its coat and markings: start
+  // A mesh with its own texture (a curated figurine) already wears its coat and markings: start
   // untinted (base = its coat colour) and with no extra layers; the customer can still recolour and add layers.
   const mesh = manifest.meshes.find((m) => m.id === family.mesh_id);
   const textured = !!(mesh?.texture && mesh.coat_hex);

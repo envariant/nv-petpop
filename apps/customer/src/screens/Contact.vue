@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Checkout (decision 126): how we tell the customer the figurine is ready. Signed in: the account's own email or phone
+// Checkout: how we tell the customer the figurine is ready. Signed in: the account's own email or phone
 // (or another one for this order). A guest gives an email or a phone, and may create an account with it on the spot
 // (a code proves it is theirs). Then the order is placed and the payment step follows.
 import { computed, ref } from 'vue';

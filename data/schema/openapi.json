@@ -286,7 +286,7 @@
         "type": "null"
        }
       ],
-      "description": "The GenAI profile its figurines run on (decision 113).",
+      "description": "The GenAI profile its figurines run on.",
       "title": "Genai Profile"
      },
      "options": {
@@ -301,7 +301,7 @@
         "type": "null"
        }
       ],
-      "description": "Their quality switches (decision 115).",
+      "description": "Their quality switches.",
       "title": "Options"
      },
      "pipeline": {
@@ -313,7 +313,7 @@
         "type": "null"
        }
       ],
-      "description": "Their pipeline (decision 114).",
+      "description": "Their pipeline.",
       "title": "Pipeline"
      },
      "request": {
@@ -601,7 +601,7 @@
       "type": "integer"
      },
      "meshes_published": {
-      "description": "Figurines whose family, on the figurine's own mesh, is published (decision 119).",
+      "description": "Figurines whose family, on the figurine's own mesh, is published.",
       "title": "Meshes Published",
       "type": "integer"
      },
@@ -752,6 +752,11 @@
       "title": "Prompt Hint",
       "type": "string"
      },
+     "short_label": {
+      "description": "The name the kiosk's breed grid shows, in at most two lines of a tile; the label itself when that fits. A search matches either.",
+      "title": "Short Label",
+      "type": "string"
+     },
      "species": {
       "enum": [
        "dog",
@@ -769,7 +774,7 @@
         "type": "null"
        }
       ],
-      "description": "The breed's kit in its default design, rendered when the active release was packed (decision 210); null when the release has none.",
+      "description": "The breed's kit in its default design, rendered when the active release was packed; null when the release has none.",
       "title": "Thumbnail Url"
      }
     },
@@ -777,6 +782,7 @@
      "id",
      "species",
      "label",
+     "short_label",
      "prompt_hint",
      "preset"
     ],
@@ -821,14 +827,14 @@
    },
    "BreedTexture": {
     "additionalProperties": false,
-    "description": "A breed's default texture configuration (decision 130): its colours, pattern and markings (masks).",
+    "description": "A breed's default texture configuration: its colours, pattern and markings (masks).",
     "properties": {
      "base": {
       "$ref": "#/components/schemas/TextureColour"
      },
      "colours": {
       "default": {},
-      "description": "A marking's own colour, by its mask's name; a marking not named here is painted in the secondary colour (decision 194).",
+      "description": "A marking's own colour, by its mask's name; a marking not named here is painted in the secondary colour.",
       "maxProperties": 20,
       "patternProperties": {
        "^[a-z0-9_]{1,40}$": {
@@ -872,7 +878,7 @@
      },
      "sizes": {
       "default": {},
-      "description": "An artwork's size, 0 to 1, by its name; one not named here is drawn at its default size (decision 196).",
+      "description": "An artwork's size, 0 to 1, by its name; one not named here is drawn at its default size.",
       "maxProperties": 20,
       "patternProperties": {
        "^[a-z0-9_]{1,40}$": {
@@ -1027,7 +1033,7 @@
    },
    "Composition2": {
     "additionalProperties": false,
-    "description": "What a customer assembled in library mode (BRIEF Section 16): the order record and the only input to a library export. Contract 2 (Section 17): Kiosk to fulfilment, and the seed of a bespoke job. Geometry is the family's mesh (decision 116) plus the family delta plus one part variant of that mesh per region, plus shell parts on sockets; colour is the base colour, then pattern layers in order (signed-distance masks thresholded at their coverage), then stamps, then eyes and nose.",
+    "description": "What a customer assembled in library mode (BRIEF Section 16): the order record and the only input to a library export. Contract 2 (Section 17): Kiosk to fulfilment, and the seed of a bespoke job. Geometry is the family's mesh plus the family delta plus one part variant of that mesh per region, plus shell parts on sockets; colour is the base colour, then pattern layers in order (signed-distance masks thresholded at their coverage), then stamps, then eyes and nose.",
     "properties": {
      "base_colour": {
       "$ref": "#/components/schemas/Composition2_hex"
@@ -1293,7 +1299,7 @@
       }
      }
     ],
-    "description": "The kiosk's order record for a breed with a part kit in the release (release 3.0): the breed's kit, a variant per kind, the torso's shape (preset), a pose and a texture, with extras on the figure and spots painted on its parts (decision 139). The only input to its print export. Variants a pose swaps in (sitting folds the hind legs) override the composition's for those kinds. Composition 3.1 (decision 150) names its form: 'figure' (as 3.0) or 'bust', a head-only kit's head alone on the base disc: its head variant and texture, eyes and nose, with no torso shape, pose, extras or spots.",
+    "description": "The kiosk's order record for a breed with a part kit in the release (release 3.0): the breed's kit, a variant per kind, the torso's shape (preset), a pose and a texture, with extras on the figure and spots painted on its parts. The only input to its print export. Variants a pose swaps in (sitting folds the hind legs) override the composition's for those kinds. Composition 3.1 names its form: 'figure' (as 3.0) or 'bust', a head-only kit's head alone on the base disc: its head variant and texture, eyes and nose, with no torso shape, pose, extras or spots.",
     "properties": {
      "breed_id": {
       "pattern": "^[a-z0-9_]{1,48}$",
@@ -1309,7 +1315,7 @@
       "$ref": "#/components/schemas/Composition3_hex"
      },
      "form": {
-      "description": "3.1: what is printed (decision 150). A bust is a head-only kit's head on the base disc.",
+      "description": "3.1: what is printed. A bust is a head-only kit's head on the base disc.",
       "enum": [
        "figure",
        "bust"
@@ -1370,7 +1376,7 @@
       ]
      },
      "stamps": {
-      "description": "Spots and brush dabs, painted after the texture in this order (decision 139). Each belongs to one slot and sits in that part's own frame (mm, the part's mesh before it is stretched and placed), so it stays put when the pose, the shape or other parts change; a slot's part changing to another variant takes its stamps with it. Symmetry writes the mirrored stamp explicitly (a leg's on the other leg at the same place, a centre part's at -x).",
+      "description": "Spots and brush dabs, painted after the texture in this order. Each belongs to one slot and sits in that part's own frame (mm, the part's mesh before it is stretched and placed), so it stays put when the pose, the shape or other parts change; a slot's part changing to another variant takes its stamps with it. Symmetry writes the mirrored stamp explicitly (a leg's on the other leg at the same place, a centre part's at -x).",
       "items": {
        "additionalProperties": false,
        "properties": {
@@ -1425,7 +1431,7 @@
         "additionalProperties": {
          "$ref": "#/components/schemas/Composition3_colour"
         },
-        "description": "A marking's own colour, by its mask's name; a marking not named here takes the secondary colour (decision 194).",
+        "description": "A marking's own colour, by its mask's name; a marking not named here takes the secondary colour.",
         "maxProperties": 20,
         "propertyNames": {
          "pattern": "^[a-z0-9_]{1,40}$"
@@ -1463,7 +1469,7 @@
          "minimum": 0,
          "type": "number"
         },
-        "description": "An artwork's size, 0 to 1, by its name; one not named here is drawn at its default size (decision 196).",
+        "description": "An artwork's size, 0 to 1, by its name; one not named here is drawn at its default size.",
         "maxProperties": 20,
         "propertyNames": {
          "pattern": "^[a-z0-9_]{1,40}$"
@@ -1525,7 +1531,7 @@
      "variants",
      "texture"
     ],
-    "title": "PetPop composition 3.0 and 3.1: a figure of part kits, or a breed's head as a bust (decisions 134, 150)",
+    "title": "PetPop composition 3.0 and 3.1: a figure of part kits, or a breed's head as a bust",
     "type": "object"
    },
    "Composition3_colour": {
@@ -2018,7 +2024,7 @@
       "type": "string"
      },
      "options": {
-      "description": "Quality switches a job on it can toggle (decision 115).",
+      "description": "Quality switches a job on it can toggle.",
       "items": {
        "$ref": "#/components/schemas/GenaiOption"
       },
@@ -2026,7 +2032,7 @@
       "type": "array"
      },
      "pipelines": {
-      "description": "What a job on it can run (decision 114); empty = one fixed pipeline.",
+      "description": "What a job on it can run; empty = one fixed pipeline.",
       "items": {
        "$ref": "#/components/schemas/GenaiPipeline"
       },
@@ -2297,7 +2303,7 @@
         "type": "null"
        }
       ],
-      "description": "The GenAI profile the job runs on, fixed at creation (decision 113).",
+      "description": "The GenAI profile the job runs on, fixed at creation.",
       "title": "Genai Profile"
      },
      "job_id": {
@@ -2330,7 +2336,7 @@
         "type": "null"
        }
       ],
-      "description": "Its quality switches, fixed at creation (decision 115).",
+      "description": "Its quality switches, fixed at creation.",
       "title": "Options"
      },
      "pct": {
@@ -2359,7 +2365,7 @@
         "type": "null"
        }
       ],
-      "description": "Its pipeline, e.g. single_view or multiview, fixed at creation (decision 114).",
+      "description": "Its pipeline, e.g. single_view or multiview, fixed at creation.",
       "title": "Pipeline"
      },
      "previews": {
@@ -2736,7 +2742,7 @@
         "type": "null"
        }
       ],
-      "description": "The mesh it is built on: a curated figurine's family is on its own mesh (decision 119).",
+      "description": "The mesh it is built on: a curated figurine's family is on its own mesh.",
       "title": "Mesh Id"
      },
      "name": {
@@ -3278,7 +3284,7 @@
    },
    "LibraryMesh": {
     "additionalProperties": false,
-    "description": "One library mesh (decision 116): every breed listed here shares it; part variants apply only to it.",
+    "description": "One library mesh: every breed listed here shares it; part variants apply only to it.",
     "properties": {
      "bin_url": {
       "title": "Bin Url",
@@ -4135,7 +4141,7 @@
      },
      "shared": {
       "default": false,
-      "description": "From the species' shared library (decision 130): its rig is the same for every breed.",
+      "description": "From the species' shared library: its rig is the same for every breed.",
       "title": "Shared",
       "type": "boolean"
      },
@@ -4148,7 +4154,7 @@
         "type": "null"
        }
       ],
-      "description": "Uploaded as an OBJ (decision 138): the original, its MTL and textures, zipped. Blender composes from it, quads as authored; mesh_url is its triangulated GLB.",
+      "description": "Uploaded as an OBJ: the original, its MTL and textures, zipped. Blender composes from it, quads as authored; mesh_url is its triangulated GLB.",
       "title": "Source Url"
      },
      "stretch": {
@@ -4157,7 +4163,7 @@
        1.0,
        1.0
       ],
-      "description": "Per-axis scale of the part on this breed (decision 130).",
+      "description": "Per-axis scale of the part on this breed.",
       "items": {
        "type": "number"
       },
@@ -4185,7 +4191,7 @@
         "type": "null"
        }
       ],
-      "description": "The texture template its UVs follow, which its masks are drawn on (decision 129).",
+      "description": "The texture template its UVs follow, which its masks are drawn on.",
       "title": "Uv Layout"
      },
      "variant": {
@@ -4290,7 +4296,7 @@
        "type": "array"
       },
       "default": {},
-      "description": "The variants a customer may choose per kind (decision 130).",
+      "description": "The variants a customer may choose per kind.",
       "propertyNames": {
        "enum": [
         "head",
@@ -4305,7 +4311,7 @@
      },
      "artworks": {
       "default": [],
-      "description": "The artworks a kit's head may offer (data/artwork), each drawn on a template's vector map at its size (decision 196).",
+      "description": "The artworks a kit's head may offer (data/artwork), each drawn on a template's vector map at its size.",
       "items": {
        "additionalProperties": true,
        "type": "object"
@@ -4374,7 +4380,7 @@
        "type": "string"
       },
       "default": {},
-      "description": "Per head template, its vector map (a signed URL to its JSON), what the artworks are drawn on (decision 196).",
+      "description": "Per head template, its vector map (a signed URL to its JSON), what the artworks are drawn on.",
       "title": "Map Urls",
       "type": "object"
      },
@@ -4386,7 +4392,7 @@
        "type": "object"
       },
       "default": {},
-      "description": "The same masks' PNGs (signed URLs), per template and name (decision 152).",
+      "description": "The same masks' PNGs (signed URLs), per template and name.",
       "title": "Mask Urls",
       "type": "object"
      },
@@ -4434,7 +4440,7 @@
      },
      "scope": {
       "default": "figure",
-      "description": "How the kit commits (decision 150): 'head' while the breed has only head parts (its head alone, a bust), 'figure' once it has body parts too.",
+      "description": "How the kit commits: 'head' while the breed has only head parts (its head alone, a bust), 'figure' once it has body parts too.",
       "enum": [
        "figure",
        "head"
@@ -4506,7 +4512,7 @@
    },
    "PartKitSetup": {
     "additionalProperties": false,
-    "description": "The breed-level settings: the default variant per kind, the allowed poses and the default one, symmetry, the\nvariants a customer may choose, each part's stretch on this breed and the default texture (decision 130).",
+    "description": "The breed-level settings: the default variant per kind, the allowed poses and the default one, symmetry, the\nvariants a customer may choose, each part's stretch on this breed and the default texture.",
     "properties": {
      "allowed": {
       "anyOf": [
@@ -4967,7 +4973,7 @@
    },
    "PaymentOffer": {
     "additionalProperties": false,
-    "description": "How this server takes payment for an order (decision 125). Absent when orders are not paid for in the app\n(payments off: the shop takes payment at the counter).",
+    "description": "How this server takes payment for an order. Absent when orders are not paid for in the app\n(payments off: the shop takes payment at the counter).",
     "properties": {
      "methods": {
       "items": {
@@ -5675,7 +5681,7 @@
    },
    "Quote": {
     "additionalProperties": false,
-    "description": "What an order costs, line by line (the figurine, then any options and extras, decision 126); `total` is what a\npayment asks for.",
+    "description": "What an order costs, line by line (the figurine, then any options and extras); `total` is what a\npayment asks for.",
     "properties": {
      "items": {
       "items": {
@@ -5717,7 +5723,7 @@
    },
    "QuoteRequest": {
     "additionalProperties": false,
-    "description": "A design to price as it stands (decision 137); nothing is saved.",
+    "description": "A design to price as it stands; nothing is saved.",
     "properties": {
      "composition": {
       "$ref": "#/components/schemas/Composition"
@@ -5835,10 +5841,10 @@
    },
    "ReleaseManifest": {
     "additionalProperties": false,
-    "description": "manifest.json of a library release bundle, release-<species>-<n>.tar (BRIEF Section 17, contract 1: Studio to Kiosk). Release 2.0 (decision 118): every family and part variant names the mesh it is built on; meshes are unique per figurine and labelled to one segmentation schema. The tar holds manifest.json, manifest.sig (HMAC-SHA256 of manifest.json with the release key) and every file listed, each checked by sha256 on load. Drafts and rejected parts never appear here.",
+    "description": "manifest.json of a library release bundle, release-<species>-<n>.tar (BRIEF Section 17, contract 1: Studio to Kiosk). Release 2.0: every family and part variant names the mesh it is built on; meshes are unique per figurine and labelled to one segmentation schema. The tar holds manifest.json, manifest.sig (HMAC-SHA256 of manifest.json with the release key) and every file listed, each checked by sha256 on load. Drafts and rejected parts never appear here.",
     "properties": {
      "artworks": {
-      "description": "Artworks (data/artwork/*.json, decision 196): each a colouring option for a map region, drawn on a head's map at the customer's size (petpop_library.artwork, packages/scene/src/artwork.ts).",
+      "description": "Artworks (data/artwork/*.json): each a colouring option for a map region, drawn on a head's map at the customer's size (petpop_library.artwork, packages/scene/src/artwork.ts).",
       "items": {
        "properties": {
         "colours": {
@@ -6000,7 +6006,7 @@
          "type": "string"
         },
         "thumbnail": {
-         "description": "The breed's thumbnail, its kit's default design rendered when the release was packed (thumbs/kits/<breed_id>-<the first 12 of its sha256>.png, decision 210); absent before 3.3.",
+         "description": "The breed's thumbnail, its kit's default design rendered when the release was packed (thumbs/kits/<breed_id>-<the first 12 of its sha256>.png); absent before 3.3.",
          "type": "string"
         }
        },
@@ -6020,7 +6026,7 @@
       "type": "array"
      },
      "maps": {
-      "description": "Head templates' vector maps (step 07, decision 196): what the artworks are drawn from, on screen and in print alike.",
+      "description": "Head templates' vector maps (step 07): what the artworks are drawn from, on screen and in print alike.",
       "items": {
        "additionalProperties": false,
        "properties": {
@@ -6218,7 +6224,7 @@
       "type": "array"
      },
      "release_schema": {
-      "description": "3.0 (decision 133) adds kits and masks; 3.1 (decision 150) carries kit-4 kits, a head-only kit among them; 3.2 (decision 196) the head templates' vector maps and the artworks drawn on them. 3.3 (decision 210) gives each kit its breed's thumbnail.",
+      "description": "3.0 adds kits and masks; 3.1 carries kit-4 kits, a head-only kit among them; 3.2 the head templates' vector maps and the artworks drawn on them. 3.3 gives each kit its breed's thumbnail.",
       "enum": [
        "2.0",
        "3.0",
@@ -6364,7 +6370,7 @@
       "type": "string"
      },
      "breeds": {
-      "description": "Every breed whose family uses this mesh: breeds listed together share one mesh (decision 116).",
+      "description": "Every breed whose family uses this mesh: breeds listed together share one mesh.",
       "items": {
        "type": "string"
       },
@@ -6406,7 +6412,7 @@
       ]
      },
      "texture": {
-      "description": "The figurine's own texture (the pipeline's albedo, decision 119), resampled to the atlas size: the base layer of a composition on this mesh, tinted by its base colour.",
+      "description": "The figurine's own texture (the pipeline's albedo), resampled to the atlas size: the base layer of a composition on this mesh, tinted by its base colour.",
       "type": [
        "string",
        "null"
@@ -6651,7 +6657,7 @@
    },
    "SocketOffset": {
     "additionalProperties": false,
-    "description": "A breed's move of a torso socket (decision 131): translation in mm, then a turn of the socket's frame about its\nposition, Euler degrees about x, then y, then z (fixed axes).",
+    "description": "A breed's move of a torso socket: translation in mm, then a turn of the socket's frame about its\nposition, Euler degrees about x, then y, then z (fixed axes).",
     "properties": {
      "rotate": {
       "default": [
@@ -7069,7 +7075,7 @@
    },
    "TorsoPreset": {
     "additionalProperties": false,
-    "description": "A named shape for a torso variant on a breed (decision 131): what customers choose. The first is 'default'.",
+    "description": "A named shape for a torso variant on a breed: what customers choose. The first is 'default'.",
     "properties": {
      "label": {
       "maxLength": 60,
@@ -7183,7 +7189,7 @@
  "info": {
   "description": "PetPop API (BRIEF Sections 9 and 17): /kiosk for the customer kiosk, /studio for staff. Source of truth: data/schema/openapi.json.",
   "title": "PetPop API",
-  "version": "3.27.0"
+  "version": "3.28.0"
  },
  "openapi": "3.1.0",
  "paths": {
@@ -9476,7 +9482,7 @@
   },
   "/api/v1/kiosk/quote": {
    "post": {
-    "description": "What a design costs as it stands, line by line (decision 137): nothing is saved.",
+    "description": "What a design costs as it stands, line by line: nothing is saved.",
     "operationId": "kioskQuote",
     "requestBody": {
      "content": {
@@ -11745,7 +11751,7 @@
   },
   "/api/v1/studio/parts/{species}/upload": {
    "post": {
-    "description": "Labelled GLBs, <breed>__<kind>[__<variant>].glb (docs/PARTS.md); each breed's joints are guessed at once. PNG\nmasks on texture templates, <uv_layout>__<name>.png, are taken too (decision 133). A part may come as an OBJ\nwith the MTL and textures it names in the same upload, quads and n-gons welcome: triangulated for Studio and the\napp, the original kept for Blender (decision 138).",
+    "description": "Labelled GLBs, <breed>__<kind>[__<variant>].glb (docs/PARTS.md); each breed's joints are guessed at once. PNG\nmasks on texture templates, <uv_layout>__<name>.png, are taken too. A part may come as an OBJ\nwith the MTL and textures it names in the same upload, quads and n-gons welcome: triangulated for Studio and the\napp, the original kept for Blender.",
     "operationId": "studioUploadParts",
     "parameters": [
      {
@@ -11781,13 +11787,13 @@
       }
      },
      {
-      "description": "Fit each part to its breed's size guess (decision 128): parts exported one at a time are not in proportion. Off for parts split from one figure.",
+      "description": "Fit each part to its breed's size guess: parts exported one at a time are not in proportion. Off for parts split from one figure.",
       "in": "query",
       "name": "scale",
       "required": false,
       "schema": {
        "default": true,
-       "description": "Fit each part to its breed's size guess (decision 128): parts exported one at a time are not in proportion. Off for parts split from one figure.",
+       "description": "Fit each part to its breed's size guess: parts exported one at a time are not in proportion. Off for parts split from one figure.",
        "title": "Scale",
        "type": "boolean"
       }
@@ -12092,7 +12098,7 @@
   },
   "/api/v1/studio/parts/{species}/{breed_id}/masks/{uv_layout}/{name}": {
    "delete": {
-    "description": "Remove a mask from one of the kit's texture templates (decision 152); replace one by uploading it again.",
+    "description": "Remove a mask from one of the kit's texture templates; replace one by uploading it again.",
     "operationId": "studioDeletePartMask",
     "parameters": [
      {

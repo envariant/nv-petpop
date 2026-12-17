@@ -8,7 +8,7 @@ export default defineConfig({
   base: '/studio/',
   plugins: [vue()],
   // Studio is a desk app for staff: always app mode (system keyboard, normal type scale), whatever a kiosk on the
-  // same origin remembered (decision 122).
+  // same origin remembered.
   define: { 'import.meta.env.VITE_MODE_LOCK': JSON.stringify('app') },
   resolve: {
     dedupe: ['vue', 'three'],

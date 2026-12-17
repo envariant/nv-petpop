@@ -1,4 +1,4 @@
-"""Manual mode (decision 111): the same manifest builds the same request the API would get, but instead of sending
+"""Manual mode: the same manifest builds the same request the API would get, but instead of sending
 it the provider writes it out as a manual task for the operator, who runs it in the vendor's own app (Tripo Studio,
 with its own credits) and uploads the output in PetPop Studio. The job pauses (`waiting`) and, once the output is
 in, resumes from its stored stages; this provider then hands the uploaded file back as if the API had returned it,

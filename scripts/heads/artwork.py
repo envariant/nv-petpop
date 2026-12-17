@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Artwork drawn on the vector maps (decisions 190, 196): one description, every breed's mask.
+"""Artwork drawn on the vector maps: one description, every breed's mask.
 
 An artwork is a JSON file (data/artwork/<name>.json) of features placed by the vector map's nodes, so that it lands
 in the same place on every breed whatever its shape (node k of a region means the same place on every breed, node 0
-an anatomical point, decision 189). Each artwork colours one of the map's regions, named in "colours" (or "face", the
+an anatomical point). Each artwork colours one of the map's regions, named in "colours" (or "face", the
 face round them, for a blaze): the brows, the ears, the ear tips, patches round the eyes, the muzzle, the crest. It is
 a colouring option for that region, not a mark of its own: nothing floats free of the region it belongs to
-(decision 193). "default_colour" (#RRGGBB) is the colour a kit starts it in (decision 194), and the previews'.
+. "default_colour" (#RRGGBB) is the colour a kit starts it in, and the previews'.
     {"name": "blaze", "colours": "face", "default_colour": "#FAFAF5", "features": [
         {"kind": "band", "through": [["island", 0], ["muzzle", 0, 0.7], ["muzzle", 0], ["nose", 0]],
          "width": [0.05, 0.07, 0.08, 0.08]},
@@ -33,7 +33,7 @@ the axis (for a pair of patches). A feature anchored on a region a breed lacks (
 says "optional": true, when it is left out. Everything is kept inside the island.
 
 Any of a feature's numbers (grow, width, radius, an anchor's out) may be {"min": a, "max": b}, a + size * (b - a): the
-artwork's size slider, 0 to 1, its "size": {"default": ...} where a kit starts it (decision 196). The drawing itself
+artwork's size slider, 0 to 1, its "size": {"default": ...} where a kit starts it. The drawing itself
 is packages/library/python/petpop_library/artwork.py, which the kiosk's packages/scene/src/artwork.ts follows bit for
 bit, so the mask the customer sees is the mask that prints; this is the batch over the breeds and the previews.
 

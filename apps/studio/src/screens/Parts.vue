@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// The part library (decision 127): each breed's kit of parts. Upload labelled GLBs (<breed>__<kind>[__<variant>].glb,
+// The part library: each breed's kit of parts. Upload labelled GLBs (<breed>__<kind>[__<variant>].glb,
 // docs/PARTS.md); Studio guesses every joint; open a breed to rig it in the workbench and commit it.
 import { onMounted, ref, watch } from 'vue';
 import { PButton, PTitle, cx } from '@petpop/ui-vue';
@@ -31,7 +31,7 @@ async function open(breedId: string) {
       <button v-for="sp in (['dog', 'cat'] as const)" :key="sp" :data-testid="`parts-species-${sp}`"
         :class="cx('hit rounded-full border-4 px-4 py-1.5 font-display', ps.species === sp ? 'border-accent bg-accent text-white' : 'border-line bg-card')"
         @click="ps.species = sp">{{ sp === 'dog' ? 'Dogs' : 'Cats' }}</button>
-      <label class="ml-auto flex cursor-pointer items-center gap-2 text-base" title="Each part exported on its own comes at its own scale: fit it to the breed's size guess (decision 128). Turn off for parts split from one figure.">
+      <label class="ml-auto flex cursor-pointer items-center gap-2 text-base" title="Each part exported on its own comes at its own scale: fit it to the breed's size guess. Turn off for parts split from one figure.">
         <input v-model="ps.scale" type="checkbox" class="h-5 w-5" data-testid="parts-scale" />
         Scale to size guess
       </label>

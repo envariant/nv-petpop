@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Print `export KEY=value` lines for the named keys of a .env file (Docker Compose's syntax), for make dev to load
-the logins and vendor keys without the Docker stack's database, storage or GenAI profile (decision 153).
+the logins and vendor keys without the Docker stack's database, storage or GenAI profile.
 
     eval "$(python scripts/env_pick.py .env PETPOP_STUDIO_PASSWORD TRIPO_API_KEY)"
 

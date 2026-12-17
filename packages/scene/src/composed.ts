@@ -1,4 +1,4 @@
-// A library composition as a three.js object (BRIEF Section 16, decision 118), the same maths as the export: the
+// A library composition as a three.js object (BRIEF Section 16), the same maths as the export: the
 // mesh with its family delta and part variants, shells on their sockets, pattern layers in the shader and stamps in
 // an atlas texture. Framework-free: the Vue Design screen drives it, the React viewer did the same in components.
 import * as THREE from 'three';

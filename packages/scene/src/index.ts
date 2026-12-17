@@ -1,4 +1,4 @@
-// @petpop/scene: framework-free three.js for the customer app (decision 122) and, until it retires, the React viewer.
+// @petpop/scene: framework-free three.js for the customer app and, until it retires, the React viewer.
 export * from './albedo';
 export * from './morph';
 export * from './atlas';

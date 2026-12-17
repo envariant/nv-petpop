@@ -1,4 +1,4 @@
-"""Stage E segmentation (BRIEF Section 6.5, decision 116): label a generated mesh to the species schema without
+"""Stage E segmentation (BRIEF Section 6.5): label a generated mesh to the species schema without
 moving any of its vertices.
 
 1. Fit the morphed template to the generated mesh: similarity ICP on the body, a landmark pull propagated by RBF
@@ -157,7 +157,7 @@ def _feather(labels: np.ndarray, adj, n_parts: int, iters: int = 3) -> np.ndarra
 
 
 def snap_to_parts(labels: np.ndarray, parts: np.ndarray, share: float = 0.6) -> tuple[np.ndarray, int]:
-    """Provider segmentation (decision 121): a provider part whose vertices mostly (>= `share`) carry one schema label
+    """Provider segmentation: a provider part whose vertices mostly (>= `share`) carry one schema label
     takes that label throughout, so the schema's boundary follows the provider's cut; a part that mixes labels
     (e.g. one piece for the whole body and legs) keeps ours. Returns (labels, provider parts adopted)."""
     out = labels.copy()

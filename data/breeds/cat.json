@@ -6,6 +6,7 @@
    "id": "domestic_shorthair",
    "species": "cat",
    "label": "Domestic Shorthair",
+   "short_label": "Domestic Shorthair",
    "prompt_hint": "Everyday house cat with a rounded head and upright pointed ears. Striped tabby coat.",
    "preset": {
     "body": {
@@ -63,6 +64,7 @@
    "id": "domestic_longhair",
    "species": "cat",
    "label": "Domestic Longhair",
+   "short_label": "Domestic Longhair",
    "prompt_hint": "Fluffy long-haired house cat with a full ruff and plumed tail.",
    "preset": {
     "body": {
@@ -120,6 +122,7 @@
    "id": "tabby_orange",
    "species": "cat",
    "label": "Orange Tabby",
+   "short_label": "Orange Tabby",
    "prompt_hint": "Classic ginger tabby with bold swirling stripes and an M on the forehead.",
    "preset": {
     "body": {
@@ -175,6 +178,7 @@
    "id": "tuxedo",
    "species": "cat",
    "label": "Tuxedo Cat",
+   "short_label": "Tuxedo Cat",
    "prompt_hint": "Black cat with a white bib and white socks like a dinner suit.",
    "preset": {
     "body": {
@@ -233,6 +237,7 @@
    "id": "calico",
    "species": "cat",
    "label": "Calico Cat",
+   "short_label": "Calico Cat",
    "prompt_hint": "White cat with bold patches of ginger and black.",
    "preset": {
     "body": {
@@ -288,6 +293,7 @@
    "id": "tortoiseshell",
    "species": "cat",
    "label": "Tortoiseshell",
+   "short_label": "Tortoiseshell",
    "prompt_hint": "Mottled brindled coat of black and ginger woven together.",
    "preset": {
     "body": {
@@ -343,6 +349,7 @@
    "id": "siamese",
    "species": "cat",
    "label": "Siamese",
+   "short_label": "Siamese",
    "prompt_hint": "Slender cat with a long wedge head and very large ears. Cream body with dark points and blue eyes.",
    "preset": {
     "body": {
@@ -400,6 +407,7 @@
    "id": "persian",
    "species": "cat",
    "label": "Persian",
+   "short_label": "Persian",
    "prompt_hint": "Very flat round face with tiny ears and a huge flowing coat.",
    "preset": {
     "body": {
@@ -451,6 +459,7 @@
    "id": "maine_coon",
    "species": "cat",
    "label": "Maine Coon",
+   "short_label": "Maine Coon",
    "prompt_hint": "Giant shaggy cat with lynx-tipped tufted ears, a ruff and a huge bushy tail.",
    "preset": {
     "body": {
@@ -508,6 +517,7 @@
    "id": "ragdoll",
    "species": "cat",
    "label": "Ragdoll",
+   "short_label": "Ragdoll",
    "prompt_hint": "Large soft colourpoint cat with mitted white paws and deep blue eyes.",
    "preset": {
     "body": {
@@ -566,6 +576,7 @@
    "id": "british_shorthair",
    "species": "cat",
    "label": "British Shorthair",
+   "short_label": "British Shorthair",
    "prompt_hint": "Round chubby cheeks on a round head with small ears. Dense plush blue-grey coat.",
    "preset": {
     "body": {
@@ -617,6 +628,7 @@
    "id": "scottish_fold",
    "species": "cat",
    "label": "Scottish Fold",
+   "short_label": "Scottish Fold",
    "prompt_hint": "Round owl-like face with ears folded flat forward. Big round eyes.",
    "preset": {
     "body": {
@@ -672,6 +684,7 @@
    "id": "bengal",
    "species": "cat",
    "label": "Bengal",
+   "short_label": "Bengal",
    "prompt_hint": "Athletic wild-looking cat with leopard rosettes on a golden coat.",
    "preset": {
     "body": {
@@ -727,6 +740,7 @@
    "id": "sphynx",
    "species": "cat",
    "label": "Sphynx",
+   "short_label": "Sphynx",
    "prompt_hint": "Hairless wrinkled cat with huge bat-like ears and lemon-shaped eyes.",
    "preset": {
     "body": {
@@ -778,6 +792,7 @@
    "id": "russian_blue",
    "species": "cat",
    "label": "Russian Blue",
+   "short_label": "Russian Blue",
    "prompt_hint": "Elegant silver-blue cat with vivid green eyes and a gentle smile.",
    "preset": {
     "body": {
@@ -829,6 +844,7 @@
    "id": "abyssinian",
    "species": "cat",
    "label": "Abyssinian",
+   "short_label": "Abyssinian",
    "prompt_hint": "Slender ruddy ticked cat with large alert ears and almond eyes.",
    "preset": {
     "body": {
@@ -884,6 +900,7 @@
    "id": "norwegian_forest",
    "species": "cat",
    "label": "Norwegian Forest Cat",
+   "short_label": "Norwegian Forest Cat",
    "prompt_hint": "Big woolly cat with a thick mane, tufted ears and a bushy tail.",
    "preset": {
     "body": {
@@ -941,6 +958,7 @@
    "id": "birman",
    "species": "cat",
    "label": "Birman",
+   "short_label": "Birman",
    "prompt_hint": "Silky colourpoint cat with pure white gloves on all four paws.",
    "preset": {
     "body": {
@@ -999,6 +1017,7 @@
    "id": "exotic_shorthair",
    "species": "cat",
    "label": "Exotic Shorthair",
+   "short_label": "Exotic Shorthair",
    "prompt_hint": "Teddy-bear-like flat-faced cat with plush short fur and tiny ears.",
    "preset": {
     "body": {
@@ -1050,6 +1069,7 @@
    "id": "devon_rex",
    "species": "cat",
    "label": "Devon Rex",
+   "short_label": "Devon Rex",
    "prompt_hint": "Pixie-like cat with enormous low-set ears and a wavy curly coat.",
    "preset": {
     "body": {
@@ -1101,6 +1121,7 @@
    "id": "cornish_rex",
    "species": "cat",
    "label": "Cornish Rex",
+   "short_label": "Cornish Rex",
    "prompt_hint": "Greyhound-like curly-coated cat with tall ears and an egg-shaped head.",
    "preset": {
     "body": {
@@ -1156,6 +1177,7 @@
    "id": "savannah",
    "species": "cat",
    "label": "Savannah",
+   "short_label": "Savannah",
    "prompt_hint": "Tall leggy spotted cat with very large upright ears.",
    "preset": {
     "body": {
@@ -1211,6 +1233,7 @@
    "id": "himalayan",
    "species": "cat",
    "label": "Himalayan",
+   "short_label": "Himalayan",
    "prompt_hint": "Flat-faced long-haired cat with colourpoint markings and blue eyes.",
    "preset": {
     "body": {
@@ -1268,6 +1291,7 @@
    "id": "turkish_angora",
    "species": "cat",
    "label": "Turkish Angora",
+   "short_label": "Turkish Angora",
    "prompt_hint": "Fine-boned white cat with a silky coat and a plumed tail.",
    "preset": {
     "body": {
@@ -1319,6 +1343,7 @@
    "id": "manx",
    "species": "cat",
    "label": "Manx",
+   "short_label": "Manx",
    "prompt_hint": "Round tailless cat with a rounded rump and round head.",
    "preset": {
     "body": {
@@ -1370,6 +1395,7 @@
    "id": "mixed",
    "species": "cat",
    "label": "Mixed / not sure",
+   "short_label": "Mixed / not sure",
    "prompt_hint": "A friendly mixed-breed cat with balanced, typical proportions.",
    "preset": {
     "body": {

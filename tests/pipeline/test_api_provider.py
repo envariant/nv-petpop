@@ -1,4 +1,4 @@
-"""The commercial-API backend (decision 108) end to end: the full pipeline on the tripo profile against a fake
+"""The commercial-API backend end to end: the full pipeline on the tripo profile against a fake
 Tripo apiv3 (tests/fakes/tripo_api.py), with the real provider, the api adapters, the skipped Stage C, the
 texture-keeping normalisation and the texture transfer onto the base UV layout."""
 from __future__ import annotations
@@ -118,7 +118,7 @@ def test_parametric_fallback_paints_flat(env, tripo, tmp_path, monkeypatch):
 
 
 def test_tripo_multiview_pipeline(env, tripo, tmp_path):
-    """Decision 114: the multiview pipeline asks Tripo for four views in Stage C and shapes from all four in D."""
+    """The multiview pipeline asks Tripo for four views in Stage C and shapes from all four in D."""
     s = env()
     store = LocalStore(tmp_path / "s")
     m = run_pipeline("j_mv", default_spec("dog", "beagle", seed=33), store, s, pipeline="multiview").data
@@ -146,7 +146,7 @@ def test_unknown_pipeline_is_refused():
 
 
 def test_quality_switches_reach_the_request(env, tripo, tmp_path):
-    """Decision 115: a job's switches set the shape request's fields; switches not named keep the profile default."""
+    """A job's switches set the shape request's fields; switches not named keep the profile default."""
     s = env()
     run_pipeline("j_hd", default_spec("cat", "siamese", seed=4), LocalStore(tmp_path / "s"), s,
                  options={"hd_texture": False, "hd_geometry": True, "quad": True})
@@ -159,7 +159,7 @@ def test_quality_switches_reach_the_request(env, tripo, tmp_path):
 
 
 def test_tripo_part_segmentation_switch(env, tripo, tmp_path):
-    """Decision 121: with the switch on, Stage E sends the model to Tripo's segmentation (40 credits, the switch's
+    """With the switch on, Stage E sends the model to Tripo's segmentation (40 credits, the switch's
     request fields), keeps the segmented GLB, and snaps the schema labels to Tripo's parts; off by default."""
     from petpop_library import figure
 

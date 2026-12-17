@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// A head-only kit as a bust (decision 152): the head painted with its colour regions the way the kiosk paints it
+// A head-only kit as a bust: the head painted with its colour regions the way the kiosk paints it
 // (@petpop/scene's KitFigure over the kit's masks, its artworks drawn on the head's vector map at their sizes, decision
 // 196), or, with `original`, in the head's own generated texture. The figure is rebuilt only when the head, a mask or
 // the map changes; a colour or a size repaints it.

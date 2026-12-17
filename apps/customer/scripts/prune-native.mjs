@@ -1,4 +1,4 @@
-// The native bundle (Capacitor, decision 122): the web build minus what only mock or standalone mode uses. On a
+// The native bundle (Capacitor): the web build minus what only mock or standalone mode uses. On a
 // device the library, the result previews and every order come from the API, so the app ships its code, the Draco
 // decoder (WebAssembly only: every supported WebView has it) and the attract loop's showcase figurines.
 // Usage: node scripts/prune-native.mjs [dir]  (default dist-native); fails if anything needed is missing or the

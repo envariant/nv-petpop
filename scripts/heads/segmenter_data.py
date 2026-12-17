@@ -1,4 +1,4 @@
-"""Which views teach the face-region segmenter and how often (decision 169): numpy only, so face_segmenter.py reads
+"""Which views teach the face-region segmenter and how often: numpy only, so face_segmenter.py reads
 its samples with it and the tests run without torch."""
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ def load(data: Path, breeds: list[str]) -> tuple[np.ndarray, np.ndarray, np.ndar
 
 
 def by_hand(data: Path, breed: str) -> bool:
-    """Whether a person drew this head's labels (a sample made before decision 169 says nothing: not)."""
+    """Whether a person drew this head's labels (a sample made before samples recorded it says nothing: not)."""
     with np.load(data / f"{breed}.npz") as z:
         return bool(z["edited"]) if "edited" in z.files else False
 
@@ -39,7 +39,7 @@ def draws(of: np.ndarray, learn: list[str], hand: set[str], weight: int) -> np.n
 
 
 def folds_of(hand: set[str] | list[str], folds: int) -> dict[str, int]:
-    """Cross-validation (decision 173): the hand-labelled heads dealt into folds in name order, every folds-th head to
+    """Cross-validation: the hand-labelled heads dealt into folds in name order, every folds-th head to
     the same fold, so each fold has a spread of breeds and the deal is the same on every run."""
     return {b: k % folds for k, b in enumerate(sorted(hand))}
 

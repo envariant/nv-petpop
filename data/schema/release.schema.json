@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://petpop.local/schema/release.schema.json",
   "title": "LibraryRelease",
-  "description": "manifest.json of a library release bundle, release-<species>-<n>.tar (BRIEF Section 17, contract 1: Studio to Kiosk). Release 2.0 (decision 118): every family and part variant names the mesh it is built on; meshes are unique per figurine and labelled to one segmentation schema. The tar holds manifest.json, manifest.sig (HMAC-SHA256 of manifest.json with the release key) and every file listed, each checked by sha256 on load. Drafts and rejected parts never appear here.",
+  "description": "manifest.json of a library release bundle, release-<species>-<n>.tar (BRIEF Section 17, contract 1: Studio to Kiosk). Release 2.0: every family and part variant names the mesh it is built on; meshes are unique per figurine and labelled to one segmentation schema. The tar holds manifest.json, manifest.sig (HMAC-SHA256 of manifest.json with the release key) and every file listed, each checked by sha256 on load. Drafts and rejected parts never appear here.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -29,7 +29,7 @@
         "3.2",
         "3.3"
       ],
-      "description": "3.0 (decision 133) adds kits and masks; 3.1 (decision 150) carries kit-4 kits, a head-only kit among them; 3.2 (decision 196) the head templates' vector maps and the artworks drawn on them. 3.3 (decision 210) gives each kit its breed's thumbnail."
+      "description": "3.0 adds kits and masks; 3.1 carries kit-4 kits, a head-only kit among them; 3.2 the head templates' vector maps and the artworks drawn on them. 3.3 gives each kit its breed's thumbnail."
     },
     "release_version": {
       "type": "string",
@@ -389,7 +389,7 @@
           },
           "thumbnail": {
             "type": "string",
-            "description": "The breed's thumbnail, its kit's default design rendered when the release was packed (thumbs/kits/<breed_id>-<the first 12 of its sha256>.png, decision 210); absent before 3.3."
+            "description": "The breed's thumbnail, its kit's default design rendered when the release was packed (thumbs/kits/<breed_id>-<the first 12 of its sha256>.png); absent before 3.3."
           }
         }
       }
@@ -421,7 +421,7 @@
     },
     "maps": {
       "type": "array",
-      "description": "Head templates' vector maps (step 07, decision 196): what the artworks are drawn from, on screen and in print alike.",
+      "description": "Head templates' vector maps (step 07): what the artworks are drawn from, on screen and in print alike.",
       "items": {
         "type": "object",
         "required": [
@@ -441,7 +441,7 @@
     },
     "artworks": {
       "type": "array",
-      "description": "Artworks (data/artwork/*.json, decision 196): each a colouring option for a map region, drawn on a head's map at the customer's size (petpop_library.artwork, packages/scene/src/artwork.ts).",
+      "description": "Artworks (data/artwork/*.json): each a colouring option for a map region, drawn on a head's map at the customer's size (petpop_library.artwork, packages/scene/src/artwork.ts).",
       "items": {
         "type": "object",
         "required": [
@@ -534,7 +534,7 @@
             "string",
             "null"
           ],
-          "description": "The figurine's own texture (the pipeline's albedo, decision 119), resampled to the atlas size: the base layer of a composition on this mesh, tinted by its base colour."
+          "description": "The figurine's own texture (the pipeline's albedo), resampled to the atlas size: the base layer of a composition on this mesh, tinted by its base colour."
         },
         "atlas": {
           "type": "object",
@@ -575,7 +575,7 @@
           "items": {
             "type": "string"
           },
-          "description": "Every breed whose family uses this mesh: breeds listed together share one mesh (decision 116)."
+          "description": "Every breed whose family uses this mesh: breeds listed together share one mesh."
         },
         "source_job": {
           "type": [

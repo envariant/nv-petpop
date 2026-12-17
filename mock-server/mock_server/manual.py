@@ -1,4 +1,4 @@
-"""Manual mode in the mock server (decision 111, API 3.2.0): two demo tasks a Tripo manual run would raise, the
+"""Manual mode in the mock server (API 3.2.0): two demo tasks a Tripo manual run would raise, the
 concept request and the 3D request, built by the real manifest from a fixture pet; submitting checks the upload
 with the backend's own check and marks the task submitted. Enough for the Studio Manual inbox and its tests."""
 from __future__ import annotations

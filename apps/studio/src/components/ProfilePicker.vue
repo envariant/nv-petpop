@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// "Run on", "Pipeline" and "Quality" (decisions 113 to 115): the GenAI profile a new job or batch uses (what the
+// "Run on", "Pipeline" and "Quality": the GenAI profile a new job or batch uses (what the
 // server offers: PETPOP_STUDIO_PROFILES, led by the default GENAI_PROFILE), the profile's pipeline and its quality
 // switches, with the API credits a figurine costs where the provider prices by credit. A profile missing a key is
 // listed but not selectable.

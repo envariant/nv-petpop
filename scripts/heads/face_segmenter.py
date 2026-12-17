@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The face-region segmenter (decision 167): a small U-Net, trained from scratch on views of the heads, that labels
+"""The face-region segmenter: a small U-Net, trained from scratch on views of the heads, that labels
 every pixel of a view with a face region. scripts/heads/head_views.py builds its data and runs it; this file (and
 segmenter_data.py beside it) needs only numpy, Pillow and torch, and runs with an interpreter that has them (PETPOP_TORCH_PYTHON; by default the Mac
 GenAI host's shape venv, which mac/setup.sh installs). No pretrained weights: everything it knows it learns here.
@@ -12,10 +12,10 @@ shown face's normal in the camera's frame ((n + 1) * 127.5) and its distance (25
 head); y uint8 (views, S, S): the region index of every pixel (head_face_regions.REGIONS), 255 off the head.
 train   learns from every head but the config's exclude and holdout lists, measures on the holdout after every
         epoch (each region's pixel IoU) and keeps the best: DIR/model.pt and DIR/meta.json (regions, channels, size,
-        colour, the epochs' metrics). A head labelled by hand (the sample's edited) is trusted (decision 169): it
+        colour, the epochs' metrics). A head labelled by hand (the sample's edited) is trusted: it
         teaches even if excluded, edited_weight (config, 4) times as often as the others; the holdout's
         hand-labelled heads are measured apart too, and once there are any, they choose the best epoch. --folds K
-        --fold i: cross-validation (decision 173): fold i of the hand-labelled heads measures, every other head
+        --fold i: cross-validation: fold i of the hand-labelled heads measures, every other head
         teaches, the holdout plays no part, and the last epoch is kept (none is chosen on the heads it measures). Views are mirrored at random (a region has no side). --colour texture (the
         default) shows it the texture, left out of 30 % of the views so the shape alone has to tell; --colour none
         never shows it: the shape only, as a textureless render would, whatever the head is painted.

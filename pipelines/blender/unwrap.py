@@ -1,5 +1,5 @@
 """Stage E UV unwrap for generated meshes that arrive without UVs (self-hosted shape models): Smart UV Project,
-islands packed with a small margin. Returns per-corner UVs in triangle order (decision 116)."""
+islands packed with a small margin. Returns per-corner UVs in triangle order."""
 import math
 from pathlib import Path
 

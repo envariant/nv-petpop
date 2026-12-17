@@ -2,7 +2,7 @@
   "name": "@petpop/customer",
   "private": true,
   "version": "0.1.0",
-  "description": "PetPop customer app (Vue 3, decision 122): library mode on phones, tablets, desktops and kiosks; packaged for the app stores with Capacitor.",
+  "description": "PetPop customer app (Vue 3): library mode on phones, tablets, desktops and kiosks; packaged for the app stores with Capacitor.",
   "type": "module",
   "scripts": {
     "sync-assets": "node scripts/sync-assets.mjs",

@@ -172,7 +172,7 @@ models:
     profiles: [mac-m4pro]
     licence: Apache-2.0
 
-  # Background removal for generated views (decision 87): ComfyUI core's LoadBackgroundRemovalModel reads one
+  # Background removal for generated views: ComfyUI core's LoadBackgroundRemovalModel reads one
   # BiRefNet safetensors from the background_removal folder (its loader keys on bb.layers.*, checked in the header).
   - name: birefnet
     deploy_as: birefnet.safetensors

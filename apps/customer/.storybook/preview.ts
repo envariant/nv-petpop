@@ -35,7 +35,7 @@ const preview: Preview = {
       toolbar: { title: 'Direction', icon: 'paintbrush', items: ['candy', 'studio', 'toybox'], dynamicTitle: true },
     },
     mode: {
-      description: 'Kiosk or app mode (decision 122)',
+      description: 'Kiosk or app mode',
       defaultValue: mode,
       toolbar: { title: 'Mode', icon: 'mobile', items: ['app', 'kiosk'], dynamicTitle: true },
     },

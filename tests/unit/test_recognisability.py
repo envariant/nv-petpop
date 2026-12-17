@@ -17,7 +17,7 @@ def test_sheet_record_and_check(tmp_path, monkeypatch):
     assert rec.sheet([str(ROOT / "fixtures/library/release-dog-1.tar"), "--n", "5"]) == 0
     key = json.loads((tmp_path / "gate9/key.json").read_text())
     page = (tmp_path / "gate9/sheet.html").read_text()
-    # the fixture's two kits: the labrador figure and the shiba inu bust (decision 150)
+    # the fixture's two kits: the labrador figure and the shiba inu bust
     assert sorted(x["breed_id"] for x in key["items"].values()) == ["labrador", "shiba_inu"]
     assert page.count('data-q="q01"') == 4 and "data:image/png;base64," in page
     assert "Labrador Retriever" in page and "breed_id" not in page  # the options, never the key

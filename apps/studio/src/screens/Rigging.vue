@@ -1,10 +1,10 @@
 <script setup lang="ts">
-// The rigging workbench (decision 127): the viewport on the left, the joints and the kit's settings on the right.
+// The rigging workbench: the viewport on the left, the joints and the kit's settings on the right.
 // Select a torso slot (assembled view) or a part's own joint (part view); drag with the gizmo or type the numbers;
 // symmetry mirrors a left slot onto the right one. Poses: each leg's twist in thirds and the head's angles within its
-// limits. Commit freezes the kit as its next version. Decision 130: the torso, legs and tail may come from the shared
+// limits. Commit freezes the kit as its next version. The torso, legs and tail may come from the shared
 // library; per variant, whether customers may choose it on this breed and its stretch (first the size guess); each
-// pose may swap variants in (sitting folds the hind legs); the breed's default texture. Decision 131: each torso
+// pose may swap variants in (sitting folds the hind legs); the breed's default texture. Each torso
 // variant has named presets, the customers' shape choices; the preset previewed sets the torso's stretch and, for a
 // shared torso or any preset but the default, the selected socket's offset (move and turn) on this breed. Decision
 // 152: a head-only kit is a bust, shown painted with its colour regions; its panel is its colours, its region masks
@@ -100,7 +100,7 @@ function resetStretch(kind: Kind) {
   else if (previewed(kind)) void ps.setStretch(previewed(kind)!, null);
 }
 
-// the selected socket's offset on this breed (decision 131)
+// the selected socket's offset on this breed
 const offset = computed(() => {
   if (ps.target.type !== 'slot' || !ps.offsetMode) return null;
   const o = ps.preset?.sockets?.[ps.target.slot];

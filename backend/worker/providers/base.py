@@ -1,4 +1,4 @@
-"""Commercial GenAI API providers (decisions 108, 109). A provider is one vendor's HTTP API behind a small set of
+"""Commercial GenAI API providers. A provider is one vendor's HTTP API behind a small set of
 capabilities the pipeline needs; the GenAI profile says which provider serves which stage, with which models and
 options, so switching vendors is a new provider class plus a profile, never a change to the stages.
 
@@ -42,7 +42,7 @@ class ProviderUnsupported(ProviderError):
 
 
 class AwaitingOperator(Exception):
-    """Manual mode (decision 111): the request is written for the operator, who runs it in the vendor's own app and
+    """Manual mode: the request is written for the operator, who runs it in the vendor's own app and
     uploads the output. Not a failure: the job pauses (status `waiting`) and resumes from its stored stages."""
 
     def __init__(self, packet: dict[str, Any]) -> None:

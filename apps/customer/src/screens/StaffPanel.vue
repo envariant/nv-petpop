@@ -34,7 +34,7 @@ async function load() {
 const told = ref<string | null>(null);
 async function ready(id: string) {
   try {
-    await KioskApi.orderReady(pin.value, id); // the customer is told: push, email or SMS (decision 126)
+    await KioskApi.orderReady(pin.value, id); // the customer is told: push, email or SMS
     told.value = id;
   } catch {
     err.value = 'Could not tell the customer';

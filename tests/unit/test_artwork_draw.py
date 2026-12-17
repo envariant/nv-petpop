@@ -1,4 +1,4 @@
-"""The print draws a head's artwork as the kiosk does, byte for byte (decision 196): petpop_library.artwork against
+"""The print draws a head's artwork as the kiosk does, byte for byte: petpop_library.artwork against
 fixtures/artwork/parity.json, which packages/scene/src/artwork.test.ts checks the kiosk's copy against too."""
 from __future__ import annotations
 
@@ -41,11 +41,11 @@ def test_the_parity_fixture_is_current():
     maps = {b: head(b) for b in HEADS}
     assert P.hashes(maps, ARTS) == PARITY["masks"]
     assert P.cases(maps) == PARITY["cases"]
-    assert P.print_masks(maps, ARTS) == PARITY["print"]["masks"]   # each drawn at the print's size (decision 203)
+    assert P.print_masks(maps, ARTS) == PARITY["print"]["masks"]   # each drawn at the print's size
 
 
 def test_a_coat_layer_gives_the_kiosks_bytes_with_its_switches_on_off_and_sized():
-    """Decision 197: a breed's coat layers ride in its map; a piece `when` a region switch is drawn while it is on, at
+    """A breed's coat layers ride in its map; a piece `when` a region switch is drawn while it is on, at
     its size."""
     assert {c["breed"] for c in PARITY["cases"]} == set(HEADS)
     for c in PARITY["cases"]:

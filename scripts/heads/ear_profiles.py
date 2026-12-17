@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Each breed's ear profile, for step 05's ear rules (decision 165): how the ears are carried, how big they are, what
+"""Each breed's ear profile, for step 05's ear rules: how the ears are carried, how big they are, what
 coat covers them and what coat surrounds them on the head.
 
     python scripts/heads/ear_profiles.py            # the table, grouped by profile

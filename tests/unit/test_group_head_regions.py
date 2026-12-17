@@ -20,7 +20,7 @@ import head_face_regions as G  # noqa: E402
 
 @pytest.fixture(autouse=True)
 def no_blender_tidy(monkeypatch):
-    """No Blender in the unit tests: a hand shape is not tidied (decision 180) unless a test says how."""
+    """No Blender in the unit tests: a hand shape is not tidied unless a test says how."""
     monkeypatch.setattr(B, "TIDY_SHAPES", False)
 
 
@@ -187,7 +187,7 @@ def test_votes_move_the_ears_but_never_the_rules_eyes_and_nose(labelled):
 
 
 def test_a_segmenter_trusted_with_the_eyes_decides_them_and_the_rules_only_keep_what_vote_keep_names(labelled):
-    # decision 169: once the segmenter learns from hand-corrected eyes, step 05 can take its eyes over the rules'
+    # Once the segmenter learns from hand-corrected eyes, step 05 can take its eyes over the rules'
     m = labelled[0]
     lab, _ = G.label(m, {"straighten": False})
     v = onehot(np.where(lab == G.EYES, G.FACE, lab))   # the votes see no eye where the rules found one
@@ -318,12 +318,12 @@ def test_an_edit_that_only_moves_faces_between_regions_regroups_the_conditioned_
     edited = tmp_path / "edited.obj"
     edited.write_text(obj_text(m.co, [f.tolist() for f in m.fv], [G.REGIONS[k] for k in lab]))
     regions = B.take_edit("toy", edited, source, folder)
-    lab, circle = G.round_eyes(m, lab)   # each eye a circle where it is painted (decision 199)
+    lab, circle = G.round_eyes(m, lab)   # each eye a circle where it is painted
     assert regions["eye_circle"] == circle
     assert regions["edited"]["changed"] == "regions" and regions["notes"] == []
     assert np.array_equal(np.asarray(regions["face_region"]), lab[regions["source_face"]])
     assert (folder / "toy__head.mtl").read_text() == "newmtl skin\nmap_Kd toy__head_basecolor.jpg\n"
-    assert (folder / "toy__head_basecolor.jpg").is_file()   # the colour texture; no normal or metallic map (decision 186)
+    assert (folder / "toy__head_basecolor.jpg").is_file()   # the colour texture; no normal or metallic map
     assert not (folder / "toy__head_normal.png").exists() and not (folder / "toy__head_metallic.jpg").exists()
     assert not (folder / "toy__front.png").exists()
     expected, _ = B.with_groups(source.read_text(), lab.tolist())
@@ -355,7 +355,7 @@ def test_a_shape_edit_on_one_mesh_keeps_the_current_labels(grouped, tmp_path):
     edited.write_text(obj_text(co, [[c[0] for c in f] for f in grouped_obj["faces"]]))
     before = json.loads((folder / "regions.json").read_text())
     regions = B.take_edit("toy", edited, source, folder)
-    # the head's own vertices, only moved: every face keeps its identity (decision 171)
+    # the head's own vertices, only moved: every face keeps its identity
     rounded = G.round_eyes(G.Faces(co, [[c[0] for c in f] for f in grouped_obj["faces"]]),
                            np.asarray(before["face_region"]))[0]   # the eyes made circles again where they are
     by_source = dict(zip(regions["source_face"], regions["face_region"]))   # regrouped, the eyes' faces having moved
@@ -617,7 +617,7 @@ def test_a_tidy_under_a_hand_edit_that_moved_vertices_keeps_the_hand_moves(group
     r["edited"] = {"changed": "vertices"}
     (folder / "regions.json").write_text(json.dumps(r))
     tidy = m.co.copy()
-    tidy[0] += (0.01, 0.0, 0.0)                    # the tidy (decision 180) moved vertices 0 and 1
+    tidy[0] += (0.01, 0.0, 0.0)                    # the tidy moved vertices 0 and 1
     tidy[1] += (0.0, 0.0, 0.01)
     repaired = tmp_path / "repaired" / "toy__head.obj"
     repaired.parent.mkdir()
@@ -722,7 +722,7 @@ def test_a_hand_shape_follows_a_repair_that_renumbers_its_vertices(grouped, tmp_
     r = json.loads((folder / "regions.json").read_text())
     r["edited"] = {"changed": "vertices"}
     (folder / "regions.json").write_text(json.dumps(r))
-    # the repair (a doublet dissolved, the head mirrored again: decision 180) renumbered vertices and faces
+    # the repair (a doublet dissolved, the head mirrored again) renumbered vertices and faces
     order = np.arange(len(m.co))[::-1]             # new vertex j was old vertex order[j]
     new_of = np.argsort(order)
     repaired = tmp_path / "repaired" / "toy__head.obj"

@@ -62,8 +62,8 @@ def figure_object(mesh):
 
 
 def mesh_and_object(job: dict):
-    """(numpy mesh, coords, Blender object) for a stage job: the figurine mesh when the job names one
-    (decision 116), otherwise the species template moved to the job's coords (library compositions)."""
+    """(numpy mesh, coords, Blender object) for a stage job: the figurine mesh when the job names one,
+    otherwise the species template moved to the job's coords (library compositions)."""
     if job.get("mesh"):
         from petpop_library import figure
 
@@ -209,7 +209,7 @@ from petpop_library.accessories import accessory_anchors  # noqa: E402  (shared 
 
 
 def add_accessories(accessories: list[dict], co: np.ndarray, landmarks: dict[str, int], shell: np.ndarray) -> list:
-    if not accessories:  # a figure of parts has none, and no schema landmarks to anchor them (decision 135)
+    if not accessories:  # a figure of parts has none, and no schema landmarks to anchor them
         return []
     anchors = accessory_anchors(co, landmarks, shell)
     out = []

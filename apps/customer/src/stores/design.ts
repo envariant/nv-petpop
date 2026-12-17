@@ -1,6 +1,6 @@
 // Library-mode design state (Pinia): the loaded release mesh, the composition being built, the paint tools and the
 // undo history, and the order once placed. Local to the device: only the library release and the /kiosk API.
-// A breed with a part kit in the release (decisions 133 to 136) is designed as a figure of parts instead: `kit` and
+// A breed with a part kit in the release is designed as a figure of parts instead: `kit` and
 // `kitComposition` (composition 3.0) replace the mesh library and its composition; `active` is whichever is in use.
 // Loaded meshes hold three.js objects, so they stay out of Vue's reactivity (markRaw / shallowRef).
 import { defineStore } from 'pinia';
@@ -46,14 +46,14 @@ export const useDesign = defineStore('design', () => {
   const turning = ref(false);
   const order = ref<CompositionStatus | null>(null);
   const orderError = ref<string | null>(null);
-  // a figure of part kits (decision 136)
+  // a figure of part kits
   const kit = shallowRef<Kit | null>(null);
   const kitComposition = ref<KitComposition | null>(null);
   const active = computed<Composition | KitComposition | null>(() => kitComposition.value ?? composition.value);
   const kitMode = computed(() => !!kitComposition.value);
-  /** A bust of a head-only kit (decision 150): its colours are all a customer changes. */
+  /** A bust of a head-only kit: its colours are all a customer changes. */
   const bust = computed(() => !!kitComposition.value && isBust(kitComposition.value));
-  // the price as the design stands (decision 137), fetched a moment after each change
+  // the price as the design stands, fetched a moment after each change
   const quote = ref<Awaited<ReturnType<typeof KioskApi.quote>> | null>(null);
   let quoting: ReturnType<typeof setTimeout> | null = null;
   let quoteSeq = 0;
@@ -137,7 +137,7 @@ export const useDesign = defineStore('design', () => {
     const fam = release?.manifest.families.find((f) => f.id === id);
     if (!c || !fam || !release) return;
     if (fam.mesh_id === c.mesh_id) return edit((x) => ({ ...x, family_id: id }));
-    // Another mesh (decision 118): its own part variants, and stamps start afresh because they live on the mesh.
+    // Another mesh: its own part variants, and stamps start afresh because they live on the mesh.
     const l = await meshLibrary(fam.mesh_id);
     syncStamps(l, []);
     const parts: Composition['parts'] = {};
@@ -163,7 +163,7 @@ export const useDesign = defineStore('design', () => {
   }
   const setCoverage = (pid: string, coverage: number) => edit((c) => ({ ...c, layers: c.layers.map((l) => (l.pattern_id === pid ? { ...l, coverage } : l)) }));
   const setLayerColour = (pid: string, hex: string) => edit((c) => ({ ...c, layers: c.layers.map((l) => (l.pattern_id === pid ? { ...l, colour: hex } : l)) }));
-  /** The extras, one per socket, on whichever figure is being designed (a figure of parts too, decision 139). */
+  /** The extras, one per socket, on whichever figure is being designed (a figure of parts too). */
   function toggledShells(shells: { part_id: string; colour: string }[], partId: string) {
     if (shells.some((s) => s.part_id === partId)) return shells.filter((s) => s.part_id !== partId);
     const item = manifest().shell_parts.find((s) => s.id === partId)!;
@@ -190,11 +190,11 @@ export const useDesign = defineStore('design', () => {
   function setKitColour(which: 'base' | 'secondary' | 'tertiary', hex: string, name?: string) {
     editKit((c) => ({ ...c, texture: { ...c.texture, [which]: { name: name ?? null, hex } } }));
   }
-  /** A marking's own colour (decision 194): the head's artwork options (brows, ears, ...) each take one. */
+  /** A marking's own colour: the head's artwork options (brows, ears, ...) each take one. */
   function setMarkingColour(marking: string, hex: string, name?: string) {
     editKit((c) => ({ ...c, texture: { ...c.texture, colours: { ...(c.texture.colours ?? {}), [marking]: { name: name ?? null, hex } } } }));
   }
-  /** An artwork's size, 0 to 1 (decision 196): the kiosk and the print draw it at this size. */
+  /** An artwork's size, 0 to 1: the kiosk and the print draw it at this size. */
   function setArtworkSize(name: string, size: number) {
     const s = Math.min(1, Math.max(0, Math.round(size * 100) / 100));
     editKit((c) => ({ ...c, texture: { ...c.texture, sizes: { ...(c.texture.sizes ?? {}), [name]: s } } }));
@@ -209,7 +209,7 @@ export const useDesign = defineStore('design', () => {
   const fileUrl = (path: string) => release!.url(path);
   const kitManifest = () => release!.manifest as unknown as KitManifest;
 
-  /** A spot or dab on a figure of parts (decision 139): on the part it landed on, in that part's own frame. */
+  /** A spot or dab on a figure of parts: on the part it landed on, in that part's own frame. */
   function paintKit(hit: KitHit & { dragging: boolean }) {
     const c = kitComposition.value;
     const have = c?.stamps ?? [];
@@ -284,7 +284,7 @@ export const useDesign = defineStore('design', () => {
         : 'We could not place the order. Please ask a member of staff.';
     }
   }
-  // Payment for the order (decision 125): start one (PayNow QR or card checkout), or with the fake provider, simulate it.
+  // Payment for the order: start one (PayNow QR or card checkout), or with the fake provider, simulate it.
   const payError = ref<string | null>(null);
   async function pay(method: PaymentMethod) {
     if (!order.value) return;

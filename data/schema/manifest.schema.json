@@ -125,7 +125,7 @@
         },
         "breed_id": {
           "type": "string",
-          "description": "A composition of part kits (decision 135): its breed."
+          "description": "A composition of part kits: its breed."
         },
         "kit_version": {
           "type": "integer",
@@ -317,7 +317,7 @@
         },
         "segmentation_valid": {
           "type": "boolean",
-          "description": "Stage E labelled every schema part, sides and landmarks consistently (decision 116)."
+          "description": "Stage E labelled every schema part, sides and landmarks consistently."
         },
         "segmentation_notes": {
           "type": "string"

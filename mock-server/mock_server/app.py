@@ -110,7 +110,7 @@ class MockJob:
 
 
 def mock_accounts(secret: str):
-    """Customer accounts in the mock (decision 126): the backend's own Accounts service on a throwaway SQLite file,
+    """Customer accounts in the mock: the backend's own Accounts service on a throwaway SQLite file,
     with codes returned in the response (nothing is sent) and fake Apple and Google tokens accepted, so both servers
     behave the same."""
     import tempfile
@@ -152,7 +152,7 @@ class MockApi:
         self.studio = MockStudio(self.secret)
         from backend.api.part_library import PartLibrary
 
-        self.parts = PartLibrary(self.studio.db, self.studio.store, self.secret)  # decision 127: the same service
+        self.parts = PartLibrary(self.studio.db, self.studio.store, self.secret)  # The same service
         self.manual = MockManual(self.secret, self.studio.store)
 
     # ----------------------------------------------------------------- helpers
@@ -535,7 +535,7 @@ class MockApi:
         return self._created(self._enqueue(old.session_id, user.username, old.spec, self.scripts["normal"], kind=old.kind,
                                            genai_profile=old.genai_profile, pipeline=old.pipeline, options=old.options))
 
-    # ----------------------------------------------------------------- manual mode (decision 111)
+    # ----------------------------------------------------------------- manual mode
     async def manual_tasks(self, status: str, base: str) -> m.ManualTaskList:
         return self.manual.list(status)
 

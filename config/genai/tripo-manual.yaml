@@ -1,11 +1,11 @@
-# GenAI profile: tripo-manual. Manual mode (decision 111): exactly the tripo profile's requests, but each one is
+# GenAI profile: tripo-manual. Manual mode: exactly the tripo profile's requests, but each one is
 # handed to the operator in PetPop Studio (Manual), who runs it in Tripo Studio and uploads the output; the job
 # waits meanwhile. Same manifest, models and options as `tripo`, so switching to the API later changes nothing else.
 #
-# From the tripo profile: a commercial API backend (decision 108): Tripo3D's apiv3 makes the concept (text-to-image)
+# From the tripo profile: a commercial API backend: Tripo3D's apiv3 makes the concept (text-to-image)
 # and the textured shape (image-to-model from the concept alone); the VM does the rest (labels Tripo's mesh to the
-# segmentation schema and keeps its texture, decision 116; print export). No GenAI host to run: the key in TRIPO_API_KEY is all.
-# Another provider is a manifest in config/providers and a profile like this one (decision 109).
+# segmentation schema and keeps its texture; print export). No GenAI host to run: the key in TRIPO_API_KEY is all.
+# Another provider is a manifest in config/providers and a profile like this one.
 profile: tripo-manual
 version: 1
 description: Tripo3D in manual mode. The operator runs each request in Tripo Studio and uploads the output; the rest runs as on the API profile.
@@ -54,7 +54,7 @@ shape:
     texture: true
     pbr: false                       # base colour is what the figurine is painted from
     texture_alignment: original_image
-    orientation: default             # Tripo works out the subject's front (decision 107)
+    orientation: default             # Tripo works out the subject's front
     face_limit: 200000
   fallback: {seed_offset: 1, params: {}}
   orientation: {yaw_deg: 0}
@@ -62,7 +62,7 @@ shape:
   max_tris: 300000
   iou_min: 0.80                      # front silhouette only (no views); provisional until real jobs
 
-# Pipelines (decision 114): Studio picks one per job; credits are Tripo API credits per figurine before the quality
+# Pipelines: Studio picks one per job; credits are Tripo API credits per figurine before the quality
 # switches below (developers.tripo3d.ai/en/pricing, 2026-10-31: 1 credit = $0.01; text-to-image 5,
 # image-to-multiview 10, image- or multiview-to-3D with texture 30; add-ons: HD texture +10, HD geometry +20, quad +5).
 # In manual mode Tripo Studio's own credits apply.
@@ -71,14 +71,14 @@ paths:
   single_view: {title: Single view, views: none, credits: 35, note: "concept -> image to 3D"}
   multiview: {title: Multiview, views: generate, credits: 45, note: "concept -> four views -> multiview to 3D"}
 
-# Quality switches (decision 115): Studio toggles them per job; `set`/`unset` are the shape request fields each
-# side means; credits are the API add-on per figurine. Every figurine keeps Tripo's own mesh and texture
-# (decision 116), so all three reach it.
+# Quality switches: Studio toggles them per job; `set`/`unset` are the shape request fields each
+# side means; credits are the API add-on per figurine. Every figurine keeps Tripo's own mesh and texture,
+# so all three reach it.
 options:
   hd_texture: {title: HD texture, default: true, credits: 10, set: {texture_quality: detailed}, unset: {texture_quality: standard},
                note: "sharper texture; the figurine keeps it as Tripo made it"}
   hd_geometry: {title: HD geometry, default: false, credits: 20, set: {geometry_quality: detailed}, unset: {geometry_quality: standard},
-                note: "finer surface; reaches the figurine and the print (decision 116)"}
+                note: "finer surface; reaches the figurine and the print"}
   quad: {title: Quad mesh, default: false, credits: 5, set: {quad: true}, unset: {quad: false},
          note: "quad topology in the figurine's own mesh; the print is re-meshed either way"}
   tripo_parts:
@@ -86,7 +86,7 @@ options:
     default: false
     credits: 40
     segmentation: {params: {model: v2.0-20260430, segmentation_granularity: balanced}}
-    note: "experimental: Tripo cuts the parts, our schema names them (decision 121)"
+    note: "experimental: Tripo cuts the parts, our schema names them"
 
 
 texture:

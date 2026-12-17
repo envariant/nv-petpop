@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Render each conditioned head from a ring of views and take labels drawn on those images back onto its faces: the
-plumbing for labelling face regions with an image segmenter (decision 166). A prototype, not yet a step.
+plumbing for labelling face regions with an image segmenter. A prototype, not yet a step.
 
     python scripts/heads/head_views.py render [--breed havanese ...] [--size 512]
     python scripts/heads/head_views.py project --masks DIR [--breed havanese ...]
@@ -12,7 +12,7 @@ plumbing for labelling face regions with an image segmenter (decision 166). A pr
 
 render   Blender (pipelines/blender/render_head_views.py) renders every head in 04-conditioned/passed/ (or the --breed ones)
          from sixteen views and records the face each pixel shows: OUT/<breed>/view_NN.png, view_NN__faces.npy,
-         views.json. A head whose shape was fixed by hand in step 05 (decision 171) is rendered as fixed, in the
+         views.json. A head whose shape was fixed by hand in step 05 is rendered as fixed, in the
          conditioned head's face order; train names the heads fixed since their views were rendered.
 project  reads a segmenter's masks, DIR/<breed>/view_NN__<region>.png (one 8-bit grey image per view and region, the
          view's size, 255 = surely that region; any of the region names in head_face_regions.REGIONS, as many as the
@@ -24,17 +24,17 @@ check    the round trip with no segmenter: masks drawn from step 05's own labels
          alpha; writes OUT/<breed>/check.png (each view beside step 05's labels as that view sees them) and prints
          the share of the surface no view shows.
 
-The segmenter (scripts/heads/face_segmenter.py, decision 167), trained from scratch on these views:
+The segmenter (scripts/heads/face_segmenter.py), trained from scratch on these views:
 dataset  OUT/dataset/<breed>.npz: every view at --size (256), its colour, the shown face's normal and distance, and
          step 05's label of every pixel: what the segmenter learns from; and whether a person drew those labels
          (group_head_regions.py --take-edit; a head whose edit changed its shape is left out).
 train    remakes the samples of heads whose labels changed since, then runs face_segmenter.py train with the torch
          interpreter (PETPOP_TORCH_PYTHON, by default the GenAI host's shape venv): every head but
          data/breeds/face_region_training.json's exclude and holdout teaches it (a head labelled by hand teaches
-         even if excluded, and more often), the holdout measures it (its hand-labelled heads apart, decision 169);
+         even if excluded, and more often), the holdout measures it (its hand-labelled heads apart);
          into var/imports/dog-heads/segmenter/.
 predict  the segmenter's masks for every view, OUT/masks/<breed>/, then project: OUT/<breed>/votes.npz.
-score    against the hand labels of every head painted or edited by hand (the truth; decision 173): the segmenter's
+score    against the hand labels of every head painted or edited by hand (the truth): the segmenter's
          labels from its votes and, with --shadow DIR (a step 05 run made with --votes --ignore-edits --out DIR), the
          vote-based labels; OUT/eval/score.jsonl and summary.json. train and predict --folds K cross-validate: K
          models, each learning from every fold but one, and every head predicted by the model that did not see it.
@@ -125,7 +125,7 @@ def read_png(path: Path) -> np.ndarray:
 
 def head_obj(breed: str, out: Path = OUT, folder: Path = steps.FACE_REGIONS) -> Path:
     """The head as the views show it: the conditioned OBJ (whose face order the face maps and labels use) or, for a
-    head whose shape was fixed by hand without changing its vertices or faces (decision 171), the conditioned OBJ with
+    head whose shape was fixed by hand without changing its vertices or faces, the conditioned OBJ with
     step 05's positions and normals: OUT/<breed>/source/, beside links to the conditioned head's MTL and textures."""
     source = SOURCE / breed / f"{breed}__head.obj"
     if edited_by_hand(breed, folder) != "vertices":
@@ -221,7 +221,7 @@ def torch_python() -> str:
     genai = Path(os.environ.get("PETPOP_GENAI", Path.home() / "petpop-genai"))
     python = Path(os.environ.get("PETPOP_TORCH_PYTHON") or genai / "venvs" / "shape" / "bin" / "python")
     if not python.exists():
-        raise SystemExit(f"no Python with torch at {python}: set PETPOP_TORCH_PYTHON (decision 167)")
+        raise SystemExit(f"no Python with torch at {python}: set PETPOP_TORCH_PYTHON")
     return str(python)
 
 
@@ -255,7 +255,7 @@ def edited_by_hand(breed: str, folder: Path = steps.FACE_REGIONS) -> str | None:
 
 
 def dataset(breeds: list[str], out: Path, size: int, folder: Path = steps.FACE_REGIONS) -> int:
-    """Each head's views and labels for the segmenter, with edited = whether a person drew them (decision 169). A head
+    """Each head's views and labels for the segmenter, with edited = whether a person drew them. A head
     whose edit changed its shape is left out (the views show the conditioned head's faces, not the edit's) and its
     earlier sample removed, so its old labels do not teach either."""
     (out / "dataset").mkdir(parents=True, exist_ok=True)
@@ -392,7 +392,7 @@ def agreement(area: np.ndarray, lab: np.ndarray, truth: np.ndarray) -> dict:
 
 def score(breeds: list[str], out: Path, shadow: Path | None, folder: Path = steps.FACE_REGIONS) -> int:
     """The segmenter's labels (its votes, OUT/<breed>/votes.npz) and, given a shadow step 05 run, the vote-based
-    labels, each against the hand labels of every head painted or edited by hand (decision 173); never the other way
+    labels, each against the hand labels of every head painted or edited by hand; never the other way
     round: the hand labels are the truth. OUT/eval/score.jsonl and summary.json."""
     rows = []
     for b in breeds:

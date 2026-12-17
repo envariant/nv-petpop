@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// A figure of part kits on a FigureStage (decisions 136, 139): the parts placed and painted from the composition,
+// A figure of part kits on a FigureStage: the parts placed and painted from the composition,
 // extras on its sockets, refit when they move; orbit when interactive, tap or drag to paint when `paint` is on.
 // data-ready, data-shape and data-extras let tests see it built, re-placed and dressed.
 import { markRaw, onBeforeUnmount, onMounted, ref, toRaw, watch } from 'vue';

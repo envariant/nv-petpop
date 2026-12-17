@@ -1,4 +1,4 @@
-"""Guessed part sizes per breed (decision 128): how big each part of a kit should be, in millimetres, in the kit frame
+"""Guessed part sizes per breed: how big each part of a kit should be, in millimetres, in the kit frame
 (x the pet's left, y up, z front; docs/PARTS.md).
 
 Parts generated one at a time (Tripo, docs/PROVIDERS.md) come back at an arbitrary, normalised scale, so the sizes
@@ -154,7 +154,7 @@ def guess(breed: dict[str, Any], figure_mm: float = FIGURE_MM, length_mm: float 
     if k < figure_mm / tall:
         notes.append(f"long figure: sized to {length_mm:.0f} mm nose to tail, so it stands {tall * k:.0f} mm tall")
 
-    # keyed by the breed's part types: the shared library's variant names (decision 130)
+    # keyed by the breed's part types: the shared library's variant names
     defaults = {"head": "default", "torso": types.get("torso", "standard"), "front_leg": types.get("fore_leg", "paw"),
                 "hind_leg": types.get("hind_leg", "bean"), "tail": ttype}
     sitting = types.get("hind_leg_sitting", SITTING)
@@ -234,7 +234,7 @@ STRETCH_RANGE = (0.4, 2.5)
 
 def stretch_guess(species: str, breed_id: str, kind: str, variant: str, extents) -> list[float]:
     """How much to stretch a shared part (its mesh `extents`, mm, kit frame) per axis to give it the breed's
-    proportions (decision 130). A variant the breed's database row names fills the breed's guessed box; any other
+    proportions. A variant the breed's database row names fills the breed's guessed box; any other
     variant keeps its own proportions at the breed's scale (the breed's default for the kind against the median)."""
     t = table(species)
     row = (t or {}).get("breeds", {}).get(breed_id)

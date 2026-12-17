@@ -69,11 +69,11 @@ class ApiImpl(Protocol):
     async def quote_composition(self, body: m.QuoteRequest) -> m.Quote: ...
     async def get_composition(self, composition_id: str, base: str) -> m.CompositionStatus: ...
     async def export_composition(self, composition_id: str, body: m.OrderRequest, account_token: str | None) -> m.ExportAccepted: ...
-    # customer accounts (decision 126): the shared Accounts service, and the account's orders
+    # customer accounts: the shared Accounts service, and the account's orders
     accounts: Any
     async def account_orders(self, account_token: str | None) -> m.AccountOrders: ...
     async def bespoke(self, composition_id: str, body: m.BespokeRequest) -> m.BespokeAccepted: ...
-    # payment for an order (decision 125)
+    # payment for an order
     async def create_payment(self, composition_id: str, body: m.PaymentCreate) -> m.Payment: ...
     async def get_payment(self, composition_id: str) -> m.Payment: ...
     async def simulate_payment(self, composition_id: str) -> m.Payment: ...
@@ -86,14 +86,14 @@ class ApiImpl(Protocol):
     async def fulfil(self, job_id: str) -> m.FulfilResponse: ...
     async def staff_queue(self, base: str) -> m.StaffQueue: ...
     async def staff_retry(self, job_id: str, user: m.StaffUser) -> m.JobCreated: ...
-    # per-job GenAI profiles (decision 113)
+    # per-job GenAI profiles
     async def genai_profiles(self) -> m.GenaiProfiles: ...
-    # manual mode (decision 111): provider requests the operator runs in the vendor's app
+    # manual mode: provider requests the operator runs in the vendor's app
     async def manual_tasks(self, status: str, base: str) -> m.ManualTaskList: ...
     async def manual_task(self, task_id: str, base: str) -> m.ManualTask: ...
     async def submit_manual(self, task_id: str, filename: str, data: bytes, user: m.StaffUser, base: str,
                             slot: str | None = None) -> m.ManualTask: ...
-    # the part library (decision 127): the shared PartLibrary service
+    # the part library: the shared PartLibrary service
     parts: Any
     # studio library (M8): batches, review, editors, publish, releases
     async def create_batch(self, body: m.BatchCreate, user: m.StaffUser) -> m.Batch: ...
@@ -243,7 +243,7 @@ def make_routers(impl: ApiImpl) -> list[APIRouter]:
 
     @kiosk.post("/quote", response_model=m.Quote, operation_id="kioskQuote", responses=ERR)
     async def quote_composition(body: m.QuoteRequest) -> m.Quote:
-        """What a design costs as it stands, line by line (decision 137): nothing is saved."""
+        """What a design costs as it stands, line by line: nothing is saved."""
         return await impl.quote_composition(body)
 
     @kiosk.post("/compositions", response_model=m.CompositionStatus, status_code=201, operation_id="kioskCreateComposition",
@@ -362,7 +362,7 @@ def make_routers(impl: ApiImpl) -> list[APIRouter]:
     async def genai_profiles(_: m.StaffUser = operator) -> m.GenaiProfiles:
         return await impl.genai_profiles()
 
-    # ------------------------------------------------------------------ manual mode (decision 111)
+    # ------------------------------------------------------------------ manual mode
     @studio.get("/manual", response_model=m.ManualTaskList, operation_id="studioManualTasks", responses=AUTH)
     async def manual_tasks(request: Request, status: Literal["pending", "submitted", "all"] = Query("pending"),
                            _: m.StaffUser = operator) -> m.ManualTaskList:
@@ -447,7 +447,7 @@ def make_routers(impl: ApiImpl) -> list[APIRouter]:
         except (WebSocketDisconnect, asyncio.CancelledError, RuntimeError):
             pass
 
-    # ------------------------------------------------------------------ the part library (decision 127)
+    # ------------------------------------------------------------------ the part library
     PL = impl.parts
     KIT = "/parts/{species}/{breed_id}"
 
@@ -459,13 +459,13 @@ def make_routers(impl: ApiImpl) -> list[APIRouter]:
                  responses={**AUTH, 413: {"model": m.ErrorBody}, 422: {"model": m.ErrorBody}})
     async def upload_parts(species: m.Species, files: list[UploadFile] = File(...),
                            breed_id: str | None = Query(None, pattern=r"^[a-z0-9_]{1,48}$", description="Overrides the breed in the file names."),
-                           scale: bool = Query(True, description="Fit each part to its breed's size guess (decision 128): parts "
+                           scale: bool = Query(True, description="Fit each part to its breed's size guess: parts "
                                                "exported one at a time are not in proportion. Off for parts split from one figure."),
                            user: m.StaffUser = curator) -> m.PartUploadResult:
         """Labelled GLBs, <breed>__<kind>[__<variant>].glb (docs/PARTS.md); each breed's joints are guessed at once. PNG
-        masks on texture templates, <uv_layout>__<name>.png, are taken too (decision 133). A part may come as an OBJ
+        masks on texture templates, <uv_layout>__<name>.png, are taken too. A part may come as an OBJ
         with the MTL and textures it names in the same upload, quads and n-gons welcome: triangulated for Studio and the
-        app, the original kept for Blender (decision 138)."""
+        app, the original kept for Blender."""
         got = []
         for f in files:
             data = await f.read()
@@ -500,7 +500,7 @@ def make_routers(impl: ApiImpl) -> list[APIRouter]:
     @studio.delete(KIT + "/masks/{uv_layout}/{name}", response_model=m.PartKit, operation_id="studioDeletePartMask",
                    responses={**ERR, **AUTH})
     async def delete_part_mask(species: m.Species, breed_id: str, uv_layout: str, name: str, _: m.StaffUser = curator) -> m.PartKit:
-        """Remove a mask from one of the kit's texture templates (decision 152); replace one by uploading it again."""
+        """Remove a mask from one of the kit's texture templates; replace one by uploading it again."""
         return await asyncio.to_thread(PL.delete_mask, species, breed_id, uv_layout, name)
 
     @studio.post(KIT + "/commit", response_model=m.PartKit, operation_id="studioCommitPartKit", responses={**ERR, **AUTH})
@@ -508,7 +508,7 @@ def make_routers(impl: ApiImpl) -> list[APIRouter]:
         """Freeze the kit as its next version; 409 with what stops it."""
         return await asyncio.to_thread(PL.commit, species, breed_id, user.username)
 
-    # ------------------------------------------------------------------ customer accounts (decision 126)
+    # ------------------------------------------------------------------ customer accounts
     acc = APIRouter(prefix=ACCOUNT, tags=["account"])
     A = impl.accounts
     SIGNED = {401: {"model": m.ErrorBody}}
@@ -599,7 +599,7 @@ def make_app(impl: ApiImpl, title: str = "PetPop API", lifespan=None) -> FastAPI
     for router in make_routers(impl):
         app.include_router(router)
     # The customer app in its Capacitor shell runs at capacitor://localhost (iOS) or https://localhost (Android)
-    # and calls this API across origins (decision 122). PETPOP_CORS_ORIGINS adds others (a hosted web app).
+    # and calls this API across origins. PETPOP_CORS_ORIGINS adds others (a hosted web app).
     from fastapi.middleware.cors import CORSMiddleware
 
     origins = ["capacitor://localhost", "https://localhost", "http://localhost"]
@@ -668,7 +668,7 @@ def contract_openapi(app: FastAPI) -> dict[str, Any]:
     comps = doc.setdefault("components", {}).setdefault("schemas", {})
     comps.update(_petspec_components())
     comps.update(_schema_components("Composition2", "composition.schema.json"))
-    comps.update(_schema_components("Composition3", "composition3.schema.json"))  # a figure of part kits (decision 134)
+    comps.update(_schema_components("Composition3", "composition3.schema.json"))  # a figure of part kits
     comps["Composition"] = {"title": "Composition", "description": "The order record: 2.0 on a whole-figure mesh, 3.0 of part kits, 3.1 a figure or a head-only kit's bust.",
                             "oneOf": [{"$ref": "#/components/schemas/Composition2"}, {"$ref": "#/components/schemas/Composition3"}]}
     comps.update(_schema_components("ReleaseManifest", "release.schema.json"))

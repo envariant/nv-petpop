@@ -1,4 +1,4 @@
-"""A breed's coat as vectors (scripts/heads/vector_coat.py, decision 197): the clean-ups on its colour label, and the
+"""A breed's coat as vectors (scripts/heads/vector_coat.py): the clean-ups on its colour label, and the
 colour a layer is given."""
 from __future__ import annotations
 
@@ -108,7 +108,7 @@ def test_a_breeds_review_can_pin_its_masters():
 
 
 def test_a_breeds_review_can_keep_its_layers_low(tmp_path):
-    """`below` (decision 198): a coat layer lies under this share of the head's height; geometry gives each texel's."""
+    """`below`: a coat layer lies under this share of the head's height; geometry gives each texel's."""
     assert V.settings("beagle")["below"] == 1.0
     assert V.settings("dandie_dinmont")["below"] < 1.0
     obj = tmp_path / "quad.obj"   # a square standing up: its UV v is its height
@@ -121,14 +121,14 @@ def test_a_breeds_review_can_keep_its_layers_low(tmp_path):
 
 
 def test_a_breeds_review_can_turn_the_shading_fit_off():
-    """`unshade` (decision 208): on by default; off where the fit takes a lit marking's colour for light."""
+    """`unshade`: on by default; off where the fit takes a lit marking's colour for light."""
     assert V.settings("beagle")["unshade"] == 1.0
     assert V.settings("russian_toy")["unshade"] == 0.0
     assert V.settings("russian_toy")["max_colours"] == 2.0
 
 
 def test_flecks_in_a_light_colour_are_found_in_the_source_texture():
-    """`fleck_dl` (decision 198): darker flecks inside the lightest colour, at the texture's own resolution."""
+    """`fleck_dl`: darker flecks inside the lightest colour, at the texture's own resolution."""
     from scipy import ndimage
     f = 4
     n = f * V.PX                                       # a 2048 texture for a 512 coat
@@ -160,7 +160,7 @@ def test_a_breeds_review_can_name_its_layers_regions_and_loosen_its_clean_up():
 
 
 def test_an_outline_takes_the_fewest_nodes_that_keep_its_shape():
-    """Decision 198: a piece's spline keeps within SIMPLE_PX of its traced outline, on as few nodes as do."""
+    """A piece's spline keeps within SIMPLE_PX of its traced outline, on as few nodes as do."""
     yy, xx = np.mgrid[:200, :200]
     blob = ((yy - 100) / 60.0) ** 2 + ((xx - 100) / 35.0) ** 2 <= 1     # an ellipse: a long outline, a simple shape
     traced = V.ring_of(blob)

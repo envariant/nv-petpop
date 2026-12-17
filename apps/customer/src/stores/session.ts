@@ -16,7 +16,7 @@ export const useSession = defineStore('session', () => {
   const idleSeconds = ref(90);
   const countdownSeconds = ref(15);
   const bespokeEnabled = ref(false);
-  const payment = ref<PaymentOffer | null>(null); // how this server takes payment (decision 125); null: at the counter
+  const payment = ref<PaymentOffer | null>(null); // how this server takes payment; null: at the counter
   const species = ref<Species | null>(null);
   const breed = ref<Breed | null>(null);
   const spec = ref<PetSpec | null>(null);

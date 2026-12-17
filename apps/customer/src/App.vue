@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// PetPop customer app (decision 122): library mode, one screen at a time, responsive from phones to desktops and
+// PetPop customer app: library mode, one screen at a time, responsive from phones to desktops and
 // kiosks. Kiosk mode adds the idle wipe and the five-tap staff panel. It never depends on the GenAI host.
 import { onMounted, ref } from 'vue';
 import { AppFrame, isKiosk } from '@petpop/ui-vue';
@@ -23,9 +23,9 @@ import PhoneResult from './screens/PhoneResult.vue';
 const s = useSession();
 const screens = { attract: Attract, species: Species, breed: BreedScreen, design: Design, name: NameScreen, contact: Contact, order: Order, bespoke: Bespoke, account: AccountScreen };
 const account = useAccount();
-onMounted(() => void account.load()); // the sign-in options, and in the app a remembered sign-in (decision 126)
+onMounted(() => void account.load()); // the sign-in options, and in the app a remembered sign-in
 const resultToken = location.pathname.startsWith('/r/') ? decodeURIComponent(location.pathname.slice(3)) : null;
-// Where HitPay's card checkout returns the customer (decision 125); the order itself updates in the app or on the kiosk.
+// Where HitPay's card checkout returns the customer; the order itself updates in the app or on the kiosk.
 const paidPage = location.pathname === '/paid';
 const { countdown, dismiss } = useIdle(isKiosk);
 const online = useOnline();

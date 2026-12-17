@@ -5,7 +5,7 @@ minimum stretch, and bake its artwork's diffuse colour into a texture on the new
         --work DIR --head BREED=PATH [--head ...] [--size 2048] [--render]
 
 Input: the grouped OBJ of step 05 (<breed>__head.obj, its MTL and base-colour texture beside it), in the head frame:
-Y up, Z front, mirrored about X = 0 with one edge line of vertices on the plane (decision 156). Blender's importer
+Y up, Z front, mirrored about X = 0 with one edge line of vertices on the plane. Blender's importer
 turns the object, not the data, so the mesh data is in that frame.
 
 1. The plane. A face is seen from the front when it faces forward (its normal has +Z) and a ray from its centre or
@@ -15,15 +15,15 @@ turns the object, not the data, so the mesh data is in that frame.
 2. The seam: the midline edges (both ends on X = 0) behind that plane (both ends at z <= z_cut), the one connected
    run that holds the rearmost point of the midline, from where the midline crosses the plane over the top, down the
    back of the head, to where it crosses it underneath. Every other seam flag is cleared. By default (--ears
-   attached, decision 178) that is the only seam: the head is one island, the ears in one piece with it, so artwork
-   runs on from the face onto the ears; every head is genus 0 (decision 179), so it lies flat without folds. With
+   attached) that is the only seam: the head is one island, the ears in one piece with it, so artwork
+   runs on from the face onto the ears; every head is genus 0, so it lies flat without folds. With
    --ears rim, each ear also gets a seam from the back seam across the nape to its root and along its rim to its tip,
-   opening it like a book. With --ears cut (decision 160, the old default), each ear is cut off at its
+   opening it like a book. With --ears cut (the old default), each ear is cut off at its
    root as well, along the border between step 05's ear faces and the rest (regions.json beside the OBJ), so ears are
-   islands of their own: a hanging ear in one piece with the head folds over in the unwrap (decision 160). That
+   islands of their own: a hanging ear in one piece with the head folds over in the unwrap. That
    border is smoothed first (clean_ears): step 05's follows the quad grid in notches and spikes, which made ragged
    islands; the ears trade faces with the face and crest only, and the labels as cut are this step's regions.json
-   (decision 161). And each
+  . And each
    ear is split into its two sides (front and back of a flap, inside and outside of a cup): cut off at its root, a
    flap is still a folded mitten that cannot lie flat. The sides are its faces facing either way along the ear's
    thinnest axis, smoothed by their neighbours, stray bits joined to the side around them.
@@ -32,7 +32,7 @@ turns the object, not the data, so the mesh data is in that frame.
    10 iterations, then Angle Based, keeping the first acceptable layout (nothing collapsed, under half the surface
    off the mean texel density by more than two, at most 25 flipped faces) or else the best; then
    the layout stood up (the face's midline vertical, the top of the head up), packed with a margin and centred.
-   Then untangled (decision 183): each flipped triangle's neighbourhood is laid out again in the UVs alone, a Tutte
+   Then untangled: each flipped triangle's neighbourhood is laid out again in the UVs alone, a Tutte
    patch with its rim held or, where that still folds, each UV moved on its own into its kernel, until none is
    flipped; the island's edge never moves, so nothing can overlap.
    Reported per face (the heads are quads; each is measured on its two triangles): the stretch from the Jacobian
@@ -1001,7 +1001,7 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--iterations", type=int, default=10, help="Minimum Stretch iterations")
     ap.add_argument("--render", action="store_true")
     ap.add_argument("--ears", choices=("cut", "attached", "rim"), default="attached",
-                    help="cut: each ear its own two islands (decision 160); attached: one island, ears in one piece; "
+                    help="cut: each ear its own two islands; attached: one island, ears in one piece; "
                          "rim: one island, a seam along each ear's rim to its tip, joined to the back seam")
     args = ap.parse_args(argv)
     failed = 0

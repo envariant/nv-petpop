@@ -82,8 +82,24 @@ def test_breeds(client):
     assert same == cats
 
 
+def test_a_breed_search_matches_the_label_and_the_short_label(client):
+    """Every breed has the short name its tile shows, the grid is in that name's order, and a search
+    finds a breed by either name."""
+    dogs = check(f"{K}/breeds", "get", client.get(f"{K}/breeds", params={"species": "dog"}))["items"]
+    assert all(b["short_label"] for b in dogs)
+    shown = [b["short_label"].lower() for b in dogs[:-1]]
+    assert shown == sorted(shown)
+    toller = {b["id"]: b for b in dogs}["nova_scotia_toller"]
+    assert toller["short_label"] == "Nova Scotia Toller" and toller["label"] == "Nova Scotia Duck Tolling Retriever"
+    for q in ("duck tolling", "scotia toller"):
+        hit = check(f"{K}/breeds", "get", client.get(f"{K}/breeds", params={"species": "dog", "q": q}))["items"]
+        assert [b["id"] for b in hit] == ["nova_scotia_toller"], q
+    hit = check(f"{K}/breeds", "get", client.get(f"{K}/breeds", params={"species": "dog", "q": "jagd"}))["items"]
+    assert [b["id"] for b in hit] == ["german_hunting_terrier"]
+
+
 def test_a_breed_with_a_kit_has_its_thumbnail(client):
-    """Decision 210: a breed whose kit is in the active release shows its thumbnail, a file of that release."""
+    """A breed whose kit is in the active release shows its thumbnail, a file of that release."""
     dogs = check(f"{K}/breeds", "get", client.get(f"{K}/breeds", params={"species": "dog"}))["items"]
     with_thumb = {b["id"]: b["thumbnail_url"] for b in dogs if b.get("thumbnail_url")}
     assert set(with_thumb) == {"labrador", "shiba_inu"}   # the fixture release's two kits
@@ -134,7 +150,7 @@ def test_kiosk_library_listing(client, species):
     rel = library(client, species)
     fams = check(f"{K}/library/{{species}}/families", "get", client.get(f"{K}/library/{species}/families"))
     assert fams["items"] and all(f["delta_url"] is None or f["delta_url"].startswith(rel["files_url"]) for f in fams["items"])
-    # Every family names a mesh the listing describes, and each mesh lists the breeds that share it (decision 118).
+    # Every family names a mesh the listing describes, and each mesh lists the breeds that share it.
     meshes = {me["id"]: me for me in fams["meshes"]}
     for f in fams["items"]:
         assert f["id"] in meshes[f["mesh_id"]]["family_ids"] and set(f["breeds"]) <= set(meshes[f["mesh_id"]]["breeds"])
@@ -325,7 +341,7 @@ def test_studio_queue_and_retry(client):
 
 
 def test_genai_profiles(client):
-    """Per-job GenAI profiles (decision 113, API 3.3.0): Studio lists what it may run on; a job names one or gets
+    """Per-job GenAI profiles (API 3.3.0): Studio lists what it may run on; a job names one or gets
     the default; a profile not offered is refused."""
     auth = login(client)
     offered = check(f"{S}/profiles", "get", client.get(f"{S}/profiles", headers=auth))
@@ -365,7 +381,7 @@ def _png() -> bytes:
 
 
 def test_manual_tasks(client):
-    """Manual mode (decision 111, API 3.2.0): the inbox, one task, and uploading its output."""
+    """Manual mode (API 3.2.0): the inbox, one task, and uploading its output."""
     import io
 
     from PIL import Image
@@ -378,7 +394,7 @@ def test_manual_tasks(client):
     gone = client.post(f"{S}/manual/no-such-task/result", files={"file": ("x.png", b"x", "image/png")}, headers=auth)
     assert gone.status_code == 404 and check(f"{S}/manual/{{task_id}}/result", "post", gone)
     views = next((t for t in listing["items"] if t["status"] == "pending" and t["expects"]["kind"] == "views"), None)
-    if views is not None:  # a four-view task (decision 114): one upload per slot, done when all are in
+    if views is not None:  # a four-view task: one upload per slot, done when all are in
         vurl = f"{S}/manual/{views['task_id']}/result"
         no_slot = client.post(vurl, files={"file": ("front.png", _png(), "image/png")}, headers=auth)
         assert no_slot.status_code == 422
@@ -404,7 +420,7 @@ def test_manual_tasks(client):
     assert again.status_code == 409
 
 def test_kiosk_payment_for_an_order(paying_client):
-    """Payment (decision 125): the session offers it; an order is paid with PayNow (a QR payload) or a card (a hosted
+    """Payment: the session offers it; an order is paid with PayNow (a QR payload) or a card (a hosted
     checkout); the result page is the customer's only once paid; the fake provider can be simulated."""
     client = paying_client
     r = client.post(f"{K}/sessions", json={"kiosk_id": "kiosk-1"})
@@ -421,7 +437,7 @@ def test_kiosk_payment_for_an_order(paying_client):
     assert card["status"] == "pending" and card["checkout_url"] and card["qr"] is None
     r = client.post(f"{K}/compositions/{cid}/payment", json={"method": "paynow"})  # switch method: replaces the card one
     paynow = check(f"{K}/compositions/{{composition_id}}/payment", "post", r)
-    quoted = client.get(f"{K}/compositions/{cid}").json()["quote"]["total"]  # the figurine and its priced extras (decision 137)
+    quoted = client.get(f"{K}/compositions/{cid}").json()["quote"]["total"]  # the figurine and its priced extras
     assert paynow["method"] == "paynow" and paynow["qr"] and paynow["price"] == quoted
     assert paynow["payment_id"] != card["payment_id"]
     got = check(f"{K}/compositions/{{composition_id}}/payment", "get", client.get(f"{K}/compositions/{cid}/payment"))
@@ -459,7 +475,7 @@ def test_every_documented_path_is_exercised():
                  f"{K}/compositions/{{composition_id}}/bespoke", f"{K}/compositions/{{composition_id}}/payment",
                  f"{K}/compositions/{{composition_id}}/payment/simulate", f"{K}/ops/orders/{{composition_id}}/ready",
                  f"{K}/quote",  # tests/contract/test_pricing.py
-                 # customer accounts (decision 126): tests/contract/test_accounts.py
+                 # customer accounts: tests/contract/test_accounts.py
                  *(f"/api/v1/account{p}" for p in ("/config", "/code", "/verify", "/oauth/{provider}", "/me", "/me/contact",
                                                    "/me/contact/{channel}", "/me/providers/{provider}", "/sign-out",
                                                    "/me/orders", "/me/devices")),
@@ -470,7 +486,7 @@ def test_every_documented_path_is_exercised():
                  f"{S}/library/{{species}}/{{kind}}/{{item_id}}/publish", f"{S}/library/{{species}}/{{kind}}/{{item_id}}/unpublish",
                  f"{S}/releases", f"{S}/manual", f"{S}/manual/{{task_id}}", f"{S}/manual/{{task_id}}/result",
                  f"{S}/profiles",
-                 # the part library (decision 127): tests/contract/test_parts.py
+                 # the part library: tests/contract/test_parts.py
                  f"{S}/parts/{{species}}", f"{S}/parts/{{species}}/upload", f"{S}/parts/{{species}}/{{breed_id}}",
                  f"{S}/parts/{{species}}/{{breed_id}}/parts/{{part_id}}", f"{S}/parts/{{species}}/{{breed_id}}/parts/{{part_id}}/guess",
                  f"{S}/parts/{{species}}/{{breed_id}}/setup", f"{S}/parts/{{species}}/{{breed_id}}/commit",

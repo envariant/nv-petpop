@@ -2,7 +2,7 @@
   "name": "@petpop/studio",
   "private": true,
   "version": "0.1.0",
-  "description": "PetPop Studio: the staff app (generate, curate, publish; BRIEF Section 17), Vue 3, desktop first (decision 122)",
+  "description": "PetPop Studio: the staff app (generate, curate, publish; BRIEF Section 17), Vue 3, desktop first",
   "type": "module",
   "scripts": {
     "sync-assets": "node scripts/sync-assets.mjs",

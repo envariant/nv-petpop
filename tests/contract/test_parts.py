@@ -1,4 +1,4 @@
-"""The Studio part library (decision 127, API 3.11.0) against both servers: labelled GLBs in, the first guess at every
+"""The Studio part library (API 3.11.0) against both servers: labelled GLBs in, the first guess at every
 joint, workbench edits, poses and defaults, and a commit that refuses an incomplete kit."""
 from __future__ import annotations
 
@@ -110,7 +110,7 @@ def test_a_right_leg_is_kept_as_a_left_one_and_parts_can_be_removed(client):
 
 def test_generated_parts_are_scaled_to_their_size_guess(client):
     """Parts a generator made one at a time (unit-sized, the breed database's names) arrive scaled to the breed's
-    size guess (decision 128), each with a note saying so; legs are taken as left legs wherever their origin is."""
+    size guess, each with a note saying so; legs are taken as left legs wherever their origin is."""
     import io  # noqa: PLC0415
 
     import numpy as np  # noqa: PLC0415
@@ -142,7 +142,7 @@ def test_generated_parts_are_scaled_to_their_size_guess(client):
 
 
 def test_the_shared_library(client):
-    """Decision 130: torsos, legs and tails shared by every breed, a head per breed. A breed's kit takes its part types
+    """Torsos, legs and tails shared by every breed, a head per breed. A breed's kit takes its part types
     from the breed database, stretched to its proportions, the sitting pose and its default texture; the workbench
     allows variants, sets stretches, and edits a shared part's rig for every breed."""
     import io  # noqa: PLC0415
@@ -211,7 +211,7 @@ def test_the_shared_library(client):
 
 
 def test_torso_presets(client):
-    """Decision 131: a torso variant on a breed has named presets, the customers' shape choices: each a stretch and
+    """A torso variant on a breed has named presets, the customers' shape choices: each a stretch and
     socket offsets. The default's stretch is the variant's own; the committed kit carries every preset."""
     import json  # noqa: PLC0415
 
@@ -274,7 +274,7 @@ def test_a_breeds_default_texture_is_edited(client):
 
 
 def test_masks_and_a_release_with_kits(client):
-    """Decision 133: masks on texture templates are uploaded with the parts; a release carries every breed's committed
+    """Masks on texture templates are uploaded with the parts; a release carries every breed's committed
     kit, its part files (each once), and the masks its parts' templates have; the kiosk serves them."""
     import io  # noqa: PLC0415
 
@@ -325,7 +325,7 @@ def test_masks_and_a_release_with_kits(client):
     part = k["parts"][0]["mesh"]["file"]
     got = client.get(f"{rel['files_url']}{part}")
     assert got.status_code == 200 and got.content == files[part]
-    # composition 3.0 (decision 134): the whippet's kit, its defaults; refused when it names what the kit lacks
+    # composition 3.0: the whippet's kit, its defaults; refused when it names what the kit lacks
     from petpop_library.composition import sample_kit  # noqa: PLC0415
 
     from .test_contract import new_session  # noqa: PLC0415
@@ -340,7 +340,7 @@ def test_masks_and_a_release_with_kits(client):
                      ({"texture": {"base": {"hex": "red"}}}, "texture")]:
         r = client.post(f"{K}/compositions", json={"session_id": sid, "composition": {**comp, **bad}})
         assert r.status_code == 422 and why in r.text, (bad, r.text)
-    r = client.post(f"{K}/compositions/{cid}/bespoke", json={})  # a bespoke figure can start from it (decision 139)
+    r = client.post(f"{K}/compositions/{cid}/bespoke", json={})  # a bespoke figure can start from it
     check(f"{K}/compositions/{{composition_id}}/bespoke", "post", r)
     bad = {**comp, "shells": [{"part_id": "shell_cape", "colour": "#DD3333"}]}
     r = client.post(f"{K}/compositions", json={"session_id": sid, "composition": bad})
@@ -348,7 +348,7 @@ def test_masks_and_a_release_with_kits(client):
 
 
 def test_a_head_only_breed_commits_and_ships_as_a_head_kit(client):
-    """Decision 150: a breed with only a head (no shared bodies yet) commits as a head-only kit (kit-4, scope head),
+    """A breed with only a head (no shared bodies yet) commits as a head-only kit (kit-4, scope head),
     with its masks, and a release carries it."""
     import io  # noqa: PLC0415
 
@@ -379,7 +379,7 @@ def test_a_head_only_breed_commits_and_ships_as_a_head_kit(client):
 
 
 def test_a_head_templates_vector_map_ships_with_the_artworks_drawn_on_it(client):
-    """Decision 196: a head template's vector map is uploaded as <uv_layout>__map.json; the kit gives its URL and the
+    """A head template's vector map is uploaded as <uv_layout>__map.json; the kit gives its URL and the
     artworks, and a release carries the map and the artworks, so the kiosk and the print draw each at its size."""
     import io  # noqa: PLC0415
     import json  # noqa: PLC0415
@@ -423,7 +423,7 @@ def test_a_head_templates_vector_map_ships_with_the_artworks_drawn_on_it(client)
     rel = Mem(manifest, ROOT)
     small, big = rel.artwork_mask("dog-azawakh-head-1", "brows", 0.0), rel.artwork_mask("dog-azawakh-head-1", "brows", 1.0)
     assert small is not None and small.shape == (1024, 1024) and int(big.sum()) > int(small.sum())
-    fine = rel.artwork_mask("dog-azawakh-head-1", "brows", 1.0, px=2040)   # the print's painted square (decision 203)
+    fine = rel.artwork_mask("dog-azawakh-head-1", "brows", 1.0, px=2040)   # the print's painted square
     edge = lambda m: int(((m > 0) & (m < 255)).sum())   # noqa: E731
     assert fine.shape == (2040, 2040) and edge(fine) > 1.5 * edge(big)   # drawn there: twice the texels along its edges
     assert rel.artwork_mask("dog-azawakh-head-1", "markings", 0.5) is None   # not an artwork: its mask file paints it
@@ -431,7 +431,7 @@ def test_a_head_templates_vector_map_ships_with_the_artworks_drawn_on_it(client)
 
 
 def test_studio_shows_and_removes_a_kits_masks(client):
-    """Decision 152: each part names its texture template and the kit its masks' URLs, so Studio paints a bust with its
+    """Each part names its texture template and the kit its masks' URLs, so Studio paints a bust with its
     colour regions; a mask is removed from one of the kit's templates (and is the coat again)."""
     import io  # noqa: PLC0415
 
@@ -464,7 +464,7 @@ def test_studio_shows_and_removes_a_kits_masks(client):
 
 
 def test_an_obj_part_with_its_mtl_and_texture(client):
-    """Decision 138: a part as an OBJ, quads and all, with the MTL and texture it names: a textured, triangulated GLB
+    """A part as an OBJ, quads and all, with the MTL and texture it names: a textured, triangulated GLB
     for Studio and the app, and the original zipped for Blender. An MTL nothing names is left out."""
     import io  # noqa: PLC0415
     import zipfile  # noqa: PLC0415

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Manual mode inbox (decision 111): each card is a request the pipeline would have sent the GenAI API, shown so the
+// Manual mode inbox: each card is a request the pipeline would have sent the GenAI API, shown so the
 // operator can run it in the vendor's own app (Tripo Studio). The list sits beside the task on a wide screen.
 import { computed, watch } from 'vue';
 import { Chip, PRow, PSection, PTitle, cx } from '@petpop/ui-vue';

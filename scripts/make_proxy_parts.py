@@ -1,4 +1,4 @@
-"""Proxy part kits (decision 127): each species' labelled template mesh cut into the five parts, head, torso, front leg,
+"""Proxy part kits: each species' labelled template mesh cut into the five parts, head, torso, front leg,
 hind leg and tail, as GLBs in the part library's frame (glTF: +Y up, +Z front, +X the pet's left; millimetres), the way
 a real kit arrives: labelled files, one per part, split in place from one figure, open where they were cut. A few
 variants come from the template's morphs (a slim and a stocky torso, long legs, a plume tail). They stand in for

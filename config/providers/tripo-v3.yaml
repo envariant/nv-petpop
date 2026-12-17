@@ -96,7 +96,7 @@ capabilities:
   segment_model:
     # Tripo mesh segmentation (developers.tripo3d.ai/en/docs/mesh-segment, 2026-11-01): the model by file token,
     # task id or URL; v1.0-20250506 is geometric, v2.0-20260430 (beta) semantic. The result is one GLB whose parts
-    # are separate meshes, with no part names: Stage E names them from the segmentation schema (decision 121).
+    # are separate meshes, with no part names: Stage E names them from the segmentation schema.
     route: POST /v3/mesh/segment
     body: {input: $model}
     result: [model_url, model]

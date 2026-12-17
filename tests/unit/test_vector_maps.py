@@ -144,7 +144,7 @@ def test_a_synthetic_head_gets_a_symmetric_map_with_the_fixed_counts(tmp_path):
 
 def test_a_border_its_spline_cannot_follow_is_loose_and_the_head_is_still_mapped(tmp_path, monkeypatch):
     lay = V.layout(synthetic_head(tmp_path), "testdog")
-    monkeypatch.setitem(V.LIMITS, "ears", 1e-6)   # decision 200: the spline stands, simpler than the paint
+    monkeypatch.setitem(V.LIMITS, "ears", 1e-6)   # The spline stands, simpler than the paint
     vm = V.vector_map(lay, "testdog")
     assert vm["complies"] and not vm["breaches"] and vm["loose"][0].startswith("ears lies off its spline")
     assert {r: len(n) for r, n in vm["regions"].items()} == {r: V.NODES[r] for r in vm["regions"]}

@@ -1,4 +1,4 @@
-"""A head's colour regions from its own texture (decision 151, petpop_library.head_regions)."""
+"""A head's colour regions from its own texture (petpop_library.head_regions)."""
 from __future__ import annotations
 
 import numpy as np

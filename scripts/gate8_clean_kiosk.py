@@ -1,7 +1,7 @@
 """Gate 8: "a release bundle loads on a clean kiosk" (BRIEF Section 16).
 
 Studio side (one temporary install): a batch of real pipeline runs on the active GenAI profile (the mock profile's
-stand-ins in CI), curated into library meshes (one per figurine, with its family; decision 119), the passing ones accepted and
+stand-ins in CI), curated into library meshes (one per figurine, with its family), the passing ones accepted and
 published, and a release packed. Kiosk side (a second, clean install: no proxy library, its own database and
 store): the bundle dropped in its inbox loads, becomes active, and a composition on a new figurine's own mesh
 exports to a print bundle.

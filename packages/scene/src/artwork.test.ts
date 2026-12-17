@@ -1,4 +1,4 @@
-// The kiosk draws a head's artwork as the print does, byte for byte (decision 196): every artwork on two real heads'
+// The kiosk draws a head's artwork as the print does, byte for byte: every artwork on two real heads'
 // maps, at four sizes, against the hashes petpop_library.artwork wrote (scripts/make_artwork_parity.py).
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -34,7 +34,7 @@ describe('artwork drawn from a vector map', () => {
     });
   }
 
-  // decision 197: a breed's coat layers ride in its map, their region pieces switched and sized by the texture
+  // A breed's coat layers ride in its map, their region pieces switched and sized by the texture
   it("draws each breed's coat layers as the print does, switches on, off and sized", () => {
     const maps = new Map(HEADS.map((b) => [b, map(b)]));
     expect(new Set(parity.cases.map((c) => c.breed))).toEqual(new Set(HEADS));
@@ -45,7 +45,7 @@ describe('artwork drawn from a vector map', () => {
     }
   });
 
-  // decision 203: an artwork is drawn at its tile's size, the print's painted square among them
+  // An artwork is drawn at its tile's size, the print's painted square among them
   it("draws at the print's size as the print does", () => {
     const vm = map(parity.print.breed);
     const all = [...arts, ...(vm.artworks ?? [])];

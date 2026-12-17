@@ -44,7 +44,7 @@ class Worker:
         self.bus = make_bus(self.s, self.db)
         self.store = make_store(self.s)
         self.backends = None
-        self._runtimes: dict[str, tuple[Settings, Any]] = {}  # GenAI profile -> (settings, adapters), decision 113
+        self._runtimes: dict[str, tuple[Settings, Any]] = {}  # GenAI profile -> (settings, adapters), built on first use
         if queue == "studio":
             from .backends.base import make_backends  # GenAI adapters: studio worker only
 
@@ -126,7 +126,7 @@ class Worker:
         return result
 
     def curate(self, job_id: str) -> str:
-        """A batch figurine (M8): keep its mesh with a family on it, run QC, file it for review (decision 119)."""
+        """A batch figurine (M8): keep its mesh with a family on it, run QC, file it for review."""
         from backend.api.studio_library import curate
 
         try:
@@ -165,7 +165,7 @@ class Worker:
 
             with self.db() as db:
                 paid = payable(db, spec["composition_id"])
-            if ticket and paid:  # unpaid: the bundle goes to the printer when the payment arrives (decision 125)
+            if ticket and paid:  # unpaid: the bundle goes to the printer when the payment arrives
                 copy_bundle(self.s.fulfil_dir, self.store, job_id, ticket)
             msg = "Your figurine is ready"
             self._update(job_id, status="done", stage="done", pct=100, message=msg, finished_at=utcnow(), fallback="none",

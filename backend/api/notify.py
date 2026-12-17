@@ -1,4 +1,4 @@
-"""Telling a customer about their order (decision 126): push to the account's app installs, email to the account's or
+"""Telling a customer about their order: push to the account's app installs, email to the account's or
 the guest's email, and SMS only when neither reached them (SMS is paid per message). Each event goes once per channel
 (the notifications table), from a background thread so a slow sender never holds up an order or a webhook.
 

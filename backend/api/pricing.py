@@ -1,4 +1,4 @@
-"""What an order costs (decisions 126, 137): line items read from the composition with the price list in
+"""What an order costs: line items read from the composition with the price list in
 config/pricing.json. The figurine (PETPOP_PRICE_SGD overrides its price), each extra by kind (a shell part's kind;
 '*' prices kinds the list does not name, so a new kind of extra needs no code), and options: hand-painted spots, each
 marking beyond the free ones, a torso shape other than the standard one, a pose not in the free list. Lines priced
@@ -39,7 +39,7 @@ def base_price() -> Decimal:
 
 
 def product_line(composition: dict[str, Any]) -> tuple[str, Decimal]:
-    """The product's line: a bust (decision 150) by its own price when the list has one, else the figurine."""
+    """The product's line: a bust by its own price when the list has one, else the figurine."""
     pl = price_list()
     if composition.get("form") == "bust" and pl.get("bust"):
         return pl["bust"].get("label") or "Bust", _money(pl["bust"]["price"])
@@ -73,7 +73,7 @@ def lines(composition: dict[str, Any], manifest: dict[str, Any] | None = None) -
         if oid == "stamps" and composition.get("stamps"):
             out.append((opt["label"], _money(opt["price"])))
         elif oid == "markings_over":
-            # a breed's own coat (its layers and region switches, decision 197) is its look, never an extra
+            # a breed's own coat (its layers and region switches) is its look, never an extra
             n = len([m for m in (composition.get("texture") or {}).get("markings") or [] if not m.startswith(("coat_", "own_"))]) \
                 if kit else len(composition.get("layers") or [])
             extra = max(0, n - int(opt.get("free", 0)))

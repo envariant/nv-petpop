@@ -1,4 +1,4 @@
-// The part library in standalone mode (decisions 127, 130): kits kept in memory (each breed's own parts only: the
+// The part library in standalone mode: kits kept in memory (each breed's own parts only: the
 // shared library is the backend's), seeded from the proxy kit's golden rig
 // (fixtures/parts/golden.json, the Python first guess), meshes from public/parts/ (scripts/sync-assets.mjs).
 import { http, HttpResponse } from 'msw';
@@ -38,7 +38,7 @@ function refresh(k: PartKit): PartKit {
   k.allowed = allowed;
   for (const p of k.parts) {
     Object.assign(p, { shared: false, stretch: p.stretch ?? [1, 1, 1], stretch_edited: p.stretch_edited ?? false });
-    // a torso's presets (decision 131): the default's stretch is the part's own
+    // a torso's presets: the default's stretch is the part's own
     const rest = (p.presets ?? []).filter((x) => x.preset_id !== 'default');
     const first = (p.presets ?? []).find((x) => x.preset_id === 'default');
     p.presets = p.kind === 'torso' ? [{ preset_id: 'default', label: first?.label ?? 'Standard', stretch: p.stretch, sockets: first?.sockets ?? {} },

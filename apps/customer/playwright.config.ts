@@ -1,15 +1,15 @@
 import { defineConfig, devices } from '@playwright/test';
 
-// The Vue customer app (Vite, decision 122) against the standalone mock server; PP_BACKEND=real swaps in the real backend, and
+// The Vue customer app (Vite) against the standalone mock server; PP_BACKEND=real swaps in the real backend, and
 // PP_GENAI_DOWN=1 points that backend's GenAI profile at hosts that do not answer (gate 7: the kiosk still sells).
-// Both run the fake payment provider (decision 125), so every order is paid for in the tests.
+// Both run the fake payment provider, so every order is paid for in the tests.
 const GENAI_DOWN = process.env.PP_GENAI_DOWN === '1'
   ? 'GENAI_PROFILE=mac-m4pro COMFY_URL=http://127.0.0.1:9 SHAPE_URL=http://127.0.0.1:9 OLLAMA_URL=http://127.0.0.1:9 GENAI_TOKEN=unreachable '
   : '';
 const MOCK_PORT = 8013;
 const WEB_PORT = 5183;
 const ORIGIN = `http://127.0.0.1:${WEB_PORT}`;
-// The app's mode is remembered in localStorage (decision 122): each project starts in its mode.
+// The app's mode is remembered in localStorage: each project starts in its mode.
 const inMode = (mode: 'kiosk' | 'app') => ({ cookies: [], origins: [{ origin: ORIGIN, localStorage: [{ name: 'pp-mode', value: mode }] }] });
 
 export default defineConfig({

@@ -1,4 +1,4 @@
-"""Face regions by painting (decision 170): a head made ready to paint in Blender, and the paint read back.
+"""Face regions by painting: a head made ready to paint in Blender, and the paint read back.
 
     blender --background --factory-startup --python paint_regions.py -- prepare HEAD.obj COLOURS.json OUT.blend
     blender --background OUT.blend --python paint_regions.py -- read PAINT.npz
@@ -151,7 +151,7 @@ def ready(obj: bpy.types.Object) -> dict:
 
 def clear_custom_normals(obj: bpy.types.Object) -> bool:
     """Drop the normals the OBJ importer kept as custom normals, so the head is shaded from its faces as they are:
-    an OBJ's stored normals can be wrong (decision 185), and they would not follow a vertex moved by hand. The
+    an OBJ's stored normals can be wrong, and they would not follow a vertex moved by hand. The
     painting never reads normals back. True if there were any."""
     if not getattr(obj.data, "has_custom_normals", False):
         return False

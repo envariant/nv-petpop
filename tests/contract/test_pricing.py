@@ -1,4 +1,4 @@
-"""Variable pricing (decision 137) on both servers: POST /kiosk/quote prices a design as it stands, line by line,
+"""Variable pricing on both servers: POST /kiosk/quote prices a design as it stands, line by line,
 the same as the order's quote; extras by kind, options by rule, free choices add no line."""
 from __future__ import annotations
 

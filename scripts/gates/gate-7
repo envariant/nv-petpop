@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Gate 7 (M7, BRIEF Section 16): kiosk library mode. Composition to print bundle in under 60 s; stamps cross seams
 # correctly; the coverage slider is smooth with 10 layers active; the print matches the screen (a figure of parts
-# too: spots, markings and extras, decision 139); and (Section 17)
+# too: spots, markings and extras); and (Section 17)
 # the kiosk completes an order with the GenAI host unreachable. Runs on the mock profile: no GenAI host is needed.
 source "$(dirname "$0")/lib.sh"
 echo "gate-7: kiosk library mode"

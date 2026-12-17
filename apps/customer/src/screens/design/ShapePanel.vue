@@ -7,7 +7,7 @@ import { useDesign, type ShapeRegion } from '../../stores/design';
 const d = useDesign();
 const REGION_LABEL: Record<ShapeRegion, string> = { family: 'Body', ears: 'Ears', tail: 'Tail', muzzle: 'Muzzle', head: 'Head', legs: 'Legs' };
 const c = computed(() => d.composition!);
-// Part variants belong to one mesh (decision 118): only this figurine's mesh offers them.
+// Part variants belong to one mesh: only this figurine's mesh offers them.
 const own = computed(() => d.manifest().region_deltas.filter((p) => p.mesh_id === c.value.mesh_id));
 const regions = computed<ShapeRegion[]>(() => ['family', ...REGIONS.filter((r) => own.value.some((p) => p.region === r))]);
 const shared = computed(() => sharedWith(d.manifest(), c.value.mesh_id, c.value.breed_id).map((b) => label(b)));

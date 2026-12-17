@@ -1,4 +1,4 @@
-"""Guess every breed's part sizes from the pebble breed database (decision 128, petpop_library.part_sizes).
+"""Guess every breed's part sizes from the pebble breed database (petpop_library.part_sizes).
 
     python scripts/guess_part_sizes.py [--db data/breeds/dog_pebbles_simple.json] [--out data/breeds/dog_part_sizes.json]
         [--figure-mm 90] [--show corgi_pembroke ...]

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// The customer's account (decision 126): sign in or create one; then the profile, its email and phone (each unique
+// The customer's account: sign in or create one; then the profile, its email and phone (each unique
 // across accounts, added with a code), Apple and Google, past orders, sign out and deleting the account.
 import { onMounted, ref, watch } from 'vue';
 import type { Channel } from '@petpop/core';

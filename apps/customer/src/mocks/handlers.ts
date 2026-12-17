@@ -22,7 +22,7 @@ export const HANDLED_PATHS = [
   '/api/v1/account/sign-out', '/api/v1/account/me/orders', '/api/v1/account/me/devices',
 ];
 
-const API_VERSION = '3.26.0';
+const API_VERSION = '3.28.0';
 const EXPORT_MS = 3000; // scripted Stage-F export
 const rid = (p: string) => `${p}_${Math.random().toString(16).slice(2, 14)}`;
 const iso = (t: number) => new Date(t).toISOString();
@@ -30,7 +30,7 @@ const ticket = () => `PP-${1000 + Math.floor(Math.random() * 9000)}`;
 const sessions = new Map<string, { bespoke: number }>();
 interface MockPayment { payment_id: string; composition_id: string; method: 'paynow' | 'card'; status: 'pending' | 'paid' | 'failed' | 'expired'; price: { amount: string; currency: 'SGD' }; provider: 'fake'; qr: string | null; checkout_url: string | null; created_at: string; expires_at: string | null; paid_at: string | null }
 interface MockComp { id: string; session_id: string; body: CompositionBody; created: number; exported: number | null; ticket: string | null; bespoke: boolean; payments: MockPayment[]; account: string | null; contact: { email?: string | null; phone?: string | null } | null }
-// Customer accounts in standalone mode (decision 126): in memory, codes shown on screen ("dev codes"), fake Apple/Google.
+// Customer accounts in standalone mode: in memory, codes shown on screen ("dev codes"), fake Apple/Google.
 interface MockAccount { account_id: string; name: string | null; email: string | null; phone: string | null; providers: ('apple' | 'google')[]; created_at: string }
 const accounts = new Map<string, MockAccount>();
 const accountTokens = new Map<string, string>(); // token -> account id
@@ -60,7 +60,7 @@ const compositions = new Map<string, MockComp>();
 const breedDocs = { dog: dogs, cat: cats } as Record<string, { accent: string; breeds: Breed[] }>;
 // ?bespoke=1 turns "Make it unique" on in standalone mode (KIOSK_BESPOKE on a real kiosk).
 const bespokeOn = () => typeof location !== 'undefined' && new URLSearchParams(location.search).get('bespoke') === '1';
-// ?pay=1 turns payment on in standalone mode, with the fake provider (decision 125).
+// ?pay=1 turns payment on in standalone mode, with the fake provider.
 const payOn = () => typeof location !== 'undefined' && new URLSearchParams(location.search).get('pay') === '1';
 const PRICE = { amount: '39.00', currency: 'SGD' as const };
 const paid = (c: MockComp) => c.payments.some((p) => p.status === 'paid');
@@ -131,7 +131,7 @@ function compositionErrors(m: ReleaseManifest, body: CompositionBody): string[] 
   return errs;
 }
 
-/** petpop_library.composition.check_kit: a composition 3.x against the breed's kit in the release (decisions 134, 150). */
+/** petpop_library.composition.check_kit: a composition 3.x against the breed's kit in the release. */
 function kitErrors(m: KitManifest, c: KitComposition): string[] {
   const kit = kitFor(m, c.breed_id);
   if (!kit) return [`breed_id: no part kit for ${c.breed_id} in ${m.release_version}`];
@@ -156,7 +156,7 @@ function kitErrors(m: KitManifest, c: KitComposition): string[] {
   return errs;
 }
 
-/** backend/api/pricing.py on config/pricing.json (decision 137): the figurine (or a bust, decision 150), extras by kind,
+/** backend/api/pricing.py on config/pricing.json: the figurine (or a bust), extras by kind,
  *  options by rule. */
 function quoteOf(c: Record<string, unknown>) {
   const P = pricing as unknown as { currency: string; figurine: { label: string; price: string }; bust?: { label: string; price: string }; extras: Record<string, { label: string | null; price: string }>;
@@ -174,7 +174,7 @@ function quoteOf(c: Record<string, unknown>) {
   for (const o of P.options) {
     if (o.id === 'stamps' && ((c.stamps as unknown[]) ?? []).length) lines.push([o.label, Number(o.price)]);
     if (o.id === 'markings_over') {
-      // a breed's own coat (its layers and region switches, decision 197) is its look, never an extra
+      // a breed's own coat (its layers and region switches) is its look, never an extra
       const n = kit ? ((c.texture as { markings?: string[] })?.markings ?? []).filter((m) => !/^(coat|own)_/.test(m)).length : ((c.layers as unknown[]) ?? []).length;
       const extra = Math.max(0, n - Number(o.free ?? 0));
       if (extra) lines.push([`${o.label} (${extra})`, extra * Number(o.each)]);
@@ -205,11 +205,12 @@ export const handlers = [
     const q = (u.searchParams.get('q') ?? '').toLowerCase();
     const doc = breedDocs[species];
     if (!doc) return HttpResponse.json({ detail: 'bad species' }, { status: 422 });
-    // each breed's thumbnail from the release's kits (decision 210), as the backend gives it
+    // each breed's thumbnail from the release's kits, as the backend gives it
     const m = await manifest(species).catch(() => null);
     const thumbs = new Map(((m as KitManifest | null)?.kits ?? []).filter((k) => k.thumbnail).map((k) => [k.breed_id, filesUrl(species) + k.thumbnail]));
-    let items = doc.breeds.filter((b) => !q || b.label.toLowerCase().includes(q) || b.id.includes(q));
-    items = items.sort((a, b) => (a.id === 'mixed' ? 1 : b.id === 'mixed' ? -1 : a.label.localeCompare(b.label)));
+    // a search matches the label or the short label; the grid is in the order of the short label it shows
+    let items = doc.breeds.filter((b) => !q || b.label.toLowerCase().includes(q) || b.short_label.toLowerCase().includes(q) || b.id.includes(q));
+    items = items.sort((a, b) => (a.id === 'mixed' ? 1 : b.id === 'mixed' ? -1 : a.short_label.localeCompare(b.short_label)));
     return HttpResponse.json({ species, accent: doc.accent, total: items.length, items: items.map((b) => ({ ...b, thumbnail_url: thumbs.get(b.id) ?? null })) });
   }),
   // ------------------------------------------------------------------ library
@@ -293,7 +294,7 @@ export const handlers = [
     c.bespoke = true;
     return HttpResponse.json({ request_id: rid('j'), ticket: ticket(), message: "We'll message you when your one-off figurine is ready." }, { status: 201 });
   }),
-  // ------------------------------------------------------------------ payment (decision 125)
+  // ------------------------------------------------------------------ payment
   http.post('/api/v1/kiosk/compositions/:id/payment', async ({ params, request }) => {
     const c = compositions.get(String(params.id));
     if (!c) return notFound('unknown composition');
@@ -344,7 +345,7 @@ export const handlers = [
     const c = compositions.get(String(params.id));
     return c ? HttpResponse.json(order(c)) : notFound('unknown order');
   }),
-  // ------------------------------------------------------------------ accounts (decision 126)
+  // ------------------------------------------------------------------ accounts
   http.get('/api/v1/account/config', () =>
     HttpResponse.json({ email: true, phone: true, apple_client_id: 'fake', google_client_id: 'fake', dev_codes: true, fake_providers: true })),
   http.post('/api/v1/account/code', async ({ request }) => {

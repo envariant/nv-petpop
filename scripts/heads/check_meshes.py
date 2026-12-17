@@ -1,16 +1,16 @@
-"""Check every conditioned head's mesh for holes and degenerate faces (decision 180).
+"""Check every conditioned head's mesh for holes and degenerate faces.
 
     python scripts/heads/check_meshes.py [--breed BREED ...] [--no-crossings]
 
 Reads step 04's heads (04-conditioned/passed/<breed>/<breed>__head.obj) and writes 04-conditioned/mesh-check.json and
 mesh-check.md. For each head:
   holes        open edges (an edge of one face), non-manifold edges (of three or more), pieces beyond the first,
-               and tunnels (genus): a head should be one closed surface, genus 0 (decisions 176, 177, 179)
+               and tunnels (genus): a head should be one closed surface, genus 0
   flipped      faces wound against a neighbour (an edge both use the same way round)
   degenerate   faces with a repeated corner, a zero-length edge (under ZERO mm), a needle corner (sharper than
                SHARP degrees) or no width (a sliver: its area under SLIVER of its longest edge squared), faces
                folded over (turned more than FOLD degrees from most of their neighbours), and the two faces of a
-               doublet (a vertex on only two edges): pleats no unwrap can lay flat (decision 180)
+               doublet (a vertex on only two edges): pleats no unwrap can lay flat
   crossings    pairs of faces that pass through each other (pipelines/blender/mesh_crossings.py; --no-crossings skips)
 and, noted but not failed: small faces (under SMALL of the head's median face: fine if well shaped, as a small cap's
 are), flat corners (flatter than 180 - SHARP degrees: a quad that is a triangle), creases (neighbouring faces turned

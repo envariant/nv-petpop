@@ -17,7 +17,7 @@ export async function enter(page: Page, testId: string, text: string) {
   else await page.getByTestId(testId).fill(text);
 }
 
-/** Checkout (decision 126): a guest's email or phone on the contact step, then the order is placed. */
+/** Checkout: a guest's email or phone on the contact step, then the order is placed. */
 export async function checkout(page: Page, contact = 'rex@example.com') {
   await expect(page.locator('[data-screen=contact]')).toBeVisible();
   await page.getByTestId(contact.includes('@') ? 'contact-email' : 'contact-phone').tap();
@@ -26,7 +26,7 @@ export async function checkout(page: Page, contact = 'rex@example.com') {
   await expect(page.locator('[data-screen=order]')).toBeVisible();
 }
 
-/** The six-digit code a development server shows instead of sending (decision 126). */
+/** The six-digit code a development server shows instead of sending. */
 export async function devCode(page: Page, testId = 'signin-dev-code'): Promise<string> {
   return (await page.getByTestId(testId).locator('b').textContent())!.trim();
 }

@@ -1,5 +1,4 @@
-"""Views of a head and labels taken back from them onto its faces (scripts/heads/head_views.py and its Blender driver,
-decision 166), on small arrays: no Blender, no segmenter."""
+"""Views of a head and labels taken back from them onto its faces (scripts/heads/head_views.py and its Blender driver), on small arrays: no Blender, no segmenter."""
 from __future__ import annotations
 
 import json

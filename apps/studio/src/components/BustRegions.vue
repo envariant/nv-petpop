@@ -1,11 +1,11 @@
 <script setup lang="ts">
-// A bust's colour regions (decisions 151, 152): each mask on the head's template, what it paints and in which colour,
+// A bust's colour regions: each mask on the head's template, what it paints and in which colour,
 // its PNG (white where the region is), and replace, add or remove. Masks are drawn on the head's own UVs, as
 // scripts/derive_head_regions.py writes them (var/imports/dog-heads/regions/masks/). The eye and nose colours here
 // only preview: the customer picks them. Any other mask is a marking the customer may switch on: a head's artwork
-// options (brows, ears, eye patches, muzzle, crest, blaze; decision 194) each have their own colour, set here as the
+// options (brows, ears, eye patches, muzzle, crest, blaze) each have their own colour, set here as the
 // kit's default; "Show" puts one on the bust for review without switching it on in the kit. An artwork drawn on the
-// head's vector map (decision 196) has a size too, the kit's default, which the customer's slider starts from.
+// head's vector map has a size too, the kit's default, which the customer's slider starts from.
 import { computed } from 'vue';
 import { useParts } from '../stores/parts';
 const ps = useParts();

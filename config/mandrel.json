@@ -1,5 +1,5 @@
 {
-  "_comment": "Placeholder dimensions until the painter fixture is measured (BRIEF Section 14, open question 1). A bust (decision 150) is a head scaled to bust_height_mm, sunk bust_sink_mm into the disc.",
+  "_comment": "Placeholder dimensions until the painter fixture is measured (BRIEF Section 14, open question 1). A bust is a head scaled to bust_height_mm, sunk bust_sink_mm into the disc.",
   "figure_height_mm": 90.0,
   "base_disc": {
     "diameter_mm": 48.0,

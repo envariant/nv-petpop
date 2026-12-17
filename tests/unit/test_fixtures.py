@@ -24,7 +24,7 @@ def test_fixture_pack():
 
 
 def test_fixture_pets_have_own_meshes_on_one_schema():
-    """Decision 116: every fixture pet is its own mesh (no shared topology), all labelled to one schema."""
+    """Every fixture pet is its own mesh (no shared topology), all labelled to one schema."""
     index = json.loads((FIXTURES / "index.json").read_text())["pets"]
     ids, schemas = set(), set()
     for pet in index:

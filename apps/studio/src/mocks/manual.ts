@@ -1,4 +1,4 @@
-// MSW handlers for manual mode (decision 111): the two demo tasks the mock server seeds (a concept request and a 3D
+// MSW handlers for manual mode: the two demo tasks the mock server seeds (a concept request and a 3D
 // request built by the tripo-v3 manifest), and uploads that mark a task submitted.
 import { http, HttpResponse } from 'msw';
 import type { ManualTask } from '@petpop/core';

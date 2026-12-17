@@ -1,4 +1,4 @@
-"""Payment for an order (decision 125). PETPOP_PAYMENTS picks the provider:
+"""Payment for an order. PETPOP_PAYMENTS picks the provider:
 
     off     (default) no payment in the app: the shop takes payment at the counter; orders print when exported
     fake    a stand-in for tests and demos: PayNow and card payments stay pending until simulated (the app shows a

@@ -1,4 +1,4 @@
-// Sign in with Apple and Google (decision 126) through @capgo/capacitor-social-login: the native sheets in the iOS and
+// Sign in with Apple and Google through @capgo/capacitor-social-login: the native sheets in the iOS and
 // Android apps, Google Identity Services and Sign in with Apple JS on the web. The server verifies the id token it
 // returns. With the server's fake providers (tests, demos) no provider is involved.
 import type { AuthConfig, Provider } from '@petpop/core';
@@ -16,7 +16,7 @@ function randomNonce(): string {
 export async function providerToken(provider: Provider, config: AuthConfig | null): Promise<ProviderToken> {
   if (!config) throw new Error('sign-in is not available right now');
   if (config.fake_providers) {
-    // tests and demos: a stable fake identity per provider; its email joins an account that has it (decision 126)
+    // tests and demos: a stable fake identity per provider; its email joins an account that has it
     const email = (typeof localStorage !== 'undefined' && localStorage.getItem('pp-fake-email')) || `demo.${provider}@example.com`;
     return { idToken: `fake:${provider}-${email}:${email}`, name: provider === 'apple' ? 'Apple Demo' : undefined };
   }

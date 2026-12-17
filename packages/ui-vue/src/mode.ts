@@ -1,4 +1,4 @@
-// Kiosk or app (decision 122). `kiosk`: fullscreen touch kiosk (on-screen keyboard, idle wipe, staff panel, sizes
+// Kiosk or app. `kiosk`: fullscreen touch kiosk (on-screen keyboard, idle wipe, staff panel, sizes
 // scaled to the screen). `app`: the store app and the browser (system keyboard, normal navigation).
 // Order: ?mode=, then a remembered choice (a kiosk is set up once with ?mode=kiosk), then the build's VITE_MODE.
 export type Mode = 'kiosk' | 'app';

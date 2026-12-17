@@ -1,4 +1,4 @@
-"""Split deployments (decision 124): the cloud (customer app, kiosks, print exports) and the studio in the shop (Studio
+"""Split deployments: the cloud (customer app, kiosks, print exports) and the studio in the shop (Studio
 and its GenAI worker) run this same backend with PETPOP_DEPLOY=cloud and PETPOP_DEPLOY=studio. The shop reaches the
 cloud, never the other way round, so nothing in the shop accepts connections from the internet:
 
@@ -43,7 +43,7 @@ RESULT_FILES = {"figure.glb": "glb", "thumbnail.png": "thumbnail", "turntable.mp
 
 
 def paid_or_free(impl, row: CompositionRow) -> bool:
-    """Whether an order may be printed: paid, or payments are off (decision 125)."""
+    """Whether an order may be printed: paid, or payments are off."""
     return impl.order_payable(row)
 
 
@@ -129,7 +129,7 @@ def make_sync_router(impl) -> APIRouter:
             db.commit()
         base = s.public_url.rstrip("/") or str(request.base_url).rstrip("/")
         url = f"{base}/r/{make_token(impl.secret, job_id)}"
-        impl.notifier.bespoke_ready(job_id, url)  # the customer hears it is ready (decision 126)
+        impl.notifier.bespoke_ready(job_id, url)  # the customer hears it is ready
         return {"job_id": job_id, "result_url": url}
 
     @router.post("/bespoke/{job_id}/fail", dependencies=auth)

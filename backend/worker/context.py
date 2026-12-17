@@ -30,8 +30,8 @@ class StageContext:
     deadline: float = 0.0
     state: dict[str, Any] = field(default_factory=dict)
     kind: str = "pipeline"  # pipeline | bespoke | batch: picks the profile's path (paths.by_kind)
-    pipeline: str | None = None  # the job's own pipeline (decision 114), recorded at creation
-    options: dict[str, bool] | None = None  # its quality switches (decision 115); None = the profile defaults
+    pipeline: str | None = None  # the job's own pipeline, recorded at creation
+    options: dict[str, bool] | None = None  # its quality switches; None = the profile defaults
 
     @property
     def path(self) -> dict[str, Any]:

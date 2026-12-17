@@ -332,10 +332,10 @@ def main(argv: list[str] | None = None) -> int:
                     help="Blender processes at once")
     ap.add_argument("--size", type=int, default=2048, help="the baked texture's size in pixels")
     ap.add_argument("--margin", type=int, default=16, help="island and bake margin in pixels")
-    ap.add_argument("--iterations", type=int, default=100, help="Minimum Stretch iterations (decision 183)")
+    ap.add_argument("--iterations", type=int, default=100, help="Minimum Stretch iterations")
     ap.add_argument("--ears", choices=("attached", "rim", "cut"), default="attached",
-                    help="attached: one island, the back seam only (decision 178, the default); rim: one island, "
-                         "each ear opened along its rim; cut: each ear its own islands (decision 160)")
+                    help="attached: one island, the back seam only (the default); rim: one island, "
+                         "each ear opened along its rim; cut: each ear its own islands")
     ap.add_argument("--no-render", action="store_true", help="skip the review renders")
     ap.add_argument("--sheets", action="store_true", help="only rebuild review.html and the contact sheets")
     ap.add_argument("--labels-only", action="store_true",

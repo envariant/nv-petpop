@@ -12,7 +12,7 @@
   },
   "note": "Coat detail is a material layer: normal map in the three.js preview (MeshPhysicalMaterial with sheen), real displacement of print_relief_mm on a subdivided copy at print export. parts values multiply normal_scale; masks fade the pattern to zero at joints, paw ends and the face."
  },
- "derived_from": "dog_pebbles_simple.json (scripts/derive_anatomical_breeds.py, decision 141)",
+ "derived_from": "dog_pebbles_simple.json (scripts/derive_anatomical_breeds.py)",
  "breeds": [
   {
    "id": "corgi_pembroke",

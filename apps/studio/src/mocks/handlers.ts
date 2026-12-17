@@ -30,7 +30,7 @@ const TRIPO_OPTIONS = [
   { name: 'quad', title: 'Quad mesh', default: false, credits: 5, note: "quad topology; does not reach the figurine (the base mesh's topology is used)" },
 ];
 
-/** Per-job GenAI profiles (decisions 113 to 115): what a server with PETPOP_STUDIO_PROFILES=tripo-manual,tripo offers. */
+/** Per-job GenAI profiles: what a server with PETPOP_STUDIO_PROFILES=tripo-manual,tripo offers. */
 export const PROFILES = {
   default: 'mock',
   items: [
@@ -180,8 +180,9 @@ export const handlers = [
     const q = (u.searchParams.get('q') ?? '').toLowerCase();
     const doc = breedDocs[species];
     if (!doc) return HttpResponse.json({ detail: 'bad species' }, { status: 422 });
-    let items = doc.breeds.filter((b) => !q || b.label.toLowerCase().includes(q) || b.id.includes(q));
-    items = items.sort((a, b) => (a.id === 'mixed' ? 1 : b.id === 'mixed' ? -1 : a.label.localeCompare(b.label)));
+    // the label or the short label, in the short label's order, as the backend searches
+    let items = doc.breeds.filter((b) => !q || b.label.toLowerCase().includes(q) || b.short_label.toLowerCase().includes(q) || b.id.includes(q));
+    items = items.sort((a, b) => (a.id === 'mixed' ? 1 : b.id === 'mixed' ? -1 : a.short_label.localeCompare(b.short_label)));
     return HttpResponse.json({ species, accent: doc.accent, total: items.length, items });
   }),
   http.post('/api/v1/studio/spec/parse', async ({ request }) => {

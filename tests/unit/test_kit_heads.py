@@ -1,6 +1,6 @@
-"""Step 08, kit (scripts/heads/kit_heads.py): a step 07 head's coat as vector layers (decision 197) and artwork masks
+"""Step 08, kit (scripts/heads/kit_heads.py): a step 07 head's coat as vector layers and artwork masks
 on its own UVs, its default texture with each layer and artwork in its own colour, and --apply making it the breed's
-kit head (decision 194)."""
+kit head."""
 from __future__ import annotations
 
 import io
@@ -104,7 +104,7 @@ def test_apply_makes_it_the_kit_head_with_these_masks_and_keeps_a_committed_kits
     kit = lib.kit("dog", BREED)
     assert sorted(kit.masks[f"dog-{BREED}-head-1"]) == sorted(doc["masks"])   # the stale mask is gone
     assert kit.texture.colours["brows"].hex == doc["texture"]["colours"]["brows"]["hex"]
-    assert list(kit.map_urls) == [f"dog-{BREED}-head-1"] and kit.artworks   # the map the artworks are drawn on (decision 196)
+    assert list(kit.map_urls) == [f"dog-{BREED}-head-1"] and kit.artworks   # the map the artworks are drawn on
     with lib.db() as db:
         head = db.scalars(select(PartRow).where(PartRow.breed_id == BREED, PartRow.kind == "head")).one()
         assert head.source_key.endswith(".obj.zip")   # the step 07 OBJ, kept for Blender
@@ -122,7 +122,7 @@ def test_apply_makes_it_the_kit_head_with_these_masks_and_keeps_a_committed_kits
     obj = moved / BREED / f"{BREED}__head.obj"
     obj.write_text(obj.read_text() + "# edited\n")
     assert K.apply(moved, tmp_path / "08", doc, lib).startswith("skipped: kit version 1 is committed")
-    # ...unless asked to replace it (decision 199): the committed version stays as stored, the kit is to commit again
+    # ...unless asked to replace it: the committed version stays as stored, the kit is to commit again
     assert not K._head_unchanged(lib, BREED, obj.read_bytes())
     assert K.apply(moved, tmp_path / "08", doc, lib, replace_committed=True) == \
         "applied (replacing committed kit version 1's head)"
@@ -137,7 +137,7 @@ def test_apply_makes_it_the_kit_head_with_these_masks_and_keeps_a_committed_kits
     with lib.db() as db:
         db.scalars(select(PartRow).where(PartRow.breed_id == BREED, PartRow.kind == "head")).one().edited = False
         db.commit()
-    # the same head uploaded again, its GLB made anew (decision 201)
+    # the same head uploaded again, its GLB made anew
     assert K.apply(moved, tmp_path / "08", doc, lib, reupload=True) == "applied (replacing committed kit version 1's head)"
     with lib.db() as db:
         db.scalars(select(PartRow).where(PartRow.breed_id == BREED, PartRow.kind == "head")).one().edited = True
@@ -173,7 +173,7 @@ def test_the_eye_mask_is_its_circle_not_its_faces():
 
 
 def test_the_eyes_outline_is_their_circle_in_the_map_drawn_at_any_size():
-    """Decision 205: each eye's circle traced where it lies in the UVs, into the map's frame, EYE_NODES points a
+    """Each eye's circle traced where it lies in the UVs, into the map's frame, EYE_NODES points a
     periodic spline runs through; mirrored, it draws both eyes at any size."""
     n = 10
     xs = np.linspace(-10, 10, n + 1)
@@ -203,7 +203,7 @@ def test_the_eyes_outline_is_their_circle_in_the_map_drawn_at_any_size():
 
 
 def test_the_nose_is_its_faces_outline_as_a_simplified_spline_in_the_map():
-    """Decision 206: the nose's labelled faces traced, their stepped outline smoothed and kept as the fewest spline
+    """The nose's labelled faces traced, their stepped outline smoothed and kept as the fewest spline
     nodes within NOSE_SIMPLE_PX of it, the map's own artwork `nose`, drawn at any size."""
     n = 80   # a 20 mm sheet of 0.25 mm faces: at 512 texels a side, 6.4 a face, as a head's nose at NOSE_TRACE_PX
     xs = np.linspace(-10, 10, n + 1)
@@ -238,7 +238,7 @@ def _ellipse(cx, cy, rx, ry, n, start=90.0, sign=1.0):
 
 
 def test_a_region_the_coat_colours_is_redrawn_as_its_patch():
-    """Decision 207: a brow takes its coat patch as it is; the muzzle the patch's part inside its old outline, when
+    """A brow takes its coat patch as it is; the muzzle the patch's part inside its old outline, when
     that covers most of it and holds the nose; a spot that does not leaves the muzzle as it was."""
     AW = K.A.AW
     vm = {"regions": {"muzzle": _ellipse(0, -0.3, 0.2, 0.15, 20),               # node 0 the top, down the left

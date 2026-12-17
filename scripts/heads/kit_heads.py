@@ -1,27 +1,27 @@
 """Step 08, kit: every step 07 head ready to be its breed's kit head, and with --apply put in Studio's part library
-(decision 194).
+.
 
     python scripts/heads/08_kit.py [--breed beagle ...]            # write each head's masks, texture and review
     python scripts/heads/08_kit.py --apply [--breed beagle ...]    # and make them the breeds' kit heads
-    python scripts/heads/08_kit.py --apply --reupload-heads        # and remake every head's GLB from its OBJ (decision 201)
+    python scripts/heads/08_kit.py --apply --reupload-heads        # and remake every head's GLB from its OBJ
 
 The kit's head is the step 07 head: the conditioned mesh (symmetric, quads), its UVs on the breed's vector map and its
 remapped colour. Its template (dog-<breed>-head-1) gets, all in those UVs, 1024 px:
-  - the breed's coat as vectors (decision 197, vector_coat.py): colour A under up to three layers (coat_b, coat_c,
+  - the breed's coat as vectors (vector_coat.py): colour A under up to three layers (coat_b, coat_c,
     coat_d), each its own colour; a mask per layer and one per region switch (own_<region>: the layers' pieces on that
     region, which on this breed replace the catalogue's artwork for it; the brows, muzzle or crest so coloured are
-    redrawn in the map as their patch, the muzzle clipped to its old outline, decision 207). They replace decision
+    redrawn in the map as their patch, the muzzle clipped to its old outline). They replace decision
     151's `markings` and
     `markings_c` regions. `eye` and `nose` from step 05's labels (checked by hand), not found by colour; the eyes as
-    their circles (decision 199), each traced where it lies in the UVs into the map as an outline of EYE_NODES
-    points, the map's own artwork `eye`, so the kiosk and the print draw them at any size (decision 205); the nose
+    their circles, each traced where it lies in the UVs into the map as an outline of EYE_NODES
+    points, the map's own artwork `eye`, so the kiosk and the print draw them at any size; the nose
     as its labelled faces' outline, smoothed and simplified to the fewest spline nodes that keep within a texel of it,
-    the map's own artwork `nose` (decision 206);
-  - an artwork mask per data/artwork/*.json the breed has the regions for (decision 193) and does not colour itself:
+    the map's own artwork `nose`;
+  - an artwork mask per data/artwork/*.json the breed has the regions for and does not colour itself:
     brows, ears, ear_tips, eye_patches, muzzle, crest, blaze; each a marking the customer may switch on, in its own
-    colour (decision 194), drawn at its default size;
+    colour, drawn at its default size;
   - its vector map (<uv_layout>__map.json), the coat's layers in it, from which the kiosk and the print draw each
-    artwork and layer at the customer's size (decisions 196, 197); the masks above are the same drawing at the
+    artwork and layer at the customer's size; the masks above are the same drawing at the
     default size, and say what the head offers.
 The kit's default texture: colour A, every coat layer and region switch on, each layer and artwork in its own colour.
 
@@ -64,7 +64,7 @@ def artworks(folder: Path = ARTWORK) -> list[dict[str, Any]]:
 
 
 def palette_names() -> dict[str, str]:
-    """The colours a kit's colours are named after: the master coat palette (decision 198), else the vocabulary's."""
+    """The colours a kit's colours are named after: the master coat palette, else the vocabulary's."""
     import vector_coat as VC
     if VC.master_palette():
         return {c["name"]: c["hex"] for c in VC.master_palette()}
@@ -95,7 +95,7 @@ def labelled(folder: Path, tri_face: np.ndarray, region: str) -> np.ndarray:
     return np.flatnonzero(np.asarray(lab["face_region"])[tri_face] == lab["regions"].index(region))
 
 
-EYE_NODES = 32        # an eye's outline in its map: a fixed node count, a periodic spline through them (decision 205)
+EYE_NODES = 32        # an eye's outline in its map: a fixed node count, a periodic spline through them
 EYE_TRACE_PX = 4096   # the texels a side the eye's circle is traced at
 EYE_AREA_SLACK = 0.05  # the outline's area within this share of eye_mask's (its holes filled), or the head keeps eye_mask
 
@@ -142,7 +142,7 @@ def _eye_triangles(head: H.Head, eyes: np.ndarray, nose: np.ndarray, circle: dic
 
 def eye_mask(head: H.Head, eyes: np.ndarray, nose: np.ndarray, circle: dict[str, Any], size: int = H.MASK_PX,
              rings: int = 2) -> np.ndarray:
-    """The eyes' mask drawn from their circles (decision 199), not their faces: each texel the point of the surface
+    """The eyes' mask drawn from their circles, not their faces: each texel the point of the surface
     under it, its value the share of that texel within its side's circle (seen along the eye's axis), so the edge is
     the circle's, smooth, wherever the faces' borders step. A head whose circle eye_outline cannot trace keeps it."""
     out = np.zeros((size, size))
@@ -155,7 +155,7 @@ def eye_mask(head: H.Head, eyes: np.ndarray, nose: np.ndarray, circle: dict[str,
 
 def eye_outline(head: H.Head, eyes: np.ndarray, nose: np.ndarray, circle: dict[str, Any], nodes: int = EYE_NODES,
                 size: int = EYE_TRACE_PX) -> list[list[float]] | None:
-    """The eye's circle where it lies in the head's UVs, in its vector map's frame (decision 205): the line where the
+    """The eye's circle where it lies in the head's UVs, in its vector map's frame: the line where the
     surface under the eye (eye_mask's triangles) is the circle's radius from its axis, traced at `size` texels a side,
     its longest closed piece on the map's +x side, as `nodes` points evenly along it. A periodic spline through them,
     mirrored, is the eyes, so they are drawn at any size. None when no closed line is found."""
@@ -185,7 +185,7 @@ def eye_outline(head: H.Head, eyes: np.ndarray, nose: np.ndarray, circle: dict[s
 
 def filled(mask: np.ndarray) -> np.ndarray:
     """A mask with its holes filled: what is shut inside its pieces (a fold or dent in the eye that faces away from its
-    axis, which eye_mask leaves out) at 255. An eye has no hole, and its outline none (decision 205)."""
+    axis, which eye_mask leaves out) at 255. An eye has no hole, and its outline none."""
     from scipy import ndimage
 
     on = mask > 127
@@ -193,7 +193,7 @@ def filled(mask: np.ndarray) -> np.ndarray:
 
 
 def eye_artwork(points: list[list[float]]) -> dict[str, Any]:
-    """The eyes as the map's own artwork (decision 205): the outline through the points, mirrored to the other side."""
+    """The eyes as the map's own artwork: the outline through the points, mirrored to the other side."""
     return {"name": H.EYE, "features": [{"kind": "outline", "rings": [points], "mirror": True}]}
 
 
@@ -204,7 +204,7 @@ NOSE_AREA_SLACK = 0.05  # the spline's area within this share of the faces', or 
 
 
 def nose_outline(head: H.Head, nose: np.ndarray, size: int = NOSE_TRACE_PX) -> list[list[list[float]]]:
-    """The nose's painted faces as splines in the head's vector map (decision 206): the faces traced at `size` texels
+    """The nose's painted faces as splines in the head's vector map: the faces traced at `size` texels
     a side, their outline smoothed over NOSE_BLUR_PX, each piece's outline (a nose has no holes: they are filled) as
     the fewest nodes, evenly along it, whose periodic spline keeps within NOSE_SIMPLE_PX of it, anticlockwise."""
     import vector_coat as VC
@@ -235,11 +235,11 @@ def nose_outline(head: H.Head, nose: np.ndarray, size: int = NOSE_TRACE_PX) -> l
 
 
 def nose_artwork(rings: list[list[list[float]]]) -> dict[str, Any]:
-    """The nose as the map's own artwork (decision 206): an outline per piece, never mirrored (it spans the middle)."""
+    """The nose as the map's own artwork: an outline per piece, never mirrored (it spans the middle)."""
     return {"name": H.NOSE, "features": [{"kind": "outline", "rings": [r]} for r in rings]}
 
 
-REDEFINED = ("brows", "muzzle", "crest")   # regions a coat patch redefines (decision 207); never ears, eyes or nose
+REDEFINED = ("brows", "muzzle", "crest")   # regions a coat patch redefines; never ears, eyes or nose
 CLIPPED = ("muzzle",)   # the patch's part inside the old outline (it never grows into a blaze's stripe or eye rings)
 REGION_PX = 1024        # the texels a side a patch is traced at
 REGION_COVER = 2 / 3    # a clipped patch covers this much of the old region at least, and NOSE_IN of the nose
@@ -271,7 +271,7 @@ def _region_mask(vm: dict[str, Any], region: str) -> np.ndarray:
 
 def coat_regions(vm: dict[str, Any], switches: list[str]) -> tuple[dict[str, Any], dict[str, Any]]:
     """The map with each region in REDEFINED that the breed's coat colours (its own_<region> switch: pieces lying
-    MAJORITY in it, decision 197) redrawn as those pieces (decision 207), on the region's fixed nodes; and a report
+    MAJORITY in it) redrawn as those pieces, on the region's fixed nodes; and a report
     per region. A pair takes its pieces as they are, one a side; a CLIPPED region the pieces' part inside its old
     outline, when that covers REGION_COVER of it and NOSE_IN of the nose; a central one is one piece across the axis.
     The new region overlaps no other region more than the old did (REGION_CLEAR); the muzzle's landmarks are found
@@ -370,13 +370,13 @@ def prepare(breed: str, source: Path, arts: list[dict[str, Any]], names: dict[st
     vm = json.loads((folder / "vector_map.json").read_text())
     coat = VC.vectorise(vm, head.texture, shape=VC.geometry(folder / f"{breed}__head.obj"))
     own, switches = VC.artworks(coat), VC.overrides(coat)
-    vm, redrawn = coat_regions({**vm, "artworks": own}, switches)   # a region the coat colours is its patch (decision 207)
+    vm, redrawn = coat_regions({**vm, "artworks": own}, switches)   # a region the coat colours is its patch
     eye, nose = {"drawn": "faces"}, {"drawn": "faces"}
-    if circle and H.EYE in masks:   # the eyes as their circles, not their faces (decision 199)
+    if circle and H.EYE in masks:   # the eyes as their circles, not their faces
         traced = eye_mask(head, regions.eye_faces, regions.nose_faces, circle)
         masks[H.EYE] = traced
         points = eye_outline(head, regions.eye_faces, regions.nose_faces, circle)
-        if points is not None:   # drawn from the map at any size (decision 205)
+        if points is not None:   # drawn from the map at any size
             art = eye_artwork(points)
             drawn = A.AW.mask({**vm, "artworks": [*own, art]}, art, H.MASK_PX)
             ratio = float(drawn.astype(np.int64).sum()) / max(float(filled(traced).astype(np.int64).sum()), 1.0)
@@ -386,7 +386,7 @@ def prepare(breed: str, source: Path, arts: list[dict[str, Any]], names: dict[st
                 masks[H.EYE] = drawn
                 eye["drawn"] = "outline"
     rings = nose_outline(head, regions.nose_faces) if H.NOSE in masks else []
-    if rings:   # the nose as its faces' spline, drawn from the map at any size (decision 206)
+    if rings:   # the nose as its faces' spline, drawn from the map at any size
         art = nose_artwork(rings)
         drawn = A.AW.mask({**vm, "artworks": [*vm["artworks"], art]}, art, H.MASK_PX)
         ratio = float(drawn.astype(np.int64).sum()) / max(float(masks[H.NOSE].astype(np.int64).sum()), 1.0)
@@ -477,8 +477,8 @@ def apply(source: Path, out: Path, doc: dict[str, Any], lib, replace_committed: 
     kit keeps its head: if the library's head is this step 07 OBJ, only its masks, map and texture change (the kit is
     then changed, to commit again); if not, it is skipped, unless replace_committed: then the step 07 head replaces
     it (never a head edited by hand in Studio), the committed version staying as it was stored, and the kit is
-    changed, to commit as its next version (decision 199). reupload: the step 07 head replaces it even when the library's
-    head is from the same OBJ, made again by the current OBJ-to-GLB conversion (decision 201); implies replace_committed."""
+    changed, to commit as its next version. reupload: the step 07 head replaces it even when the library's
+    head is from the same OBJ, made again by the current OBJ-to-GLB conversion; implies replace_committed."""
     from sqlalchemy import select
 
     from backend.api import models as m
@@ -536,7 +536,7 @@ def main(argv: list[str] | None = None) -> int:
                     help="with --apply: a committed kit's head too is replaced by step 07's (never one edited by hand)")
     ap.add_argument("--reupload-heads", action="store_true",
                     help="with --apply: upload every step 07 head again, an unchanged one too, so the library remakes its GLB "
-                         "(after a change to the OBJ-to-GLB conversion, decision 201); implies --replace-committed")
+                         "(after a change to the OBJ-to-GLB conversion); implies --replace-committed")
     args = ap.parse_args(argv)
     breeds = args.breed or sorted(d.name for d in args.source.iterdir() if (d / "remap.json").is_file()
                                   and json.loads((d / "remap.json").read_text()).get("status") == "mapped")

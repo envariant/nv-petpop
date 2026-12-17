@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The breed database with the anatomical part prompts (decisions 141, 142), derived from the pebble one.
+"""The breed database with the anatomical part prompts, derived from the pebble one.
 
     python scripts/derive_anatomical_breeds.py [--src data/breeds/dog_pebbles_simple.json] [--out data/breeds/dog_breeds_anatomical.json]
 
@@ -20,7 +20,7 @@ and the pebble prompts (ears, coat features such as topknots, ruffs and beards; 
 folds are left out); the head sentence is data/breeds/dog_head_notes.json, written per breed; the other parts' come
 from the pebble prompts' proportions, topline and carriage. What the pipeline needs stays: one part per image, the left
 legs, the front to the left, a base to stand on, a root where the tail joins. `pebble_counts` is dropped; `part_types`
-(the shared library's variants, decision 130), `preset` and `surface` are kept as they are. Every prompt must match the
+(the shared library's variants), `preset` and `surface` are kept as they are. Every prompt must match the
 pebble templates; anything else stops the script rather than slipping through unconverted.
 """
 from __future__ import annotations
@@ -86,8 +86,8 @@ def cap(s: str) -> str:
 
 def head(b: dict, prompt: str, notes: dict) -> str:
     """As Nishant's Cane Corso: skull, muzzle, coat features and ears as rounded triangular forms; the breed's note; a
-    small nose; eye sockets for the inserts (decision 141). A breed's entry under `forms` in the notes file replaces
-    its ear form (`ears`) or its coat-feature forms (`extras`), for what the pebble prompts miss (decision 144)."""
+    small nose; eye sockets for the inserts. A breed's entry under `forms` in the notes file replaces
+    its ear form (`ears`) or its coat-feature forms (`extras`), for what the pebble prompts miss."""
     label, breed, pre = b["label"], b["id"], b["preset"]["head"]
     brachy = pre.get("brachycephalic")
     skull = "domed " if brachy else {"wide": "broad ", "narrow": "narrow "}.get(pre.get("muzzle_width"), "")
@@ -193,7 +193,7 @@ def derive(src: dict, notes: dict) -> dict:
         breeds.append({k: nb[k] for k in [*[k for k in b if k != "pebble_counts"]] if k in nb})
     out = {k: v for k, v in src.items() if k != "breeds"}
     out["style"] = STYLE_NOTE
-    out["derived_from"] = "dog_pebbles_simple.json (scripts/derive_anatomical_breeds.py, decision 141)"
+    out["derived_from"] = "dog_pebbles_simple.json (scripts/derive_anatomical_breeds.py)"
     out["breeds"] = breeds
     return out
 

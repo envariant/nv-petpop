@@ -1,4 +1,4 @@
-"""Guessed part sizes (decision 128): the breed database's proportions read right, the table is current, and an
+"""Guessed part sizes: the breed database's proportions read right, the table is current, and an
 uploaded part is scaled to its guess with its texture kept (a mirrored right leg too)."""
 from __future__ import annotations
 
@@ -45,7 +45,7 @@ def test_table_is_current_and_sane():
         for p in b["parts"].values():
             assert all(x > 0 for x in p["size_mm"])
     corgi, dane = table["breeds"]["corgi_pembroke"], table["breeds"]["great_dane"]
-    # keyed by the breed's part types: the shared library's variant names (decision 130)
+    # keyed by the breed's part types: the shared library's variant names
     assert corgi["defaults"] == {"head": "default", "torso": "long_low", "front_leg": "paw", "hind_leg": "bean", "tail": "bob"}
     assert set(corgi["parts"]) == {"head/default", "torso/long_low", "front_leg/paw", "hind_leg/bean", "hind_leg/sitting_fold", "tail/bob"}
     size = lambda b, kind: b["parts"][f"{kind}/{b['defaults'][kind]}"]["size_mm"]  # noqa: E731
@@ -82,7 +82,7 @@ def test_stretch_and_recipe():
     assert S.stretch_guess("dog", "no_such_breed", "torso", "standard", [1, 1, 1]) == [1.0, 1.0, 1.0]
     from petpop_library import breed_parts as B  # noqa: PLC0415
 
-    r = B.recipe("dog", "corgi_pembroke")  # decision 131: from the per-breed parts file, seeded from the database
+    r = B.recipe("dog", "corgi_pembroke")  # From the per-breed parts file, seeded from the database
     assert r["defaults"]["torso"] == "long_low" and r["allowed"]["hind_leg"] == ["bean", "sitting_fold"]
     assert r["presets"]["torso/long_low"][0]["preset_id"] == "default" and r["sitting"] == "sitting_fold"
     assert r["texture"]["base"]["hex"] == "#B85716" and "white_blaze" in r["texture"]["markings"]

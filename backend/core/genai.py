@@ -164,7 +164,7 @@ def current() -> Profile:
     return Profile()
 
 
-# ------------------------------------------------------------------ per-job profiles (decision 113)
+# ------------------------------------------------------------------ per-job profiles
 
 def studio_profiles() -> list[str]:
     """Profiles Studio may run a job on: PETPOP_STUDIO_PROFILES (comma-separated), always led by the default
@@ -200,7 +200,7 @@ PATH_KEYS = {"default", "by_kind"}
 
 
 def pipelines(name: str) -> list[dict[str, Any]]:
-    """A profile's pipelines (decision 114): paths other than `default` and `by_kind`, in file order."""
+    """A profile's pipelines: paths other than `default` and `by_kind`, in file order."""
     paths = Profile(name).get("paths") or {}
     default = paths.get("default")
     return [{"name": k, "title": v.get("title", k.replace("_", " ")), "default": k == default,
@@ -220,7 +220,7 @@ def resolve_pipeline(name: str, requested: str | None, kind: str = "pipeline") -
 
 
 def options(name: str) -> list[dict[str, Any]]:
-    """A profile's quality switches (decision 115), in file order."""
+    """A profile's quality switches, in file order."""
     return [{"name": k, "title": v["title"], "default": bool(v["default"]), "credits": v.get("credits"), "note": v.get("note")}
             for k, v in (Profile(name).get("options") or {}).items()]
 
@@ -244,7 +244,7 @@ def option_params(genai: Profile, chosen: dict[str, bool] | None) -> dict[str, A
 
 
 def option_segmentation(genai: Profile, chosen: dict[str, bool] | None) -> dict[str, Any] | None:
-    """The provider segmentation a job's switches ask for (decision 121): the switched-on option's request fields."""
+    """The provider segmentation a job's switches ask for: the switched-on option's request fields."""
     for k, o in (genai.get("options") or {}).items():
         if o.get("segmentation") is not None and (chosen or {}).get(k, o["default"]):
             return dict(o["segmentation"].get("params") or {})

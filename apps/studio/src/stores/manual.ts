@@ -1,4 +1,4 @@
-// Manual mode (decision 111): provider requests the operator runs in the vendor's own app (Tripo Studio). The inbox
+// Manual mode: provider requests the operator runs in the vendor's own app (Tripo Studio). The inbox
 // lists them; uploading an output resumes its job.
 import { defineStore } from 'pinia';
 import { ref } from 'vue';

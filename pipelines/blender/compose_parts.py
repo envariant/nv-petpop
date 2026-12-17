@@ -1,11 +1,11 @@
-"""Compose a figure from a part kit in Blender (decision 127, docs/PARTS.md section 3).
+"""Compose a figure from a part kit in Blender (docs/PARTS.md section 3).
 
 job: {"parts": [{"path": GLB, "matrix": 4x4 row-major in the glTF frame, "mirrored": bool, "slot": str,
                  "source": zip of the uploaded OBJ + MTL + textures | absent, "source_matrix": 4x4}, ...],
       "out_glb": path, "out_stl": path | null, "fuse": bool, "voxel_mm": float, "modify": path to a .py | null}
 
 Each part is imported, moved by its matrix (glTF frame, converted to Blender's Z-up and back), its faces turned back
-outward when the matrix mirrors it, then all are joined. A part uploaded as an OBJ (decision 138) is read from its
+outward when the matrix mirrors it, then all are joined. A part uploaded as an OBJ is read from its
 original, quads and n-gons as authored, moved by its upload matrix (the scale onto its size guess) then its own.
 `fuse` remeshes the joined figure into one watertight surface (voxel size `voxel_mm`) so the print has no internal
 walls at the joints. `modify` names a Python file whose

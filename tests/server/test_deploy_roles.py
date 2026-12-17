@@ -1,4 +1,4 @@
-"""Split deployments (decision 124): a cloud backend and a studio backend side by side in one process, the studio's sync
+"""Split deployments: a cloud backend and a studio backend side by side in one process, the studio's sync
 agent talking to the cloud through a test client. Releases go up, bespoke requests come down and their results go
 back, finished orders' print bundles land in the shop's fulfilment folder; each role refuses the other's routes."""
 from __future__ import annotations

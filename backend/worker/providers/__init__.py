@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from .base import AwaitingOperator, Generated, Provider, ProviderError, ProviderUnsupported, provider_config  # noqa: F401
 
-# A provider kind is a class; "manifest" (decision 109) runs any API described by config/providers/<manifest>.yaml.
-# "manual" (decision 111) builds the same requests but hands them to the operator instead of sending them.
+# A provider kind is a class; "manifest" runs any API described by config/providers/<manifest>.yaml.
+# "manual" builds the same requests but hands them to the operator instead of sending them.
 KINDS = {"manifest": "backend.worker.providers.manifest:ManifestProvider",
          "manual": "backend.worker.providers.manual:ManualProvider"}
 

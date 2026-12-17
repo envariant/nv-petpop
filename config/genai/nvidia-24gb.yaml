@@ -39,7 +39,7 @@ parser:
 image:
   backend: comfy
   service: comfy
-  # Concept: plain txt2img with BiRefNet matting, as on the Mac (decisions 86, 98). Views stay per-view SDXL until
+  # Concept: plain txt2img with BiRefNet matting, as on the Mac. Views stay per-view SDXL until
   # the NVIDIA image provides MV-Adapter's diffusers folders by path (S6); then views: 02b_views_mvadapter.json.
   workflows: {concept: 01b_concept_txt2img.json, views: 02_views_ipadapter.json, views_alt: 02b_views_mvadapter.json, matte: 05_matte_birefnet.json}
   lora_trigger: petpop_style

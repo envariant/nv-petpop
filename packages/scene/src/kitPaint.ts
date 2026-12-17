@@ -1,4 +1,4 @@
-// Painting a figure of part kits (decisions 135, 139): the twin of petpop_library/kit_figure.py's sample_mask,
+// Painting a figure of part kits: the twin of petpop_library/kit_figure.py's sample_mask,
 // paint_layers, paint_tile, stamp_tile, mirror_stamp and _landmarks. The same float64 sums in the same order, the
 // same 8-bit rounding and the atlas rasteriser for stamps, so a part's tile on screen is its tile in the print, byte
 // for byte (gate 7 compares them).
@@ -63,7 +63,7 @@ export function paintLayers(size: number, t: KitTexture, masks: Map<string, Mask
     const m = masks.get(name);
     if (!m) continue;
     // a mask the tile's own size is read in place (sampleMask's own values, data / 255), without a copy: a 2048 tile
-    // is 4M texels (decision 204)
+    // is 4M texels
     const own = m.w === size && m.h === size;
     const w = own ? null : sampleMask(m, size);
     const d = m.data;

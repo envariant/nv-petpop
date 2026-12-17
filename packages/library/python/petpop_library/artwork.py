@@ -1,4 +1,4 @@
-"""Artwork drawn from a head's vector map (decisions 189 to 196): the reference the kiosk's copy follows bit for bit.
+"""Artwork drawn from a head's vector map: the reference the kiosk's copy follows bit for bit.
 
 A head's vector map (step 07) gives its regions as closed splines with a fixed number of nodes, node k the same place
 on every breed, in the map's frame (the eyes' midpoint at the origin, y up, the island about unit area). An artwork
@@ -457,17 +457,17 @@ def mask(vm: dict[str, Any], art: dict[str, Any], px: int = 1024, size: float | 
 
 
 # ---------------------------------------------------------------------------------------------------- releases
-MASK_PX = 1024   # a kit mask's size; a kit's artwork is drawn at the size of the tile it paints (decision 203)
+MASK_PX = 1024   # a kit mask's size; a kit's artwork is drawn at the size of the tile it paints
 MAP_KEYS = ("breed", "version", "regions", "island_nodes", "landmarks", "landmark_nodes", "artworks")
-COAT = ("coat_b", "coat_c", "coat_d")   # a breed's own coat layers (decision 197), painted in this order over colour A
+COAT = ("coat_b", "coat_c", "coat_d")   # a breed's own coat layers, painted in this order over colour A
 OWN = "own_"                           # own_<region>: a breed's own artwork for a region, a switch that paints nothing
-EYE = "eye"                            # a head's eyes, its own artwork: their circles traced into its map (decision 205)
-NOSE = "nose"                          # its nose, its own artwork: its painted faces' outline as a spline (decision 206)
+EYE = "eye"                            # a head's eyes, its own artwork: their circles traced into its map
+NOSE = "nose"                          # its nose, its own artwork: its painted faces' outline as a spline
 FEATURES = (EYE, NOSE)                 # the head's own artworks that are not its coat: outlines, never switched
 
 
 def is_switch(name: str | None) -> bool:
-    """A marking that only switches a breed's own artwork for a region on (own_<region>, decision 197)."""
+    """A marking that only switches a breed's own artwork for a region on (own_<region>)."""
     return bool(name) and name.startswith(OWN)
 
 
@@ -480,8 +480,8 @@ def paint_order(names: list[str | None]) -> list[str]:
 
 def release_map(vm: dict[str, Any]) -> dict[str, Any]:
     """What a release carries of a head's vector map (step 07): what its artwork is drawn from, the breed's own
-    coat (decision 197): its layers as artworks of outlines, each named for its layer, each feature `when` one of the
-    breed's switches; and its eyes and nose (decisions 205, 206): artworks named `eye` and `nose` of outlines, never
+    coat: its layers as artworks of outlines, each named for its layer, each feature `when` one of the
+    breed's switches; and its eyes and nose: artworks named `eye` and `nose` of outlines, never
     switched."""
     missing = [k for k in ("regions", "island_nodes") if k not in vm]
     if missing:

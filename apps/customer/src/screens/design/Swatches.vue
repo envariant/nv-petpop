@@ -6,7 +6,7 @@ defineEmits<{ pick: [string] }>();
 </script>
 
 <template>
-  <!-- in rows of perRow (the fur palette's rows of eight, decision 198); a phone, too narrow for eight touch targets,
+  <!-- in rows of perRow (the fur palette's rows of eight); a phone, too narrow for eight touch targets,
        halves each row, so a family still starts its own line -->
   <div v-if="perRow" class="rows grid w-full gap-2 pb-1" :style="{ '--per-row': perRow, '--half-row': Math.ceil(perRow / 2), '--swatch': size }">
     <Swatch v-for="o in options" :key="o.name" :hex="o.hex" :label="label(o.name)" :size="size" fit :selected="o.hex.toUpperCase() === value.toUpperCase()"

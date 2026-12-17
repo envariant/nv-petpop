@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A breed's coat as vectors (decision 197): its step 07 texture split into up to four colours, laid one on another.
+"""A breed's coat as vectors: its step 07 texture split into up to four colours, laid one on another.
 
 The texture (on the breed's step 07 UVs, the vector map's frame) is read at PX a side inside the island. The eyes and
 nose are left out (they are layers of their own over everything); once the colours are found, each eye's and the

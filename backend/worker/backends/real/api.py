@@ -4,7 +4,7 @@ record what each call cost in the stage notes.
 
     image:  backend: api, provider: <name>, params: {...}
     shape:  backend: api, provider: <name>, params: {...}, fallback: {seed_offset, params}
-    paths:  the pipelines (decision 114): views: none (shape from the concept) | generate (Stage C asks the provider
+    paths:  the pipelines: views: none (shape from the concept) | generate (Stage C asks the provider
             for four views; Stage D then sends all four to its multiview-to-model)
 """
 from __future__ import annotations
@@ -64,7 +64,7 @@ class ApiShapeBackend:
         return ShapeResult(glb=normalise_glb(g.data, self.cfg), co=None, tris=None, backend=self.name)
 
     def _params(self, ctx, extra: dict[str, Any] | None = None) -> dict[str, Any]:
-        """The profile's shape parameters, the job's quality switches (decision 115) on top, then `extra`."""
+        """The profile's shape parameters, the job's quality switches on top, then `extra`."""
         from backend.core.genai import option_params
 
         return {**(self.cfg.get("params") or {}), **option_params(ctx.settings.genai, getattr(ctx, "options", None)), **(extra or {})}

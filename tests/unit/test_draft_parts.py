@@ -1,4 +1,4 @@
-"""Drafting a figure from parts exported one at a time (decisions 128, 130; scripts/draft_parts.py): every part fitted
+"""Drafting a figure from parts exported one at a time (scripts/draft_parts.py): every part fitted
 to its size guess about the centre line, joints guessed from shape, shared parts stretched to the breed, the sitting
 pose once the sitting hind leg is there, every figure standing on the floor."""
 from __future__ import annotations
@@ -98,7 +98,7 @@ def test_a_breed_on_the_shared_library(tmp_path):
 
 
 def test_a_breed_entry_with_torso_presets(tmp_path, monkeypatch):
-    """A breed's entry in the per-breed parts file (decision 131) with a second torso preset: drafted as its own figure,
+    """A breed's entry in the per-breed parts file with a second torso preset: drafted as its own figure,
     the torso stretched and the legs on its moved sockets."""
     from petpop_library import breed_parts as B  # noqa: PLC0415
 
@@ -141,7 +141,7 @@ def box_obj(ext, scale: float, at, mtl: str | None = None) -> bytes:
 
 
 def test_obj_parts_keep_their_quads_for_blender(tmp_path):
-    """Decision 138: parts exported as OBJs (quads, an MTL, a texture), facing -Z: triangulated and fitted for Studio
+    """Parts exported as OBJs (quads, an MTL, a texture), facing -Z: triangulated and fitted for Studio
     and the app, the original kept beside the GLB with the matrix that fits it, so Blender composes the quads."""
     import io  # noqa: PLC0415
     import zipfile  # noqa: PLC0415

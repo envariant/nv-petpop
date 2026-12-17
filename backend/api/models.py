@@ -2,29 +2,29 @@
 identical OpenAPI document (data/schema/openapi.json). 2.0.0 splits the surface into /kiosk and /studio; 3.0.0 adds
 the kiosk library mode (releases, compositions, Stage-F-only exports) and moves bespoke onto a composition; 3.1.0
 adds Studio's curation: batches, review, the parts and pattern editors, publish and releases; 3.9.0 adds payment for
-an order (decision 125: HitPay, PayNow and cards); 3.10.0 adds customer accounts (email and phone codes, Sign in
-with Apple and Google), the contact an order needs, the account's orders and devices, and an itemised quote
-(decision 126); 3.11.0 adds the Studio part library: breeds as kits of parts rigged at joints (decision 127); 3.12.0 adds
-notes to a part upload (mirrored, scaled to the breed's size guess, decision 128); 3.13.0 adds the shared library of
-torsos, legs and tails, each breed's allowed variants, per-breed stretches and default texture (decision 130); 3.14.0
-adds torso presets, the customers' shape choices, each a stretch and socket offsets (decision 131); 3.15.0 adds a
+an order (HitPay, PayNow and cards); 3.10.0 adds customer accounts (email and phone codes, Sign in
+with Apple and Google), the contact an order needs, the account's orders and devices, and an itemised quote;
+3.11.0 adds the Studio part library: breeds as kits of parts rigged at joints; 3.12.0 adds
+notes to a part upload (mirrored, scaled to the breed's size guess); 3.13.0 adds the shared library of
+torsos, legs and tails, each breed's allowed variants, per-breed stretches and default texture; 3.14.0
+adds torso presets, the customers' shape choices, each a stretch and socket offsets; 3.15.0 adds a
 third colour to a breed's default texture, edited in the workbench; 3.16.0 adds marking and pattern masks on texture
-templates, uploaded with the parts and carried by releases with the kits (decision 133); 3.17.0 adds composition 3.0,
-a figure of part kits (decision 134); 3.18.0 prices options and extras as quote lines from config/pricing.json and adds
-POST /kiosk/quote (decision 137); 3.19.0 takes parts as OBJs with their MTL and textures, the original kept for
-Blender, quads and all (decision 138); 3.20.0 lets a composition 3.0 carry extras and spots painted on its parts and
-start a bespoke figure (decision 139); 3.21.0 adds a kit's scope: a breed with only head parts commits as a head-only
-kit (kit-4), which release 3.1 carries (decision 150); 3.22.0 adds composition 3.1: a figure, or a head-only kit's
-head alone as a bust, priced by its own line (decision 150); 3.23.0 gives each part its texture template and a kit
-its masks' URLs, and removes a mask, so Studio shows and curates a bust's colour regions (decision 152); 3.23.1 marks
+templates, uploaded with the parts and carried by releases with the kits; 3.17.0 adds composition 3.0,
+a figure of part kits; 3.18.0 prices options and extras as quote lines from config/pricing.json and adds
+POST /kiosk/quote; 3.19.0 takes parts as OBJs with their MTL and textures, the original kept for
+Blender, quads and all; 3.20.0 lets a composition 3.0 carry extras and spots painted on its parts and
+start a bespoke figure; 3.21.0 adds a kit's scope: a breed with only head parts commits as a head-only
+kit (kit-4), which release 3.1 carries; 3.22.0 adds composition 3.1: a figure, or a head-only kit's
+head alone as a bust, priced by its own line; 3.23.0 gives each part its texture template and a kit
+its masks' URLs, and removes a mask, so Studio shows and curates a bust's colour regions; 3.23.1 marks
 uploaded files `format: binary` as well as by media type, as the pinned FastAPI writes them (no change on the wire);
 3.24.0 gives a texture a colour per marking, `colours`, so a head's artwork options (brows, ears, eye patches, muzzle,
-crest, blaze) each take their own colour (decision 194); 3.25.0 gives a texture `sizes`, an artwork's size from 0 to 1,
+crest, blaze) each take their own colour; 3.25.0 gives a texture `sizes`, an artwork's size from 0 to 1,
 and a kit its head templates' vector maps (`map_urls`) and the artworks drawn on them (`artworks`), so the kiosk and
-Studio draw each artwork at its size as the print does (decision 196); 3.26.0 widens a colour's name to the master
-coat palette's 24, three rows of eight, the names it shares with the old twelve taking the palette's shades (decision
-198); 3.27.0 gives a breed its thumbnail, `thumbnail_url`, from the active release, whose kits carry one each from
-release 3.3 (decision 210)."""
+Studio draw each artwork at its size as the print does; 3.26.0 widens a colour's name to the master
+coat palette's 24, three rows of eight, the names it shares with the old twelve taking the palette's shades; 3.27.0 gives a breed its thumbnail, `thumbnail_url`, from the active release, whose kits carry one each from
+release 3.3; 3.28.0 gives a breed its `short_label`, the name its tile shows in at most two lines,
+and a breed search matches it as well as the label."""
 from __future__ import annotations
 
 from datetime import datetime
@@ -32,7 +32,7 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, WithJsonSchema
 
-API_VERSION = "3.27.0"
+API_VERSION = "3.28.0"
 
 # Placeholders swapped for $refs to the JSON-Schema-derived components in contract.contract_openapi().
 PetSpec = Annotated[dict[str, Any], WithJsonSchema({"type": "object", "x-petpop-ref": "PetSpec"})]
@@ -82,14 +82,14 @@ class QuoteItem(_M):
 
 
 class Quote(_M):
-    """What an order costs, line by line (the figurine, then any options and extras, decision 126); `total` is what a
+    """What an order costs, line by line (the figurine, then any options and extras); `total` is what a
     payment asks for."""
     items: list[QuoteItem]
     total: Price
 
 
 class PaymentOffer(_M):
-    """How this server takes payment for an order (decision 125). Absent when orders are not paid for in the app
+    """How this server takes payment for an order. Absent when orders are not paid for in the app
     (payments off: the shop takes payment at the counter)."""
     price: Price
     methods: list[PaymentMethod]
@@ -170,10 +170,12 @@ class Breed(_M):
     id: str
     species: Species
     label: str
+    short_label: str = Field(description="The name the kiosk's breed grid shows, in at most two lines of a tile; the "
+                             "label itself when that fits. A search matches either.")
     prompt_hint: str
     preset: dict[str, Any] = Field(description="Default values for every PetSpec field the breed fixes.")
     thumbnail_url: str | None = Field(None, description="The breed's kit in its default design, rendered when the "
-                                      "active release was packed (decision 210); null when the release has none.")
+                                      "active release was packed; null when the release has none.")
 
 
 class BreedList(_M):
@@ -254,9 +256,9 @@ class Job(_M):
     artefacts: list[Artefact]
     previews: dict[str, str] = Field(description="Latest preview URL per kind (concept, view_front, shape, glb ...).")
     result_url: str | None = Field(None, description="Signed public result page URL for the QR code (7 days).")
-    genai_profile: str | None = Field(None, description="The GenAI profile the job runs on, fixed at creation (decision 113).")
-    pipeline: str | None = Field(None, description="Its pipeline, e.g. single_view or multiview, fixed at creation (decision 114).")
-    options: dict[str, bool] | None = Field(None, description="Its quality switches, fixed at creation (decision 115).")
+    genai_profile: str | None = Field(None, description="The GenAI profile the job runs on, fixed at creation.")
+    pipeline: str | None = Field(None, description="Its pipeline, e.g. single_view or multiview, fixed at creation.")
+    options: dict[str, bool] | None = Field(None, description="Its quality switches, fixed at creation.")
     ticket: str | None = None
     spec: PetSpec
 
@@ -328,7 +330,7 @@ class StaffQueue(_M):
     gpu: GpuStatus
 
 
-# --------------------------------------------------------------------------- per-job GenAI profiles (decision 113, API 3.3.0)
+# --------------------------------------------------------------------------- per-job GenAI profiles (API 3.3.0)
 
 class GenaiPipeline(_M):
     name: str
@@ -353,8 +355,8 @@ class GenaiProfileInfo(_M):
     host: str = Field(description="Where the GenAI runs: cpu, apple-silicon, nvidia or api.")
     ready: bool = Field(description="False when a key it needs is missing from the server's environment.")
     missing: list[str] = Field(description="Environment variables it needs that are not set (names only).")
-    pipelines: list[GenaiPipeline] = Field(description="What a job on it can run (decision 114); empty = one fixed pipeline.")
-    options: list[GenaiOption] = Field(description="Quality switches a job on it can toggle (decision 115).")
+    pipelines: list[GenaiPipeline] = Field(description="What a job on it can run; empty = one fixed pipeline.")
+    options: list[GenaiOption] = Field(description="Quality switches a job on it can toggle.")
 
 
 class GenaiProfiles(_M):
@@ -362,7 +364,7 @@ class GenaiProfiles(_M):
     items: list[GenaiProfileInfo]
 
 
-# --------------------------------------------------------------------------- manual mode (decision 111, API 3.2.0)
+# --------------------------------------------------------------------------- manual mode (API 3.2.0)
 
 ManualCapability = Literal["text_to_image", "image_to_model", "multiview_to_model", "image_to_multiview", "segment_model"]
 
@@ -442,7 +444,7 @@ class LibraryFamily(_M):
 
 
 class LibraryMesh(_M):
-    """One library mesh (decision 116): every breed listed here shares it; part variants apply only to it."""
+    """One library mesh: every breed listed here shares it; part variants apply only to it."""
     id: str
     name: str
     breeds: list[str] = Field(description="Every breed whose family is built on this mesh.")
@@ -503,7 +505,7 @@ class LibraryPatterns(_M):
 
 
 class QuoteRequest(_M):
-    """A design to price as it stands (decision 137); nothing is saved."""
+    """A design to price as it stands; nothing is saved."""
     composition: Composition
 
 
@@ -558,7 +560,7 @@ class KioskOrder(_M):
     thumbnail_url: str | None
 
 
-# --------------------------------------------------------------------------- customer accounts (decision 126, API 3.10.0)
+# --------------------------------------------------------------------------- customer accounts (API 3.10.0)
 
 Channel = Literal["email", "phone"]
 Provider = Literal["apple", "google"]
@@ -671,7 +673,7 @@ class LibraryCandidate(_M):
     version: int
     kind: Literal["family", "region"]
     region: Region | None
-    mesh_id: str | None = Field(None, description="The mesh it is built on: a curated figurine's family is on its own mesh (decision 119).")
+    mesh_id: str | None = Field(None, description="The mesh it is built on: a curated figurine's family is on its own mesh.")
     name: str
     status: ItemStatus
     tags: list[str]
@@ -703,7 +705,7 @@ class BatchSummary(_M):
     accepted: int
     rejected: int
     published: int
-    meshes_published: int = Field(description="Figurines whose family, on the figurine's own mesh, is published (decision 119).")
+    meshes_published: int = Field(description="Figurines whose family, on the figurine's own mesh, is published.")
 
 
 class Batch(_M):
@@ -713,9 +715,9 @@ class Batch(_M):
     created_by: str
     created_at: datetime
     request: dict[str, Any]
-    genai_profile: str | None = Field(None, description="The GenAI profile its figurines run on (decision 113).")
-    pipeline: str | None = Field(None, description="Their pipeline (decision 114).")
-    options: dict[str, bool] | None = Field(None, description="Their quality switches (decision 115).")
+    genai_profile: str | None = Field(None, description="The GenAI profile its figurines run on.")
+    pipeline: str | None = Field(None, description="Their pipeline.")
+    options: dict[str, bool] | None = Field(None, description="Their quality switches.")
     summary: BatchSummary
     figurines: list[BatchFigurine]
 
@@ -793,7 +795,7 @@ class ReleaseList(_M):
     items: list[ReleaseInfo]
 
 
-# --------------------------------------------------------------------------- part kits (decision 127, API 3.11.0)
+# --------------------------------------------------------------------------- part kits (API 3.11.0)
 
 PartKind = Literal["head", "torso", "front_leg", "hind_leg", "tail"]
 Slot = Literal["head", "front_left", "front_right", "hind_left", "hind_right", "tail"]
@@ -827,14 +829,14 @@ class RigGuess(_M):
 
 
 class SocketOffset(_M):
-    """A breed's move of a torso socket (decision 131): translation in mm, then a turn of the socket's frame about its
+    """A breed's move of a torso socket: translation in mm, then a turn of the socket's frame about its
     position, Euler degrees about x, then y, then z (fixed axes)."""
     translate: Vec3 = [0.0, 0.0, 0.0]
     rotate: Vec3 = [0.0, 0.0, 0.0]
 
 
 class TorsoPreset(_M):
-    """A named shape for a torso variant on a breed (decision 131): what customers choose. The first is 'default'."""
+    """A named shape for a torso variant on a breed: what customers choose. The first is 'default'."""
     preset_id: str = Field(pattern=r"^[a-z0-9_]{1,40}$")
     label: str = Field(min_length=1, max_length=60)
     stretch: Vec3 | None = Field(None, description="Per-axis stretch; null: the torso variant's own (the default preset's).")
@@ -855,13 +857,13 @@ class Part(_M):
     guess: dict[str, RigGuess] = Field(description="The first guess per joint ('joint', or a slot for the torso).")
     edited: bool = Field(description="The rig was changed in the workbench since the first guess.")
     mirrored: bool = Field(description="Supplied as a right leg; kept as its left mirror image.")
-    shared: bool = Field(False, description="From the species' shared library (decision 130): its rig is the same for every breed.")
-    stretch: Vec3 = Field([1.0, 1.0, 1.0], description="Per-axis scale of the part on this breed (decision 130).")
+    shared: bool = Field(False, description="From the species' shared library: its rig is the same for every breed.")
+    stretch: Vec3 = Field([1.0, 1.0, 1.0], description="Per-axis scale of the part on this breed.")
     stretch_edited: bool = Field(False, description="The stretch was set in the workbench (otherwise it is the size guess).")
     presets: list[TorsoPreset] = Field([], description="A torso's presets on this breed, the default first, each stretch filled in.")
-    source_url: str | None = Field(None, description="Uploaded as an OBJ (decision 138): the original, its MTL and textures, "
+    source_url: str | None = Field(None, description="Uploaded as an OBJ: the original, its MTL and textures, "
                                    "zipped. Blender composes from it, quads as authored; mesh_url is its triangulated GLB.")
-    uv_layout: str | None = Field(None, description="The texture template its UVs follow, which its masks are drawn on (decision 129).")
+    uv_layout: str | None = Field(None, description="The texture template its UVs follow, which its masks are drawn on.")
 
 
 class Pose(_M):
@@ -878,7 +880,7 @@ class TextureColour(_M):
 
 
 class BreedTexture(_M):
-    """A breed's default texture configuration (decision 130): its colours, pattern and markings (masks)."""
+    """A breed's default texture configuration: its colours, pattern and markings (masks)."""
     base: TextureColour
     secondary: TextureColour | None = None
     tertiary: TextureColour | None = Field(None, description="A third colour, for tricolour patterns.")
@@ -886,10 +888,10 @@ class BreedTexture(_M):
     markings: list[Annotated[str, Field(pattern=r"^[a-z0-9_]{1,40}$")]] = Field([], max_length=20)
     colours: dict[Annotated[str, Field(pattern=r"^[a-z0-9_]{1,40}$")], TextureColour] = Field(
         {}, max_length=20, description="A marking's own colour, by its mask's name; a marking not named here is painted "
-                                       "in the secondary colour (decision 194).")
+                                       "in the secondary colour.")
     sizes: dict[Annotated[str, Field(pattern=r"^[a-z0-9_]{1,40}$")], Annotated[float, Field(ge=0, le=1)]] = Field(
         {}, max_length=20, description="An artwork's size, 0 to 1, by its name; one not named here is drawn at its "
-                                       "default size (decision 196).")
+                                       "default size.")
 
 
 class PartKit(_M):
@@ -903,7 +905,7 @@ class PartKit(_M):
     poses: list[Pose]
     default_pose: str
     symmetry: bool
-    allowed: dict[PartKind, list[str]] = Field({}, description="The variants a customer may choose per kind (decision 130).")
+    allowed: dict[PartKind, list[str]] = Field({}, description="The variants a customer may choose per kind.")
     texture: BreedTexture | None = Field(None, description="The breed's default texture configuration.")
     version: int = Field(description="The last committed kit version (0: never committed).")
     committed_at: datetime | None = None
@@ -912,13 +914,13 @@ class PartKit(_M):
     problems: list[str] = Field(description="What stops a commit.")
     notes: list[str] = []
     masks: dict[str, list[str]] = Field({}, description="Per texture template this kit's parts use, the masks uploaded for it.")
-    mask_urls: dict[str, dict[str, str]] = Field({}, description="The same masks' PNGs (signed URLs), per template and name (decision 152).")
+    mask_urls: dict[str, dict[str, str]] = Field({}, description="The same masks' PNGs (signed URLs), per template and name.")
     map_urls: dict[str, str] = Field({}, description="Per head template, its vector map (a signed URL to its JSON), what "
-                                                     "the artworks are drawn on (decision 196).")
+                                                     "the artworks are drawn on.")
     artworks: list[dict[str, Any]] = Field([], description="The artworks a kit's head may offer (data/artwork), each drawn "
-                                                           "on a template's vector map at its size (decision 196).")
+                                                           "on a template's vector map at its size.")
     scope: Literal["figure", "head"] = Field("figure", description=(
-        "How the kit commits (decision 150): 'head' while the breed has only head parts (its head alone, a bust), "
+        "How the kit commits: 'head' while the breed has only head parts (its head alone, a bust), "
         "'figure' once it has body parts too."))
 
 
@@ -954,7 +956,7 @@ class PartRigPatch(_M):
 
 class PartKitSetup(_M):
     """The breed-level settings: the default variant per kind, the allowed poses and the default one, symmetry, the
-    variants a customer may choose, each part's stretch on this breed and the default texture (decision 130)."""
+    variants a customer may choose, each part's stretch on this breed and the default texture."""
     defaults: dict[PartKind, str] | None = None
     poses: list[Pose] | None = Field(None, min_length=1)
     default_pose: str | None = None

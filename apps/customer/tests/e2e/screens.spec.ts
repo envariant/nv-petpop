@@ -1,4 +1,4 @@
-// One Playwright test per customer-app screen and behaviour (BRIEF Sections 2, 4, 16 and 17; decision 122), on a
+// One Playwright test per customer-app screen and behaviour (BRIEF Sections 2, 4, 16 and 17), on a
 // kiosk and on a phone, a tablet and a desktop in app mode.
 import { expect, test } from '@playwright/test';
 import { checkout, devCode, enter, expectEntered, kiosk, resultUrl, toDesign, typeOnKeyboard } from './helpers';
@@ -25,7 +25,7 @@ test('3 breed search (on-screen keyboard on a kiosk) and the Mixed tile', async 
   await page.getByTestId('attract').tap();
   await page.getByTestId('species-dog').tap();
   await expect(page.getByTestId('breed-mixed')).toBeAttached();
-  // a breed with a kit in the release shows its thumbnail (decision 210); one without keeps the silhouette
+  // a breed with a kit in the release shows its thumbnail; one without keeps the silhouette
   const thumb = page.getByTestId('breed-thumb-shiba_inu');
   await thumb.scrollIntoViewIfNeeded();
   await expect(thumb).toBeVisible();
@@ -41,6 +41,32 @@ test('3 breed search (on-screen keyboard on a kiosk) and the Mixed tile', async 
   await expect(page.getByText('Design your Pembroke Welsh Corgi')).toBeVisible();
 });
 
+test('3b every breed tile is the same: its picture and its name in the same place, the name in at most two lines', async ({ page }) => {
+  // A tile's picture box and its name box sit at fixed offsets, and every breed's short name fits two
+  // lines of the narrowest tile each layout has, so the clamp never cuts one
+  for (const species of ['dog', 'cat']) {
+    await page.goto('/');
+    await page.getByTestId('attract').tap();
+    await page.getByTestId(`species-${species}`).tap();
+    await expect(page.getByTestId('breed-mixed')).toBeAttached();
+    const tiles = await page.getByTestId('breed-grid').evaluate((grid) => [...grid.querySelectorAll('button')].map((b) => {
+      const name = b.querySelector<HTMLElement>('[data-testid$="-name"]')!;
+      const pic = b.firstElementChild as HTMLElement;
+      const box = b.getBoundingClientRect();
+      const line = parseFloat(getComputedStyle(name).lineHeight);
+      return { id: b.dataset.testid, height: Math.round(box.height), pic: Math.round(pic.getBoundingClientRect().top - box.top),
+        name: Math.round(name.getBoundingClientRect().top - box.top), lines: Math.round(name.scrollHeight / line), label: name.textContent,
+        // the name's box holds two whole lines, and the tile holds the whole box
+        fits: name.clientHeight >= 2 * line - 1 && name.getBoundingClientRect().bottom <= box.bottom - 4 };
+    }));
+    expect(tiles.length).toBeGreaterThan(20);
+    const long = tiles.filter((t) => t.lines > 2).map((t) => `${t.label} (${t.lines} lines)`);
+    expect(long, `${species}: short names over two lines`).toEqual([]);
+    expect(tiles.filter((t) => !t.fits).map((t) => t.label), `${species}: a name box cut short`).toEqual([]);
+    for (const k of ['height', 'pic', 'name'] as const) expect(new Set(tiles.map((t) => t[k])).size, `${species}: one ${k} for every tile`).toBe(1);
+  }
+});
+
 test('4 design: the library assembler swaps parts live on the kiosk GPU', async ({ page }) => {
   await toDesign(page, 'cat', 'siamese');
   await expect(page.getByText('Design your Siamese')).toBeVisible();
@@ -54,7 +80,7 @@ test('4 design: the library assembler swaps parts live on the kiosk GPU', async 
   await expect(tiles.and(page.locator('[aria-pressed=true]'))).toHaveCount(1);
   await page.getByTestId('region-family').tap();
   await expect(page.getByTestId('part-tiles').locator('[aria-pressed=true]')).toHaveCount(1);
-  // Breeds built on the same mesh are labelled so (decision 118); the proxy library has one mesh per species.
+  // Breeds built on the same mesh are labelled so; the proxy library has one mesh per species.
   await expect(page.getByTestId('shared-mesh')).toContainText('Same figure shape as');
 });
 
@@ -68,7 +94,7 @@ test('4b design: a breed with a part kit is a figure of parts: shape, markings, 
   } else await page.getByTestId('breed-search-input').fill('labrador');
   await page.getByTestId('breed-labrador').tap();
   await expect(page.getByText('Design your Labrador Retriever')).toBeVisible();
-  // a figure of parts (decision 136): the parts placed and painted, every tab offered (decision 139)
+  // a figure of parts: the parts placed and painted, every tab offered
   await expect(page.getByTestId('tab-paint')).toBeVisible();
   const view = page.getByTestId('design-preview');
   await expect(view).toHaveAttribute('data-ready', 'true', { timeout: 30_000 });
@@ -87,7 +113,7 @@ test('4b design: a breed with a part kit is a figure of parts: shape, markings, 
   await expect(page.getByTestId('kit-marking-white_socks')).toHaveAttribute('aria-pressed', 'true');
   await page.locator('[data-testid^="kit-coat-"]').nth(2).tap();
   await expect(page.getByTestId('kit-nose')).toBeVisible();
-  // spots on the part they land on (mirrored), undone and painted again; a collar on its socket (decision 139)
+  // spots on the part they land on (mirrored), undone and painted again; a collar on its socket
   await page.getByTestId('tab-paint').tap();
   await page.getByTestId('tool-spot-l').tap();
   const canvas = view.locator('canvas');
@@ -130,13 +156,13 @@ test('4c design: a head-only kit is a bust: its colours alone (coat, markings, e
   await page.getByTestId('breed-shiba_inu').tap();
   const view = page.getByTestId('design-preview');
   await expect(view).toHaveAttribute('data-ready', 'true', { timeout: 30_000 });
-  // decision 150: one Colours tab, no shape, paint or extras
+  // One Colours tab, no shape, paint or extras
   await expect(page.getByRole('tab')).toHaveCount(1);
   await expect(page.getByTestId('tab-patterns')).toHaveText('Colours');
   for (const t of ['shape', 'paint', 'extras']) await expect(page.getByTestId(`tab-${t}`)).toHaveCount(0);
-  // the head's regions (decision 151): coat, markings and a third colour, eyes, nose; the markings are always on
+  // the head's regions: coat, markings and a third colour, eyes, nose; the markings are always on
   for (const id of ['kit-coat', 'kit-secondary', 'kit-tertiary', 'kit-eyes', 'kit-nose']) await expect(page.getByTestId(id).first()).toBeVisible();
-  // its own coat (decision 197): a layer in its own colour and a switch for the ears it colours, both on, each sized
+  // its own coat: a layer in its own colour and a switch for the ears it colours, both on, each sized
   await expect(page.getByTestId('kit-marking-coat_b')).toHaveText('Coat 2');
   await expect(page.getByTestId('kit-marking-coat_b')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByTestId('kit-marking-own_ears')).toHaveText("Breed's ears");
@@ -148,7 +174,7 @@ test('4c design: a head-only kit is a bust: its colours alone (coat, markings, e
   await expect(page.getByTestId('kit-marking-own_ears')).toHaveAttribute('aria-pressed', 'false');
   await expect(page.getByTestId('kit-size-own_ears')).toHaveCount(0);
   await expect(view).toHaveAttribute('data-ready', 'true');
-  // its artwork (decision 196): brows, off by default; on, it has its own colour and a size, drawn here as it prints
+  // its artwork: brows, off by default; on, it has its own colour and a size, drawn here as it prints
   await expect(page.locator('[data-testid^="kit-marking-"]')).toHaveCount(3);
   await expect(page.getByTestId('kit-size-brows')).toHaveCount(0);
   await page.getByTestId('kit-marking-brows').tap();
@@ -222,7 +248,7 @@ test('design tools: tap-to-stamp with symmetry, brush and undo', async ({ page }
 
 test('design tools: accessories on sockets, eye and nose colours', async ({ page }) => {
   await toDesign(page);
-  // the live price (decision 137): extras are priced lines of their own
+  // the live price: extras are priced lines of their own
   await expect(page.getByTestId('design-price')).toHaveText(/S\$\d+\.\d\d/);
   const start = Number((await page.getByTestId('design-price').textContent())!.replace('S$', ''));
   await page.getByTestId('tab-extras').tap();
@@ -257,7 +283,7 @@ test('6 order: pay by PayNow or card, then the ticket, QR and the printed figuri
   await enter(page, 'pet-name', 'Rex');
   await page.getByTestId('key-done').tap();
   await checkout(page, 'rex@example.com');
-  // payment (decision 125; the test servers run the fake provider): no ticket until paid
+  // payment (the test servers run the fake provider): no ticket until paid
   await expect(page.getByTestId('order')).toContainText('S$39.00');
   await expect(page.getByTestId('order-ticket')).toHaveCount(0);
   await page.getByTestId('pay-card').tap();
@@ -345,7 +371,7 @@ test('9 account: sign in with a code, profile, phone, Google, orders, sign out, 
   await page.reload();
   await page.getByTestId('account-button').tap();
   await expect(page.getByTestId('account-email')).toHaveText(email);
-  // sign out, then Google with the same email: the same account (decision 126)
+  // sign out, then Google with the same email: the same account
   await page.getByTestId('account-sign-out').tap();
   await page.evaluate((e) => localStorage.setItem('pp-fake-email', e), email);
   await page.getByTestId('signin-google').tap();

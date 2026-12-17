@@ -1,4 +1,4 @@
-"""A head's UVs moved onto its own vector map (decision 189), and its colour resampled onto them.
+"""A head's UVs moved onto its own vector map, and its colour resampled onto them.
 
 The layout, in the map's frame (vector_maps.layout), is moved so that every region's border lies on its spline and
 the island's rim on its superellipse; every move is small, since the map was drawn from this layout:

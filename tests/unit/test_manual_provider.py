@@ -1,4 +1,4 @@
-"""Manual mode (decision 111): the request a manual task shows is the API request, byte for byte; a resumed job
+"""Manual mode: the request a manual task shows is the API request, byte for byte; a resumed job
 finds its own output; uploads are checked before a waiting job is resumed with them."""
 from __future__ import annotations
 

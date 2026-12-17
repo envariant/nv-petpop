@@ -5,7 +5,7 @@ import { MAX_STAMPS, SPOT_MM, useDesign } from '../../stores/design';
 import Swatches from './Swatches.vue';
 import { FUR, FUR_ROW } from './palettes';
 const d = useDesign();
-const count = computed(() => d.active?.stamps?.length ?? 0); // a figure of parts too (decision 139)
+const count = computed(() => d.active?.stamps?.length ?? 0); // a figure of parts too
 const SIZES = { s: 'Small spot', m: 'Spot', l: 'Patch' } as const;
 </script>
 

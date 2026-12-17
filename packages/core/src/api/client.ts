@@ -13,8 +13,7 @@ import type {
   Species, StaffQueue, StaffToken, StaffUser,
 } from './types';
 
-/** Where the API is: the page's own origin, or VITE_API_ORIGIN when the app runs elsewhere (its Capacitor shell,
- *  decision 122). */
+/** Where the API is: the page's own origin, or VITE_API_ORIGIN when the app runs elsewhere (its Capacitor shell). */
 export const API_ORIGIN: string =
   (import.meta.env.VITE_API_ORIGIN as string | undefined) || (typeof window !== 'undefined' ? window.location.origin : 'http://localhost');
 
@@ -65,7 +64,7 @@ export const KioskApi = {
     unwrap(await api.GET('/api/v1/kiosk/library/{species}/parts', { params: { path: { species }, query: { region: region as never } } })),
   libraryPatterns: async (species: Species): Promise<LibraryPatterns> =>
     unwrap(await api.GET('/api/v1/kiosk/library/{species}/patterns', { params: { path: { species } } })),
-  /** What a design costs as it stands, line by line (decision 137); nothing is saved. */
+  /** What a design costs as it stands, line by line; nothing is saved. */
   quote: async (composition: CompositionBody): Promise<components['schemas']['Quote']> =>
     unwrap(await api.POST('/api/v1/kiosk/quote', { body: { composition } })),
   createComposition: async (sessionId: string, composition: CompositionBody): Promise<CompositionStatus> =>
@@ -81,7 +80,7 @@ export const KioskApi = {
     unwrap(await api.POST('/api/v1/kiosk/ops/orders/{composition_id}/ready', { params: { path: { composition_id: compositionId } }, headers: { 'X-Staff-Token': pin } } as never)),
   bespoke: async (compositionId: string, contact?: string): Promise<BespokeAccepted> =>
     unwrap(await api.POST('/api/v1/kiosk/compositions/{composition_id}/bespoke', { params: { path: { composition_id: compositionId } }, body: { contact: contact || null } })),
-  // Payment for an order (decision 125): start (or restart) one, poll it, and, with the fake provider, simulate it.
+  // Payment for an order: start (or restart) one, poll it, and, with the fake provider, simulate it.
   createPayment: async (compositionId: string, method: PaymentMethod): Promise<Payment> =>
     unwrap(await api.POST('/api/v1/kiosk/compositions/{composition_id}/payment', { params: { path: { composition_id: compositionId } }, body: { method } })),
   payment: async (compositionId: string): Promise<Payment> =>
@@ -91,7 +90,7 @@ export const KioskApi = {
 };
 
 // ------------------------------------------------------------------ studio: bearer token
-// ---------------------------------------------------------------------------- customer accounts (decision 126)
+// ---------------------------------------------------------------------------- customer accounts
 let accountToken: string | null = null;
 /** The signed-in customer's bearer token (or null): sent with the account routes and when placing an order. */
 export function setAccountToken(token: string | null): void {
@@ -179,7 +178,7 @@ export const StudioApi = {
   unpublishItem: async (species: Species, kind: ItemKind, id: string): Promise<LibraryItem> =>
     unwrap(await api.POST('/api/v1/studio/library/{species}/{kind}/{item_id}/unpublish', { params: { path: { species, kind, item_id: id } }, ...(auth() as object) })),
   releases: async (): Promise<ReleaseList> => unwrap(await api.GET('/api/v1/studio/releases', auth())),
-  // the part library (decision 127): kits of parts, rigged in the workbench and committed
+  // the part library: kits of parts, rigged in the workbench and committed
   partKits: async (species: Species): Promise<PartKitList> =>
     unwrap(await api.GET('/api/v1/studio/parts/{species}', { params: { path: { species } }, ...(auth() as object) })),
   /** scale (default on) fits each part to its breed's size guess; off for parts already in proportion. */
@@ -211,9 +210,9 @@ export const StudioApi = {
     unwrap(await api.POST('/api/v1/studio/parts/{species}/{breed_id}/commit', { params: { path: { species, breed_id: breedId } }, ...(auth() as object) })),
   createRelease: async (species: Species): Promise<ReleaseInfo> =>
     unwrap(await api.POST('/api/v1/studio/releases', { body: { species }, ...(auth() as object) })),
-  // per-job GenAI profiles (decision 113): what Studio may run a job on, and the server default
+  // per-job GenAI profiles: what Studio may run a job on, and the server default
   profiles: async (): Promise<GenaiProfiles> => unwrap(await api.GET('/api/v1/studio/profiles', auth())),
-  // manual mode (decision 111): run a provider request in the vendor's app, upload its output
+  // manual mode: run a provider request in the vendor's app, upload its output
   manualTasks: async (status: 'pending' | 'submitted' | 'all' = 'pending'): Promise<ManualTaskList> =>
     unwrap(await api.GET('/api/v1/studio/manual', { params: { query: { status } }, ...(auth() as object) })),
   manualTask: async (taskId: string): Promise<ManualTask> =>

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://petpop.local/schema/provider-manifest.schema.json",
   "title": "ProviderManifest",
-  "description": "config/providers/<manifest>.yaml: one commercial (or your own) GenAI API's wire format, as the generic ManifestProvider executes it (decision 109). Asynchronous task APIs: upload inputs, create a task, poll it, download the result from a URL in its output.",
+  "description": "config/providers/<manifest>.yaml: one commercial (or your own) GenAI API's wire format, as the generic ManifestProvider executes it. Asynchronous task APIs: upload inputs, create a task, poll it, download the result from a URL in its output.",
   "type": "object",
   "required": [
     "manifest",
@@ -281,7 +281,7 @@
         "manual": {
           "type": "object",
           "additionalProperties": false,
-          "description": "Manual mode (decision 111): the vendor's own app's equivalent, shown to the operator.",
+          "description": "Manual mode: the vendor's own app's equivalent, shown to the operator.",
           "properties": {
             "title": {
               "type": "string"

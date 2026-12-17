@@ -1,6 +1,6 @@
 """A provider driven by a manifest (config/providers/<name>.yaml, data/schema/provider-manifest.schema.json): the
 vendor's routes, auth, envelope, upload, task polling and field names are data, so an equivalent API is a new
-manifest and a profile entry, not new code (decision 109). The retry and credit rules are TaskClient's (base.py).
+manifest and a profile entry, not new code. The retry and credit rules are TaskClient's (base.py).
 """
 from __future__ import annotations
 
@@ -158,7 +158,7 @@ class ManifestProvider:
         return self._run(ctx, "multiview_to_model", {"views": tokens}, params, seed)
 
     def segment_model(self, ctx, model: bytes, params) -> Generated:
-        """The model cut into parts (one GLB, parts as separate meshes, unnamed): decision 121."""
+        """The model cut into parts (one GLB, parts as separate meshes, unnamed)."""
         return self._run(ctx, "segment_model", {"model": self.upload(model, "model.glb")}, params, None)
 
     def balance(self) -> dict[str, Any]:

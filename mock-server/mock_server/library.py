@@ -37,8 +37,8 @@ class MockComposition:
     pet: str = "biscuit"
     reprints: int = 0
     bespoke_job: str | None = None
-    payments: list[m.Payment] = field(default_factory=list)  # the latest last (decision 125)
-    account_id: str | None = None  # decision 126: who placed it, and how to tell them
+    payments: list[m.Payment] = field(default_factory=list)  # the latest last
+    account_id: str | None = None  # Who placed it, and how to tell them
     contact_email: str | None = None
     contact_phone: str | None = None
 
@@ -65,7 +65,7 @@ class MockLibrary:
             if not cur or cur[0]["number"] < manifest["number"]:
                 self.releases[manifest["species"]] = (manifest, files)
         self.compositions: dict[str, MockComposition] = {}
-        # payments (decision 125): the mock offers the fake provider whenever PETPOP_PAYMENTS is not off
+        # payments: the mock offers the fake provider whenever PETPOP_PAYMENTS is not off
         self.payments_on = os.environ.get("PETPOP_PAYMENTS", "off").strip() not in ("", "off")
 
     def add_bundle(self, bundle: bytes) -> None:
@@ -82,7 +82,7 @@ class MockLibrary:
         return self.releases[species]
 
     def quote(self, body: dict[str, Any]) -> m.Quote:
-        """The price of a composition, its extras named from the release (decision 137)."""
+        """The price of a composition, its extras named from the release."""
         man = self.releases.get(body.get("species", ""), (None, None))[0]
         return quote(body, man)
 
@@ -179,7 +179,7 @@ class MockLibrary:
             contact=m.OrderContact(email=mask("email", c.contact_email), phone=mask("phone", c.contact_phone))
             if c.contact_email or c.contact_phone else None, account_id=c.account_id)
 
-    # ------------------------------------------------------------------ payments (decision 125)
+    # ------------------------------------------------------------------ payments
     def offer(self) -> m.PaymentOffer | None:
         if not self.payments_on:
             return None

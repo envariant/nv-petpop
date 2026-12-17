@@ -1,4 +1,4 @@
-"""Stage F: texture bake and export (BRIEF Section 6.6) on the figurine's own mesh (decision 116): the albedo in
+"""Stage F: texture bake and export (BRIEF Section 6.6) on the figurine's own mesh: the albedo in
 its UVs (the provider's texture, or views projected, with per-part colour correction and seam padding),
 figure_uv.obj, parts.png, the print mesh (STL + 3MF), the paint check mask, the Draco GLB, thumbnail and
 turntable."""

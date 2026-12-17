@@ -1,4 +1,4 @@
-// Part kits (decision 127), the TypeScript twin of packages/library/python/petpop_library/parts.py (golden-tested
+// Part kits, the TypeScript twin of packages/library/python/petpop_library/parts.py (golden-tested
 // against it): joint frames, a part's placement on its torso slot, the leg twists and head angles of a pose, and the
 // right legs as mirror images of the left. Frame: glTF, mm, +Y up, +Z the pet's front, +X the pet's own left.
 import * as THREE from 'three';
@@ -34,7 +34,7 @@ export function frame(axis: Vec3, twist = 0): THREE.Matrix4 {
   return new THREE.Matrix4().makeBasis(a, r, c);
 }
 
-/** A joint on its part stretched per axis (decision 130: a breed's proportions on a shared part): the point moves with
+/** A joint on its part stretched per axis (a breed's proportions on a shared part): the point moves with
  *  the mesh, and the axis, a direction drawn on it, too. */
 export function stretchJoint<T extends { axis: Vec3 }>(j: T, key: 'pivot' | 'position', s?: Vec3 | null): T {
   if (!s) return j;
@@ -50,7 +50,7 @@ export function unstretch(point: Vec3, axis: Vec3, s?: Vec3 | null): { point: nu
   return { point: [point[0] / s[0], point[1] / s[1], point[2] / s[2]], axis: [a.x, a.y, a.z] };
 }
 
-// ---- socket offsets (decision 131): a torso preset moves and turns a socket on this breed
+// ---- socket offsets: a torso preset moves and turns a socket on this breed
 export interface SocketOffset { translate?: Vec3; rotate?: Vec3 }
 
 /** Euler degrees [x, y, z], about X, then Y, then Z (fixed axes): Rz Ry Rx, three.js order 'ZYX'. */

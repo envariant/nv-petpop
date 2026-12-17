@@ -1,4 +1,4 @@
-// A three.js stage in plain TypeScript (decision 122): renderer, camera, lights, optional orbit controls, an optional
+// A three.js stage in plain TypeScript: renderer, camera, lights, optional orbit controls, an optional
 // turntable spin, and "fit" (centre a model and frame it). The Vue components wrap it; nothing here knows a framework.
 // Lighting is analytic (no HDR download); the canvas measures its CSS box, so a CSS-scaled kiosk frame keeps a sharp
 // drawing buffer.

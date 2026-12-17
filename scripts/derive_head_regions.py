@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Derive each generated dog head's colour regions and make them its masks and default texture (decision 151).
+"""Derive each generated dog head's colour regions and make them its masks and default texture.
 
     python scripts/derive_head_regions.py                       # detect, write masks, report and review page
     python scripts/derive_head_regions.py --breed beagle        # one or more breeds
@@ -171,7 +171,7 @@ def write_review(out: Path, rows: list[dict[str, Any]]) -> None:
     page = ("<!doctype html><meta charset=utf-8><title>Head colour regions</title><style>body{font:14px system-ui;"
             "margin:24px}section{display:inline-block;vertical-align:top;margin:0 16px 24px 0}img{height:160px;"
             "margin-right:4px;border:1px solid #ddd}.sw{display:inline-block;width:14px;height:14px;vertical-align:"
-            "middle;margin:0 4px;border:1px solid #999}.err{color:#b00}</style><h1>Head colour regions (decision 151)"
+            "middle;margin:0 4px;border:1px solid #999}.err{color:#b00}</style><h1>Head colour regions"
             "</h1><p>Front view painted with the default colours (eyes brown, nose black), the generated texture, and "
             "the painted UV image. A head without eyes or nose offers no colour for them until a mask is added.</p>"
             + "".join(cells))

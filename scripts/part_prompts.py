@@ -7,12 +7,12 @@ section 1).
     python scripts/part_prompts.py --style anatomical=data/breeds/dog_breeds_anatomical.json --style pebbles=other.json
 
 Every breed is generated in two styles (aesthetics), each its own breed database of prompts (`breeds[].prompts.<part>`):
-anatomical, a few rounded triangular pebble forms shaped to the breed (decision 141), and pebbles, each part one sculpted
-pebble with softly scalloped folds (decision 143).
+anatomical, a few rounded triangular pebble forms shaped to the breed, and pebbles, each part one sculpted
+pebble with softly scalloped folds.
 The page has a part picker and a style switch; the breeds are an index in a sidebar with a column per part and, in each
 cell, a tick per style; each breed shows its prompt for the chosen part and style with a copy button (also split into
 the prompt and its `--no` list, for a separate negative-prompt box); the file name to save the model as (a head is the
-breed's own; torsos, legs and tails are the shared library's variants, decision 130, so the page names the variant and
+breed's own; torsos, legs and tails are the shared library's variants, so the page names the variant and
 the breeds that share it; the pebble style's are variants of their own, `__pebbles`); and a "happy with it" check and
 notes per breed, part and style.
 
@@ -54,7 +54,7 @@ def split(prompt: str) -> tuple[str, str]:
 
 def file_name(breed_id: str, part: str, variant: str | None, suffix: str) -> str:
     """What to save the model as for Studio's Parts upload: a head is the breed's own (another style is a head variant
-    of the breed, decision 131); the other parts are the shared library's variants (decision 130), another style a
+    of the breed); the other parts are the shared library's variants, another style a
     variant of its own."""
     if part == "head" or not variant:
         return f"{breed_id}__{part}" + (f"__{suffix}" if suffix else "")

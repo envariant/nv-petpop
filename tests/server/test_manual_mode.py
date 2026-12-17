@@ -1,4 +1,4 @@
-"""Manual mode end to end on the backend (decision 111): a Studio job on the tripo-manual profile waits for the
+"""Manual mode end to end on the backend: a Studio job on the tripo-manual profile waits for the
 operator twice (concept image, then the 3D model), each time with the exact request the Tripo API would have got;
 uploading each output through the Studio API resumes it, and it finishes with the operator's model, textured."""
 from __future__ import annotations
@@ -80,7 +80,7 @@ def test_a_job_waits_for_the_operator_and_resumes(studio):
 
 
 def test_one_worker_runs_each_job_on_its_own_profile(monkeypatch, tmp_path):
-    """Decision 113: GENAI_PROFILE is the default; Studio picks per job from PETPOP_STUDIO_PROFILES; one worker
+    """GENAI_PROFILE is the default; Studio picks per job from PETPOP_STUDIO_PROFILES; one worker
     builds each profile's adapters on first use, so a mock job and a manual-mode job run side by side."""
     monkeypatch.setenv("GENAI_PROFILE", "mock")
     monkeypatch.setenv("PETPOP_STUDIO_PROFILES", "tripo-manual")

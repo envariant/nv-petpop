@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Group the unwrapped heads by where their regions lie in the unwrap: the heads of a group share one UV template
-(decisions 178 and 184).
+.
 
     python scripts/heads/uv_template_groups.py [--k 2.0] [--source DIR] [--out DIR]
 
@@ -191,7 +191,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--source", type=Path, default=DEFAULT_SOURCE)
     ap.add_argument("--out", type=Path, default=None, help="default: SOURCE/templates")
-    ap.add_argument("--k", type=float, default=2.0, help="standard deviations (decision 184: 2)")
+    ap.add_argument("--k", type=float, default=2.0, help="standard deviations (2)")
     args = ap.parse_args(argv)
     out = args.out or args.source / "templates"
     features, topo = {}, {}

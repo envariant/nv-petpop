@@ -223,7 +223,7 @@ def mv_graph(c: ComfyClient, p: dict, prompts: dict, concept: str, seed: int, px
              ref_azimuth: float = 0.0) -> dict:
     """MV-Adapter takes its reference as azimuth 0 (the node has no reference camera). For a reference at the pet's
     `ref_azimuth`, the targets are offset so the four outputs still land on the pet's front, left, back and right
-    (MV-Adapter's azimuth 90 is the pet's left, decision 96); ComfyUI takes a literal list as {"__value__": [...]}."""
+    (MV-Adapter's azimuth 90 is the pet's left); ComfyUI takes a literal list as {"__value__": [...]}."""
     graph, meta = c.load(p["workflows"].get("views_alt", "02b_views_mvadapter.json"))
     base = strip_trigger(prompts["positive"]).replace(", front view", "")
     values = {**MV, "concept_image": concept, "positive": base + WHITE_BG, "negative": prompts["negative"],
@@ -377,7 +377,7 @@ def _wait(c: ComfyClient, g: dict, pid: str, t0: float, timeout: float) -> tuple
 def border_matte(png: bytes, size: int) -> bytes:
     """Evaluation-only matte for views on a plain non-white backdrop: key the top/side border colour (the floor is
     left out of the estimate), open away speckle, keep the largest subject, fill holes, re-centre on white.
-    A stand-in until a background-removal model is pinned on the host (decision 87)."""
+    A stand-in until a background-removal model is pinned on the host."""
     from scipy import ndimage
 
     from backend.worker.imaging import matte_square

@@ -26,7 +26,7 @@ def test_a_generated_mesh_shared_by_two_breeds_covers_them():
 
 
 def test_a_kit_covers_its_breed_and_its_texture_needs_its_masks():
-    """A breed with a part kit is covered (decisions 127 to 139); each marking its default texture names needs a mask
+    """A breed with a part kit is covered; each marking its default texture names needs a mask
     on one of its parts."""
     manifest, _ = release.read((ROOT / "fixtures/library/release-dog-1.tar").read_bytes())
     lines, ok, data = cov.summary(manifest)

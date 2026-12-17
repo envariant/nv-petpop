@@ -110,8 +110,8 @@ def test_the_artworks_in_data_are_valid_for_a_head(vm):
     for path in sorted((ROOT / "data" / "artwork").glob("*.json")):
         art = json.loads(path.read_text())
         assert art["name"] == path.stem
-        assert art["colours"] in A.COLOURABLE, path.name   # every artwork colours a region (decision 193)
-        assert re.fullmatch(r"#[0-9A-F]{6}", art["default_colour"]), path.name   # its kit's starting colour (decision 194)
+        assert art["colours"] in A.COLOURABLE, path.name   # every artwork colours a region
+        assert re.fullmatch(r"#[0-9A-F]{6}", art["default_colour"]), path.name   # its kit's starting colour
         drawn = A.render(vm, art, 256).any()
         assert drawn or art["colours"] not in vm["regions"], path.name   # the test head has no crest
     with pytest.raises(ValueError, match="colours"):

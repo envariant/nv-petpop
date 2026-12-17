@@ -1,4 +1,4 @@
-"""Stage E: segmentation (BRIEF Section 6.5, decision 116). The generated mesh is the figurine: Stage E labels it
+"""Stage E: segmentation (BRIEF Section 6.5). The generated mesh is the figurine: Stage E labels it
 to the species segmentation schema (petpop_library.segment) and unwraps it when it arrived without UVs, but never
 moves a vertex. With the parametric fallback (Stage D skipped), or when labelling fails outright, the morphed
 template ships as the figurine (it is labelled by construction)."""
@@ -33,7 +33,7 @@ def unwrap(ctx, co: np.ndarray, tris: np.ndarray) -> tuple[np.ndarray, str]:
 
 
 def provider_segmentation(ctx, manifest, co: np.ndarray) -> tuple[np.ndarray | None, str]:
-    """The shape provider's own segmentation when the job switched it on (decision 121): its parts per vertex, or
+    """The shape provider's own segmentation when the job switched it on: its parts per vertex, or
     None with a note when it is off, unsupported or fails (the template labels then stand; the job goes on)."""
     from backend.core.genai import option_segmentation
 

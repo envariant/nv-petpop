@@ -1,4 +1,4 @@
-"""Part kits (decision 127): joint frames, assembly, mirroring, leg twists and head angles, the automatic first guess on
+"""Part kits: joint frames, assembly, mirroring, leg twists and head angles, the automatic first guess on
 the proxy parts (fixtures/parts, cut from the labelled templates), and what stops a kit from being committed."""
 from __future__ import annotations
 
@@ -136,7 +136,7 @@ def test_what_stops_a_kit_from_being_committed():
 
 
 def test_a_head_only_kit_is_checked_and_composed_as_its_head():
-    """Decision 150: a breed with only a head commits as a head-only kit (kit-4) and composes as the head alone."""
+    """A breed with only a head commits as a head-only kit (kit-4) and composes as the head alone."""
     j = {"pivot": [0, -20, -5], "axis": [0, 1, 0], "twist": 0}
     head = {"kind": "head", "variant": "default", "joint": j, "limits": P.DEFAULT_HEAD_LIMITS, "stretch": [1.0, 1.1, 1.0],
             "mesh": {"file": "parts/h.glb"}, "source": {"file": "parts/h.obj.zip", "format": "obj", "matrix": np.eye(4).tolist()}}
@@ -160,7 +160,7 @@ def test_a_head_only_kit_is_checked_and_composed_as_its_head():
 
 
 def test_heads_have_their_breeds_own_texture_template():
-    """Decision 129: a head's layout (and masks) is its breed's; other kinds share one layout across breeds."""
+    """A head's layout (and masks) is its breed's; other kinds share one layout across breeds."""
     import jsonschema  # noqa: PLC0415
 
     from petpop_core.schemas import load_schema  # noqa: PLC0415
@@ -176,7 +176,7 @@ def test_heads_have_their_breeds_own_texture_template():
 
 
 def test_socket_offsets():
-    """Decision 131: an offset moves a socket and turns its whole frame; it inverts, and mirrors with its slot."""
+    """An offset moves a socket and turns its whole frame; it inverts, and mirrors with its slot."""
     rng = np.random.default_rng(0)
     for _ in range(100):
         a = P.Joint(rng.normal(size=3), P.unit(rng.normal(size=3)), float(rng.uniform(0, 360)))

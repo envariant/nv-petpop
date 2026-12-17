@@ -3,7 +3,7 @@
 # shape server on the MPS fork (single-view fallback and the fast path) and Ollama run natively on the Mac
 # (see mac/). The VM reaches them through mac/tunnel.sh. One resident model at a time: every call unloads after
 # itself. Library path about 30 min per pet, fast path (bespoke jobs) about 15 min; no latency target.
-# Settings measured in the S3 sweeps (docs/s3, decisions 86 to 102).
+# Settings measured in the S3 sweeps (docs/s3).
 profile: mac-m4pro
 version: 3
 description: Apple Silicon prototype host. All GenAI on MPS, one resident model at a time; library path ~30 min, fast path ~15 min per pet.
@@ -45,7 +45,7 @@ parser:
 image:
   backend: comfy
   service: comfy
-  # Concept: plain txt2img (decision 86). Views: MV-Adapter from the concept (decisions 88, 95, 96, 102).
+  # Concept: plain txt2img. Views: MV-Adapter from the concept.
   # The per-view graph (02_views_ipadapter.json, with ipadapter/clip_vision/controlnet_depth) still runs if named here.
   workflows: {concept: 01b_concept_txt2img.json, views: 02b_views_mvadapter.json, matte: 05_matte_birefnet.json}
   lora_trigger: petpop_style                    # dropped from the prompt while lora is null
@@ -61,13 +61,13 @@ image:
     mv_vae: petpop-models/diffusers/sdxl-vae-fp16-fix
     mv_adapter_repo: petpop-models/hf/huanngzh/mv-adapter
     mvadapter: mvadapter_i2mv_sdxl.safetensors
-    bg_removal: birefnet.safetensors             # ComfyUI core background removal (decision 98)
+    bg_removal: birefnet.safetensors             # ComfyUI core background removal
   params: {concept_steps: 25, view_steps: 25, cfg: 6.0, sampler: dpmpp_2m, scheduler: karras, controlnet_strength: 0.7, init_denoise: 0.7, ipadapter_weight: 0.7, lora_strength: 0.8, mv_steps: 30, mv_cfg: 3.0}
   precision: {unet: fp16, vae: fp16}
   matting: {method: birefnet}
 
 shape:
-  # Hunyuan3D-2mv full through ComfyUI's core nodes on the four views (decisions 89, 98, 101: surface-net meshing,
+  # Hunyuan3D-2mv full through ComfyUI's core nodes on the four views (surface-net meshing,
   # turbo not adopted), octree 256 as measured. The single-view fallback, and the whole of the fast path, is
   # Hunyuan3D-2.1 on the shape server at the fork's measured octree 192.
   backend: comfy
@@ -110,7 +110,7 @@ embed:
   dtype: float16
   wait_s: 30                         # wait this long for a running mesh, then answer 409
 
-# Pipelines (decisions 104, 114): multiview by default (MV-Adapter views, Hunyuan3D-2mv, about 30 min); single
+# Pipelines: multiview by default (MV-Adapter views, Hunyuan3D-2mv, about 30 min); single
 # view shapes from the front alone on the shape server (Hunyuan3D-2.1, about 15 min) and is what the kiosk's
 # bespoke jobs use. Studio can pick either per job.
 paths:

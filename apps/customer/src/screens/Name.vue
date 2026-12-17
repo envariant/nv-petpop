@@ -6,7 +6,7 @@ import { useSession } from '../stores/session';
 const s = useSession();
 const d = useDesign();
 const name = computed({ get: () => d.active?.pet_name ?? '', set: (v: string) => d.setName(v) });
-const next = () => name.value.trim() && s.go('contact'); // checkout: how we reach the customer (decision 126)
+const next = () => name.value.trim() && s.go('contact'); // checkout: how we reach the customer
 </script>
 
 <template>

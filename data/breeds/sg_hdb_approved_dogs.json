@@ -1,5 +1,5 @@
 {
- "about": "Singapore's HDB-approved dog breeds (62, as listed by NParks/AVS; compiled 2026-11-30 from Shiok Living, Kohepets and Home & Decor, whose lists agree; the official page was not reachable) and the breeds in data/breeds/dog.json that make each. `scaled_from`: no breed of its own, essentially that breed at another size (decision 146). scripts/hdb_coverage.py reports the coverage.",
+ "about": "Singapore's HDB-approved dog breeds (62, as listed by NParks/AVS; compiled 2026-11-30 from Shiok Living, Kohepets and Home & Decor, whose lists agree; the official page was not reachable) and the breeds in data/breeds/dog.json that make each. `scaled_from`: no breed of its own, essentially that breed at another size. scripts/hdb_coverage.py reports the coverage.",
  "approved": [
   {
    "name": "Affenpinscher",

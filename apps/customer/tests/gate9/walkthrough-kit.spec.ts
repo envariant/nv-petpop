@@ -1,5 +1,5 @@
 // Gate 9 (M9, BRIEF Section 16): the library-mode journey from attract to a paid order in under 3 minutes, for a
-// breed designed as a figure of parts (decisions 136, 139): a shape, a marking, a spot and an extra, named, paid,
+// breed designed as a figure of parts: a shape, a marking, a spot and an extra, named, paid,
 // printed. The whole-figure journey is tests/e2e/walkthrough.spec.ts. Each run's time goes to
 // test-results/gate9/<project>-kit.json for the gate's report; the 3-minute budget is the test's own timeout.
 import { mkdirSync, writeFileSync } from 'node:fs';

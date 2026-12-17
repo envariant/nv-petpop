@@ -1,4 +1,4 @@
-"""Golden data for the part kits' TypeScript twin and Studio's standalone mode (decision 127): the first-guess rig of
+"""Golden data for the part kits' TypeScript twin and Studio's standalone mode: the first-guess rig of
 the dog proxy kit (fixtures/parts/dog) and, for every slot and a few poses, the 4x4 placement Python computes.
 packages/scene/src/parts.test.ts checks parts.ts against it; Studio's MSW handlers serve the rig.
 
@@ -20,9 +20,9 @@ from petpop_library import parts as P  # noqa: E402
 
 POSES = [{}, {"legs": {"front_left": 1, "front_right": 1, "hind_left": 2, "hind_right": 0}},
          {"head": {"yaw": 25, "pitch": -10, "roll": 8}}]
-# a breed's proportions on shared parts (decision 130): none, then the part and the torso stretched
+# a breed's proportions on shared parts: none, then the part and the torso stretched
 STRETCHES = [(None, None), ([1.2, 0.7, 1.1], [0.9, 1.15, 1.3])]
-# a torso preset's socket offset (decision 131), with the second stretch
+# a torso preset's socket offset, with the second stretch
 OFFSET = {"translate": [1.5, -2.0, 3.0], "rotate": [12.0, -20.0, 7.0]}
 
 

@@ -1,7 +1,7 @@
 // Pattern layers in the shader (BRIEF Section 16): each layer's signed-distance mask is thresholded at its coverage
 // on the GPU, so markings grow and shrink smoothly as a slider moves, with up to 10 layers at no extra CPU cost.
 // The compositing maths is petpop_library/paint.py's composite(), in the same order and units (0..255): base
-// colour (or the mesh's own texture tinted by base / coat, decision 119), layers (mask < coverage * 250, 2-step soft edge), the 8-bit stamp layer "over", then nose and eye.
+// colour (or the mesh's own texture tinted by base / coat), layers (mask < coverage * 250, 2-step soft edge), the 8-bit stamp layer "over", then nose and eye.
 // bakeAtlas() renders that function unlit into an RGBA8 target, texel for texel, which is how gate 7 checks the
 // screen against the export's albedo.
 import * as THREE from 'three';

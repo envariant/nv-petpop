@@ -1,4 +1,4 @@
-// Per-job GenAI choices (decisions 113 to 115): the profile ("Run on"), its pipeline (single view or multiview) and
+// Per-job GenAI choices: the profile ("Run on"), its pipeline (single view or multiview) and
 // its quality switches, shared by the batch builder and the one-off figurine flow. The kiosk never chooses: its jobs
 // use the server default. The credit estimate is the provider's API price per figurine, where it prices by credit.
 import { defineStore } from 'pinia';

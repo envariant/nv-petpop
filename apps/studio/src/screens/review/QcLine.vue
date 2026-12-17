@@ -4,7 +4,7 @@ import type { LibraryCandidate } from '@petpop/core';
 const props = defineProps<{ c: LibraryCandidate }>();
 type Qc = { symmetry_mm?: number; boundary_strain?: number; self_intersections?: number; reasons?: string[]; segmentation_valid?: boolean; print_watertight?: boolean; figure_tris?: number | null };
 const q = computed(() => props.c.qc as Qc);
-// A curated figurine is a mesh of its own (decision 119): its QC is the segmentation and the print checks.
+// A curated figurine is a mesh of its own: its QC is the segmentation and the print checks.
 const text = computed(() =>
   q.value.segmentation_valid !== undefined
     ? `parts ${q.value.segmentation_valid ? 'labelled' : 'not labelled'} · ${q.value.print_watertight ? 'watertight' : 'leaky'} · ${q.value.figure_tris ?? '?'} tris`

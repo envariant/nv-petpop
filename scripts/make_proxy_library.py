@@ -2,7 +2,7 @@
 """Build the proxy library releases from the proxy base meshes (BRIEF Section 16, M7):
 fixtures/library/release-dog-1.tar and release-cat-1.tar.
 
-No GenAI: the proxy library has one mesh per species, the template itself (decision 118), and every family and
+No GenAI: the proxy library has one mesh per species, the template itself, and every family and
 part variant is built on it: part variants are region deltas made from the template's own shape keys, one per
 enumeration value the breed presets use (vocab.json maps each value to shape-key weights), so every preset has a
 matching part; families are full-mesh body and head variants, so every breed shares this one mesh and the release
@@ -10,13 +10,13 @@ says so. Shells are the accessory library on its sockets; pattern layers are the
 petpop_library.patterns, rasterised in the mesh's UVs. Studio replaces this with curated parts in M8; the kiosk cannot tell the
 difference because both arrive as signed release bundles.
 
-The dog release also carries a part kit (release 3.0, decision 133) for one breed (KIT_BREED), built by Studio's own
+The dog release also carries a part kit (release 3.0) for one breed (KIT_BREED), built by Studio's own
 part library from the proxy parts (fixtures/parts/dog), each given side-projection UVs, with masks drawn in those UVs
 (white socks, chest and blaze), a texture, and a second torso shape; so the customer app and its tests have a figure
-of parts to design. It also carries a head-only kit (decision 150) for BUST_BREED, the proxy head alone with colour
+of parts to design. It also carries a head-only kit for BUST_BREED, the proxy head alone with colour
 region masks as scripts/derive_head_regions.py makes them (markings, markings_c, eye, nose): a bust to design. Its
-files are also written to fixtures/parts/dog_bust/ for Studio's bust mode (decision 152). Each kit carries its
-thumbnail (decision 210).
+files are also written to fixtures/parts/dog_bust/ for Studio's bust mode. Each kit carries its
+thumbnail.
 
     python scripts/make_proxy_library.py [dog|cat ...]
 """
@@ -49,7 +49,7 @@ BUST_BREED = "shiba_inu"
 BUST_TEXTURE = {"base": {"name": "tan", "hex": "#B8763A"}, "secondary": {"name": "white", "hex": "#EFE6D9"},
                 "tertiary": {"name": "black", "hex": "#292826"}, "pattern": "markings", "markings": ["coat_b", "own_ears"],
                 "colours": {"brows": {"name": None, "hex": "#C47832"}, "coat_b": {"name": "liver", "hex": "#603112"}}}
-# the bust's vector map, for drawing its artwork at the customer's size (decision 196): a real step 07 map standing in,
+# the bust's vector map, for drawing its artwork at the customer's size: a real step 07 map standing in,
 # as the proxy head has no map of its own, so the brows land where the beagle's would on its UVs
 BUST_MAP = ROOT / "fixtures" / "artwork" / "beagle.map.json"
 SHELLS = [("collar", "Collar", "neck", "#DD3333"), ("bandana", "Bandana", "neck", "#3366CC"), ("bow", "Bow", "head", "#E04A8A"),
@@ -186,7 +186,7 @@ def build(species: str) -> Path:
     from petpop_library import thumbnails  # noqa: PLC0415
     from petpop_library.packer import add_thumbnails  # noqa: PLC0415
 
-    add_thumbnails(m, files, thumbnails.kit_thumbnails)   # each kit's thumbnail, as a Studio publish draws it (decision 210)
+    add_thumbnails(m, files, thumbnails.kit_thumbnails)   # each kit's thumbnail, as a Studio publish draws it
     bundle = release.pack(m, files, key=release.DEV_RELEASE_KEY.encode())
     OUT.mkdir(parents=True, exist_ok=True)
     out = OUT / f"release-{species}-1.tar"
@@ -205,7 +205,7 @@ def side_uv(v: np.ndarray) -> np.ndarray:
 
 def artwork_png(map_path: Path, name: str) -> bytes:
     """An artwork's mask at its default size on a vector map, 256 px (step 08 draws them at 1024): the map's own (a
-    coat layer, decision 197) or the catalogue's; own_<region>, the coat's pieces that switch turns on."""
+    coat layer) or the catalogue's; own_<region>, the coat's pieces that switch turns on."""
     import io  # noqa: PLC0415
     import json  # noqa: PLC0415
 
@@ -279,7 +279,7 @@ def proxy_kit():
 
 
 def proxy_bust_kit():
-    """The head-only fixture kit (decision 150): the proxy head alone, in a part library of its own (so no shared body
+    """The head-only fixture kit: the proxy head alone, in a part library of its own (so no shared body
     makes it a full kit), with region masks in its side-projection UVs and the regions' texture, a vector map and the
     brows artwork drawn on it, committed. Returns (store, committed kit document, mask rows, map rows)."""
     import json  # noqa: PLC0415
@@ -312,7 +312,7 @@ def proxy_bust_kit():
              (f"{head}__eye.png", mask_png(lambda u, v: (u > 0.69) & (u < 0.91) & (v > 0.87))),  # the eyes' island
              (f"{head}__nose.png", mask_png(lambda u, v: (u > 0.9) & (v > 0.28) & (v < 0.4))),
              (f"{head}__brows.png", artwork_png(BUST_MAP, "brows")),
-             (f"{head}__coat_b.png", artwork_png(BUST_MAP, "coat_b")),   # the beagle's coat (decision 197)
+             (f"{head}__coat_b.png", artwork_png(BUST_MAP, "coat_b")),   # the beagle's coat
              (f"{head}__own_ears.png", artwork_png(BUST_MAP, "own_ears")),
              (f"{head}__map.json", BUST_MAP.read_bytes())]
     bust_dir = ROOT / "fixtures" / "parts" / "dog_bust"  # the same files for Studio's bust tests and story
