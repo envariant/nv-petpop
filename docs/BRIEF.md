@@ -1,6 +1,6 @@
 # PetPop Kiosk — Product & Engineering Brief (PoC)
 
-Oct 28, 2026 · @Nishant Vats · revised Oct 31, 2026: every figurine has its own mesh, segmented to one schema (decision 116)
+Oct 28, 2026 · @Nishant Vats · revised Oct 31, 2026: every figurine has its own mesh, segmented to one schema
 
 ## 1. Product summary
 
@@ -119,7 +119,7 @@ The pattern and marking tiles are pre-rendered PNGs of the neutral base mesh wit
 
 ## 5. AI pipeline overview
 
-The generator is trusted for form and surface detail: every figurine keeps the generated mesh itself, at full detail, with its own UVs and texture. What every figurine shares is a **segmentation schema**, not a mesh: the species' named parts (`head`, `muzzle`, `ear_L`, `ear_R`, `body`, `leg_FL/FR/BL/BR`, `tail`, `base`, `eye_L`, `eye_R`, `nose`), 14 landmarks, accessory sockets and pattern regions, defined once in `data/segmentation/{species}.json`. Stage E labels each generated mesh to that schema, and the painter kernel, the pattern tools, the accessories and the library all address a figurine by part name, never by vertex index. Each mesh has a `mesh_id`; breeds or variations that share one mesh are labelled as sharing it (decision 116).
+The generator is trusted for form and surface detail: every figurine keeps the generated mesh itself, at full detail, with its own UVs and texture. What every figurine shares is a **segmentation schema**, not a mesh: the species' named parts (`head`, `muzzle`, `ear_L`, `ear_R`, `body`, `leg_FL/FR/BL/BR`, `tail`, `base`, `eye_L`, `eye_R`, `nose`), 14 landmarks, accessory sockets and pattern regions, defined once in `data/segmentation/{species}.json`. Stage E labels each generated mesh to that schema, and the painter kernel, the pattern tools, the accessories and the library all address a figurine by part name, never by vertex index. Each mesh has a `mesh_id`; breeds or variations that share one mesh are labelled as sharing it.
 
 &#91;embedded content: generation pipeline · 6 stages, one segmentation schema\]
 
@@ -297,7 +297,7 @@ The kiosk and the phone page talk only to the API; the API and the worker share 
 
 ## 10. Template meshes and the segmentation schema
 
-Every figurine has its own mesh (decision 116). The two template meshes, versioned in `assets/base/{dog,cat}/`, are no longer the topology of every output; they are the reference that defines and transfers the **segmentation schema**, the live preview of the Build screen, the control renders of the self-hosted image stages, and the parametric fallback. The schema itself, `data/segmentation/{species}.json` (validated by `data/schema/segmentation.schema.json`), is what is frozen before M9: part names, landmark names, sockets and pattern regions. Meshes are not frozen.
+Every figurine has its own mesh. The two template meshes, versioned in `assets/base/{dog,cat}/`, are no longer the topology of every output; they are the reference that defines and transfers the **segmentation schema**, the live preview of the Build screen, the control renders of the self-hosted image stages, and the parametric fallback. The schema itself, `data/segmentation/{species}.json` (validated by `data/schema/segmentation.schema.json`), is what is frozen before M9: part names, landmark names, sockets and pattern regions. Meshes are not frozen.
 
 **Construction of a template**
 
@@ -346,7 +346,7 @@ Each gate is a script under `scripts/gates/` that Claude Code runs before moving
 **Repository layout** (`nv-petpop/`, monorepo; the product stays PetPop in code and UI)
 
 ```markdown
-apps/customer/         customer app (Vue, Capacitor): library mode, kiosk and app modes, result page, Storybook (decision 122)
+apps/customer/         customer app (Vue, Capacitor): library mode, kiosk and app modes, result page, Storybook
 apps/studio/           staff app (Vue, desktop first): batches, review grid, parts and pattern editors, publish, one-off figurines
 packages/core/         PetSpec, manifest and composition schemas, vocab, breed presets, prompt compiler, API client
 packages/scene/        framework-free three.js: release meshes, pattern material, delta/morph application, stamp rasteriser
@@ -556,7 +556,7 @@ docs/HANDOFF.md listing what I must run on the Mac for S3, then stop.
 
 ## 16. Library mode: a pre-generated asset library for a true kiosk experience
 
-Library mode takes AI generation off the kiosk's critical path: staff generate and curate figurines in batches, and the kiosk assembles, customises and previews from that library instantly. Every library figurine is a **mesh**: its own geometry at full detail, its own UVs and texture, labelled to the species segmentation schema (decision 116). Different breeds have different meshes; breeds or variations that share one mesh are labelled so (`mesh_id`, and on each family the breeds it serves), and Studio and the kiosk show the label. What makes the library composable is the shared schema: patterns, stamps, accessories and part choices are all addressed by part name, so the same tools work on every mesh.
+Library mode takes AI generation off the kiosk's critical path: staff generate and curate figurines in batches, and the kiosk assembles, customises and previews from that library instantly. Every library figurine is a **mesh**: its own geometry at full detail, its own UVs and texture, labelled to the species segmentation schema. Different breeds have different meshes; breeds or variations that share one mesh are labelled so (`mesh_id`, and on each family the breeds it serves), and Studio and the kiosk show the label. What makes the library composable is the shared schema: patterns, stamps, accessories and part choices are all addressed by part name, so the same tools work on every mesh.
 
 &#91;embedded content: library mode - offline curation lane, instant kiosk lane, the library between them\]
 

@@ -4,7 +4,7 @@ Touch-first kiosk that turns a description of a dog or cat into a chibi vinyl-co
 a textured GLB preview, a watertight print mesh and a fixed-layout UV atlas for the inkjet painter. Two apps on
 one core (BRIEF Section 17): the **PetPop customer app** (library mode: assemble, customise, order), a Vue app
 for phones, tablets and desktops that runs in kiosk mode on the in-store touchscreen and ships to the app stores
-with Capacitor (decision 122), and
+with Capacitor, and
 **PetPop Studio** for staff (generate, curate, publish). The kiosk never depends on the GenAI host.
 The spec is [docs/BRIEF.md](docs/BRIEF.md). The GenAI stages run on a remote host chosen by `GENAI_PROFILE`
 (see [config/genai/](config/genai/README.md) and [docs/HANDOFF.md](docs/HANDOFF.md)). Progress is tracked in [docs/PROGRESS.md](docs/PROGRESS.md),

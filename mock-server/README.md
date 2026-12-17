@@ -9,7 +9,7 @@ updates this server, the TypeScript client and the backend in the same commit.
 - Jobs follow `scripts/*.json` with artefacts from `fixtures/pets/`. Name the pet after a script trigger to
   reach a state from the Studio Generate workspace: `Slowpoke` (slow queue), `Oops` (failed stage), `Plan B` (fallback figurine).
 - `/studio/manual`: two demo manual tasks (a concept request and a 3D request built by the tripo-v3 manifest from
-  the `biscuit` fixture); uploads are checked like the backend's and mark a task submitted (decision 111).
+  the `biscuit` fixture); uploads are checked like the backend's and mark a task submitted.
 - `PETPOP_MOCK_SPEED` scales script seconds (default 0.1; 0 is instant). `MOCK_SCRIPT` picks the default script.
 - `/studio/*` needs a bearer token from `POST /studio/auth/login`: users `operator`, `curator`, `admin`, password
   `PETPOP_STUDIO_PASSWORD` (default `petpop-dev`). The kiosk ops panel (`/kiosk/ops`) needs `X-Staff-Token`

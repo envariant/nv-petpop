@@ -1,6 +1,6 @@
 # Deploying PetPop: the cloud on AWS, the studio in the shop
 
-One codebase, three roles, chosen with `PETPOP_DEPLOY` in `.env` and started with `make up` (decisions 123 and 124):
+One codebase, three roles, chosen with `PETPOP_DEPLOY` in `.env` and started with `make up`:
 
 | Role | Runs | Where |
 | --- | --- | --- |
@@ -77,7 +77,7 @@ The sync agent runs inside the studio's API process and makes one round every `P
 
 ## Payments: HitPay (PayNow and cards)
 
-The cloud takes payment for each order (decision 125). The customer pays on the order screen: PayNow shows a QR their
+The cloud takes payment for each order. The customer pays on the order screen: PayNow shows a QR their
 banking app scans; a card opens HitPay's hosted checkout (on a kiosk, a QR of the checkout to pay on their phone).
 The figurine's export starts at once; its print bundle goes to the shop, and the result QR appears, once paid.
 
@@ -101,7 +101,7 @@ it. `off` (the default) skips payment: the shop takes it at the counter.
 ## Accounts and notifications
 
 Customers sign in with Apple, Google, or a six-digit code sent to their email or phone (no passwords); a guest gives
-an email or phone at checkout and may create an account with it there (decision 126). The cloud verifies Apple's and
+an email or phone at checkout and may create an account with it there. The cloud verifies Apple's and
 Google's id tokens itself, so it only needs their public client ids. Codes and messages are written to the log
 until a sender is switched on.
 

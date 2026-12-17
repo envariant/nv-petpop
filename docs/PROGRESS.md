@@ -76,17 +76,17 @@ Order of work in this session: A1 (refactor), B1 (M7), B2 (M8), C1 (S3, when the
 
 - [x] `docs/HANDOFF-M9.md`: how Nishant seeds the library through Studio on `tripo` or `tripo-manual` (2026-11-01)
 - [ ] Every breed preset covered by a family on a labelled mesh; a pattern layer per marking enumeration
-- [x] Gate 9 tooling (decision 140): `make gate-9`, the coverage report for kits and meshes, timed walkthroughs (a whole
+- [x] Gate 9 tooling: `make gate-9`, the coverage report for kits and meshes, timed walkthroughs (a whole
   figure and a figure of parts, attract to paid order), the recognisability sheet, scorer and check
 - [ ] Gate 9: coverage complete on the seeded releases; 70 % breed recognisability (the final manual pass, Nishant)
 
 ## Track C: GenAI host (Section 13)
 
-Parked since decision 108 (Nishant moved generation to Tripo); kept so the Mac can serve as a fallback profile.
+Parked since 2026-10-31 (Nishant moved generation to Tripo); kept so the Mac can serve as a fallback profile.
 
 - [ ] S3 Mac bring-up (after Nishant sets `COMFY_URL`, `SHAPE_URL`, `OLLAMA_URL`, `EMBED_URL`, `GENAI_TOKEN`): gate-3
   precheck, then `PETPOP_ADAPTERS` swaps A, B, C, D one at a time; gates 3 to 5 one pet at a time in the
-  foreground; studio worker only. Progress (2026-10-29/30; contact sheets in `docs/s3/`, decisions 86 to 94):
+  foreground; studio worker only. Progress (2026-10-29/30; contact sheets in `docs/s3/`):
   - [x] Precheck: all services answer through the tunnel (`scripts/genai_check.py`)
   - [x] Fixes found on the way: Pillow 13 depth PNGs, profile-aware health contract check, `PETPOP_REGRESS_LIMIT`
     for one-pet gate runs, launchd reload race in `mac/setup.sh`, model root in `genai.env`
@@ -97,54 +97,54 @@ Parked since decision 108 (Nishant moved generation to Tripo); kept so the Mac c
   - [x] MV-Adapter, Hunyuan3D-2mv (full and turbo) and DINOv2-Large pinned and installed on the Mac; DINOv2 served
     as its own `embed` service (`EMBED_URL`, shape server process for now)
   - [x] Score the existing view sets (`image_sweep.py --stage score`) and check the DINOv2 scores against the eye
-    (2026-10-30, decision 97: similarity ranks agree but is viewpoint-blind on its own; fill fooled by textured floors)
+    (2026-10-30: similarity ranks agree but is viewpoint-blind on its own; fill fooled by textured floors)
   - [x] MV-Adapter views (`--stage mv`) for golden_retriever and french_bulldog from their c3 concepts; check the
     left/right convention; then Hunyuan3D-2mv full and turbo on those views (`--stage shape`). 2026-10-30: 02b ran
-    after two fixes (decisions 95, 96), 629 s / 447 s per pet at 768 px; real backs; the frenchie's left view
+    after two fixes, 629 s / 447 s per pet at 768 px; real backs; the frenchie's left view
     under-rotated. 2mv full 1347 s (clean, library-grade shape), turbo 258 s (body depth collapses, tail detached),
     docs/s3/5 and 6. Found: 03 decodes with `VoxelToMeshBasic` (unwelded voxel cubes); use `VoxelToMesh` surface net
   - [ ] Next Mac jobs, one at a time, each on Nishant's go (planned 2026-10-30). Before them, on the Mac: `git pull`,
     `make -C mac setup` (renders the new `background_removal` model folder), `make -C mac models` (BiRefNet,
-    0.44 GB, decision 98), `make -C mac restart`
+    0.44 GB), `make -C mac restart`
     - [x] J1: golden 2mv turbo on the existing views with surface-net meshing (validates 03), then turbo with
       `euler/simple` and `lcm/simple` (is turbo's poor shape the sampler?), about 14 min
     - [x] J2: c3 concept + MV-Adapter for cat:calico, cat:tabby_orange, dog:great_dane (asymmetric coats), then
       DINOv2 scores and BiRefNet mattes: calibrates the left/right balance check, about 36 min
     - [x] J3 (optional): french_bulldog 2mv full with surface net on the existing views: does full tolerate an
       under-rotated side? About 23 min
-    - Results 2026-10-30 (decisions 100, 101; docs/s3/7 to 9): surface net validated; turbo's best sampler is
+    - Results 2026-10-30 (docs/s3/7 to 9): surface net validated; turbo's best sampler is
       `euler/simple` but it still collapses depth; side balance is a review flag; full tolerates an under-rotated side
-  - [x] Concept A/B for the sharp-focus prompt (decision 99) and the three-quarter concept test (X1 to X4,
-    2026-10-30, decision 102, docs/s3/10 to 14): sharp prompt kept, front reference kept, 3/4 reference not adopted
-  - [x] Integrate (2026-10-30, decisions 103 to 106): c3 txt2img concept, MV-Adapter views from a grey 90 %
+  - [x] Concept A/B for the sharp-focus prompt and the three-quarter concept test (X1 to X4,
+    2026-10-30, docs/s3/10 to 14): sharp prompt kept, front reference kept, 3/4 reference not adopted
+  - [x] Integrate (2026-10-30): c3 txt2img concept, MV-Adapter views from a grey 90 %
     reference, BiRefNet matting, 2mv full via ComfyUI with the shape server as single-view fallback; bespoke jobs
     take the fast path (single view). Validated on the Mac with real jobs (golden, seed 101): library path 1819 s,
     no fallback, IoU 0.896, wrap valid, watertight; fast path 958 s, shape fine, wrap invalid (shipped unwrapped);
     grey-reference rerun of C to F: much better views (docs/s3/15 to 18)
   - [x] Mark each workflow that has run cleanly on the Mac `validated: true` (`VALIDATED` in
     `scripts/make_comfy_workflows.py`): 01, 02 (2026-10-29), 01b, 02b, 03, 05 (2026-10-30); 03b and 04 are NVIDIA-only
-  - [x] Single view from a 3/4 vs a front concept (decision 107, docs/s3/19): mixed on two pets; it follows
+  - [x] Single view from a 3/4 vs a front concept (docs/s3/19): mixed on two pets; it follows
     whether the concept shows the tail. Open: "tail visible" prompt test on five pets; no whiskers for cats
   - [x] Stages E and F limited the figurine (docs/s3/16, 18: the wrap onto the base topology rounded the head, the
-    projection ghosted the face). Resolved by decision 116/117: no wrap; Stage E labels the generated mesh and Stage
+    projection ghosted the face). Resolved: no wrap; Stage E labels the generated mesh and Stage
     F projects onto it in its own UVs
   - [ ] Stage A: one availability probe instead of two, a smaller patch-only output schema, re-measure
   - [ ] Gates 3 to 5 on the new settings, one pet at a time (`PETPOP_REGRESS_LIMIT=1`)
   - [x] Local setups: docs/LOCAL.md (native `make dev` recommended, Docker Compose `make up` with the image pinned to
-    linux/amd64), decision 112; was `docs/HANDOFF-LOCAL.md`: development on the Mac itself in Docker (Compose stack; GenAI stays native and
+    linux/amd64); was `docs/HANDOFF-LOCAL.md`: development on the Mac itself in Docker (Compose stack; GenAI stays native and
     isolated behind Caddy at `host.docker.internal:8787`, no tunnel; worker image `linux/amd64` because `bpy`
     has no Linux ARM wheel; one 24 GB memory pool shared with the dev stack)
-## Track D: commercial GenAI API backend (decisions 108 to 110, docs/PROVIDERS.md)
+## Track D: commercial GenAI API backend (docs/PROVIDERS.md)
 
 - [x] Provider layer: manifest-driven providers (`config/providers/tripo-v3.yaml`, `ManifestProvider`), `api`
   image and shape adapters, Stage C skipped when a profile has no views, texture-keeping normalisation, `transfer`
   texture, profile `tripo`, `genai_check` shows the balance; tested against a fake Tripo apiv3 (2026-10-31)
-- [x] Manual mode (decision 111, API 3.2.0): profile `tripo-manual`, the `manual` provider, job status `waiting`,
+- [x] Manual mode (API 3.2.0): profile `tripo-manual`, the `manual` provider, job status `waiting`,
   Studio Manual inbox (story, Playwright test 12), `scripts/run_job.py`; docs/MANUAL-MODE.md, docs/LOCAL.md,
   docs/HANDOFF-TRIPO.md (2026-10-31)
-- [x] GenAI profile per job (decision 113, API 3.3.0): `PETPOP_STUDIO_PROFILES`, "Run on" in Generate and the
+- [x] GenAI profile per job (API 3.3.0): `PETPOP_STUDIO_PROFILES`, "Run on" in Generate and the
   one-off Name screen, `GET /studio/profiles`, the profile recorded on each job and batch (2026-10-31)
-- [x] Pipelines and quality switches per job (decisions 114, 115, API 3.4.0): single view or multiview (Tripo
+- [x] Pipelines and quality switches per job (API 3.4.0): single view or multiview (Tripo
   image-to-multiview, four-slot manual tasks; the Mac's multiview path selectable again), HD texture, HD geometry,
   quad; credit estimates from Tripo's pricing (2026-10-31)
 - [ ] First real multiview job: check Tripo's left/right convention (docs/HANDOFF-TRIPO.md, step 5)
@@ -166,27 +166,27 @@ Parked since decision 108 (Nishant moved generation to Tripo); kept so the Mac c
 - [ ] S5 kiosk hardening on the Mac profile (`make gate-6`)
 - [ ] S6 production host: Compose on the NVIDIA box, gates 3 to 6 on `nvidia-24gb`, `make regress`
 
-## Track E: unique meshes, one segmentation schema (decision 116)
+## Track E: unique meshes, one segmentation schema
 
 - [x] Spec: brief Sections 1, 5, 6.5, 6.6, 10, 13, 14 and 16 and CLAUDE.md rewritten; `data/segmentation/{dog,cat}.json`
   (`seg-1`) and `data/schema/segmentation.schema.json`, checked against the template meshes
-- [x] Pipeline (decision 117, API 3.5.0): Stage E labels the generated mesh (template fit, nearest-point transfer of
+- [x] Pipeline (API 3.5.0): Stage E labels the generated mesh (template fit, nearest-point transfer of
   parts, regions and landmarks; UV unwrap where a mesh has none); Stage F textures, exports and paint-checks the
   figurine's own mesh (`figure_mesh.npz`, `parts.png`, `mesh_id` in the manifest); the provider texture is kept in
   its own UVs
-- [x] Fixture pack regenerated by the pipeline: each pet keeps its own `figure_mesh.npz` (decision 119)
-- [x] Library L1 (decision 118, API 3.6.0): release 2.0 of meshes keyed by `mesh_id`, each listing the breeds that
+- [x] Fixture pack regenerated by the pipeline: each pet keeps its own `figure_mesh.npz`
+- [x] Library L1 (API 3.6.0): release 2.0 of meshes keyed by `mesh_id`, each listing the breeds that
   share it; families, part variants and compositions name their mesh; the kiosk loads the family's mesh and shows
   "Same figure shape as ..."; the export composes and paints on that mesh; gate 7
-- [x] Library L2 (decision 119, API 3.7.0): Studio publishes each curated figurine as its own mesh (its family on it,
+- [x] Library L2 (API 3.7.0): Studio publishes each curated figurine as its own mesh (its family on it,
   its texture as the mesh's base layer, tinted by the base colour), with "shared with" labels for breeds on one
   mesh; QC from segmentation and print checks; `meshes_published`; gates 7 and 8 green
-- [x] Tripo part segmentation as a per-job switch (decision 121, API 3.8.0): `segment_model` in the manifest (API and
+- [x] Tripo part segmentation as a per-job switch (API 3.8.0): `segment_model` in the manifest (API and
   manual mode), Stage E snaps the schema labels to Tripo's parts; tested against the fake Tripo
 - [ ] Judge it on real jobs (Nishant's credits): `parts.png` with the switch off and on for a few breeds; then decide
   on cross-mesh parts with Tripo's part completion
 
-## Track F: one customer app for kiosks and the app stores (decision 122)
+## Track F: one customer app for kiosks and the app stores
 
 - [x] `@petpop/scene`: the framework-free three.js layer (release meshes, pattern material, stamps, stage, composed
   figure), shared by the Vue app and the React Studio viewer
@@ -200,18 +200,18 @@ Parked since decision 108 (Nishant moved generation to Tripo); kept so the Mac c
   walkthrough on it
 - [x] Studio in Vue, desktop first and usable on a tablet; Playwright on desktop and tablet; `@petpop/viewer` and the
   React half of `@petpop/ui` deleted (no React left in the apps)
-- [x] Deployment roles (decision 124): `PETPOP_DEPLOY=all|cloud|studio`, `make up` per role (RDS, S3, Caddy), the shop's
+- [x] Deployment roles: `PETPOP_DEPLOY=all|cloud|studio`, `make up` per role (RDS, S3, Caddy), the shop's
   sync agent (releases up, bespoke down and back, prints down), docs/DEPLOY.md
-- [x] Payment for orders (decision 125, API 3.9.0): HitPay with PayNow and cards, a fake provider for tests, the order
+- [x] Payment for orders (API 3.9.0): HitPay with PayNow and cards, a fake provider for tests, the order
   screen's payment step, the webhook; printing and the result link wait for payment
-- [x] Customer accounts (decision 126, API 3.10.0): email and phone codes, Sign in with Apple and Google, one account
+- [x] Customer accounts (API 3.10.0): email and phone codes, Sign in with Apple and Google, one account
   per email and phone with provider linking, profile, orders, sign-out, deletion; guest checkout with a required
   contact and "create an account" at checkout; push (FCM), email (SES) and SMS (SNS) notifications; itemised quotes
-- [x] Variable pricing: price options and extras as quote lines (`config/pricing.json`, `POST /kiosk/quote`, decision 137); new kinds of extras
+- [x] Variable pricing: price options and extras as quote lines (`config/pricing.json`, `POST /kiosk/quote`); new kinds of extras
 - [ ] Nishant: Apple and Google client ids, a Firebase project (push), SES domain and SNS sender id when ready to send
 - [ ] Nishant: the first AWS deployment (docs/DEPLOY.md), HitPay sandbox keys and webhook, then live keys and the price
 
-## Track G: breeds as part kits (decision 127, docs/PARTS.md)
+## Track G: breeds as part kits (docs/PARTS.md)
 
 - [x] P1 the geometry (`petpop_library/parts.py`: joint frames, assembly, mirroring, leg twists, head angles, the
   automatic first guess, commit checks) and the kit schema (`data/schema/part_kit.schema.json`)
@@ -222,23 +222,23 @@ Parked since decision 108 (Nishant moved generation to Tripo); kept so the Mac c
 - [x] P5 the Blender composition script (`scripts/compose_parts.py`) consuming committed kits and compositions
 - [x] P5a parts exported one at a time: per-breed size guesses from the breed database
   (`petpop_library/part_sizes.py`, `data/breeds/dog_part_sizes.json`), uploads fitted to them (API 3.12.0), joints
-  guessed from shape with the legs on the floor, and the draft figure script (`scripts/draft_parts.py`, decision 128)
+  guessed from shape with the legs on the floor, and the draft figure script (`scripts/draft_parts.py`)
 - [x] P5b the shared library of torsos, legs and tails with a head per breed: allowed variants, per-breed stretches,
-  default textures, poses that swap variants, kit-2 (API 3.13.0, decision 130)
+  default textures, poses that swap variants, kit-2 (API 3.13.0)
 - [x] P5c the per-breed parts file (`data/breeds/dog_breed_parts.json`), torso presets (shapes) with socket offsets,
-  breed head variants, kit-3 (API 3.14.0, decision 131)
-- [x] P5d the breed's default texture edited in the workbench: three colours, pattern, markings (API 3.15.0, decision 132)
-- [x] P6 the switch (decisions 133 to 136):
+  breed head variants, kit-3 (API 3.14.0)
+- [x] P5d the breed's default texture edited in the workbench: three colours, pattern, markings (API 3.15.0)
+- [x] P6 the switch:
   - [x] P6a releases carry kits and masks (release 3.0, API 3.16.0); masks uploaded with the parts
   - [x] P6b compositions of kits (composition 3.0, API 3.17.0): variants, torso shape, pose, texture
   - [x] P6c the customer app assembles parts and paints them per part (Shape and Markings tabs for kit breeds)
-  - [x] P6d the print export composes kits (decision 135; gate 7 runs one end to end)
-- [x] P5e parts as OBJs with their MTL and textures, quads kept for Blender's composition (API 3.19.0, decision 138)
+  - [x] P6d the print export composes kits (gate 7 runs one end to end)
+- [x] P5e parts as OBJs with their MTL and textures, quads kept for Blender's composition (API 3.19.0)
 - [x] P6e figures of parts painted, dressed and made bespoke: spots per part, extras on sockets, bespoke from a
-  composition 3.0, print = screen byte for byte in gate 7 (API 3.20.0, decision 139)
+  composition 3.0, print = screen byte for byte in gate 7 (API 3.20.0)
 - [x] 129 breed-specific dog heads supplied as quad OBJ ZIPs, correlated to every non-mixed database breed, audited,
-  orientation-checked in Blender and imported through Studio with their quad sources and source matrices retained
-  (decision 147); derived GLBs keep only base colour with constant 0.9 metal/rough values (decisions 148, 149)
+  orientation-checked in Blender and imported through Studio with their quad sources and source matrices retained;
+  derived GLBs keep only base colour with constant 0.9 metal/rough values
 - [x] Correct the source-Y yaw of `doberman` (-13.75 degrees) and `english_toy_terrier` (+8.25 degrees), measured against
   three zero-yaw controls, confirmed in front/side/top Blender renders, reimported and independently verified in the GLBs
 - [ ] Nishant: the shared library (`shared__<kind>__<variant>.glb` per part type), the shared layouts of the torso, legs
@@ -247,11 +247,11 @@ Parked since decision 108 (Nishant moved generation to Tripo); kept so the Mac c
   report is `var/imports/dog-heads/review.html`) and review the Manchester Terrier's much fuller proportions against its
   size guess
 
-## Track H: the first release, a breed's head recoloured (decisions 150, 151)
+## Track H: the first release, a breed's head recoloured
 
 Nishant (2026-12-03): v1 sells a breed's head alone on the base disc (a bust), recoloured by region; bodies follow.
 
-- [x] H1 colour regions per head, derived from its own base-colour texture (decision 151): coat (colour A), up to two
+- [x] H1 colour regions per head, derived from its own base-colour texture: coat (colour A), up to two
   marking colours (masks `markings`, `markings_c`), and `eye` / `nose` masks where the texture shows them; the kit's
   default texture set to the detected colours; a review page for the curator (129 heads: 70 with markings, 10 with
   a third colour, 56 with eyes, 91 with a nose; `scripts/derive_head_regions.py`)
@@ -265,7 +265,7 @@ Nishant (2026-12-03): v1 sells a breed's head alone on the base disc (a bust), r
   to end (rehearsed on a clone of the local studio: committed, `release-dog-2` signed, a clean kiosk exported a beagle
   bust, watertight, 61.4 mm; `import_dog_heads.py commit` added; waits on the curator pass, then the real commit and a
   print on the printer)
-- [x] Studio bust mode (decision 152): a head-only kit shows its colour regions as the kiosk paints them, its masks
+- [x] Studio bust mode: a head-only kit shows its colour regions as the kiosk paints them, its masks
   replaced, added or removed, its colours set (API 3.23.0; story `RiggingBust`, e2e 14b)
 - [ ] Nishant: the bust's price (placeholder: the figurine's), and a curator pass over the detected regions (in Studio:
   Parts, a breed, bust mode)

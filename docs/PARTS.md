@@ -1,4 +1,4 @@
-# Part kits: authoring, rigging and composing breeds from parts (decisions 127 to 131)
+# Part kits: authoring, rigging and composing breeds from parts
 
 A breed is a **kit** of five parts, put together at joints:
 
@@ -10,20 +10,20 @@ A breed is a **kit** of five parts, put together at joints:
 | hind leg | 2 | pivot + axis | twist about the socket axis: 0, 120 or 240 degrees |
 | tail | 1 | pivot + axis | none |
 
-**The shared library and the breed's head (decision 130).** Torsos, legs and tails are shared by every breed: a library
+**The shared library and the breed's head.** Torsos, legs and tails are shared by every breed: a library
 of variants named by the breed database's part types (torso `long_low`, `standard`, ...; front leg `paw`, `boot`, ...;
 hind leg `bean`, `hock`, ... and the sitting `sitting_fold`; tail `bob`, `plume`, ...), each rigged once. Each breed
-brings its own **head**, with its own texture template (decision 129). A breed's kit:
+brings its own **head**, with its own texture template. A breed's kit:
 
 - **allows** some shared variants per kind: the ones customers may choose on it. It starts with its own part types in
   the breed database (the corgi: `long_low`, `paw`, `bean` and `sitting_fold`, `bob`), its defaults; you offer more in
   the workbench. Head variants are not a customer choice.
 - **stretches** each shared part per axis to its proportions (a corgi's `paw` is shorter than a dane's): first the
-  size guess (decision 128), adjustable in the workbench. A variant the breed's row names fills the breed's guessed
+  size guess, adjustable in the workbench. A variant the breed's row names fills the breed's guessed
   size; any other keeps its own shape at the breed's scale.
 - has a **default texture**: its colours, pattern and markings (`preset.colour` in the breed database).
 - may still have parts of its own (`<breed>__torso.glb`, ...), which win over the shared ones of the same variant.
-- has **torso presets** per torso variant (decision 131): the customers' shape choices. The first is the default
+- has **torso presets** per torso variant: the customers' shape choices. The first is the default
   (the variant's stretch, no offsets); others ("Stocky", "Long", ...) each have their own stretch and **socket
   offsets**, a move (mm) and a turn (degrees about x, then y, then z) of any torso socket for this breed. Customers
   choose a torso variant and one of its presets.
@@ -57,7 +57,7 @@ Names: `shared__<kind>__<variant>.glb` for the shared library (e.g. `shared__tor
 
 Two ways in:
 
-- **Exported one at a time** (the usual way, decision 128): each part generated on its own from the breed database's
+- **Exported one at a time** (the usual way): each part generated on its own from the breed database's
   prompts (`data/breeds/dog_pebbles_simple.json`), so each comes at its own scale about its own origin and nothing in
   the files says how they fit. Studio and the draft script (section 1a) fit each part to its breed's **size guess**
   (`data/breeds/<species>_part_sizes.json`, `scripts/guess_part_sizes.py`), centre it, stand the torso on the floor
@@ -71,7 +71,7 @@ For both:
 - Frame: export glTF (`.glb`), **+Y up, the pet facing +Z**, its own left on +X. (The draft script's `--front` turns
   exports that face another way.) Split-in-place parts are in **millimetres** (about 60 to 90 mm tall).
 - Legs: the pet's **left** front leg and left hind leg; the right ones are their mirror.
-- UVs (`uv_layout`, decision 129): every **head** has its **breed's own texture template**, and with it its own
+- UVs (`uv_layout`): every **head** has its **breed's own texture template**, and with it its own
   masks (blaze, mask, spots, ...): `dog-corgi_pembroke-head-1`. A breed's head variants share it. The torso, legs and
   tail each follow one layout shared across breeds and variants (`dog-torso-1`, ...), so their markings are painted
   once per pattern.
@@ -79,22 +79,22 @@ For both:
   and variant is lower case (`default` when absent). Example: `corgi_pembroke__torso__stocky.glb`. The breed
   database's names work too: `fore_leg` is the front leg, `hind_leg_sitting` the hind leg's `sitting` variant.
   `fixtures/parts/<species>/mixed__*.glb` are proxy kits cut from the templates (`scripts/make_proxy_parts.py`).
-- OBJ (decision 138): `<breed_id>__<kind>[__<variant>].obj` instead of `.glb`, uploaded together with the `.mtl` it
+- OBJ: `<breed_id>__<kind>[__<variant>].obj` instead of `.glb`, uploaded together with the `.mtl` it
   names and the textures (`.png`, `.jpg`) the MTL names, quads and n-gons as authored. Studio and the app use a
   triangulated, textured GLB made from it; Blender composes from the original (section 3), so the quads reach your
   `--modify` edits and the final mesh. Same frame (+Y up, facing +Z, or the draft's `--front`).
 
 **Generating parts in Tripo Studio by hand**: `make part-prompts-serve` serves a page at http://127.0.0.1:8765 built
 from the breed databases' prompts (`scripts/part_prompts.py`). Every breed and part is generated in two styles:
-anatomical (`data/breeds/dog_breeds_anatomical.json`, decision 141: a few rounded triangular pebble forms shaped to the
+anatomical (`data/breeds/dog_breeds_anatomical.json`: a few rounded triangular pebble forms shaped to the
 breed; regenerate it with `scripts/derive_anatomical_breeds.py` after editing the head sentences in
-`data/breeds/dog_head_notes.json`) and pebbles (`data/breeds/dog_pebbles_sculpted.json`, decision 143: each part a single sculpted pebble with softly
+`data/breeds/dog_head_notes.json`) and pebbles (`data/breeds/dog_pebbles_sculpted.json`: each part a single sculpted pebble with softly
 scalloped joins where folds would be, derived from `data/breeds/dog_pebbles_simple.json` by
 `scripts/derive_sculpted_pebbles.py`).
 Pick the part from a dropdown and the style from a switch (or press S). The breeds are an index in a sidebar, with a
 column per part and a tick per style in each cell (left anatomical, right pebbles). Each breed shows its prompt to copy
 (also split into the prompt and its `--no` list) and the file name to save the model as:
-- a head is the breed's own: `<breed>__head`, the pebbles one `<breed>__head__pebbles`, a head variant (decision 131);
+- a head is the breed's own: `<breed>__head`, the pebbles one `<breed>__head__pebbles`, a head variant;
 - a torso, leg or tail is the shared library's variant: `shared__torso__long_low`, the pebbles one
   `shared__torso__long_low_pebbles`, with the breeds that share it.
 
@@ -103,12 +103,11 @@ A check marks the ones you are happy with, with notes, saved as you go to
 progress files. `make part-prompts` writes the same page as a file, `var/part-prompts.html`, which keeps its checks in
 that browser only (Export and Import move them). Refresh after editing a database.
 
-## 1b. Marking and pattern masks (decision 133)
+## 1b. Marking and pattern masks
 
 A mask is a greyscale PNG in a texture template's UVs, white where a marking (or a pattern) is, black elsewhere.
 Name it `<template>__<name>.png` and upload it with the parts (Studio, Parts): `dog-torso-1__white_chest.png`,
-`dog-front_leg-1__white_socks.png`, `dog-corgi_pembroke-head-1__white_blaze.png` (a head's template is its breed's,
-decision 129). The name is the marking's or the pattern's as the breed's texture names it (`white_blaze`,
+`dog-front_leg-1__white_socks.png`, `dog-corgi_pembroke-head-1__white_blaze.png` (a head's template is its breed's). The name is the marking's or the pattern's as the breed's texture names it (`white_blaze`,
 `saddle_with_white_chest`, ...). Transparent pixels count as black; 64 to 4096 pixels a side; Studio keeps it greyscale.
 A breed's kit lists the masks its parts' templates have. Colours: the base (colour A) everywhere, the texture's pattern
 and markings in colour B; a mask named `<name>_c` (e.g. `tricolour_c`) paints colour C.
@@ -133,9 +132,9 @@ figure scaled to the mandrel's 90 mm height, or 120 mm nose to tail for long, lo
 authoring starts from the draft. Upload the same exports to Studio (Parts), rig, commit, then compose with your own
 edits (section 3).
 
-## 1c. Bulk intake of the generated dog heads (decision 147)
+## 1c. Bulk intake of the generated dog heads
 
-**The preparation steps (decision 159).** Every head goes through numbered steps, each a script in `scripts/heads/`
+**The preparation steps.** Every head goes through numbered steps, each a script in `scripts/heads/`
 that reads the step before it and writes its own numbered folder under `var/imports/dog-heads/`:
 
 | Step | Script | Reads | Writes | Does |
@@ -190,9 +189,8 @@ geometric seam checks). It conditions only where the mirror changes the shape: a
 crease the mirror would make with the crease the original head had there, removes only the slope beyond the original's
 own, and holds every seam and band point to the looser of the surface-wide limit and its own value in the original, so
 a symmetric midline feature (a lip cleft, a chin cleft, a fur parting) is kept, not softened, and is listed under
-`midline_features` instead of failing (decision 154). The triangles and pentagons the cut leaves along the
-seam are made quads first, the seam staying one edge line of vertices on X = 0 for the UV seam and unwrap (decision
-156); a face that cannot be made a reasonable quad is left and counted in the report (`quads_at_seam`). Output under `var/imports/dog-heads/04-conditioned/`: `passed/<breed>/` (conditioned, mirrored,
+`midline_features` instead of failing. The triangles and pentagons the cut leaves along the
+seam are made quads first, the seam staying one edge line of vertices on X = 0 for the UV seam and unwrap; a face that cannot be made a reasonable quad is left and counted in the report (`quads_at_seam`). Output under `var/imports/dog-heads/04-conditioned/`: `passed/<breed>/` (conditioned, mirrored,
 welded quads with the MTL and textures), `failed/<breed>/` (the best attempt as OBJ and as a `.blend` with the
 failing seam vertices selected, the untreated oriented OBJ, every attempt's verdict), and `failures.jsonl`, written
 the moment each failure happens. A rerun skips breeds already filed; `--retry-failed` or `--force` redo them. A head
@@ -224,7 +222,7 @@ source matrix.
 
 An import stores the normalised OBJ, MTL and textures in the `.obj.zip`, quads and n-gons intact, beside the triangulated
 GLB used by Studio and the apps. The GLB carries only its base-colour texture: no normal, metallic or roughness texture,
-with metallic and roughness both the constant 0.9 (decisions 148, 149). All original supplied maps remain only in the
+with metallic and roughness both the constant 0.9. All original supplied maps remain only in the
 Studio-side OBJ masters.
 Every supplied image is fully decoded before import. The importer refuses to replace an edited part or a breed whose kit
 is already committed, with the check and replacement locked in one transaction. Dry runs do not open or initialise the
@@ -232,7 +230,7 @@ runtime. The Blender report distinguishes raw OBJ seam splits from topology afte
 gives only the current run's three views for visual orientation review. Neither source files nor in-memory audit welds
 modify the authoring masters.
 
-**A head alone is a head-only kit (decision 150).** While a breed has no torso, leg or tail parts (its own or shared),
+**A head alone is a head-only kit.** While a breed has no torso, leg or tail parts (its own or shared),
 its kit's scope is `head`: it is checked for its head alone, commits as kit-4 with `scope: "head"`, and a release
 (3.1) carries it, the customer's bust. Once body parts exist the same breed commits as a full kit (`scope: "figure"`)
 and is checked for every kind as before; nothing is filled with proxy parts. Packaging refuses to run until every
@@ -241,7 +239,7 @@ by `package --apply` goes through Studio's normal packer and into `PETPOP_RELEAS
 signing key. Read-only package preflight supports the local SQLite/file store without initialising it; a remote configured
 database or artefact store requires the explicit apply path rather than an unexpected bucket or schema write.
 
-## 1d. Colour regions from a head's own texture (decision 151)
+## 1d. Colour regions from a head's own texture
 
 The kit painter ignores a part's own texture, so the generated heads' colours become masks in their templates:
 
@@ -268,7 +266,7 @@ studio (2026-12-03): 129 kits committed with no problems, `release-dog-2` signed
 kiosk worker in 37 s on the CPU path: one watertight body 61.4 mm tall on the disc. A bust is as wide as its head
 with the ears (76 mm for the beagle), so it overhangs the 48 mm disc as a standing figure's body does.
 
-## 1e. A bust in Studio (decision 152)
+## 1e. A bust in Studio
 
 Open a head-only kit from **Parts** (its card shows only "head"): the workbench is in bust mode. The view shows the head
 painted with its colour regions as the kiosk paints it (**Colour regions**), or its generated texture (**Original
@@ -278,7 +276,7 @@ any file name, Studio names it `<template>__<region>.png`) or **Remove** (that r
 colours are a preview only: the customer picks them. This is the curator's pass over `derive_head_regions.py`'s
 detection; commit the kit when it looks right.
 
-## 1f. Face regions of a conditioned head (decision 157)
+## 1f. Face regions of a conditioned head
 
 Each conditioned head's faces are grouped by the part of the face they belong to: **eyes, nose, brows, muzzle, ears,
 crest** (a crest or topknot of hair; most breeds have none) and **face** (everything else), for the UV seams and the
@@ -312,11 +310,11 @@ lips, jowls, chin and beard; from there it grows, by watershed of the relief at 
 the snout meets the cheeks, against what is surely face (the eyes, brows, ears and crest, the head more than an eye
 radius behind the eye centres, the forehead above the stop, the cheeks two eye radii out). The plane alone left the
 sides of the snout to the face: the Labrador's muzzle was 11 % of the head, now 18 %; the beagle's 8 %, now 15 %
-(decision 162). A hanging ear's front edge, in front of the eyes, stays ear (it was taken as skull, leaving holes in
+. A hanging ear's front edge, in front of the eyes, stays ear (it was taken as skull, leaving holes in
 the beagle's and springer's ears); the skull in front of the eyes is only what lies within 1.5 eye radii outside them. A crest is rough or stranded surface, or a crease-bounded dome, on top of the skull and
 reaching the midline.
 
-The borders are then straightened along the mesh's edge loops (`pipelines/blender/quad_borders.py`, decision 164): a
+The borders are then straightened along the mesh's edge loops (`pipelines/blender/quad_borders.py`): a
 border drawn face by face is a staircase, a corner at every other vertex. Each region's outline, nose, eyes, ears,
 crest, brows and muzzle in turn, moves to the nearby path along the edges that turns least: a closed loop where the
 region does not reach the midline, and square to the midline where it does, so the mirrored halves join without a kink.
@@ -341,7 +339,7 @@ head; ears on the smooth-coated breeds, upright, folded or hanging. Weak, as the
 A breed that needs a nudge gets parameter overrides under `face_regions` in `data/breeds/dog_head_import.json`
 (`{"pekingese": {"crest": false}}`; the parameters are the driver's `PARAMS`), or it is corrected by hand in Blender.
 
-**Painting the regions** is the easy way to correct them (decision 170):
+**Painting the regions** is the easy way to correct them:
 
 ```bash
 python scripts/heads/05_face_regions.py --paint pug --open   # 05-face-regions/paint/pug.blend, opened in Blender
@@ -360,7 +358,7 @@ the seven colours, in that order; the Text Editor holds a note, "PetPop painting
   scaling in Object Mode, no applied transforms), and leave no modifiers or shape keys: `--take-paint` refuses a head
   with any of these, naming it. X mirror is on; if it was off, whichever side of a pair of vertices moved further is
   mirrored to the other, so a fix on one side reaches both.
-- **Rules** (decisions 174 and 175): the muzzle and the nose are each exactly one patch, with no strays or split-off
+- **Rules**: the muzzle and the nose are each exactly one patch, with no strays or split-off
   pieces; the crest is none or one; the eyes, the brows and the ears are exactly one patch on each side, never joined
   into one patch across the midline. Any patch counts, however small: a speck the brush left is a patch. A painting or
   edit that breaks one is not taken in: the message names the region and where (Blender's X, Y, Z, in mm), and the
@@ -372,16 +370,16 @@ region keeps it, so a brush stroke that just reaches a border leaves the face be
 to the first tied region in the order above. It prints how many faces changed, how many corners were too blended to
 read and how many vertices moved. Moved vertices are written into the head's own OBJ: the same vertices, faces, UVs,
 material and textures (so the original textures still fit), with the normals recomputed around the moves. Every face
-keeps its index in the conditioned head, so the segmenter still learns from the head (decision 171). The result is
+keeps its index in the conditioned head, so the segmenter still learns from the head. The result is
 taken in like a `--take-edit`, below: kept as `edits/<breed>.obj`, with the painting beside it as
 `edits/<breed>.blend`, and taken in again on every later run. `--paint` never overwrites a painting not yet taken in:
 with `--open` it opens it again as it was left, put back in Vertex Paint with X mirror, the region colours and the
 palette, whatever mode it was saved in (Sculpt or Edit Mode after a shape fix). `--take-paint pug=FILE.blend` reads one from elsewhere, and `--take-paint all` takes in every painting in
 `05-face-regions/paint/`. Once a painting is taken in, `--paint` makes a new file from the head as it now stands,
-fixes and regions included. A head painted or edited by hand is the source of every later step (decision 172): step 05
+fixes and regions included. A head painted or edited by hand is the source of every later step: step 05
 never relabels it, a rerun of step 04 cannot replace it, and step 06 onwards read it.
 
-Or the head is edited as a mesh and taken back in (decision 158):
+Or the head is edited as a mesh and taken back in:
 
 ```bash
 python scripts/heads/05_face_regions.py --take-edit pug ~/Desktop/pug.obj
@@ -411,7 +409,7 @@ The edit is kept in `var/imports/dog-heads/05-face-regions/edits/<breed>.obj`; a
 instead of relabelling the breed. Delete the file to have the breed labelled afresh. (Like everything under `var/`,
 the edits are not in git: back them up.)
 
-## 1g. Unwrapping a head and baking its artwork (decision 160)
+## 1g. Unwrapping a head and baking its artwork
 
 Step 06 gives every labelled head one new UV layout and one texture: its artwork's diffuse colour, baked onto it.
 
@@ -437,7 +435,7 @@ python scripts/heads/06_unwrap.py --sheets         # rebuild review.html and the
   (the boxer: 4 flipped faces). A head with no ear faces has only the back seam. Where step 05 left part of an ear
   labelled face (the cocker spaniel), that part stays on the head's island and folds there: correct the ear faces in
   step 05.
-- **The ear border, smoothed for the cut (decision 161).** No edge loop of these quad grids runs round an ear root (the
+- **The ear border, smoothed for the cut.** No edge loop of these quad grids runs round an ear root (the
   grids' loops cross the midline or spiral), so the seam follows the faces' border, and step 05's border has notches
   and spikes. Before cutting, the ears are smoothed by majority over three rings of faces, trading faces only with the
   face and the crest (never the eyes, nose, brows or muzzle); a piece of ear under 5 % of the ear faces is dropped and
@@ -521,7 +519,7 @@ kept (`result.quads` in the plan). Blender's `bpy`
 (`PETPOP_BPY_PYTHON`) does the work when it is there; without it a trimesh stand-in composes (no voxel fuse, no
 `--modify`).
 
-## 4. Designing, ordering and printing (decisions 134 to 136, 139)
+## 4. Designing, ordering and printing
 
 In the customer app, a breed with a kit in the release is designed as a figure of parts: **Shape** offers the body
 (each torso it offers, in each of its shapes), the front and back legs, tail and head when it offers more than one,
@@ -530,7 +528,7 @@ when the texture has one, and the eyes and nose when the head has masks for them
 on screen with the print's rules (`@petpop/scene` kit.ts, kitPaint.ts and kitFigure.ts, checked against Python byte
 for byte). **Paint** puts spots and brush dabs on the part they land on, in that part's own frame, mirrored to the
 other leg or across the centre line; **Extras** puts collars, bandanas and hats on the figure's sockets, as for any
-figure (decision 139). A bespoke figure can start from it.
+figure. A bespoke figure can start from it.
 
 A customer's figure of parts is a composition 3.0 (`data/schema/composition3.schema.json`): the breed's kit in the
 release, a variant per kind, the torso's shape, a pose, the texture, and its spots and extras. The kiosk's export builds it with
@@ -541,7 +539,7 @@ one albedo atlas (a gutter of repeated edge pixels around it),
 and joined into one figure mesh grouped by slot. The print half of Stage F takes it like any figure: Blender's voxel
 remesh fuses the parts with the base disc; the CPU fallback closes and fuses each part on its own.
 
-A head-only kit (decision 150) is ordered as a bust, a composition 3.1 with `form: "bust"`: the head variant, the
+A head-only kit is ordered as a bust, a composition 3.1 with `form: "bust"`: the head variant, the
 texture and the eye and nose colours, and nothing else (no shape, pose, spots or extras; the schema refuses them, and
 `check_kit` refuses a bust of a full kit or a figure of a head-only one). It is priced by `config/pricing.json`'s
 `bust` line, with no shape or pose lines. `kit_figure.build` stands the head upright, centres it over the disc, scales

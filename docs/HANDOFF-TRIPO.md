@@ -1,7 +1,7 @@
 # Handoff: Tripo, API and manual mode (state on 2026-10-31)
 
 For a new session (for example after `TRIPO_API_KEY` is added to the environment). Read CLAUDE.md, then this,
-then docs/PROVIDERS.md and docs/MANUAL-MODE.md. Decisions 108 to 112 explain the why.
+then docs/PROVIDERS.md and docs/MANUAL-MODE.md. docs/DECISIONS.md (GenAI profiles and providers) explains the why.
 
 ## Where things stand
 
@@ -31,16 +31,16 @@ then docs/PROVIDERS.md and docs/MANUAL-MODE.md. Decisions 108 to 112 explain the
 5. Multiview, once single view works and Nishant agrees to the credits (about 55 with HD texture):
    `scripts/run_job.py --breed beagle --seed 1 --pipeline multiview --job j_beagle_mv`. Check which side Tripo's
    "left" view shows (the pet's own left side has the nose toward image-left); if it is mirrored, swap the left and
-   right result paths in `config/providers/tripo-v3.yaml` (decision 114).
+   right result paths in `config/providers/tripo-v3.yaml`.
 6. Then record what was learned: task times (`expected_s`, timeouts), the credits per task, the Stage D IoU against
    the front silhouette (`shape.iou_min` is 0.80, provisional), whether Tripo's text-to-image default model and size
-   suit (`image.params`), and whether a private-generation request flag exists (decision 110; `create_extras`).
+   suit (`image.params`), and whether a private-generation request flag exists (`create_extras`).
 
 ## Choosing per job
 
 `GENAI_PROFILE` is the default; `PETPOP_STUDIO_PROFILES` (e.g. `tripo-manual,tripo`) lets Studio pick per job or
 batch ("Run on"), then the profile's pipeline (single view or multiview) and quality switches (HD texture, HD
-geometry, quad), with a credit estimate; each job records all three (decisions 113 to 115, API 3.4.0).
+geometry, quad), with a credit estimate; each job records all three (API 3.4.0).
 
 ## Manual mode, for building the library now
 
@@ -53,7 +53,7 @@ running it on Nishant's own computer (native `make dev`, or Docker Compose with 
 - Real API jobs and the manifest's first contact with the live API (above).
 - Compare Tripo model versions (`v3.1-20260211`, `P1-20260311`, `P2-20260801`) once credits allow.
 - Private generation: a request flag, if Tripo's docs for this access name one.
-- Gates 3 to 5 and the regression set on the tripo profiles; Stage E's segmentation on real Tripo meshes (decision 116):
+- Gates 3 to 5 and the regression set on the tripo profiles; Stage E's segmentation on real Tripo meshes:
   check `segmentation_valid`, `parts.png` and the landmarks on the first jobs.
 
 ## Conventions that matter here

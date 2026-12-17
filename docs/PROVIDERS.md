@@ -1,6 +1,6 @@
 # GenAI providers: commercial APIs behind profiles and manifests
 
-Since decision 108 the GenAI stages can run on a commercial API instead of a GenAI host of our own. Nothing about
+The GenAI stages can run on a commercial API instead of a GenAI host of our own. Nothing about
 the product changes: the kiosk still never calls GenAI, a library release is still built on the base mesh's fixed
 topology and UV layout, and Stages E and F still run in the VM. What changes is where Stages B and D come from.
 
@@ -30,20 +30,20 @@ capabilities:
 ```
 concept (Tripo text-to-image) -> border-key matte (local) -> [no Stage C] -> Tripo image-to-model (textured)
   -> texture-keeping normalisation -> Stage E labels Tripo's mesh to the segmentation schema -> Stage F keeps
-     Tripo's texture in Tripo's UVs (the figurine is Tripo's mesh itself, decision 116)
+     Tripo's texture in Tripo's UVs (the figurine is Tripo's mesh itself)
 ```
 
 - Stage C is skipped (`image.views: none`): the shape comes from the concept alone, which stays truest to it
-  (decision 107) and spends fewest credits. `shape.views: [front, left, back, right]` plus a views source would
+  and spends fewest credits. `shape.views: [front, left, back, right]` plus a views source would
   switch Stage D to multiview-to-model.
 - Stage F's `transfer` texture keeps the provider's own texture image in the provider's own UVs: Stage E stores it as
   `provider_albedo.png` and the figurine mesh keeps Tripo's UVs, so nothing is resampled and nothing can ghost
-  (decisions 108 and 116). A provider mesh without a texture image takes its colour by nearest surface point
+ . A provider mesh without a texture image takes its colour by nearest surface point
   (pipelines/blender/transfer_texture.py).
 - Each stage's manifest entry notes the provider task id and the credits it consumed; the job manifest records the
   provider manifest and version (`genai.models["provider.tripo"]`).
 
-## Pipelines, quality switches and cost (decisions 114, 115)
+## Pipelines, quality switches and cost
 
 Studio picks per job: the profile ("Run on"), its pipeline and its quality switches; each job records all three.
 
@@ -55,9 +55,9 @@ Studio picks per job: the profile ("Run on"), its pipeline and its quality switc
 | Switch | Default | Add-on | Note |
 | --- | --- | --- | --- |
 | HD texture | on | +10 | the figurine's texture as Tripo made it |
-| HD geometry | off | +20 | reaches the print: the figurine is Tripo's mesh (decision 116) |
+| HD geometry | off | +20 | reaches the print: the figurine is Tripo's mesh |
 | Quad mesh | off | +5 | reaches the figurine's mesh (the print is re-meshed for watertightness either way) |
-| Tripo part segmentation | off | +40 | experimental: Tripo cuts the parts, the schema names them (decision 121) |
+| Tripo part segmentation | off | +40 | experimental: Tripo cuts the parts, the schema names them |
 
 Prices from developers.tripo3d.ai/en/pricing on 2026-10-31 (1 credit = $0.01; image models other than the default
 cost more). In manual mode the same requests run in Tripo Studio on its own credits.
@@ -78,7 +78,7 @@ cost more). In manual mode the same requests run in Tripo Studio on its own cred
 ## Manual mode
 
 `GENAI_PROFILE=tripo-manual` builds exactly these requests but hands each one to the operator in PetPop Studio
-(Manual) instead of sending it; the job waits until the output is uploaded (docs/MANUAL-MODE.md, decision 111).
+(Manual) instead of sending it; the job waits until the output is uploaded (docs/MANUAL-MODE.md).
 A provider entry with `kind: manual` does this for any manifest; a capability's optional `manual` block holds the
 vendor app's steps the inbox shows.
 

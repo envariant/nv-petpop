@@ -55,7 +55,7 @@ ports.
   `PETPOP_STUDIO_PASSWORD`, or the generated one in `var/.petpop_studio_password`). `make dev`, `make api`
   and `make worker` read `PETPOP_STUDIO_PASSWORD`, `PETPOP_STUDIO_USERS`, `PETPOP_STAFF_TOKEN`, `TRIPO_API_KEY` and
   `TRIPO_API_URL` from `.env` (only those; a value in your shell wins), and a changed password takes effect when the
-  API restarts (decision 153). `make studio` and `make kiosk` serve only the web apps: they log in against whichever
+  API restarts. `make studio` and `make kiosk` serve only the web apps: they log in against whichever
   API is on :8000.
 - `make test` runs the Python and web tests; `make help` lists the rest.
 
@@ -77,7 +77,7 @@ make up        # builds petpop-app, starts everything, waits for health; make do
   under emulation (slower Blender stages). `PETPOP_PLATFORM` overrides.
 - `make smoke-stack` builds the stack, pushes one mock job through it and tears it down.
 
-## 4. The customer app on devices: Capacitor (decision 122)
+## 4. The customer app on devices: Capacitor
 
 `apps/customer` is one Vue build for the browser, the app stores and the kiosk. Two runtime modes:
 
@@ -116,7 +116,7 @@ cd apps/customer && npm run open:ios        # or open:android; run on a simulato
 ## Which GenAI profile
 
 `GENAI_PROFILE` is the default (kiosk bespoke jobs use it); `PETPOP_STUDIO_PROFILES` lists the others Studio may
-pick per job or batch under "Run on" (decision 113), e.g. `GENAI_PROFILE=mock` and
+pick per job or batch under "Run on", e.g. `GENAI_PROFILE=mock` and
 `PETPOP_STUDIO_PROFILES=tripo-manual,tripo`. Switching needs no restart: each job records its own.
 
 
@@ -125,6 +125,6 @@ pick per job or batch under "Run on" (decision 113), e.g. `GENAI_PROFILE=mock` a
 | `mock` | nothing | UI and pipeline work without GenAI |
 | `tripo-manual` | a Tripo Studio account | build the library by hand (docs/MANUAL-MODE.md) |
 | `tripo` | `TRIPO_API_KEY` with API credits | the automated pipeline (docs/PROVIDERS.md) |
-| `mac-m4pro`, `nvidia-24gb` | a GenAI host (mac/, infra/) | the self-hosted path, parked (decision 108) |
+| `mac-m4pro`, `nvidia-24gb` | a GenAI host (mac/, infra/) | the self-hosted path, parked |
 
 Secrets live only in `.env` or the environment; nothing in the repo holds a key.
