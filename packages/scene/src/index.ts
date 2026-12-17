@@ -14,4 +14,5 @@ export * from './parts';
 export * from './kit';
 export * from './kitFigure';
 export * from './kitPaint';
+export * from './eyes';
 export { artworkMask, COAT, defaultSize, isSwitch, MissingRegion, OWN, outlineRings, ownArtwork, paintOrder, type Artwork, type ArtFeature, type VectorMap } from './artwork';

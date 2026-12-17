@@ -323,7 +323,8 @@ class PartLibrary:
                       shared=r.breed_id == P.SHARED, stretch=stretch, stretch_edited=set_,
                       presets=self._presets(kit, r) if kit else [],
                       source_url=signed_file_url(self.secret, r.source_key) if r.source_key else None,
-                      uv_layout=P.uv_layout(r.species, kit.breed_id if kit else r.breed_id, r.kind))
+                      uv_layout=P.uv_layout(r.species, kit.breed_id if kit else r.breed_id, r.kind),
+                      eyes=rig.get("eyes") if r.kind == "head" else None)
 
     def _kit_doc(self, kit: KitRow, avail: list[PartRow]) -> dict[str, Any]:
         """The kit as data/schema/part_kit.schema.json has it (before commit fields): the allowed parts only."""
@@ -346,6 +347,8 @@ class PartLibrary:
                 p["joint"] = rig.get("joint")
             if r.kind == "head":
                 p["limits"] = rig.get("limits") or P.DEFAULT_HEAD_LIMITS
+                if rig.get("eyes"):
+                    p["eyes"] = rig["eyes"]
             parts.append(p)
         # A breed with only head parts (its own or shared) is a head-only kit, its head alone a bust
         scope = "head" if avail and all(r.kind == "head" for r in avail) else "figure"
@@ -721,6 +724,24 @@ class PartLibrary:
         except ValueError as exc:
             raise ApiError(422, "an axis must not be zero") from exc
         return {point: [float(x) for x in j[point]], "axis": [float(x) for x in axis], "twist": float(j.get("twist", 0.0)) % 360.0}
+
+    def set_eyes(self, species: str, breed_id: str, circle: dict[str, Any]) -> bool:
+        """Give the breed's own heads their eyes from its labelled eye circle (regions.json's eye_circle, in the frame
+        of the OBJ each head was uploaded from), placed as the upload placed the OBJ. The kit is changed only when
+        the eyes are. True when any head's eyes changed. Not a hand edit: the next take-in sets them again."""
+        changed = False
+        with self.db() as db:
+            for row in db.scalars(select(PartRow).where(PartRow.species == species, PartRow.breed_id == breed_id,
+                                                        PartRow.kind == "head")):
+                eyes = P.place_eyes(circle, row.source_matrix)
+                if (row.rig or {}).get("eyes") != eyes:
+                    row.rig = {**(row.rig or {}), "eyes": eyes}
+                    row.updated_at = utcnow()
+                    changed = True
+            if changed:
+                self._kit_row(db, species, breed_id).dirty = True
+            db.commit()
+        return changed
 
     def setup(self, species: str, breed_id: str, body: m.PartKitSetup) -> m.PartKit:
         with self.db() as db:

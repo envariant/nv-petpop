@@ -89,6 +89,20 @@ def unit(v) -> np.ndarray:
     return v / n
 
 
+def place_eyes(circle: dict, matrix=None) -> dict:
+    """A head's eyes ({radius, L: {centre, axis}, R: {...}}, part_kit.schema.json) from its labelled eye circle
+    (regions.json's eye_circle: centre_L, axis_L, centre_R, axis_R, radius, in the frame of the head's OBJ), placed by
+    `matrix` (4x4, row-major: what made the part's GLB from that OBJ; none, the same frame)."""
+    M = np.eye(4) if matrix is None else np.asarray(matrix, np.float64)
+    k = abs(float(np.linalg.det(M[:3, :3]))) ** (1 / 3)
+    out: dict = {"radius": round(float(circle["radius"]) * k, 4)}
+    for side in ("L", "R"):
+        c = M[:3, :3] @ np.asarray(circle[f"centre_{side}"], np.float64) + M[:3, 3]
+        a = unit(M[:3, :3] @ np.asarray(circle[f"axis_{side}"], np.float64))
+        out[side] = {"centre": [round(float(x), 4) for x in c], "axis": [round(float(x), 6) for x in a]}
+    return out
+
+
 def rot(axis, deg: float) -> np.ndarray:
     """Rodrigues: rotation by `deg` degrees about `axis` (right-handed)."""
     a = unit(axis)

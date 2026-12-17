@@ -4,6 +4,7 @@
 // the painting itself is kitPaint.ts.
 import * as THREE from 'three';
 import { paintOrder, type Artwork } from './artwork';
+import type { KitEyes } from './eyes';
 import { SLOTS, SLOT_KIND, placement, type AttachmentData, type JointData, type Kind, type PoseData, type Slot, type SocketOffset, type Vec3 } from './parts';
 
 export interface KitColour { name?: string | null; hex: string }
@@ -14,6 +15,8 @@ export interface KitPreset { preset_id: string; label: string; stretch: Vec3; so
 export interface KitPart {
   part_id: string; kind: Kind; variant: string; label: string; mesh: { file: string; sha256: string; tris: number }; uv_layout?: string;
   shared?: boolean; stretch?: Vec3; joint?: JointData; attachments?: Record<Slot, AttachmentData>; presets?: KitPreset[];
+  /** A head's eyes (release 3.4): drawn on screen as irises under clear domes (eyes.ts). */
+  eyes?: KitEyes;
 }
 export interface KitPose extends PoseData { pose_id: string; label: string; variants?: Partial<Record<Kind, string>> }
 /** A kit as a release 3.x carries it (data/schema/part_kit.schema.json, kit-3 or kit-4, plus its breed's label);

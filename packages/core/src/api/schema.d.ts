@@ -2634,6 +2634,8 @@ export interface components {
              * @description The rig was changed in the workbench since the first guess.
              */
             edited: boolean;
+            /** @description A head's eyes, from its labelled eye circles: the screen and the thumbnail draw each as an iris under a clear glossy dome. */
+            eyes?: components["schemas"]["PartEyes"] | null;
             /**
              * Guess
              * @description The first guess per joint ('joint', or a slot for the torso).
@@ -2720,6 +2722,31 @@ export interface components {
              * @default 0
              */
             twist: number;
+        };
+        /** PartEye */
+        PartEye: {
+            /**
+             * Axis
+             * @description The way the eye looks: the circle's normal, outwards, a unit vector.
+             */
+            axis: number[];
+            /**
+             * Centre
+             * @description The centre of the eye's circle, in the part's own frame (mm).
+             */
+            centre: number[];
+        };
+        /** PartEyes */
+        PartEyes: {
+            /** @description The pet's left eye. */
+            L: components["schemas"]["PartEye"];
+            /** @description The pet's right eye. */
+            R: components["schemas"]["PartEye"];
+            /**
+             * Radius
+             * @description The eyes' circle radius, mm.
+             */
+            radius: number;
         };
         /**
          * PartJoint
@@ -3364,10 +3391,10 @@ export interface components {
                 version: number;
             }[];
             /**
-             * @description 3.0 adds kits and masks; 3.1 carries kit-4 kits, a head-only kit among them; 3.2 the head templates' vector maps and the artworks drawn on them. 3.3 gives each kit its breed's thumbnail.
+             * @description 3.0 adds kits and masks; 3.1 carries kit-4 kits, a head-only kit among them; 3.2 the head templates' vector maps and the artworks drawn on them. 3.3 gives each kit its breed's thumbnail. 3.4 gives a head part its eyes (part_kit.schema.json), which the screen and the thumbnail draw as glossy domes.
              * @enum {unknown}
              */
-            release_schema: "2.0" | "3.0" | "3.1" | "3.2" | "3.3";
+            release_schema: "2.0" | "3.0" | "3.1" | "3.2" | "3.3" | "3.4";
             release_version: string;
             /** @description The segmentation schema (data/segmentation/) every mesh is labelled to; a kiosk refuses a release for another schema. */
             segmentation_version: string;

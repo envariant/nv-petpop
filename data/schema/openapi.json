@@ -4068,6 +4068,17 @@
       "title": "Edited",
       "type": "boolean"
      },
+     "eyes": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PartEyes"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "A head's eyes, from its labelled eye circles: the screen and the thumbnail draw each as an iris under a clear glossy dome."
+     },
      "guess": {
       "additionalProperties": {
        "$ref": "#/components/schemas/RigGuess"
@@ -4247,6 +4258,63 @@
      "axis"
     ],
     "title": "PartAttachment",
+    "type": "object"
+   },
+   "PartEye": {
+    "additionalProperties": false,
+    "properties": {
+     "axis": {
+      "description": "The way the eye looks: the circle's normal, outwards, a unit vector.",
+      "items": {
+       "type": "number"
+      },
+      "maxItems": 3,
+      "minItems": 3,
+      "title": "Axis",
+      "type": "array"
+     },
+     "centre": {
+      "description": "The centre of the eye's circle, in the part's own frame (mm).",
+      "items": {
+       "type": "number"
+      },
+      "maxItems": 3,
+      "minItems": 3,
+      "title": "Centre",
+      "type": "array"
+     }
+    },
+    "required": [
+     "centre",
+     "axis"
+    ],
+    "title": "PartEye",
+    "type": "object"
+   },
+   "PartEyes": {
+    "additionalProperties": false,
+    "properties": {
+     "L": {
+      "$ref": "#/components/schemas/PartEye",
+      "description": "The pet's left eye."
+     },
+     "R": {
+      "$ref": "#/components/schemas/PartEye",
+      "description": "The pet's right eye."
+     },
+     "radius": {
+      "description": "The eyes' circle radius, mm.",
+      "exclusiveMinimum": 0.0,
+      "title": "Radius",
+      "type": "number"
+     }
+    },
+    "required": [
+     "radius",
+     "L",
+     "R"
+    ],
+    "title": "PartEyes",
     "type": "object"
    },
    "PartJoint": {
@@ -6224,13 +6292,14 @@
       "type": "array"
      },
      "release_schema": {
-      "description": "3.0 adds kits and masks; 3.1 carries kit-4 kits, a head-only kit among them; 3.2 the head templates' vector maps and the artworks drawn on them. 3.3 gives each kit its breed's thumbnail.",
+      "description": "3.0 adds kits and masks; 3.1 carries kit-4 kits, a head-only kit among them; 3.2 the head templates' vector maps and the artworks drawn on them. 3.3 gives each kit its breed's thumbnail. 3.4 gives a head part its eyes (part_kit.schema.json), which the screen and the thumbnail draw as glossy domes.",
       "enum": [
        "2.0",
        "3.0",
        "3.1",
        "3.2",
-       "3.3"
+       "3.3",
+       "3.4"
       ]
      },
      "release_version": {
@@ -7189,7 +7258,7 @@
  "info": {
   "description": "PetPop API (BRIEF Sections 9 and 17): /kiosk for the customer kiosk, /studio for staff. Source of truth: data/schema/openapi.json.",
   "title": "PetPop API",
-  "version": "3.28.0"
+  "version": "3.29.0"
  },
  "openapi": "3.1.0",
  "paths": {

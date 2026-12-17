@@ -8,12 +8,15 @@ import * as THREE from 'three';
 import type { BaseData } from './atlas';
 import { loadGlb } from './glb';
 import { artworkMask, MissingRegion, ownArtwork, type VectorMap } from './artwork';
-import { artworkOf, kitPlan, maskLayers, type Kit, type KitComposition, type KitManifest, type KitTexture, type PlacedPart } from './kit';
-import { LANDMARK_SLOTS, kitLandmarks, paintKitTile, partBase, type KitSlot, type MaskImage } from './kitPaint';
+import { COAT_ROUGHNESS, disposeEyes, eyeMeshes, glossRoughness } from './eyes';
+import { artworkOf, kitPlan, maskLayers, NOSE, type Kit, type KitComposition, type KitManifest, type KitTexture, type PlacedPart } from './kit';
+import { LANDMARK_SLOTS, kitLandmarks, paintKitTile, partBase, sampleMask, type KitSlot, type MaskImage } from './kitPaint';
 import { socketFrames } from './library';
 
 const TILE = 2048; // every part's tile on screen, as in the print; its artworks are drawn at it
 const MAX_TEXTURES = 24; // painted tiles kept: 2048 RGBA with its mipmaps is about 22 MB of GPU memory each
+const DEFAULT_EYE = '#3B2412'; // a composition without an eye colour: sample_kit's
+const GLOSS_PX = 512; // a part's roughness map: its nose's coverage, glossy where it is
 
 interface PartGeometry { geometry: THREE.BufferGeometry; base: BaseData }
 export interface KitHit { slot: KitSlot; p: [number, number, number] }
@@ -31,6 +34,7 @@ export class KitFigure {
   private maps = new Map<string, Promise<VectorMap | null>>();
   private drawn = new Map<string, { sig: string; m: MaskImage | null }>(); // the last drawing, per artwork
   private textures = new Map<string, THREE.Texture>();
+  private roughness = new Map<string, Promise<THREE.Texture | null>>(); // per template: its nose's gloss
   private shellGeometry = new Map<string, Promise<THREE.BufferGeometry | null>>();
   private parts: THREE.Mesh[] = [];
   private lastPlan = '';
@@ -175,6 +179,18 @@ export class KitFigure {
     return tex;
   }
 
+  /** The roughness map of a template with a nose (glossy there, matte elsewhere), or null: one per template, the
+   *  nose's outline never switched or sized. */
+  private glossFor(p: PlacedPart, c: KitComposition): Promise<THREE.Texture | null> {
+    const layout = p.part.uv_layout;
+    if (!layout || p.part.kind !== 'head') return Promise.resolve(null);
+    if (!this.roughness.has(layout)) {
+      this.roughness.set(layout, this.markingMask(layout, NOSE, c.texture, GLOSS_PX)
+        .then((m) => (m ? glossRoughness(sampleMask(m, GLOSS_PX), GLOSS_PX) : null)).catch(() => null));
+    }
+    return this.roughness.get(layout)!;
+  }
+
   private clearTextures() {
     this.textures.forEach((t) => t.dispose());
     this.textures.clear();
@@ -204,8 +220,8 @@ export class KitFigure {
     const built = await Promise.all(plan.map(async (p) => {
       const g = await this.geom(p.part.mesh.file);
       if (!g) return null;
-      const map = await this.texture(p, c);
-      return { p, g, map };
+      const [map, rough] = await Promise.all([this.texture(p, c), this.glossFor(p, c)]);
+      return { p, g, map, rough };
     }));
     const shells = c.shells ?? [];
     const shellGeoms = await Promise.all(shells.map(async (s) => {
@@ -215,16 +231,20 @@ export class KitFigure {
     if (seq !== this.seq) return false; // a newer update won
     this.parts.forEach((m) => {
       (m.material as THREE.Material).dispose();
+      m.children.forEach(disposeEyes);
       this.inner.remove(m);
     });
     this.parts = [];
     for (const b of built) {
       if (!b) continue;
-      const mat = new THREE.MeshStandardMaterial({ map: b.map, color: '#ffffff', roughness: 0.75, metalness: 0 });
+      // the coat matte; a head's nose glossy (its roughness map), its eyes irises under clear domes
+      const mat = new THREE.MeshStandardMaterial({ map: b.map, color: '#ffffff', metalness: 0,
+        roughness: b.rough ? 1 : COAT_ROUGHNESS, roughnessMap: b.rough });
       const mesh = new THREE.Mesh(b.g.geometry, mat);
       mesh.matrixAutoUpdate = false;
       mesh.matrix.copy(b.p.matrix);
       mesh.name = b.p.slot;
+      if (b.p.part.eyes) mesh.add(eyeMeshes(b.p.part.eyes, c.eye_colour ?? DEFAULT_EYE));
       this.inner.add(mesh);
       this.parts.push(mesh);
     }
@@ -302,7 +322,11 @@ export class KitFigure {
   }
 
   dispose() {
-    this.parts.forEach((m) => (m.material as THREE.Material).dispose());
+    this.parts.forEach((m) => {
+      (m.material as THREE.Material).dispose();
+      m.children.forEach(disposeEyes);
+    });
+    this.roughness.forEach((p) => void p.then((t) => t?.dispose()));
     this.extras.children.forEach((o) => ((o as THREE.Mesh).material as THREE.Material)?.dispose?.());
     this.clearTextures();
     this.geometry.forEach((p) => void p.then((g) => g?.geometry.dispose()));

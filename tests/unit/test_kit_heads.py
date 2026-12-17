@@ -275,3 +275,43 @@ def test_a_region_the_coat_colours_is_redrawn_as_its_patch():
     out, rep = K.coat_regions(coat(spot), ["own_muzzle"])
     assert rep["muzzle"]["from"] == "map" and "nose" in rep["muzzle"]["why"]
     assert out["regions"]["muzzle"] == vm["regions"]["muzzle"] and out["landmark_nodes"] == vm["landmark_nodes"]
+
+
+def test_apply_gives_the_head_its_eyes_from_its_eye_circle(mapped, tmp_path):
+    """The head's eyes, which the screen and the thumbnail draw as domes, come from step 07's eye circle, placed as
+    the upload placed the OBJ; the kit changes only when they do, and its document carries them, valid."""
+    import shutil
+
+    from jsonschema import Draft202012Validator
+
+    from backend.api.db import KitRow, session_factory
+    from backend.api.part_library import PartLibrary
+    from backend.api.store import LocalStore
+    from petpop_core.schemas import load_schema
+
+    src = tmp_path / "src"
+    shutil.copytree(mapped / BREED, src / BREED)
+    regions = json.loads((src / BREED / "regions.json").read_text())
+    circle = {"radius": 2.5, "centre_L": [6.0, 2.0, 7.0], "axis_L": [0.4, 0.0, 0.9], "centre_R": [-6.0, 2.0, 7.0], "axis_R": [-0.4, 0.0, 0.9]}
+    (src / BREED / "regions.json").write_text(json.dumps({**regions, "eye_circle": circle}))
+    lib = PartLibrary(session_factory(f"sqlite:///{tmp_path / 'r.db'}"), LocalStore(tmp_path / "store"), "test")
+    doc = K.write(BREED, tmp_path / "08", K.prepare(BREED, src, K.artworks(), K.palette_names()))
+    assert K.apply(src, tmp_path / "08", doc, lib) == "applied"
+    head = next(p for p in lib.kit("dog", BREED).parts if p.kind == "head")
+    assert head.eyes is not None and head.eyes.L.centre[0] > 0 > head.eyes.R.centre[0]
+    kit_doc = lib.document("dog", BREED)
+    eyes = next(p for p in kit_doc["parts"] if p["kind"] == "head")["eyes"]
+    schema = load_schema("part_kit.schema.json")
+    part = {k: v for k, v in next(p for p in kit_doc["parts"] if p["kind"] == "head").items()}
+    Draft202012Validator(schema["properties"]["parts"]["items"] | {"$defs": schema["$defs"]}).validate(part)
+    with lib.db() as db:
+        k = db.get(KitRow, ("dog", BREED))
+        k.dirty = False
+        db.commit()
+    assert lib.set_eyes("dog", BREED, circle) is False   # the same eyes: the kit is not changed
+    with lib.db() as db:
+        assert not db.get(KitRow, ("dog", BREED)).dirty
+    assert lib.set_eyes("dog", BREED, {**circle, "radius": 3.0}) is True
+    with lib.db() as db:
+        assert db.get(KitRow, ("dog", BREED)).dirty
+    assert eyes["radius"] > 0

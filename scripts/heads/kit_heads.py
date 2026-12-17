@@ -29,8 +29,8 @@ Writes, under var/imports/dog-heads/08-kit/: <breed>/<uv_layout>__<name>.png per
 texture, artworks offered and not), <breed>/<breed>__painted.png (the UV square as the kiosk first paints it) and
 <breed>__every.png (every artwork on), <breed>/<uv_layout>__map.json, and contact sheets. --apply, per breed whose kit
 is not committed: uploads the step 07 OBJ, MTL and texture as the breed's head (protected: an edited head or a
-committed kit refuses), removes the template's masks not made here, uploads these and the map, and sets the kit's
-default texture.
+committed kit refuses), removes the template's masks not made here, uploads these and the map, sets the kit's
+default texture, and gives the head its eyes from the eye circle in step 07's regions.json.
 """
 from __future__ import annotations
 
@@ -521,6 +521,9 @@ def apply(source: Path, out: Path, doc: dict[str, Any], lib, replace_committed: 
     if result.skipped:
         raise RuntimeError(f"masks or map refused: {result.skipped}")
     lib.setup("dog", breed, m.PartKitSetup(texture=m.BreedTexture.model_validate(doc["texture"])))
+    circle = json.loads((src / "regions.json").read_text()).get("eye_circle") if (src / "regions.json").is_file() else None
+    if circle:
+        lib.set_eyes("dog", breed, circle)   # the head's eyes, which the screen and the thumbnail draw as domes
     return ("coat applied (head unchanged)" if coat_only else
             f"applied (replacing committed kit version {version}'s head)" if replacing else "applied")
 

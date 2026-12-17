@@ -103,7 +103,7 @@ def manifest(species: str, number: int, segmentation_version: str, created_by: s
              shell_parts: list[dict[str, Any]], pattern_layers: list[dict[str, Any]], notes: str = "",
              kits: list[dict[str, Any]] | None = None, masks: list[dict[str, Any]] | None = None,
              maps: list[dict[str, Any]] | None = None, artworks: list[dict[str, Any]] | None = None) -> dict[str, Any]:
-    """A release 3.3 manifest (the kits' thumbnails are added by packer.pack). Each mesh lists the breeds of every family built on it, so breeds
+    """A release 3.4 manifest (the kits' thumbnails are added by packer.pack; a head part carries its eyes). Each mesh lists the breeds of every family built on it, so breeds
     that share a mesh say so. `kits`: each breed's committed part kit (kit-4, its part files as release paths, plus
     its label); `masks`: the marking and pattern masks on the texture templates those parts use; `maps`: the head
     templates' vector maps and `artworks` the artworks drawn on them, at the customer's size, on screen and in print."""
@@ -112,7 +112,7 @@ def manifest(species: str, number: int, segmentation_version: str, created_by: s
         breeds.setdefault(f["mesh_id"], set()).update(f["breeds"])
     meshes = [{**m, "breeds": sorted(set(m["breeds"]) | breeds.get(m["id"], set()))} for m in meshes]
     return {
-        "release_schema": "3.3", "release_version": f"release-{species}-{number}", "species": species, "number": number,
+        "release_schema": "3.4", "release_version": f"release-{species}-{number}", "species": species, "number": number,
         "segmentation_version": segmentation_version, "meshes": meshes, "notes": notes, "created_at": created_at,
         "created_by": created_by, "families": families, "region_deltas": region_deltas, "shell_parts": shell_parts,
         "pattern_layers": pattern_layers, "kits": kits or [], "masks": masks or [],

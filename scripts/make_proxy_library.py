@@ -16,7 +16,7 @@ part library from the proxy parts (fixtures/parts/dog), each given side-projecti
 of parts to design. It also carries a head-only kit for BUST_BREED, the proxy head alone with colour
 region masks as scripts/derive_head_regions.py makes them (markings, markings_c, eye, nose): a bust to design. Its
 files are also written to fixtures/parts/dog_bust/ for Studio's bust mode. Each kit carries its
-thumbnail.
+thumbnail, and the bust's head its eyes (the proxy's two eye spheres).
 
     python scripts/make_proxy_library.py [dog|cat ...]
 """
@@ -298,12 +298,24 @@ def proxy_bust_kit():
     uv = side_uv(np.asarray(mesh.vertices))
     # the eyes (two small spheres) get an island of their own in an unused corner, so their mask paints them alone
     label = trimesh.graph.connected_component_labels(mesh.face_adjacency, node_count=len(mesh.faces))
+    spheres = []
     for c in np.unique(label):
         vi = np.unique(mesh.faces[label == c])
         cu, cv = uv[vi].mean(0)
         if 0.68 < cu < 0.86 and 0.4 < cv < 0.56:
             lo, hi = uv[vi].min(0), uv[vi].max(0)
             uv[vi] = [0.7, 0.88] + (uv[vi] - lo) / np.maximum(hi - lo, 1e-6) * [0.2, 0.1]
+            spheres.append(np.asarray(mesh.vertices)[vi])
+    # its eyes (release 3.4): a circle of each sphere's radius on its front, looking out from the head's centre
+    # (glTF: +X its left), a little in front of it: a real head's circle lies over its eye's socket, but a sphere would
+    # hide an iris at its centre or poke through one on its front
+    mid = np.asarray(mesh.vertices).mean(0)
+    circle: dict = {"radius": float(np.mean([np.ptp(s, 0).max() / 2 for s in spheres]))}
+    for s in spheres:
+        c = (s.min(0) + s.max(0)) / 2
+        axis = (c - mid) / np.linalg.norm(c - mid)
+        side = "L" if c[0] > 0 else "R"
+        circle[f"centre_{side}"], circle[f"axis_{side}"] = (c + axis * circle["radius"] * 1.15).tolist(), axis.tolist()
     mesh.visual = trimesh.visual.TextureVisuals(uv=uv)
     head = f"dog-{BUST_BREED}-head-1"
     files = [(f"{BUST_BREED}__head.glb", mesh.export(file_type="glb")),
@@ -321,6 +333,7 @@ def proxy_bust_kit():
         (bust_dir / name).write_bytes(data)
     lib.upload("dog", files, "fixture", scale=False)
     lib.setup("dog", BUST_BREED, m.PartKitSetup(texture=m.BreedTexture(**BUST_TEXTURE)))
+    lib.set_eyes("dog", BUST_BREED, circle)
     lib.commit("dog", BUST_BREED, "make_proxy_library.py")
     doc = lib.committed("dog", BUST_BREED)
     assert doc["scope"] == "head", doc["scope"]

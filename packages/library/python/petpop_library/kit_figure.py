@@ -194,12 +194,14 @@ def _landmarks(co: np.ndarray, slot_of: np.ndarray) -> dict[str, int]:
 
 def slot_tiles(species: str, kit: dict[str, Any], comp: dict[str, Any], plan: dict[str, Any] | None,
                read: Callable[[str], bytes], mask_file: Callable[[str, str], str | None], size: int,
-               draw: Callable[..., np.ndarray | None] | None = None) -> dict[str, tuple[str, np.ndarray]]:
+               draw: Callable[..., np.ndarray | None] | None = None,
+               gloss: dict[str, np.ndarray] | None = None) -> dict[str, tuple[str, np.ndarray]]:
     """Per slot, (tile key, (size, size, 3) uint8 painted tile): a slot shares its part's tile unless it has stamps of
     its own. The customer app paints the same tiles (gate 7 compares them). `draw(uv_layout, name, size, on, sizes,
     px)` draws an artwork on the template's vector map at the texture's size for it, the texture's markings `on` and
     their `sizes` (Release.artwork_mask), `px` square, the tile's own size, so its edges are drawn
-    at the tile's resolution, not resampled; or None, when the mask file paints it."""
+    at the tile's resolution, not resampled; or None, when the mask file paints it. `gloss`, when given, gets per
+    tile key its (size, size) float gloss in [0, 1]: the nose's coverage, the one surface a render shows glossy."""
     from PIL import Image
 
     plan = plan or P.compose_plan(kit, variants_for(kit, comp), comp["pose_id"], comp["preset_id"])
@@ -234,6 +236,9 @@ def slot_tiles(species: str, kit: dict[str, Any], comp: dict[str, Any], plan: di
                 parts[f] = read_part(read(f))
             painted[key] = paint_tile(size, comp["texture"], masks_of[uvl], comp.get("eye_colour"), comp.get("nose_colour"),
                                       parts.get(f), stamps)
+            if gloss is not None:
+                nose = masks_of[uvl].get(NOSE)
+                gloss[key] = sample_mask(nose, size) if nose is not None else np.zeros((size, size))
         out[e["slot"]] = (key, painted[key])
     return out
 
@@ -241,14 +246,17 @@ def slot_tiles(species: str, kit: dict[str, Any], comp: dict[str, Any], plan: di
 def build(species: str, kit: dict[str, Any], comp: dict[str, Any], read: Callable[[str], bytes],
           mask_file: Callable[[str, str], str | None], tile: int = PRINT_TILE, schema_version: str | None = None,
           draw: Callable[..., np.ndarray | None] | None = None,
-          bust_height_mm: float = 60.0, bust_sink_mm: float = 2.0):
+          bust_height_mm: float = 60.0, bust_sink_mm: float = 2.0, extra: dict[str, Any] | None = None):
     """(figure mesh in the print frame (mm, +Z up, the pet facing -Y), its coordinates, albedo atlas (h, w, 3) uint8)
     for a composition 3.x. `read(path)` gives a release file; `mask_file(uv_layout, name)` the path of a mask or None.
     A bust is the head alone, upright, scaled to `bust_height_mm`, centred over the disc and sunk
-    `bust_sink_mm` into it so the fuse joins them."""
+    `bust_sink_mm` into it so the fuse joins them. `extra`, when given, gets what a render draws besides the print's
+    mesh and albedo: `gloss`, the atlas's gloss ((h, w) float in [0, 1], the nose's), and `eyes`, each eye of a part
+    that has them placed with it in the print frame ({centre, axis, radius}, mm; the axis the way the eye looks)."""
     plan = P.compose_plan(kit, variants_for(kit, comp), comp.get("pose_id"), comp.get("preset_id"))
     inner = tile - 2 * GUTTER
-    tiles = slot_tiles(species, kit, comp, plan, read, mask_file, inner, draw)
+    gloss_tiles: dict[str, np.ndarray] | None = {} if extra is not None else None
+    tiles = slot_tiles(species, kit, comp, plan, read, mask_file, inner, draw, gloss_tiles)
     keys = list(dict.fromkeys(k for k, _ in tiles.values()))
     cols = math.ceil(math.sqrt(len(keys)))
     rows = math.ceil(len(keys) / cols)
@@ -257,12 +265,20 @@ def build(species: str, kit: dict[str, Any], comp: dict[str, Any], read: Callabl
         r, c = divmod(keys.index(k), cols)
         atlas[r * tile:(r + 1) * tile, c * tile:(c + 1) * tile] = np.pad(painted, ((GUTTER, GUTTER), (GUTTER, GUTTER), (0, 0)), mode="edge")
     cache = {f: read_part(read(f)) for f in dict.fromkeys(e["file"] for e in plan["parts"])}
-    vs, tris, corner_uv, slot_of = [], [], [], []
+    of_part = {(p["kind"], p["variant"]): p for p in kit["parts"]}
+    vs, tris, corner_uv, slot_of, eyes = [], [], [], [], []
     n = 0
     for e in plan["parts"]:
         v, faces, uv = cache[e["file"]]
         M = np.asarray(e["matrix"])
         placed = v @ M[:3, :3].T + M[:3, 3]
+        own = (of_part.get((e["kind"], e["variant"])) or {}).get("eyes")
+        if own:
+            k = abs(np.linalg.det(M[:3, :3])) ** (1 / 3)
+            for side in ("L", "R"):
+                axis = M[:3, :3] @ np.asarray(own[side]["axis"], np.float64)
+                eyes.append({"centre": M[:3, :3] @ np.asarray(own[side]["centre"], np.float64) + M[:3, 3],
+                             "axis": axis / np.linalg.norm(axis), "radius": float(own["radius"]) * k})
         f = faces[:, ::-1] if e["mirrored"] else faces
         r, c = divmod(keys.index(tiles[e["slot"]][0]), cols)
         # tile i's painted square starts GUTTER pixels into its cell; image rows run top down, v up
@@ -277,16 +293,27 @@ def build(species: str, kit: dict[str, Any], comp: dict[str, Any], read: Callabl
     co_y = np.concatenate(vs)
     if comp.get("form") == "bust":
         lo, hi = co_y.min(0), co_y.max(0)
-        co_y = (co_y - [(lo[0] + hi[0]) / 2, lo[1], (lo[2] + hi[2]) / 2]) * (bust_height_mm / max(hi[1] - lo[1], 1e-9))
-        co_y[:, 1] -= bust_sink_mm  # into the disc
+        shift, k, sink = np.array([(lo[0] + hi[0]) / 2, lo[1], (lo[2] + hi[2]) / 2]), bust_height_mm / max(hi[1] - lo[1], 1e-9), bust_sink_mm
+        co_y = (co_y - shift) * k
+        co_y[:, 1] -= sink  # into the disc
     else:
-        co_y[:, 1] -= co_y[:, 1].min()  # on the floor
+        shift, k, sink = np.array([0.0, co_y[:, 1].min(), 0.0]), 1.0, 0.0
+        co_y[:, 1] -= shift[1]  # on the floor
     slots = np.concatenate(slot_of)
     co = np.stack([co_y[:, 0], -co_y[:, 2], co_y[:, 1]], axis=1)  # glTF (Y up, +Z front) -> print frame (Z up, -Y front)
     groups = np.zeros((len(GROUPS), len(co)), np.float32)
     for s, slot in enumerate(SLOT_GROUP):
         groups[GROUPS.index(SLOT_GROUP[slot]), slots == s] = 1.0
     lm = _landmarks(co_y, slots)
+    if extra is not None:
+        to_print = lambda p: np.array([p[0], -p[2], p[1]])  # noqa: E731
+        extra["eyes"] = [{"centre": to_print((eye["centre"] - shift) * k - [0.0, sink, 0.0]), "axis": to_print(eye["axis"]),
+                          "radius": eye["radius"] * k} for eye in eyes]
+        gloss = np.zeros(atlas.shape[:2], np.float32)
+        for key in keys:
+            r, c = divmod(keys.index(key), cols)
+            gloss[r * tile:(r + 1) * tile, c * tile:(c + 1) * tile] = np.pad(gloss_tiles[key], GUTTER, mode="edge")
+        extra["gloss"] = gloss
     mesh = figure.make(species, co, np.concatenate(tris), np.concatenate(corner_uv), GROUPS, groups, [], np.zeros((0, len(co)), np.float32),
                        lm, schema_version)
     from dataclasses import replace

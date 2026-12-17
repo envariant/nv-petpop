@@ -106,6 +106,24 @@
           "$ref": "#/$defs/vec3"
         }
       }
+    },
+    "eye": {
+      "type": "object",
+      "required": [
+        "centre",
+        "axis"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "centre": {
+          "$ref": "#/$defs/vec3",
+          "description": "The centre of the eye's circle, in the part's own frame (mm)."
+        },
+        "axis": {
+          "$ref": "#/$defs/vec3",
+          "description": "The way the eye looks: the circle's normal, outwards, a unit vector."
+        }
+      }
     }
   },
   "properties": {
@@ -334,6 +352,28 @@
                     "type": "number"
                   }
                 }
+              }
+            }
+          },
+          "eyes": {
+            "type": "object",
+            "required": [
+              "radius",
+              "L",
+              "R"
+            ],
+            "additionalProperties": false,
+            "description": "A head's eyes, in its own frame: each a circle of `radius` mm (the pet's left, L, and right, R). A render draws each as a flat iris in the eye's colour with a black pupil, under a clear glossy hemisphere; the print paints the eye mask as before.",
+            "properties": {
+              "radius": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "L": {
+                "$ref": "#/$defs/eye"
+              },
+              "R": {
+                "$ref": "#/$defs/eye"
               }
             }
           }

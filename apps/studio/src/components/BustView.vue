@@ -5,7 +5,7 @@
 // the map changes; a colour or a size repaints it.
 import { computed } from 'vue';
 import { GlbView, KitFigureView } from '@petpop/ui-vue';
-import { ownColours, startingKitComposition, type Artwork, type Kit, type KitComposition, type KitManifest, type KitTexture } from '@petpop/scene';
+import { ownColours, startingKitComposition, type Artwork, type Kit, type KitComposition, type KitEyes, type KitManifest, type KitTexture } from '@petpop/scene';
 import { useParts } from '../stores/parts';
 const ps = useParts();
 const head = computed(() => {
@@ -23,13 +23,14 @@ const built = computed(() => {
   const mapUrl = h.uv_layout ? k.map_urls?.[h.uv_layout] : undefined;
   const maps = mapUrl ? [{ uv_layout: h.uv_layout!, file: mapUrl }] : [];
   // signed URLs change on every fetch: the part's hash and each mask's and the map's version say whether anything changed
-  const key = JSON.stringify([h.part_id, h.sha256, h.stretch, masks.map((x) => [x.name, x.file.split('&v=')[1] ?? x.file]),
+  const key = JSON.stringify([h.part_id, h.sha256, h.stretch, h.eyes ?? null, masks.map((x) => [x.name, x.file.split('&v=')[1] ?? x.file]),
     mapUrl?.split('&v=')[1] ?? mapUrl ?? null, (k.artworks ?? []).length]);
   if (last?.key === key) return last;
   const kit: Kit = {
     kit_version: 'kit-4', scope: 'head', species: k.species, breed_id: k.breed_id, label: k.breed_label, version: k.version,
     parts: [{ part_id: h.part_id, kind: 'head', variant: h.variant, label: h.label, mesh: { file: h.mesh_url, sha256: h.sha256, tris: h.tris },
-      uv_layout: h.uv_layout ?? undefined, stretch: (h.stretch ?? [1, 1, 1]) as [number, number, number] }],
+      uv_layout: h.uv_layout ?? undefined, stretch: (h.stretch ?? [1, 1, 1]) as [number, number, number],
+      eyes: (h.eyes ?? undefined) as KitEyes | undefined }],
     defaults: { head: h.variant } as Kit['defaults'], poses: [], default_pose: k.default_pose, texture: null,
   };
   last = { key, kit, manifest: { release_version: 'studio', species: k.species, kits: [kit], masks, maps,

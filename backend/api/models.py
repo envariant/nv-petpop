@@ -24,7 +24,8 @@ and a kit its head templates' vector maps (`map_urls`) and the artworks drawn on
 Studio draw each artwork at its size as the print does; 3.26.0 widens a colour's name to the master
 coat palette's 24, three rows of eight, the names it shares with the old twelve taking the palette's shades; 3.27.0 gives a breed its thumbnail, `thumbnail_url`, from the active release, whose kits carry one each from
 release 3.3; 3.28.0 gives a breed its `short_label`, the name its tile shows in at most two lines,
-and a breed search matches it as well as the label."""
+and a breed search matches it as well as the label; 3.29.0 gives a head part its `eyes`, which release 3.4 carries and
+the screen draws as glossy domes."""
 from __future__ import annotations
 
 from datetime import datetime
@@ -32,7 +33,7 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, WithJsonSchema
 
-API_VERSION = "3.28.0"
+API_VERSION = "3.29.0"
 
 # Placeholders swapped for $refs to the JSON-Schema-derived components in contract.contract_openapi().
 PetSpec = Annotated[dict[str, Any], WithJsonSchema({"type": "object", "x-petpop-ref": "PetSpec"})]
@@ -843,6 +844,17 @@ class TorsoPreset(_M):
     sockets: dict[Slot, SocketOffset] = {}
 
 
+class PartEye(_M):
+    centre: Vec3 = Field(description="The centre of the eye's circle, in the part's own frame (mm).")
+    axis: Vec3 = Field(description="The way the eye looks: the circle's normal, outwards, a unit vector.")
+
+
+class PartEyes(_M):
+    radius: float = Field(gt=0, description="The eyes' circle radius, mm.")
+    L: PartEye = Field(description="The pet's left eye.")
+    R: PartEye = Field(description="The pet's right eye.")
+
+
 class Part(_M):
     part_id: str
     kind: PartKind
@@ -864,6 +876,8 @@ class Part(_M):
     source_url: str | None = Field(None, description="Uploaded as an OBJ: the original, its MTL and textures, "
                                    "zipped. Blender composes from it, quads as authored; mesh_url is its triangulated GLB.")
     uv_layout: str | None = Field(None, description="The texture template its UVs follow, which its masks are drawn on.")
+    eyes: PartEyes | None = Field(None, description="A head's eyes, from its labelled eye circles: the screen and the "
+                                  "thumbnail draw each as an iris under a clear glossy dome.")
 
 
 class Pose(_M):

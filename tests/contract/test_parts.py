@@ -312,7 +312,7 @@ def test_masks_and_a_release_with_kits(client):
     info = r.json()
     assert info["counts"]["kits"] >= 1 and info["counts"]["masks"] >= 3
     manifest, files = release.read(client.get(info["url"]).content)
-    assert manifest["release_schema"] == "3.3" and release.release_errors(manifest) == []
+    assert manifest["release_schema"] == "3.4" and release.release_errors(manifest) == []
     k = next(x for x in manifest["kits"] if x["breed_id"] == "whippet")
     assert k["label"] == "Whippet" and k["kit_version"] == "kit-4" and k["scope"] == "figure" and k["version"] == 1
     assert all(p["mesh"]["file"].startswith("parts/") and p["mesh"]["file"] in files for p in k["parts"])
@@ -372,7 +372,7 @@ def test_a_head_only_breed_commits_and_ships_as_a_head_kit(client):
     assert client.post(f"{S}/parts/dog/basenji/commit", headers=cur).json()["version"] == 1
     info = client.post(f"{S}/releases", headers=adm, json={"species": "dog"}).json()
     manifest, files = release.read(client.get(info["url"]).content)
-    assert manifest["release_schema"] == "3.3" and release.release_errors(manifest) == []
+    assert manifest["release_schema"] == "3.4" and release.release_errors(manifest) == []
     k = next(x for x in manifest["kits"] if x["breed_id"] == "basenji")
     assert k["kit_version"] == "kit-4" and k["scope"] == "head" and [p["kind"] for p in k["parts"]] == ["head"]
     assert ("dog-basenji-head-1", "markings") in {(m["uv_layout"], m["name"]) for m in manifest["masks"]}

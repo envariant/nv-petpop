@@ -11,6 +11,7 @@ The derived GLB is for the apps; the normalised OBJ, MTL and textures are kept t
     python scripts/heads/import_dog_heads.py commit --apply [--breed corgi_pembroke ...]
     python scripts/heads/import_dog_heads.py package --apply
     python scripts/heads/import_dog_heads.py oriented-obj --breed doberman [--out DIR]   # quads, placed as in the library
+    python scripts/heads/import_dog_heads.py eyes --apply [--breed doberman ...]   # each head's eyes from its step 07 eye circle
 
 audit, blender-audit and oriented-obj are also preparation steps 01 to 03 (scripts/heads/01_audit.py, 02_inspect.py,
 03_orient.py), which write their reports to the steps' numbered folders. Without --apply, import, commit and package
@@ -497,6 +498,28 @@ def commit_kits(selected: set[str], apply: bool) -> dict[str, Any]:
     return {"summary": summary, "rows": rows, "database_backend": s.database_url.split(":", 1)[0]}
 
 
+def set_eyes(selected: set[str], apply: bool) -> dict[str, Any]:
+    """Give each breed's library head its eyes from the eye circle of its step 07 head (regions.json), as step 08
+    does when it takes a head in: for heads taken in before it did. A changed kit is then committed again."""
+    import steps
+
+    s, lib = _library()
+    rows = []
+    for breed in sorted(selected or expected_breeds()):
+        path = steps.VECTOR_MAPPED / breed / "regions.json"
+        circle = json.loads(path.read_text()).get("eye_circle") if path.is_file() else None
+        if not circle:
+            rows.append({"breed_id": breed, "action": "no eye circle", "error": f"{path} has no eye_circle"})
+        elif apply:
+            rows.append({"breed_id": breed, "action": "set" if lib.set_eyes("dog", breed, circle) else "unchanged"})
+        else:
+            rows.append({"breed_id": breed, "action": "would set"})
+    count = lambda a: sum(r["action"] == a for r in rows)  # noqa: E731
+    summary = {"applied": apply, "breeds": len(rows), "set": count("set"), "unchanged": count("unchanged"),
+               "would_set": count("would set"), "without_circle": sorted(r["breed_id"] for r in rows if r["action"] == "no eye circle")}
+    return {"summary": summary, "rows": rows, "database_backend": s.database_url.split(":", 1)[0]}
+
+
 def _readonly_package_state() -> tuple[list[dict], list[dict], list[str]]:
     """Read committed kits from the default/local SQLite + file store without initialising or changing either."""
     import sqlite3
@@ -644,7 +667,7 @@ def blender_audit(source: Path, work: Path, selected: set[str], temp: Path, no_r
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("command", choices=("audit", "blender-audit", "import", "commit", "package", "oriented-obj"))
+    ap.add_argument("command", choices=("audit", "blender-audit", "import", "commit", "package", "oriented-obj", "eyes"))
     ap.add_argument("--source", type=Path, default=SOURCE)
     ap.add_argument("--work", type=Path, default=LIBRARY, help="where the reports go")
     ap.add_argument("--breed", action="append", default=[], help="breed id; repeatable (audit/blender-audit/import/commit)")
@@ -671,6 +694,9 @@ def main() -> None:
     elif args.command == "oriented-obj":
         result = write_oriented_objs(args.source, selected, args.out)
         name = "oriented-obj.json"
+    elif args.command == "eyes":
+        result = set_eyes(selected, args.apply)
+        name = "eyes.json" if args.apply else "eyes-dry-run.json"
     else:
         result = package(args.apply)
         name = "release.json" if args.apply else "release-dry-run.json"
