@@ -1,7 +1,7 @@
 # Handoff: Tripo, API and manual mode (state on 2026-10-31)
 
 For a new session (for example after `TRIPO_API_KEY` is added to the environment). Read CLAUDE.md, then this,
-then docs/PROVIDERS.md and docs/MANUAL-MODE.md. docs/DECISIONS.md (GenAI profiles and providers) explains the why.
+then docs/PROVIDERS.md and docs/MANUAL-MODE.md. The commit history explains the why.
 
 ## Where things stand
 

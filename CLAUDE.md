@@ -14,8 +14,8 @@ Commands: make dev (API + worker + SPA), make mock (standalone mock server), mak
 
 Loop: take the next unchecked item in docs/PROGRESS.md, implement it, run make test, run the milestone's
 gate, commit with a conventional message, tick the item, continue. Do not stop to ask questions. Where the
-brief is silent, choose the simplest option that satisfies the gate, record it under its topic in docs/DECISIONS.md, continue.
-Never cite a decision by number in code, docs or commit messages: state the rule where it applies.
+brief is silent, choose the simplest option that satisfies the gate, say why in the commit message, continue. Add to docs/DECISIONS.md
+only a choice that overrides the brief, is Nishant's call, or must not be undone. Never cite a decision by number.
 
 Git: work on branch poc and push after every green gate. Open one PR per milestone against main, then keep
 working on poc without waiting for review.

@@ -3,7 +3,7 @@
 Regenerated from BRIEF Sections 13, 16 and 17 after M2.5 merged. Three tracks: **A** the platform (two apps on
 one core, Section 17), **B** the library (M7 to M9, Section 16) and **C** the GenAI host (S3 to S6, Section 13).
 Order of work in this session: A1 (refactor), B1 (M7), B2 (M8), C1 (S3, when the Mac host is up), then
-`docs/HANDOFF-M9.md`. Decisions the brief leaves open go in `docs/DECISIONS.md`.
+`docs/HANDOFF-M9.md`. Why a choice was made goes in its commit message; `docs/DECISIONS.md` keeps only standing constraints.
 
 ## Done before this plan
 
