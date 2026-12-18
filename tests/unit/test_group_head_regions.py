@@ -788,3 +788,50 @@ def test_each_eye_becomes_a_circle_of_the_size_below_its_painted_one_where_it_wa
     assert circle["size"] == "medium" and ((bigger == G.EYES) == (r < 6)).all()
     _, circle = G.round_eyes(m, np.where(r < 2, G.EYES, G.FACE), sizes)   # below the smallest: the smallest
     assert circle["size"] == "small"
+
+
+def socketed(depth: float = 3.0, radius: float = 4.0, at: float = 8.0) -> tuple[G.Faces, np.ndarray]:
+    """A face (z = 0, facing +z) with an eye socket each side: a bowl `depth` deep, painted eye."""
+    xs, ys = np.arange(-20.0, 20.5, 0.5), np.arange(-15.0, 15.5, 0.5)
+    gx, gy = np.meshgrid(xs, ys)
+    d = np.sqrt((np.abs(gx) - at) ** 2 + gy ** 2)
+    co = np.stack([gx, gy, -depth * np.clip(1 - (d / radius) ** 2, 0, None)], -1).reshape(-1, 3)
+    n = len(xs)
+    polys = [[j * n + i, j * n + i + 1, (j + 1) * n + i + 1, (j + 1) * n + i] for j in range(len(ys) - 1) for i in range(n - 1)]
+    m = G.Faces(co, polys)
+    lab = np.full(m.nf, G.FACE)
+    lab[np.sqrt((np.abs(m.fc[:, 0]) - at) ** 2 + m.fc[:, 1] ** 2) < radius] = G.EYES
+    return m, lab
+
+
+def test_an_eyes_centre_is_recorded_at_its_sockets_rim_and_its_labels_do_not_depend_on_it():
+    m, lab = socketed()
+    out, circle = G.round_eyes(m, lab)
+    centre, axis = np.array(circle["centre_L"]), np.array(circle["axis_L"])
+    assert np.allclose(axis, [0, 0, 1], atol=1e-3)
+    assert abs(centre[2]) < 0.2   # at the rim, not down in the socket where its faces' own centre is
+    assert abs(abs(centre[0]) - 8.0) < 0.1 and abs(centre[1]) < 0.1
+    assert np.allclose(G.off_axis(m, centre, axis), G.off_axis(m, centre - 2.0 * axis, axis))   # the labels' measure
+
+
+def test_eye_rims_brings_a_filed_heads_eye_centres_to_the_rim_and_carries_them_to_the_later_steps(tmp_path, monkeypatch):
+    m, lab = socketed()
+    _, circle = G.round_eyes(m, lab)
+    sunk = {**circle, "centre_L": [circle["centre_L"][0], circle["centre_L"][1], -1.5],
+            "centre_R": [circle["centre_R"][0], circle["centre_R"][1], -1.5]}
+    edits, out, later = tmp_path / "edits", tmp_path / "05", tmp_path / "07"
+    for d in (edits, out / "toy", later / "toy"):
+        d.mkdir(parents=True)
+    (edits / "toy.obj").write_text(obj_text(m.co, [f.tolist() for f in m.fv], [G.REGIONS[k] for k in lab]))
+    for d in (out, later):
+        (d / "toy" / "regions.json").write_text(json.dumps({"breed_id": "toy", "eye_circle": sunk, "kept": 1}))
+    monkeypatch.setattr(B, "EDITS", edits)
+    monkeypatch.setattr(B.steps, "UNWRAPPED", tmp_path / "06")
+    monkeypatch.setattr(B.steps, "VECTOR_MAPPED", later)
+    [row] = B.eye_rims(["toy"], out)
+    assert row["moved_mm"] == pytest.approx(1.5, abs=0.2) and row["carried_to"] == ["07"]
+    for d in (out, later):
+        doc = json.loads((d / "toy" / "regions.json").read_text())
+        assert doc["kept"] == 1 and abs(doc["eye_circle"]["centre_L"][2]) < 0.2
+        assert doc["eye_circle"]["radius"] == circle["radius"]
+    assert B.eye_rims(["toy"], out)[0]["moved_mm"] == pytest.approx(0.0, abs=1e-3)   # once is enough

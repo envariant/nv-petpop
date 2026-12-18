@@ -8,6 +8,7 @@
     python scripts/heads/group_head_regions.py --take-edit pug ~/Desktop/pug.obj   # take a head edited in Blender back in
     python scripts/heads/group_head_regions.py --paint pug [--open]   # a head ready to paint its regions in Blender
     python scripts/heads/group_head_regions.py --take-paint pug       # take the painted head back in
+    python scripts/heads/group_head_regions.py --eye-rims [--breed pug]   # eye centres forward to their rims, no Blender
 
 The regions are eyes, nose, brows, muzzle, ears, crest (a crest or topknot of hair; most breeds have none) and face
 (everything else). Blender labels each head (pipelines/blender/head_face_regions.py, which describes how) and each
@@ -853,6 +854,47 @@ def run_chunk(chunk: list[str], sources: dict[str, Path], out: Path, render: boo
             report({"breed_id": breed, "status": "failed", "error": "Blender stopped before this head (crashed?)"})
 
 
+def eye_rims(breeds: list[str], out: Path) -> list[dict[str, Any]]:
+    """Bring each head's recorded eye centre forward along its axis to its painted eye's rim, as round_eyes now
+    records it, without taking the head in again: only regions.json's eye_circle centres change (the labels and step
+    08's masks are cut by distance from the axis). The painted eye is the hand edit's; a head brought forward
+    already moves by nothing."""
+    rows = []
+    for b in breeds:
+        path, edit_path = out / b / "regions.json", EDITS / f"{b}.obj"
+        meta = json.loads(path.read_text()) if path.is_file() else {}
+        circle = meta.get("eye_circle")
+        if not circle or not edit_path.is_file():
+            rows.append({"breed_id": b, "error": "no eye circle" if not circle else f"no hand edit {edit_path}"})
+            continue
+        edit = read_obj(edit_path.read_text())
+        welded, inverse = np.unique(edit["v"].round(6), axis=0, return_inverse=True)   # split by group: borders twice
+        inverse = inverse.ravel()
+        m = G.Faces(welded, [[int(inverse[c[0]]) for c in f] for f in edit["faces"]])
+        eye = np.array([region_of(g) == G.EYES for g in edit["group"]])
+        if not eye.any():
+            rows.append({"breed_id": b, "error": f"{edit_path} has no eye faces by group"})
+            continue
+        flip = np.array([-1.0, 1.0, 1.0])
+        centre, axis = np.asarray(circle["centre_R"], float), np.asarray(circle["axis_R"], float)
+        left = m.fc[:, 0] < 0
+        depth = (G.rim_depth(m, eye & left, centre, axis) + G.rim_depth(m, eye & ~left, centre * flip, axis * flip)) / 2
+        front = centre + depth * axis
+        new = {**circle, "centre_R": front.round(4).tolist(), "centre_L": (front * flip).round(4).tolist()}
+        carried = []
+        if new != circle:
+            path.write_text(json.dumps({**meta, "eye_circle": new}) + "\n")
+            for later in (steps.UNWRAPPED, steps.VECTOR_MAPPED):   # the copies the later steps carry, same OBJ frame
+                p = later / b / "regions.json"
+                doc = json.loads(p.read_text()) if p.is_file() else {}
+                if doc.get("eye_circle") == circle:
+                    p.write_text(json.dumps({**doc, "eye_circle": new}) + "\n")
+                    carried.append(later.name)
+        rows.append({"breed_id": b, "moved_mm": round(depth, 3), "of_radius": round(depth / circle["radius"], 2),
+                     "carried_to": carried})
+    return rows
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--source", type=Path, default=DEFAULT_SOURCE)
@@ -881,8 +923,19 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--take-paint", action="append", default=[], metavar="BREED[=FILE]",
                     help="take a painted head back in (repeatable; FILE defaults to OUT/paint/<breed>.blend; "
                          "all: every painting in OUT/paint/)")
+    ap.add_argument("--eye-rims", action="store_true",
+                    help="bring each head's recorded eye centre forward to its painted eye's rim, in regions.json "
+                         "only (no Blender, no relabelling); with --breed, only those")
     args = ap.parse_args(argv)
     out = args.out.resolve()
+    if args.eye_rims:
+        rows = eye_rims(args.breed or sorted(p.parent.name for p in out.glob("*/regions.json")), out)
+        for r in rows:
+            carried = f"; carried to {', '.join(r['carried_to'])}" if r.get("carried_to") else ""
+            print(f"{r['breed_id']}: " + (r["error"] if "error" in r else
+                                          f"centre forward {r['moved_mm']} mm ({r['of_radius']} of the radius){carried}"),
+                  flush=True)
+        return 1 if any("error" in r for r in rows) else 0
     if args.ignore_edits and out == DEFAULT_OUT.resolve():
         ap.error("--ignore-edits would overwrite the heads edited by hand: give it its own --out")
     if args.paint:

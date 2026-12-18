@@ -407,6 +407,17 @@ def eye_circle(m: Faces, mask: np.ndarray, px: int = 160) -> tuple[np.ndarray, n
     return centre, axis, float(max(depth.max() - 0.5 * step, 0.5 * step))
 
 
+def rim_depth(m: Faces, mask: np.ndarray, centre: np.ndarray, axis: np.ndarray) -> float:
+    """How far in front of centre, along axis, a painted eye's rim lies (the mean over the corners its faces share
+    with the rest of the head): the opening of its socket, where the eye's centre is recorded."""
+    inside = np.zeros(len(m.co), bool)
+    outside = np.zeros(len(m.co), bool)
+    for f in range(m.nf):
+        (inside if mask[f] else outside)[m.fv[f]] = True
+    rim = inside & outside
+    return float(((m.co[rim] - centre) @ axis).mean()) if rim.any() else 0.0
+
+
 def off_axis(m: Faces, centre: np.ndarray, axis: np.ndarray) -> np.ndarray:
     """Every face centre's distance from the line through centre along axis."""
     p = m.fc - centre
@@ -424,7 +435,10 @@ def round_eyes(m: Faces, lab: np.ndarray, sizes: dict[str, float] | None = None)
     ringed by face, as painted: what was eye outside the circle is face, and so is any brow, muzzle, crest or ear face
     near the eye within EYE_GAP faces of the circle (so the other region's edge there is an arc round it, not the
     circle's steps), that shares a corner with it, or that the circle cuts off from the rest of its region. Returns the
-    labels and the circle (None, the labels unchanged, when an eye is missing on a side: rule_breaks says so)."""
+    labels and the circle (None, the labels unchanged, when an eye is missing on a side: rule_breaks says so); the
+    circle's centre recorded at the painted eye's rim (rim_depth), in front of the faces' own centre, which sits down
+    in a socket and, for an eye looking sideways, nearer the midline: the screen's iris and dome stand there. Only
+    distance from the axis cuts the labels (and step 08's masks), so the move changes neither."""
     sizes = sizes or EYE_SIZES
     lab = np.asarray(lab, int)
     left = m.fc[:, 0] < 0
@@ -471,9 +485,11 @@ def round_eyes(m: Faces, lab: np.ndarray, sizes: dict[str, float] | None = None)
                 for c in mine:
                     if c != largest and by_moved[comp == c].any():
                         out[comp == c] = FACE
+    depth = (rim_depth(m, sides[0], centre, axis) + rim_depth(m, sides[1], centre * flip, axis * flip)) / 2
+    front = centre + depth * axis
     return out, {"size": size, "radius": round(radius, 3), "painted_radius": round(painted, 3),
-                 "share_of_height": sizes[size], "centre_R": centre.round(4).tolist(), "axis_R": axis.round(5).tolist(),
-                 "centre_L": (centre * flip).round(4).tolist(), "axis_L": (axis * flip).round(5).tolist()}
+                 "share_of_height": sizes[size], "centre_R": front.round(4).tolist(), "axis_R": axis.round(5).tolist(),
+                 "centre_L": (front * flip).round(4).tolist(), "axis_L": (axis * flip).round(5).tolist()}
 
 
 ONE_PIECE = (MUZZLE, NOSE)       # Exactly one patch over the whole head
