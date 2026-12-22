@@ -13,13 +13,16 @@ behind the rump (the angulation), where the nose is carried, and the tail's angl
 without a usable photograph takes the median of the breeds measured with its torso type and leg length (the breed
 presets in data/breeds/dog.json and dog_breeds_anatomical.json), else of all.
 
-The primitives: trunk and neck one rounded triangle (bowed sides, arcs at the corners), its rear corner the rump,
-its lower front corner the brisket and its upper front corner drawn out into the neck, ending under the back of the
-head; the hind leg a second rounded triangle, its top the thigh from the buttock to the stifle, its point the foot,
-its back bowed through the hock and set back by the angulation; the fore leg an oblong from the elbow to the ground;
-the head mesh (data/breeds/dog_head_profiles.json) at the researched length (dog_head_scale.json), its nose where the
-breed carries it; a tail of the breed's kind (bob, curled, sickle, plume, sabre, whip, otter) at its measured angle
-and length.
+The primitives: trunk and neck one shape, by the breed's torso type (dog_breeds_anatomical.json): a rounded
+triangle (bowed sides, arcs at the corners) for the deep-chested wedge, the standard and the compact, its rear corner
+the rump, its lower front corner the brisket and its upper front corner drawn out into the neck, ending under the back
+of the head; a rounded oblong, with a fourth corner under the rump, for the heavy barrel, the fluffy and the long and
+low. The hind leg a second rounded triangle, its top the thigh from the buttock to the stifle, its point the foot, its
+back bowed through the hock and set back by the angulation; the fore leg an oblong from the elbow down. Each leg is
+stretched from its top to stand on the ground: photographs a little off the side make the measures that place them
+uncertain, and a foot is not left in the air. The head mesh (data/breeds/dog_head_profiles.json) at the researched
+length (dog_head_scale.json), its nose where the breed carries it; a tail of the breed's kind (bob, curled, sickle,
+plume, sabre, whip, otter) at its measured angle and length.
 """
 from __future__ import annotations
 
@@ -311,14 +314,15 @@ def bezier(p0, p1, p2, n: int = 16) -> list:
              (1 - t) ** 2 * p0[1] + 2 * (1 - t) * t * c[1] + t * t * p2[1]) for t in np.linspace(0, 1, n)]
 
 
-def rounded_triangle(corners: list, through: list, radius: list, n: int = 12) -> list:
-    """A triangle with bowed sides and rounded corners: side i runs from corner i to corner i + 1 through the point
+def rounded_polygon(corners: list, through: list, radius: list, n: int = 12) -> list:
+    """A triangle or oblong with bowed sides and rounded corners: side i runs from corner i to corner i + 1 through the point
     through[i]; corner i is rounded off as an arc of about radius[i], tangent to both sides (a cubic Bezier between the
     points where it leaves them)."""
-    sides = [np.array(bezier(corners[i], through[i], corners[(i + 1) % 3], 64)) for i in range(3)]
+    m = len(corners)
+    sides = [np.array(bezier(corners[i], through[i], corners[(i + 1) % m], 64)) for i in range(m)]
     arc = [np.r_[0, np.cumsum(np.hypot(*np.diff(sd, axis=0).T))] for sd in sides]
     t_at = []
-    for j in range(3):                                      # corner j: the end of side j - 1, the start of side j
+    for j in range(m):                                      # corner j: the end of side j - 1, the start of side j
         sin_, sout = sides[j - 1], sides[j]
         u, v = sin_[-4] - sin_[-1], sout[3] - sout[0]
         theta = math.acos(float(np.clip(u @ v / np.linalg.norm(u) / np.linalg.norm(v), -1, 1)))
@@ -331,8 +335,8 @@ def rounded_triangle(corners: list, through: list, radius: list, n: int = 12) ->
         return sides[i][k - 1] + d * (s - arc[i][k - 1]) / max(arc[i][k] - arc[i][k - 1], 1e-9), d / np.linalg.norm(d)
 
     pts = []
-    for i in range(3):
-        j = (i + 1) % 3
+    for i in range(m):
+        j = (i + 1) % m
         sel = sides[i][(arc[i] > t_at[i]) & (arc[i] < arc[i][-1] - t_at[j])]
         pts += [tuple(p) for p in sel]
         p0, d0 = at(i, arc[i][-1] - t_at[j])
@@ -343,6 +347,43 @@ def rounded_triangle(corners: list, through: list, radius: list, n: int = 12) ->
         pts += [tuple((1 - t) ** 3 * p0 + 3 * (1 - t) ** 2 * t * p1 + 3 * (1 - t) * t * t * p2 + t ** 3 * p3)
                 for t in np.linspace(0, 1, n)]
     return pts
+
+
+def grounded(poly: list) -> list:
+    """A leg stretched down from its top until its lowest point stands on the ground: whatever the measurements, a
+    foot is not left in the air."""
+    top, low = max(y for _, y in poly), min(y for _, y in poly)
+    k = top / max(top - low, 1e-6)
+    return [(x, top - (top - y) * k) for x, y in poly]
+
+
+def trunk(torso: str, L: float, cr: float, wi: float, br: float, lo: float, poll: tuple, hd: float) -> list:
+    """Trunk and neck in one primitive, by the breed's torso type: a rounded triangle for the deep-chested, standard
+    and compact (rump, the neck drawn out from the upper front corner to under the back of the head, brisket); a
+    rounded oblong for the heavy, the fluffy and the long-and-low, a fourth corner under the rump. Each side bows
+    through a point: the back (level to the withers, then the crest), the throat to the point of shoulder, the
+    underline (tucked up to the loin, or level, or full), and on an oblong the rump."""
+    back = (0.45 * L, (cr + wi) / 2 - 0.02)
+    shoulder = (1.0 * L, br + 0.6 * (wi - br))
+    if torso == "deep_lean":            # a wedge: deep at the chest, tucked up hard under a small rump
+        return rounded_polygon([(-0.03, cr - 0.06), poll, (0.88 * L, br - 0.04)],
+                               [back, shoulder, (0.45 * L, br + 0.8 * (lo - br))], [0.03, 0.25 * hd, 0.1])
+    if torso == "compact":              # short and round-cornered, a little tuck
+        return rounded_polygon([(-0.05, cr - 0.12), poll, (0.93 * L, br - 0.03)],
+                               [(0.45 * L, (cr + wi) / 2), shoulder, (0.45 * L, br + 0.45 * (lo - br))],
+                               [0.08, 0.35 * hd, 0.16])
+    if torso in ("broad_heavy", "fluffy_round", "long_low"):
+        r = {"broad_heavy": (0.1, 0.4, 0.15, 0.15, 0.3, -0.06, 1.02),
+             "fluffy_round": (0.2, 0.45, 0.22, 0.2, -0.15, -0.1, 1.0),
+             "long_low": (0.08, 0.3, 0.1, 0.1, 0.25, -0.07, 1.0)}[torso]
+        rump_r, neck_r, brisket_r, under_r, belly, bulge, fwd = r
+        rump, brisket, under = (-0.04, cr - 0.03), (0.95 * L, br - 0.04), (0.06 * L, lo - 0.04)
+        return rounded_polygon(
+            [rump, poll, brisket, under],
+            [back, (fwd * L, shoulder[1]), (0.5 * L, br + belly * (lo - br)), (bulge, (cr + lo) / 2)],
+            [rump_r, neck_r * hd, brisket_r, under_r])
+    return rounded_polygon([(-0.05, cr - 0.1), poll, (0.95 * L, br - 0.03)],     # standard
+                           [back, shoulder, (0.42 * L, br + 0.55 * (lo - br))], [0.04, 0.3 * hd, 0.12])
 
 
 def shapes(bid: str, fitted: dict, heads: dict, scale: dict) -> list[tuple[str, list]]:
@@ -383,19 +424,19 @@ def shapes(bid: str, fitted: dict, heads: dict, scale: dict) -> list[tuple[str, 
     behind = min(max(ha, 0.0), 0.25) * 0.6                     # the hock behind the buttock, by the angulation
 
     def fore(dx: float) -> list:
-        return [limb((0.83 * L + dx, br + 0.15), (0.85 * L + dx, lw * 0.75), lw * 1.5, lw * 1.2)]
+        return [grounded(limb((0.83 * L + dx, br + 0.15), (0.85 * L + dx, lw * 0.75), lw * 1.5, lw * 1.2))]
 
     def hind(dx: float) -> list:
         buttock = (-0.03 + dx, lo + 0.65 * (cr - lo))
         hip_y = (cr + lo) / 2 + 0.04
         stifle = (0.17 * L + 0.07 + dx, hock_h + 0.4 * (hip_y - hock_h))
         foot = (-behind + 0.04 + dx, -0.03)
-        return [rounded_triangle(
+        return [grounded(rounded_polygon(
             [buttock, stifle, foot],
             through=[(0.1 * L + dx, hip_y + 0.03),                                  # over the hip
                      ((stifle[0] + foot[0]) / 2 - lw * 0.15, (stifle[1] + foot[1]) / 2),  # the shank, hollow
                      (-behind - lw * 0.1 + dx, hock_h + 0.05)],                    # the hock
-            radius=[0.1, 0.06, lw * 0.55])]
+            radius=[0.1, 0.06, lw * 0.55]))]
 
     for poly in fore(-0.1 * L) + hind(0.06 * L):
         out.append(("far", S(poly)))
@@ -410,18 +451,10 @@ def shapes(bid: str, fitted: dict, heads: dict, scale: dict) -> list[tuple[str, 
     back = nose[0] - (tz - h["back"]) * k
     eye_y = nose[1] + (h["eye"]["centre"][1] - ty) * k
 
-    # Trunk and neck in one: a rounded triangle, its rear corner the rump, its lower front corner the brisket, and
-    # its upper front corner drawn out into the neck, ending under the back of the head, which covers it.
-    rump = (-0.05, cr - 0.1)
+    # Trunk and neck in one primitive, by torso type, the neck ending under the back of the head, which covers it.
     poll = (back + 0.22 * (nose[0] - back), eye_y - 0.12 * hd)
-    brisket = (0.95 * L, br - 0.03)
-    trunk = rounded_triangle(
-        [rump, poll, brisket],
-        through=[(0.45 * L, (cr + wi) / 2 - 0.02),              # the back, level to the withers, then the crest
-                 (1.0 * L, br + 0.6 * (wi - br)),               # the throat down to the point of shoulder
-                 (0.42 * L, br + 0.55 * (lo - br))],            # the underline, tucked up to the loin
-        radius=[0.04, 0.3 * hd, 0.12])
-    out.append(("body", S(trunk)))
+    body = trunk(f["torso"], L, cr, wi, br, lo, poll, hd)
+    out.append(("body", S(body)))
     for poly in hind(0.0) + fore(0.0):
         out.append(("body", S(poly)))
     out.append(("head", S(place(h["outline"]))))

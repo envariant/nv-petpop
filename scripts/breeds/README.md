@@ -53,7 +53,8 @@ width, how far the hocks stand behind the rump, where the nose is carried, and t
 tail opened away first, so the torso is measured on its own). Each measurement in its plausible range is blended
 half and half with the median of the breeds of the same torso type and leg length; a breed without a usable
 photograph takes the median, the presets giving the chest's depth and the tuck-up. The dog is drawn from primitives:
-trunk and neck one rounded triangle (rump, brisket, and a corner drawn out into the neck under the back of the head),
-the hind leg another (the thigh from buttock to stifle, pointing down to the foot, its back bowed through the hock),
-the fore leg an oblong, the head mesh at the researched length, and a tail of the breed's kind (bob, curled, sickle,
+trunk and neck one shape by torso type, a rounded triangle (rump, brisket, and a corner drawn out into the neck
+under the back of the head) for the deep-chested, standard and compact, a rounded oblong for the heavy, fluffy and
+long-and-low; the hind leg another rounded triangle (the thigh from buttock to stifle, pointing down to the foot, its
+back bowed through the hock), the fore leg an oblong, each leg stretched to stand on the ground, the head mesh at the researched length, and a tail of the breed's kind (bob, curled, sickle,
 plume, sabre, whip, otter). `primitive_sheets.py` draws them to one scale; `check` draws each fit over its silhouette.
