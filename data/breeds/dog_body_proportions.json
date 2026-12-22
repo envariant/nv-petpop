@@ -9,11 +9,12 @@
    "torso": "compact",
    "legs": "medium",
    "build": "stocky",
-   "body_length": 1.263,
+   "body_length": 1.0,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.338,
-   "loin": 0.414,
+   "brisket": 0.5,
+   "loin": 0.56,
    "leg_width": 0.109,
    "hind_angulation": 0.034,
    "nose": [
@@ -21,10 +22,10 @@
     1.197
    ],
    "tail": {
-    "kind": "bob",
-    "angle": 20.0,
-    "length": 0.12,
-    "thickness": 0.1
+    "kind": "sickle",
+    "angle": 40.0,
+    "length": 0.5,
+    "thickness": 0.07
    },
    "ears": {
     "shape": "erect",
@@ -39,11 +40,12 @@
    "torso": "standard",
    "legs": "long",
    "build": "standard",
-   "body_length": 1.408,
+   "body_length": 1.0,
+   "body_length_from": "standard (interpreted)",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.387,
-   "loin": 0.467,
+   "brisket": 0.52,
+   "loin": 0.6,
    "leg_width": 0.109,
    "hind_angulation": 0.006,
    "nose": [
@@ -51,10 +53,10 @@
     1.078
    ],
    "tail": {
-    "kind": "straight",
-    "angle": -45.0,
+    "kind": "sickle",
+    "angle": 40.0,
     "length": 0.5,
-    "thickness": 0.06
+    "thickness": 0.07
    },
    "ears": {
     "shape": "semi_erect",
@@ -69,11 +71,12 @@
    "torso": "broad_heavy",
    "legs": "medium",
    "build": "stocky",
-   "body_length": 1.308,
+   "body_length": 1.17,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.348,
-   "loin": 0.419,
+   "brisket": 0.5,
+   "loin": 0.54,
    "leg_width": 0.112,
    "hind_angulation": 0.098,
    "nose": [
@@ -99,11 +102,12 @@
    "torso": "standard",
    "legs": "medium",
    "build": "stocky",
-   "body_length": 1.293,
+   "body_length": 1.11,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.384,
-   "loin": 0.464,
+   "brisket": 0.5,
+   "loin": 0.58,
    "leg_width": 0.093,
    "hind_angulation": 0.006,
    "nose": [
@@ -111,10 +115,10 @@
     1.118
    ],
    "tail": {
-    "kind": "straight",
-    "angle": -45.0,
+    "kind": "sabre",
+    "angle": -55.0,
     "length": 0.313,
-    "thickness": 0.06
+    "thickness": 0.07
    },
    "ears": {
     "shape": "erect",
@@ -129,11 +133,12 @@
    "torso": "standard",
    "legs": "medium",
    "build": "standard",
-   "body_length": 1.419,
+   "body_length": 1.1,
+   "body_length_from": "standard (interpreted)",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.222,
-   "loin": 0.301,
+   "brisket": 0.5,
+   "loin": 0.58,
    "leg_width": 0.132,
    "hind_angulation": 0.006,
    "nose": [
@@ -159,11 +164,12 @@
    "torso": "compact",
    "legs": "short",
    "build": "standard",
-   "body_length": 1.263,
+   "body_length": 1.27,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.213,
-   "loin": 0.414,
+   "brisket": 0.5,
+   "loin": 0.56,
    "leg_width": 0.109,
    "hind_angulation": 0.034,
    "nose": [
@@ -171,10 +177,10 @@
     1.197
    ],
    "tail": {
-    "kind": "straight",
-    "angle": -45.0,
+    "kind": "sickle",
+    "angle": 40.0,
     "length": 0.5,
-    "thickness": 0.06
+    "thickness": 0.07
    },
    "ears": {
     "shape": "erect",
@@ -189,11 +195,12 @@
    "torso": "deep_lean",
    "legs": "long",
    "build": "slim",
-   "body_length": 1.163,
+   "body_length": 1.0,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.377,
-   "loin": 0.546,
+   "brisket": 0.52,
+   "loin": 0.69,
    "leg_width": 0.096,
    "hind_angulation": 0.075,
    "nose": [
@@ -219,11 +226,12 @@
    "torso": "long_low",
    "legs": "short",
    "build": "stocky",
-   "body_length": 1.829,
+   "body_length": 1.6,
+   "body_length_from": "standard (interpreted)",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.213,
-   "loin": 0.353,
+   "brisket": 0.33,
+   "loin": 0.36,
    "leg_width": 0.109,
    "hind_angulation": 0.042,
    "nose": [
@@ -231,10 +239,10 @@
     1.251
    ],
    "tail": {
-    "kind": "straight",
-    "angle": -73.35,
+    "kind": "sabre",
+    "angle": -78.35,
     "length": 0.372,
-    "thickness": 0.06
+    "thickness": 0.07
    },
    "ears": {
     "shape": "drop",
@@ -249,11 +257,12 @@
    "torso": "standard",
    "legs": "medium",
    "build": "standard",
-   "body_length": 1.506,
+   "body_length": 1.05,
+   "body_length_from": "standard (interpreted)",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.24,
-   "loin": 0.321,
+   "brisket": 0.5,
+   "loin": 0.58,
    "leg_width": 0.118,
    "hind_angulation": 0.006,
    "nose": [
@@ -261,10 +270,10 @@
     1.131
    ],
    "tail": {
-    "kind": "straight",
-    "angle": 11.6,
+    "kind": "sickle",
+    "angle": 54.1,
     "length": 0.5,
-    "thickness": 0.06
+    "thickness": 0.07
    },
    "ears": {
     "shape": "drop",
@@ -279,11 +288,12 @@
    "torso": "deep_lean",
    "legs": "long",
    "build": "slim",
-   "body_length": 1.229,
+   "body_length": 1.0,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.377,
-   "loin": 0.546,
+   "brisket": 0.52,
+   "loin": 0.69,
    "leg_width": 0.124,
    "hind_angulation": 0.075,
    "nose": [
@@ -291,10 +301,10 @@
     1.177
    ],
    "tail": {
-    "kind": "straight",
-    "angle": -73.75,
+    "kind": "sabre",
+    "angle": -78.75,
     "length": 0.336,
-    "thickness": 0.06
+    "thickness": 0.07
    },
    "ears": {
     "shape": "erect",
@@ -309,11 +319,12 @@
    "torso": "standard",
    "legs": "medium",
    "build": "standard",
-   "body_length": 1.3,
+   "body_length": 1.1,
+   "body_length_from": "standard (interpreted)",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.337,
-   "loin": 0.417,
+   "brisket": 0.53,
+   "loin": 0.61,
    "leg_width": 0.109,
    "hind_angulation": 0.006,
    "nose": [
@@ -322,7 +333,7 @@
    ],
    "tail": {
     "kind": "plume",
-    "angle": 5.0,
+    "angle": 10.0,
     "length": 0.5,
     "thickness": 0.14
    },
@@ -339,11 +350,12 @@
    "torso": "broad_heavy",
    "legs": "medium",
    "build": "stocky",
-   "body_length": 1.459,
+   "body_length": 1.11,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.348,
-   "loin": 0.388,
+   "brisket": 0.5,
+   "loin": 0.54,
    "leg_width": 0.123,
    "hind_angulation": 0.098,
    "nose": [
@@ -351,10 +363,10 @@
     1.147
    ],
    "tail": {
-    "kind": "plume",
-    "angle": 5.0,
+    "kind": "sabre",
+    "angle": -55.0,
     "length": 0.5,
-    "thickness": 0.14
+    "thickness": 0.07
    },
    "ears": {
     "shape": "drop",
@@ -369,11 +381,12 @@
    "torso": "fluffy_round",
    "legs": "short",
    "build": "standard",
-   "body_length": 1.431,
+   "body_length": 1.25,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.172,
-   "loin": 0.307,
+   "brisket": 0.5,
+   "loin": 0.54,
    "leg_width": 0.139,
    "hind_angulation": -0.009,
    "nose": [
@@ -399,11 +412,12 @@
    "torso": "broad_heavy",
    "legs": "long",
    "build": "standard",
-   "body_length": 1.204,
+   "body_length": 1.11,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.383,
-   "loin": 0.452,
+   "brisket": 0.5,
+   "loin": 0.54,
    "leg_width": 0.143,
    "hind_angulation": 0.102,
    "nose": [
@@ -411,10 +425,10 @@
     1.052
    ],
    "tail": {
-    "kind": "straight",
-    "angle": -38.0,
+    "kind": "sabre",
+    "angle": -43.0,
     "length": 0.488,
-    "thickness": 0.06
+    "thickness": 0.07
    },
    "ears": {
     "shape": "drop",
@@ -429,11 +443,12 @@
    "torso": "fluffy_round",
    "legs": "short",
    "build": "standard",
-   "body_length": 1.4,
+   "body_length": 1.0,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.213,
-   "loin": 0.29,
+   "brisket": 0.52,
+   "loin": 0.56,
    "leg_width": 0.168,
    "hind_angulation": -0.009,
    "nose": [
@@ -441,10 +456,10 @@
     1.046
    ],
    "tail": {
-    "kind": "slight",
-    "angle": 35.0,
-    "length": 0.5,
-    "thickness": 0.07
+    "kind": "curled",
+    "angle": 70.0,
+    "length": 0.4,
+    "thickness": 0.09
    },
    "ears": {
     "shape": "drop",
@@ -459,11 +474,12 @@
    "torso": "standard",
    "legs": "medium",
    "build": "slim",
-   "body_length": 1.405,
+   "body_length": 1.1,
+   "body_length_from": "standard (interpreted)",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.222,
-   "loin": 0.367,
+   "brisket": 0.5,
+   "loin": 0.58,
    "leg_width": 0.107,
    "hind_angulation": 0.006,
    "nose": [
@@ -471,10 +487,10 @@
     1.08
    ],
    "tail": {
-    "kind": "plume",
-    "angle": -50.9,
+    "kind": "sabre",
+    "angle": -80.9,
     "length": 0.326,
-    "thickness": 0.14
+    "thickness": 0.07
    },
    "ears": {
     "shape": "semi_erect",
@@ -489,11 +505,12 @@
    "torso": "standard",
    "legs": "medium",
    "build": "standard",
-   "body_length": 1.3,
+   "body_length": 1.1,
+   "body_length_from": "standard (interpreted)",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.337,
-   "loin": 0.417,
+   "brisket": 0.5,
+   "loin": 0.58,
    "leg_width": 0.109,
    "hind_angulation": 0.006,
    "nose": [
@@ -501,10 +518,10 @@
     1.118
    ],
    "tail": {
-    "kind": "straight",
-    "angle": -45.0,
+    "kind": "sickle",
+    "angle": 40.0,
     "length": 0.5,
-    "thickness": 0.06
+    "thickness": 0.07
    },
    "ears": {
     "shape": "drop",
@@ -519,11 +536,12 @@
    "torso": "standard",
    "legs": "medium",
    "build": "standard",
-   "body_length": 1.236,
+   "body_length": 1.0,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.3,
-   "loin": 0.477,
+   "brisket": 0.5,
+   "loin": 0.58,
    "leg_width": 0.095,
    "hind_angulation": 0.031,
    "nose": [
@@ -549,11 +567,12 @@
    "torso": "deep_lean",
    "legs": "long",
    "build": "standard",
-   "body_length": 1.131,
+   "body_length": 1.0,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.274,
-   "loin": 0.474,
+   "brisket": 0.5,
+   "loin": 0.67,
    "leg_width": 0.085,
    "hind_angulation": 0.141,
    "nose": [
@@ -561,10 +580,10 @@
     1.185
    ],
    "tail": {
-    "kind": "bob",
-    "angle": 20.0,
-    "length": 0.12,
-    "thickness": 0.1
+    "kind": "sickle",
+    "angle": -10.05,
+    "length": 0.401,
+    "thickness": 0.07
    },
    "ears": {
     "shape": "drop",
@@ -579,11 +598,12 @@
    "torso": "deep_lean",
    "legs": "long",
    "build": "slim",
-   "body_length": 1.357,
+   "body_length": 1.0,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.239,
-   "loin": 0.409,
+   "brisket": 0.52,
+   "loin": 0.69,
    "leg_width": 0.117,
    "hind_angulation": 0.124,
    "nose": [
@@ -609,11 +629,12 @@
    "torso": "compact",
    "legs": "short",
    "build": "stocky",
-   "body_length": 1.263,
+   "body_length": 1.0,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.213,
-   "loin": 0.414,
+   "brisket": 0.5,
+   "loin": 0.56,
    "leg_width": 0.109,
    "hind_angulation": 0.034,
    "nose": [
@@ -621,10 +642,10 @@
     1.197
    ],
    "tail": {
-    "kind": "bob",
-    "angle": 20.0,
-    "length": 0.12,
-    "thickness": 0.1
+    "kind": "sickle",
+    "angle": 40.0,
+    "length": 0.5,
+    "thickness": 0.07
    },
    "ears": {
     "shape": "semi_erect",
@@ -639,11 +660,12 @@
    "torso": "standard",
    "legs": "medium",
    "build": "stocky",
-   "body_length": 1.302,
+   "body_length": 1.05,
+   "body_length_from": "standard (interpreted)",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.334,
-   "loin": 0.46,
+   "brisket": 0.5,
+   "loin": 0.58,
    "leg_width": 0.114,
    "hind_angulation": 0.003,
    "nose": [
@@ -651,10 +673,10 @@
     1.028
    ],
    "tail": {
-    "kind": "straight",
-    "angle": -10.85,
+    "kind": "otter",
+    "angle": 1.65,
     "length": 0.424,
-    "thickness": 0.06
+    "thickness": 0.1
    },
    "ears": {
     "shape": "erect",
@@ -669,11 +691,12 @@
    "torso": "broad_heavy",
    "legs": "short",
    "build": "stocky",
-   "body_length": 1.192,
+   "body_length": 1.1,
+   "body_length_from": "standard (interpreted)",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.193,
-   "loin": 0.414,
+   "brisket": 0.5,
+   "loin": 0.54,
    "leg_width": 0.102,
    "hind_angulation": 0.102,
    "nose": [
@@ -699,11 +722,12 @@
    "torso": "broad_heavy",
    "legs": "medium",
    "build": "stocky",
-   "body_length": 1.308,
+   "body_length": 1.05,
+   "body_length_from": "standard (interpreted)",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.348,
-   "loin": 0.419,
+   "brisket": 0.5,
+   "loin": 0.54,
    "leg_width": 0.112,
    "hind_angulation": 0.098,
    "nose": [
@@ -711,10 +735,10 @@
     1.085
    ],
    "tail": {
-    "kind": "straight",
-    "angle": -45.0,
+    "kind": "sabre",
+    "angle": -55.0,
     "length": 0.5,
-    "thickness": 0.06
+    "thickness": 0.07
    },
    "ears": {
     "shape": "drop",
@@ -729,11 +753,12 @@
    "torso": "compact",
    "legs": "short",
    "build": "stocky",
-   "body_length": 1.263,
+   "body_length": 1.5,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.213,
-   "loin": 0.414,
+   "brisket": 0.5,
+   "loin": 0.56,
    "leg_width": 0.109,
    "hind_angulation": 0.034,
    "nose": [
@@ -741,10 +766,10 @@
     1.197
    ],
    "tail": {
-    "kind": "straight",
-    "angle": -45.0,
+    "kind": "sickle",
+    "angle": 40.0,
     "length": 0.5,
-    "thickness": 0.06
+    "thickness": 0.07
    },
    "ears": {
     "shape": "erect",
@@ -759,11 +784,12 @@
    "torso": "broad_heavy",
    "legs": "long",
    "build": "stocky",
-   "body_length": 1.163,
+   "body_length": 1.11,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.301,
-   "loin": 0.393,
+   "brisket": 0.52,
+   "loin": 0.56,
    "leg_width": 0.089,
    "hind_angulation": 0.102,
    "nose": [
@@ -771,10 +797,10 @@
     1.057
    ],
    "tail": {
-    "kind": "straight",
-    "angle": -45.0,
+    "kind": "sabre",
+    "angle": -55.0,
     "length": 0.5,
-    "thickness": 0.06
+    "thickness": 0.07
    },
    "ears": {
     "shape": "drop",
@@ -789,11 +815,12 @@
    "torso": "standard",
    "legs": "short",
    "build": "standard",
-   "body_length": 1.592,
+   "body_length": 1.05,
+   "body_length_from": "standard (interpreted)",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.227,
-   "loin": 0.386,
+   "brisket": 0.5,
+   "loin": 0.58,
    "leg_width": 0.109,
    "hind_angulation": 0.003,
    "nose": [
@@ -802,7 +829,7 @@
    ],
    "tail": {
     "kind": "plume",
-    "angle": 5.0,
+    "angle": 10.0,
     "length": 0.5,
     "thickness": 0.14
    },
@@ -819,11 +846,12 @@
    "torso": "fluffy_round",
    "legs": "short",
    "build": "standard",
-   "body_length": 1.4,
+   "body_length": 1.1,
+   "body_length_from": "standard (interpreted)",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.213,
-   "loin": 0.29,
+   "brisket": 0.5,
+   "loin": 0.54,
    "leg_width": 0.168,
    "hind_angulation": -0.009,
    "nose": [
@@ -832,7 +860,7 @@
    ],
    "tail": {
     "kind": "plume",
-    "angle": 5.0,
+    "angle": 10.0,
     "length": 0.5,
     "thickness": 0.14
    },
@@ -849,11 +877,12 @@
    "torso": "long_low",
    "legs": "short",
    "build": "standard",
-   "body_length": 1.644,
+   "body_length": 1.48,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.213,
-   "loin": 0.304,
+   "brisket": 0.5,
+   "loin": 0.53,
    "leg_width": 0.109,
    "hind_angulation": 0.042,
    "nose": [
@@ -861,10 +890,10 @@
     1.251
    ],
    "tail": {
-    "kind": "straight",
-    "angle": -45.0,
+    "kind": "sabre",
+    "angle": -55.0,
     "length": 0.5,
-    "thickness": 0.06
+    "thickness": 0.07
    },
    "ears": {
     "shape": "drop",
@@ -879,11 +908,12 @@
    "torso": "standard",
    "legs": "medium",
    "build": "stocky",
-   "body_length": 1.3,
+   "body_length": 1.1,
+   "body_length_from": "standard (interpreted)",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.337,
-   "loin": 0.417,
+   "brisket": 0.5,
+   "loin": 0.58,
    "leg_width": 0.109,
    "hind_angulation": 0.006,
    "nose": [
@@ -891,10 +921,10 @@
     1.118
    ],
    "tail": {
-    "kind": "straight",
-    "angle": -45.0,
+    "kind": "otter",
+    "angle": -20.0,
     "length": 0.5,
-    "thickness": 0.06
+    "thickness": 0.1
    },
    "ears": {
     "shape": "drop",
@@ -909,11 +939,12 @@
    "torso": "standard",
    "legs": "medium",
    "build": "slim",
-   "body_length": 1.294,
+   "body_length": 1.05,
+   "body_length_from": "standard (interpreted)",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.337,
-   "loin": 0.417,
+   "brisket": 0.5,
+   "loin": 0.58,
    "leg_width": 0.109,
    "hind_angulation": -0.012,
    "nose": [
@@ -921,10 +952,10 @@
     1.204
    ],
    "tail": {
-    "kind": "curled",
-    "angle": 70.0,
-    "length": 0.4,
-    "thickness": 0.09
+    "kind": "sickle",
+    "angle": 40.0,
+    "length": 0.5,
+    "thickness": 0.07
    },
    "ears": {
     "shape": "erect",
@@ -939,11 +970,12 @@
    "torso": "standard",
    "legs": "medium",
    "build": "slim",
-   "body_length": 1.3,
+   "body_length": 1.05,
+   "body_length_from": "standard (interpreted)",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.337,
-   "loin": 0.417,
+   "brisket": 0.5,
+   "loin": 0.58,
    "leg_width": 0.109,
    "hind_angulation": 0.006,
    "nose": [
@@ -951,10 +983,10 @@
     1.118
    ],
    "tail": {
-    "kind": "slight",
-    "angle": 35.0,
+    "kind": "plume",
+    "angle": 10.0,
     "length": 0.5,
-    "thickness": 0.07
+    "thickness": 0.14
    },
    "ears": {
     "shape": "erect",
@@ -969,11 +1001,12 @@
    "torso": "standard",
    "legs": "medium",
    "build": "slim",
-   "body_length": 1.3,
+   "body_length": 1.25,
+   "body_length_from": "standard (interpreted)",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.337,
-   "loin": 0.417,
+   "brisket": 0.5,
+   "loin": 0.58,
    "leg_width": 0.109,
    "hind_angulation": 0.006,
    "nose": [
@@ -982,7 +1015,7 @@
    ],
    "tail": {
     "kind": "plume",
-    "angle": 5.0,
+    "angle": 10.0,
     "length": 0.5,
     "thickness": 0.14
    },
@@ -999,11 +1032,12 @@
    "torso": "broad_heavy",
    "legs": "medium",
    "build": "stocky",
-   "body_length": 1.308,
+   "body_length": 1.0,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.348,
-   "loin": 0.419,
+   "brisket": 0.5,
+   "loin": 0.54,
    "leg_width": 0.112,
    "hind_angulation": 0.098,
    "nose": [
@@ -1029,11 +1063,12 @@
    "torso": "standard",
    "legs": "medium",
    "build": "standard",
-   "body_length": 1.3,
+   "body_length": 1.0,
+   "body_length_from": "standard (interpreted)",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.337,
-   "loin": 0.417,
+   "brisket": 0.5,
+   "loin": 0.58,
    "leg_width": 0.109,
    "hind_angulation": 0.006,
    "nose": [
@@ -1042,7 +1077,7 @@
    ],
    "tail": {
     "kind": "plume",
-    "angle": 5.0,
+    "angle": 10.0,
     "length": 0.5,
     "thickness": 0.14
    },
@@ -1059,11 +1094,12 @@
    "torso": "standard",
    "legs": "medium",
    "build": "standard",
-   "body_length": 1.374,
+   "body_length": 1.15,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.337,
-   "loin": 0.424,
+   "brisket": 0.5,
+   "loin": 0.58,
    "leg_width": 0.109,
    "hind_angulation": -0.006,
    "nose": [
@@ -1071,10 +1107,10 @@
     1.166
    ],
    "tail": {
-    "kind": "bob",
-    "angle": 20.0,
-    "length": 0.12,
-    "thickness": 0.1
+    "kind": "plume",
+    "angle": -1.6,
+    "length": 0.322,
+    "thickness": 0.14
    },
    "ears": {
     "shape": "drop",
@@ -1089,11 +1125,12 @@
    "torso": "standard",
    "legs": "short",
    "build": "standard",
-   "body_length": 1.408,
+   "body_length": 1.1,
+   "body_length_from": "standard (interpreted)",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.227,
-   "loin": 0.403,
+   "brisket": 0.5,
+   "loin": 0.58,
    "leg_width": 0.109,
    "hind_angulation": 0.006,
    "nose": [
@@ -1119,11 +1156,12 @@
    "torso": "long_low",
    "legs": "short",
    "build": "stocky",
-   "body_length": 1.46,
+   "body_length": 1.8,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.213,
-   "loin": 0.256,
+   "brisket": 0.5,
+   "loin": 0.53,
    "leg_width": 0.163,
    "hind_angulation": 0.08,
    "nose": [
@@ -1131,10 +1169,10 @@
     1.05
    ],
    "tail": {
-    "kind": "plume",
-    "angle": 5.0,
+    "kind": "sabre",
+    "angle": -55.0,
     "length": 0.5,
-    "thickness": 0.14
+    "thickness": 0.07
    },
    "ears": {
     "shape": "erect",
@@ -1149,11 +1187,12 @@
    "torso": "long_low",
    "legs": "short",
    "build": "stocky",
-   "body_length": 1.422,
+   "body_length": 1.55,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.179,
-   "loin": 0.361,
+   "brisket": 0.5,
+   "loin": 0.53,
    "leg_width": 0.098,
    "hind_angulation": 0.042,
    "nose": [
@@ -1179,11 +1218,12 @@
    "torso": "fluffy_round",
    "legs": "short",
    "build": "standard",
-   "body_length": 1.4,
+   "body_length": 1.5,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.213,
-   "loin": 0.29,
+   "brisket": 0.5,
+   "loin": 0.54,
    "leg_width": 0.168,
    "hind_angulation": -0.009,
    "nose": [
@@ -1209,11 +1249,12 @@
    "torso": "long_low",
    "legs": "short",
    "build": "slim",
-   "body_length": 1.945,
+   "body_length": 1.75,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.188,
-   "loin": 0.239,
+   "brisket": 0.33,
+   "loin": 0.36,
    "leg_width": 0.109,
    "hind_angulation": 0.027,
    "nose": [
@@ -1221,10 +1262,10 @@
     1.276
    ],
    "tail": {
-    "kind": "straight",
-    "angle": -45.0,
+    "kind": "sabre",
+    "angle": -55.0,
     "length": 0.5,
-    "thickness": 0.06
+    "thickness": 0.07
    },
    "ears": {
     "shape": "drop",
@@ -1239,11 +1280,12 @@
    "torso": "long_low",
    "legs": "short",
    "build": "slim",
-   "body_length": 1.644,
+   "body_length": 1.75,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.213,
-   "loin": 0.304,
+   "brisket": 0.33,
+   "loin": 0.36,
    "leg_width": 0.109,
    "hind_angulation": 0.042,
    "nose": [
@@ -1252,7 +1294,7 @@
    ],
    "tail": {
     "kind": "plume",
-    "angle": 5.0,
+    "angle": 10.0,
     "length": 0.5,
     "thickness": 0.14
    },
@@ -1269,11 +1311,12 @@
    "torso": "long_low",
    "legs": "short",
    "build": "slim",
-   "body_length": 1.644,
+   "body_length": 1.75,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.213,
-   "loin": 0.304,
+   "brisket": 0.33,
+   "loin": 0.36,
    "leg_width": 0.109,
    "hind_angulation": 0.042,
    "nose": [
@@ -1281,10 +1324,10 @@
     1.251
    ],
    "tail": {
-    "kind": "straight",
-    "angle": -45.0,
+    "kind": "sabre",
+    "angle": -55.0,
     "length": 0.5,
-    "thickness": 0.06
+    "thickness": 0.07
    },
    "ears": {
     "shape": "drop",
@@ -1299,11 +1342,12 @@
    "torso": "deep_lean",
    "legs": "long",
    "build": "slim",
-   "body_length": 1.107,
+   "body_length": 1.111,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.272,
-   "loin": 0.515,
+   "brisket": 0.525,
+   "loin": 0.695,
    "leg_width": 0.092,
    "hind_angulation": 0.054,
    "nose": [
@@ -1311,10 +1355,10 @@
     1.177
    ],
    "tail": {
-    "kind": "straight",
-    "angle": -45.0,
+    "kind": "sabre",
+    "angle": -55.0,
     "length": 0.5,
-    "thickness": 0.06
+    "thickness": 0.07
    },
    "ears": {
     "shape": "drop",
@@ -1329,11 +1373,12 @@
    "torso": "long_low",
    "legs": "short",
    "build": "stocky",
-   "body_length": 1.644,
+   "body_length": 1.99,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.213,
-   "loin": 0.304,
+   "brisket": 0.5,
+   "loin": 0.53,
    "leg_width": 0.109,
    "hind_angulation": 0.042,
    "nose": [
@@ -1341,8 +1386,8 @@
     1.251
    ],
    "tail": {
-    "kind": "slight",
-    "angle": 35.0,
+    "kind": "sabre",
+    "angle": -55.0,
     "length": 0.5,
     "thickness": 0.07
    },
@@ -1359,11 +1404,12 @@
    "torso": "deep_lean",
    "legs": "long",
    "build": "slim",
-   "body_length": 1.147,
+   "body_length": 1.04,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.454,
-   "loin": 0.624,
+   "brisket": 0.5,
+   "loin": 0.67,
    "leg_width": 0.096,
    "hind_angulation": 0.074,
    "nose": [
@@ -1371,10 +1417,10 @@
     1.172
    ],
    "tail": {
-    "kind": "bob",
-    "angle": 20.0,
-    "length": 0.12,
-    "thickness": 0.1
+    "kind": "sickle",
+    "angle": -14.3,
+    "length": 0.31,
+    "thickness": 0.07
    },
    "ears": {
     "shape": "erect",
@@ -1389,11 +1435,12 @@
    "torso": "deep_lean",
    "legs": "long",
    "build": "slim",
-   "body_length": 1.108,
+   "body_length": 1.0,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.372,
-   "loin": 0.542,
+   "brisket": 0.5,
+   "loin": 0.67,
    "leg_width": 0.101,
    "hind_angulation": 0.032,
    "nose": [
@@ -1401,10 +1448,10 @@
     1.177
    ],
    "tail": {
-    "kind": "straight",
-    "angle": -19.65,
-    "length": 0.432,
-    "thickness": 0.06
+    "kind": "whip",
+    "angle": -32.15,
+    "length": 0.482,
+    "thickness": 0.04
    },
    "ears": {
     "shape": "drop",
@@ -1419,11 +1466,12 @@
    "torso": "standard",
    "legs": "short",
    "build": "standard",
-   "body_length": 1.408,
+   "body_length": 1.0,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.227,
-   "loin": 0.403,
+   "brisket": 0.5,
+   "loin": 0.58,
    "leg_width": 0.109,
    "hind_angulation": 0.006,
    "nose": [
@@ -1432,7 +1480,7 @@
    ],
    "tail": {
     "kind": "plume",
-    "angle": 5.0,
+    "angle": 10.0,
     "length": 0.5,
     "thickness": 0.14
    },
@@ -1449,11 +1497,12 @@
    "torso": "deep_lean",
    "legs": "long",
    "build": "slim",
-   "body_length": 1.163,
+   "body_length": 1.05,
+   "body_length_from": "standard (interpreted)",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.377,
-   "loin": 0.546,
+   "brisket": 0.52,
+   "loin": 0.69,
    "leg_width": 0.096,
    "hind_angulation": 0.075,
    "nose": [
@@ -1461,10 +1510,10 @@
     1.177
    ],
    "tail": {
-    "kind": "long_thin",
-    "angle": -65.0,
-    "length": 0.55,
-    "thickness": 0.045
+    "kind": "whip",
+    "angle": -70.0,
+    "length": 0.6,
+    "thickness": 0.04
    },
    "ears": {
     "shape": "erect",
@@ -1479,11 +1528,12 @@
    "torso": "compact",
    "legs": "short",
    "build": "stocky",
-   "body_length": 1.263,
+   "body_length": 1.1,
+   "body_length_from": "standard (interpreted)",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.276,
-   "loin": 0.5,
+   "brisket": 0.5,
+   "loin": 0.56,
    "leg_width": 0.101,
    "hind_angulation": 0.085,
    "nose": [
@@ -1509,11 +1559,12 @@
    "torso": "fluffy_round",
    "legs": "short",
    "build": "stocky",
-   "body_length": 1.4,
+   "body_length": 1.0,
+   "body_length_from": "standard (interpreted)",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.213,
-   "loin": 0.29,
+   "brisket": 0.5,
+   "loin": 0.54,
    "leg_width": 0.168,
    "hind_angulation": -0.009,
    "nose": [
@@ -1539,11 +1590,12 @@
    "torso": "standard",
    "legs": "medium",
    "build": "stocky",
-   "body_length": 1.3,
+   "body_length": 1.05,
+   "body_length_from": "standard (interpreted)",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.337,
-   "loin": 0.417,
+   "brisket": 0.425,
+   "loin": 0.505,
    "leg_width": 0.109,
    "hind_angulation": 0.006,
    "nose": [
@@ -1551,10 +1603,10 @@
     1.118
    ],
    "tail": {
-    "kind": "straight",
-    "angle": -45.0,
+    "kind": "sabre",
+    "angle": -55.0,
     "length": 0.5,
-    "thickness": 0.06
+    "thickness": 0.07
    },
    "ears": {
     "shape": "folded",
@@ -1569,11 +1621,12 @@
    "torso": "standard",
    "legs": "long",
    "build": "standard",
-   "body_length": 1.44,
+   "body_length": 1.135,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.321,
-   "loin": 0.406,
+   "brisket": 0.535,
+   "loin": 0.615,
    "leg_width": 0.107,
    "hind_angulation": 0.082,
    "nose": [
@@ -1581,10 +1634,10 @@
     1.078
    ],
    "tail": {
-    "kind": "plume",
-    "angle": 5.0,
+    "kind": "sabre",
+    "angle": -55.0,
     "length": 0.5,
-    "thickness": 0.14
+    "thickness": 0.07
    },
    "ears": {
     "shape": "erect",
@@ -1599,11 +1652,12 @@
    "torso": "deep_lean",
    "legs": "long",
    "build": "slim",
-   "body_length": 1.204,
+   "body_length": 1.1,
+   "body_length_from": "standard (interpreted)",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.305,
-   "loin": 0.539,
+   "brisket": 0.52,
+   "loin": 0.69,
    "leg_width": 0.078,
    "hind_angulation": 0.075,
    "nose": [
@@ -1611,10 +1665,10 @@
     1.163
    ],
    "tail": {
-    "kind": "bob",
-    "angle": 20.0,
-    "length": 0.12,
-    "thickness": 0.1
+    "kind": "sabre",
+    "angle": -1.95,
+    "length": 0.432,
+    "thickness": 0.07
    },
    "ears": {
     "shape": "drop",
@@ -1629,11 +1683,12 @@
    "torso": "standard",
    "legs": "long",
    "build": "standard",
-   "body_length": 1.408,
+   "body_length": 1.02,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.387,
-   "loin": 0.467,
+   "brisket": 0.52,
+   "loin": 0.6,
    "leg_width": 0.109,
    "hind_angulation": 0.006,
    "nose": [
@@ -1659,11 +1714,12 @@
    "torso": "standard",
    "legs": "long",
    "build": "stocky",
-   "body_length": 1.408,
+   "body_length": 1.0,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.387,
-   "loin": 0.467,
+   "brisket": 0.52,
+   "loin": 0.6,
    "leg_width": 0.109,
    "hind_angulation": 0.006,
    "nose": [
@@ -1671,10 +1727,10 @@
     1.078
    ],
    "tail": {
-    "kind": "bob",
-    "angle": 20.0,
-    "length": 0.12,
-    "thickness": 0.1
+    "kind": "sickle",
+    "angle": 40.0,
+    "length": 0.5,
+    "thickness": 0.07
    },
    "ears": {
     "shape": "drop",
@@ -1689,11 +1745,12 @@
    "torso": "standard",
    "legs": "medium",
    "build": "standard",
-   "body_length": 1.3,
+   "body_length": 1.091,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.337,
-   "loin": 0.417,
+   "brisket": 0.5,
+   "loin": 0.58,
    "leg_width": 0.109,
    "hind_angulation": 0.006,
    "nose": [
@@ -1702,7 +1759,7 @@
    ],
    "tail": {
     "kind": "plume",
-    "angle": 52.25,
+    "angle": 54.75,
     "length": 0.5,
     "thickness": 0.14
    },
@@ -1719,11 +1776,12 @@
    "torso": "standard",
    "legs": "medium",
    "build": "standard",
-   "body_length": 1.3,
+   "body_length": 1.07,
+   "body_length_from": "standard (interpreted)",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.337,
-   "loin": 0.417,
+   "brisket": 0.5,
+   "loin": 0.58,
    "leg_width": 0.109,
    "hind_angulation": 0.006,
    "nose": [
@@ -1732,7 +1790,7 @@
    ],
    "tail": {
     "kind": "plume",
-    "angle": 5.0,
+    "angle": 10.0,
     "length": 0.5,
     "thickness": 0.14
    },
@@ -1749,11 +1807,12 @@
    "torso": "deep_lean",
    "legs": "long",
    "build": "slim",
-   "body_length": 1.178,
+   "body_length": 1.0,
+   "body_length_from": "standard (interpreted)",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.377,
-   "loin": 0.546,
+   "brisket": 0.52,
+   "loin": 0.69,
    "leg_width": 0.123,
    "hind_angulation": 0.064,
    "nose": [
@@ -1761,10 +1820,10 @@
     1.182
    ],
    "tail": {
-    "kind": "straight",
-    "angle": -45.0,
+    "kind": "sabre",
+    "angle": -55.0,
     "length": 0.5,
-    "thickness": 0.06
+    "thickness": 0.07
    },
    "ears": {
     "shape": "drop",
@@ -1779,11 +1838,12 @@
    "torso": "broad_heavy",
    "legs": "medium",
    "build": "stocky",
-   "body_length": 1.308,
+   "body_length": 1.1,
+   "body_length_from": "standard (interpreted)",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.348,
-   "loin": 0.419,
+   "brisket": 0.51,
+   "loin": 0.55,
    "leg_width": 0.112,
    "hind_angulation": 0.098,
    "nose": [
@@ -1791,10 +1851,10 @@
     1.085
    ],
    "tail": {
-    "kind": "slight",
-    "angle": 35.0,
+    "kind": "plume",
+    "angle": 10.0,
     "length": 0.5,
-    "thickness": 0.07
+    "thickness": 0.14
    },
    "ears": {
     "shape": "drop",
@@ -1809,11 +1869,12 @@
    "torso": "deep_lean",
    "legs": "long",
    "build": "slim",
-   "body_length": 1.163,
+   "body_length": 1.04,
+   "body_length_from": "group",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.433,
-   "loin": 0.603,
+   "brisket": 0.52,
+   "loin": 0.69,
    "leg_width": 0.073,
    "hind_angulation": 0.084,
    "nose": [
@@ -1821,10 +1882,10 @@
     1.016
    ],
    "tail": {
-    "kind": "long_thin",
-    "angle": -65.0,
-    "length": 0.55,
-    "thickness": 0.045
+    "kind": "whip",
+    "angle": -70.0,
+    "length": 0.6,
+    "thickness": 0.04
    },
    "ears": {
     "shape": "rose",
@@ -1839,11 +1900,12 @@
    "torso": "compact",
    "legs": "short",
    "build": "stocky",
-   "body_length": 1.263,
+   "body_length": 1.0,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.213,
-   "loin": 0.414,
+   "brisket": 0.5,
+   "loin": 0.56,
    "leg_width": 0.109,
    "hind_angulation": 0.034,
    "nose": [
@@ -1851,10 +1913,10 @@
     1.197
    ],
    "tail": {
-    "kind": "bob",
-    "angle": 20.0,
-    "length": 0.12,
-    "thickness": 0.1
+    "kind": "sickle",
+    "angle": 40.0,
+    "length": 0.5,
+    "thickness": 0.07
    },
    "ears": {
     "shape": "semi_erect",
@@ -1869,11 +1931,12 @@
    "torso": "deep_lean",
    "legs": "long",
    "build": "slim",
-   "body_length": 1.163,
+   "body_length": 1.0,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.377,
-   "loin": 0.546,
+   "brisket": 0.52,
+   "loin": 0.69,
    "leg_width": 0.096,
    "hind_angulation": 0.075,
    "nose": [
@@ -1881,10 +1944,10 @@
     1.177
    ],
    "tail": {
-    "kind": "long_thin",
-    "angle": -65.0,
-    "length": 0.55,
-    "thickness": 0.045
+    "kind": "whip",
+    "angle": -70.0,
+    "length": 0.6,
+    "thickness": 0.04
    },
    "ears": {
     "shape": "erect",
@@ -1899,11 +1962,12 @@
    "torso": "fluffy_round",
    "legs": "short",
    "build": "standard",
-   "body_length": 1.4,
+   "body_length": 1.33,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.213,
-   "loin": 0.29,
+   "brisket": 0.5,
+   "loin": 0.54,
    "leg_width": 0.164,
    "hind_angulation": 0.021,
    "nose": [
@@ -1929,11 +1993,12 @@
    "torso": "standard",
    "legs": "medium",
    "build": "standard",
-   "body_length": 1.482,
+   "body_length": 1.1,
+   "body_length_from": "standard (interpreted)",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.337,
-   "loin": 0.417,
+   "brisket": 0.5,
+   "loin": 0.58,
    "leg_width": 0.134,
    "hind_angulation": 0.006,
    "nose": [
@@ -1941,8 +2006,8 @@
     1.118
    ],
    "tail": {
-    "kind": "slight",
-    "angle": -29.25,
+    "kind": "sickle",
+    "angle": -26.75,
     "length": 0.324,
     "thickness": 0.07
    },
@@ -1959,11 +2024,12 @@
    "torso": "deep_lean",
    "legs": "long",
    "build": "slim",
-   "body_length": 1.163,
+   "body_length": 1.1,
+   "body_length_from": "standard (interpreted)",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.377,
-   "loin": 0.546,
+   "brisket": 0.52,
+   "loin": 0.69,
    "leg_width": 0.096,
    "hind_angulation": 0.075,
    "nose": [
@@ -1972,7 +2038,7 @@
    ],
    "tail": {
     "kind": "plume",
-    "angle": 5.0,
+    "angle": 10.0,
     "length": 0.5,
     "thickness": 0.14
    },
@@ -1989,11 +2055,12 @@
    "torso": "deep_lean",
    "legs": "long",
    "build": "slim",
-   "body_length": 1.163,
+   "body_length": 0.98,
+   "body_length_from": "standard (interpreted)",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.377,
-   "loin": 0.546,
+   "brisket": 0.52,
+   "loin": 0.69,
    "leg_width": 0.096,
    "hind_angulation": 0.075,
    "nose": [
@@ -2001,10 +2068,10 @@
     1.177
    ],
    "tail": {
-    "kind": "long_thin",
-    "angle": -65.0,
-    "length": 0.55,
-    "thickness": 0.045
+    "kind": "whip",
+    "angle": -70.0,
+    "length": 0.6,
+    "thickness": 0.04
    },
    "ears": {
     "shape": "rose",
@@ -2020,10 +2087,11 @@
    "legs": "medium",
    "build": "slim",
    "body_length": 1.3,
+   "body_length_from": "standard (interpreted)",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.364,
-   "loin": 0.504,
+   "brisket": 0.5,
+   "loin": 0.58,
    "leg_width": 0.109,
    "hind_angulation": 0.006,
    "nose": [
@@ -2031,10 +2099,10 @@
     1.196
    ],
    "tail": {
-    "kind": "straight",
-    "angle": -45.0,
-    "length": 0.5,
-    "thickness": 0.06
+    "kind": "bob",
+    "angle": 20.0,
+    "length": 0.12,
+    "thickness": 0.1
    },
    "ears": {
     "shape": "semi_erect",
@@ -2049,11 +2117,12 @@
    "torso": "standard",
    "legs": "short",
    "build": "standard",
-   "body_length": 1.408,
+   "body_length": 1.0,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.227,
-   "loin": 0.403,
+   "brisket": 0.5,
+   "loin": 0.58,
    "leg_width": 0.109,
    "hind_angulation": 0.006,
    "nose": [
@@ -2079,11 +2148,12 @@
    "torso": "fluffy_round",
    "legs": "medium",
    "build": "standard",
-   "body_length": 1.4,
+   "body_length": 1.1,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.338,
-   "loin": 0.378,
+   "brisket": 0.5,
+   "loin": 0.54,
    "leg_width": 0.168,
    "hind_angulation": -0.004,
    "nose": [
@@ -2109,11 +2179,12 @@
    "torso": "fluffy_round",
    "legs": "medium",
    "build": "standard",
-   "body_length": 1.4,
+   "body_length": 1.0,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.338,
-   "loin": 0.378,
+   "brisket": 0.5,
+   "loin": 0.54,
    "leg_width": 0.168,
    "hind_angulation": -0.004,
    "nose": [
@@ -2139,11 +2210,12 @@
    "torso": "standard",
    "legs": "medium",
    "build": "standard",
-   "body_length": 1.263,
+   "body_length": 1.0,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.337,
-   "loin": 0.417,
+   "brisket": 0.5,
+   "loin": 0.58,
    "leg_width": 0.126,
    "hind_angulation": 0.006,
    "nose": [
@@ -2152,7 +2224,7 @@
    ],
    "tail": {
     "kind": "plume",
-    "angle": 5.0,
+    "angle": 10.0,
     "length": 0.5,
     "thickness": 0.14
    },
@@ -2169,11 +2241,12 @@
    "torso": "standard",
    "legs": "medium",
    "build": "standard",
-   "body_length": 1.29,
+   "body_length": 1.05,
+   "body_length_from": "standard (interpreted)",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.317,
-   "loin": 0.452,
+   "brisket": 0.5,
+   "loin": 0.58,
    "leg_width": 0.098,
    "hind_angulation": 0.032,
    "nose": [
@@ -2181,10 +2254,10 @@
     1.151
    ],
    "tail": {
-    "kind": "straight",
-    "angle": -23.35,
+    "kind": "otter",
+    "angle": -10.85,
     "length": 0.519,
-    "thickness": 0.06
+    "thickness": 0.1
    },
    "ears": {
     "shape": "drop",
@@ -2199,11 +2272,12 @@
    "torso": "standard",
    "legs": "medium",
    "build": "standard",
-   "body_length": 1.3,
+   "body_length": 1.0,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.337,
-   "loin": 0.417,
+   "brisket": 0.5,
+   "loin": 0.58,
    "leg_width": 0.109,
    "hind_angulation": 0.006,
    "nose": [
@@ -2211,10 +2285,10 @@
     1.118
    ],
    "tail": {
-    "kind": "straight",
-    "angle": -45.0,
+    "kind": "sickle",
+    "angle": 40.0,
     "length": 0.5,
-    "thickness": 0.06
+    "thickness": 0.07
    },
    "ears": {
     "shape": "folded",
@@ -2229,11 +2303,12 @@
    "torso": "fluffy_round",
    "legs": "short",
    "build": "standard",
-   "body_length": 1.4,
+   "body_length": 1.15,
+   "body_length_from": "standard (interpreted)",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.213,
-   "loin": 0.29,
+   "brisket": 0.5,
+   "loin": 0.54,
    "leg_width": 0.168,
    "hind_angulation": -0.009,
    "nose": [
@@ -2259,11 +2334,12 @@
    "torso": "fluffy_round",
    "legs": "medium",
    "build": "standard",
-   "body_length": 1.4,
+   "body_length": 1.0,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.338,
-   "loin": 0.378,
+   "brisket": 0.5,
+   "loin": 0.54,
    "leg_width": 0.168,
    "hind_angulation": -0.004,
    "nose": [
@@ -2271,10 +2347,10 @@
     1.046
    ],
    "tail": {
-    "kind": "slight",
-    "angle": 35.0,
-    "length": 0.5,
-    "thickness": 0.07
+    "kind": "curled",
+    "angle": 70.0,
+    "length": 0.4,
+    "thickness": 0.09
    },
    "ears": {
     "shape": "drop",
@@ -2289,11 +2365,12 @@
    "torso": "broad_heavy",
    "legs": "medium",
    "build": "stocky",
-   "body_length": 1.351,
+   "body_length": 1.1,
+   "body_length_from": "standard (interpreted)",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.348,
-   "loin": 0.419,
+   "brisket": 0.5,
+   "loin": 0.54,
    "leg_width": 0.138,
    "hind_angulation": 0.11,
    "nose": [
@@ -2319,11 +2396,12 @@
    "torso": "fluffy_round",
    "legs": "short",
    "build": "slim",
-   "body_length": 1.4,
+   "body_length": 1.33,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.213,
-   "loin": 0.29,
+   "brisket": 0.5,
+   "loin": 0.54,
    "leg_width": 0.168,
    "hind_angulation": -0.009,
    "nose": [
@@ -2331,10 +2409,10 @@
     1.046
    ],
    "tail": {
-    "kind": "slight",
-    "angle": 35.0,
-    "length": 0.5,
-    "thickness": 0.07
+    "kind": "curled",
+    "angle": 70.0,
+    "length": 0.4,
+    "thickness": 0.09
    },
    "ears": {
     "shape": "drop",
@@ -2349,11 +2427,12 @@
    "torso": "fluffy_round",
    "legs": "short",
    "build": "standard",
-   "body_length": 1.4,
+   "body_length": 1.2,
+   "body_length_from": "standard (interpreted)",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.213,
-   "loin": 0.29,
+   "brisket": 0.5,
+   "loin": 0.54,
    "leg_width": 0.168,
    "hind_angulation": -0.009,
    "nose": [
@@ -2361,10 +2440,10 @@
     1.046
    ],
    "tail": {
-    "kind": "slight",
-    "angle": 35.0,
-    "length": 0.5,
-    "thickness": 0.07
+    "kind": "curled",
+    "angle": 70.0,
+    "length": 0.4,
+    "thickness": 0.09
    },
    "ears": {
     "shape": "drop",
@@ -2379,11 +2458,12 @@
    "torso": "standard",
    "legs": "medium",
    "build": "slim",
-   "body_length": 1.3,
+   "body_length": 1.1,
+   "body_length_from": "standard (interpreted)",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.337,
-   "loin": 0.417,
+   "brisket": 0.5,
+   "loin": 0.58,
    "leg_width": 0.109,
    "hind_angulation": 0.006,
    "nose": [
@@ -2391,10 +2471,10 @@
     1.118
    ],
    "tail": {
-    "kind": "long_thin",
-    "angle": -65.0,
-    "length": 0.55,
-    "thickness": 0.045
+    "kind": "whip",
+    "angle": -70.0,
+    "length": 0.6,
+    "thickness": 0.04
    },
    "ears": {
     "shape": "folded",
@@ -2409,11 +2489,12 @@
    "torso": "broad_heavy",
    "legs": "medium",
    "build": "stocky",
-   "body_length": 1.216,
+   "body_length": 1.15,
+   "body_length_from": "standard (interpreted)",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.342,
-   "loin": 0.458,
+   "brisket": 0.5,
+   "loin": 0.54,
    "leg_width": 0.1,
    "hind_angulation": 0.085,
    "nose": [
@@ -2421,10 +2502,10 @@
     1.085
    ],
    "tail": {
-    "kind": "straight",
-    "angle": -43.3,
+    "kind": "sabre",
+    "angle": -48.3,
     "length": 0.466,
-    "thickness": 0.06
+    "thickness": 0.07
    },
    "ears": {
     "shape": "drop",
@@ -2439,11 +2520,12 @@
    "torso": "standard",
    "legs": "medium",
    "build": "standard",
-   "body_length": 1.3,
+   "body_length": 1.1,
+   "body_length_from": "standard (interpreted)",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.337,
-   "loin": 0.417,
+   "brisket": 0.5,
+   "loin": 0.58,
    "leg_width": 0.109,
    "hind_angulation": 0.006,
    "nose": [
@@ -2469,11 +2551,12 @@
    "torso": "standard",
    "legs": "medium",
    "build": "slim",
-   "body_length": 1.3,
+   "body_length": 1.0,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.337,
-   "loin": 0.417,
+   "brisket": 0.5,
+   "loin": 0.58,
    "leg_width": 0.109,
    "hind_angulation": 0.006,
    "nose": [
@@ -2481,10 +2564,10 @@
     1.118
    ],
    "tail": {
-    "kind": "bob",
-    "angle": 20.0,
-    "length": 0.12,
-    "thickness": 0.1
+    "kind": "sickle",
+    "angle": 40.0,
+    "length": 0.5,
+    "thickness": 0.07
    },
    "ears": {
     "shape": "erect",
@@ -2499,11 +2582,12 @@
    "torso": "broad_heavy",
    "legs": "medium",
    "build": "stocky",
-   "body_length": 1.348,
+   "body_length": 1.1,
+   "body_length_from": "standard (interpreted)",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.348,
-   "loin": 0.388,
+   "brisket": 0.48,
+   "loin": 0.52,
    "leg_width": 0.154,
    "hind_angulation": 0.049,
    "nose": [
@@ -2511,10 +2595,10 @@
     1.056
    ],
    "tail": {
-    "kind": "plume",
-    "angle": 5.0,
+    "kind": "sabre",
+    "angle": -55.0,
     "length": 0.5,
-    "thickness": 0.14
+    "thickness": 0.07
    },
    "ears": {
     "shape": "drop",
@@ -2529,11 +2613,12 @@
    "torso": "compact",
    "legs": "short",
    "build": "stocky",
-   "body_length": 1.263,
+   "body_length": 1.25,
+   "body_length_from": "standard (interpreted)",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.213,
-   "loin": 0.414,
+   "brisket": 0.5,
+   "loin": 0.56,
    "leg_width": 0.109,
    "hind_angulation": 0.034,
    "nose": [
@@ -2541,10 +2626,10 @@
     1.197
    ],
    "tail": {
-    "kind": "straight",
-    "angle": -45.0,
+    "kind": "sickle",
+    "angle": 40.0,
     "length": 0.5,
-    "thickness": 0.06
+    "thickness": 0.07
    },
    "ears": {
     "shape": "drop",
@@ -2559,11 +2644,12 @@
    "torso": "standard",
    "legs": "medium",
    "build": "slim",
-   "body_length": 1.3,
+   "body_length": 1.1,
+   "body_length_from": "standard (interpreted)",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.337,
-   "loin": 0.417,
+   "brisket": 0.5,
+   "loin": 0.58,
    "leg_width": 0.109,
    "hind_angulation": 0.006,
    "nose": [
@@ -2589,11 +2675,12 @@
    "torso": "compact",
    "legs": "short",
    "build": "stocky",
-   "body_length": 1.263,
+   "body_length": 1.15,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.213,
-   "loin": 0.414,
+   "brisket": 0.5,
+   "loin": 0.56,
    "leg_width": 0.109,
    "hind_angulation": 0.034,
    "nose": [
@@ -2601,10 +2688,10 @@
     1.197
    ],
    "tail": {
-    "kind": "straight",
-    "angle": -45.0,
+    "kind": "sickle",
+    "angle": 40.0,
     "length": 0.5,
-    "thickness": 0.06
+    "thickness": 0.07
    },
    "ears": {
     "shape": "erect",
@@ -2619,11 +2706,12 @@
    "torso": "standard",
    "legs": "medium",
    "build": "standard",
-   "body_length": 1.3,
+   "body_length": 1.11,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.337,
-   "loin": 0.417,
+   "brisket": 0.5,
+   "loin": 0.58,
    "leg_width": 0.109,
    "hind_angulation": 0.006,
    "nose": [
@@ -2632,7 +2720,7 @@
    ],
    "tail": {
     "kind": "plume",
-    "angle": 5.0,
+    "angle": 10.0,
     "length": 0.5,
     "thickness": 0.14
    },
@@ -2649,11 +2737,12 @@
    "torso": "fluffy_round",
    "legs": "medium",
    "build": "stocky",
-   "body_length": 1.4,
+   "body_length": 1.0,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.338,
-   "loin": 0.378,
+   "brisket": 0.5,
+   "loin": 0.54,
    "leg_width": 0.168,
    "hind_angulation": -0.004,
    "nose": [
@@ -2679,11 +2768,12 @@
    "torso": "standard",
    "legs": "medium",
    "build": "slim",
-   "body_length": 1.212,
+   "body_length": 1.1,
+   "body_length_from": "standard (interpreted)",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.249,
-   "loin": 0.347,
+   "brisket": 0.5,
+   "loin": 0.58,
    "leg_width": 0.115,
    "hind_angulation": -0.006,
    "nose": [
@@ -2691,10 +2781,10 @@
     1.041
    ],
    "tail": {
-    "kind": "curled",
-    "angle": 70.0,
-    "length": 0.4,
-    "thickness": 0.09
+    "kind": "plume",
+    "angle": 10.0,
+    "length": 0.5,
+    "thickness": 0.14
    },
    "ears": {
     "shape": "erect",
@@ -2709,11 +2799,12 @@
    "torso": "fluffy_round",
    "legs": "short",
    "build": "stocky",
-   "body_length": 1.4,
+   "body_length": 1.1,
+   "body_length_from": "standard (interpreted)",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.213,
-   "loin": 0.29,
+   "brisket": 0.5,
+   "loin": 0.54,
    "leg_width": 0.168,
    "hind_angulation": -0.009,
    "nose": [
@@ -2739,11 +2830,12 @@
    "torso": "compact",
    "legs": "short",
    "build": "stocky",
-   "body_length": 1.263,
+   "body_length": 1.0,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.213,
-   "loin": 0.414,
+   "brisket": 0.5,
+   "loin": 0.56,
    "leg_width": 0.109,
    "hind_angulation": 0.034,
    "nose": [
@@ -2751,10 +2843,10 @@
     1.197
    ],
    "tail": {
-    "kind": "bob",
-    "angle": 20.0,
-    "length": 0.12,
-    "thickness": 0.1
+    "kind": "sickle",
+    "angle": 40.0,
+    "length": 0.5,
+    "thickness": 0.07
    },
    "ears": {
     "shape": "semi_erect",
@@ -2769,11 +2861,12 @@
    "torso": "standard",
    "legs": "medium",
    "build": "slim",
-   "body_length": 1.3,
+   "body_length": 1.1,
+   "body_length_from": "standard (interpreted)",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.337,
-   "loin": 0.417,
+   "brisket": 0.5,
+   "loin": 0.58,
    "leg_width": 0.109,
    "hind_angulation": 0.006,
    "nose": [
@@ -2781,10 +2874,10 @@
     1.118
    ],
    "tail": {
-    "kind": "curled",
-    "angle": 70.0,
-    "length": 0.4,
-    "thickness": 0.09
+    "kind": "plume",
+    "angle": 10.0,
+    "length": 0.5,
+    "thickness": 0.14
    },
    "ears": {
     "shape": "drop",
@@ -2799,11 +2892,12 @@
    "torso": "standard",
    "legs": "medium",
    "build": "stocky",
-   "body_length": 1.203,
+   "body_length": 1.05,
+   "body_length_from": "standard (interpreted)",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.371,
-   "loin": 0.502,
+   "brisket": 0.5,
+   "loin": 0.58,
    "leg_width": 0.096,
    "hind_angulation": 0.053,
    "nose": [
@@ -2811,10 +2905,10 @@
     1.048
    ],
    "tail": {
-    "kind": "straight",
-    "angle": -45.0,
-    "length": 0.5,
-    "thickness": 0.06
+    "kind": "whip",
+    "angle": -70.0,
+    "length": 0.6,
+    "thickness": 0.04
    },
    "ears": {
     "shape": "rose",
@@ -2829,11 +2923,12 @@
    "torso": "fluffy_round",
    "legs": "short",
    "build": "stocky",
-   "body_length": 1.343,
+   "body_length": 1.0,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.213,
-   "loin": 0.253,
+   "brisket": 0.5,
+   "loin": 0.54,
    "leg_width": 0.168,
    "hind_angulation": -0.01,
    "nose": [
@@ -2859,11 +2954,12 @@
    "torso": "fluffy_round",
    "legs": "medium",
    "build": "slim",
-   "body_length": 1.4,
+   "body_length": 1.05,
+   "body_length_from": "standard (interpreted)",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.338,
-   "loin": 0.378,
+   "brisket": 0.56,
+   "loin": 0.6,
    "leg_width": 0.168,
    "hind_angulation": -0.004,
    "nose": [
@@ -2871,10 +2967,10 @@
     1.046
    ],
    "tail": {
-    "kind": "straight",
-    "angle": -45.0,
+    "kind": "sickle",
+    "angle": 40.0,
     "length": 0.5,
-    "thickness": 0.06
+    "thickness": 0.07
    },
    "ears": {
     "shape": "drop",
@@ -2889,11 +2985,12 @@
    "torso": "deep_lean",
    "legs": "long",
    "build": "slim",
-   "body_length": 1.163,
+   "body_length": 1.05,
+   "body_length_from": "standard (interpreted)",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.377,
-   "loin": 0.546,
+   "brisket": 0.56,
+   "loin": 0.73,
    "leg_width": 0.096,
    "hind_angulation": 0.075,
    "nose": [
@@ -2901,10 +2998,10 @@
     1.177
    ],
    "tail": {
-    "kind": "straight",
-    "angle": -45.0,
+    "kind": "sickle",
+    "angle": 40.0,
     "length": 0.5,
-    "thickness": 0.06
+    "thickness": 0.07
    },
    "ears": {
     "shape": "drop",
@@ -2919,11 +3016,12 @@
    "torso": "fluffy_round",
    "legs": "medium",
    "build": "slim",
-   "body_length": 1.195,
+   "body_length": 1.05,
+   "body_length_from": "standard (interpreted)",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.238,
-   "loin": 0.345,
+   "brisket": 0.56,
+   "loin": 0.6,
    "leg_width": 0.172,
    "hind_angulation": -0.002,
    "nose": [
@@ -2931,10 +3029,10 @@
     1.074
    ],
    "tail": {
-    "kind": "straight",
-    "angle": -45.0,
+    "kind": "sickle",
+    "angle": 40.0,
     "length": 0.5,
-    "thickness": 0.06
+    "thickness": 0.07
    },
    "ears": {
     "shape": "drop",
@@ -2949,11 +3047,12 @@
    "torso": "standard",
    "legs": "medium",
    "build": "stocky",
-   "body_length": 1.528,
+   "body_length": 1.0,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.25,
-   "loin": 0.412,
+   "brisket": 0.5,
+   "loin": 0.58,
    "leg_width": 0.109,
    "hind_angulation": 0.013,
    "nose": [
@@ -2979,11 +3078,12 @@
    "torso": "compact",
    "legs": "short",
    "build": "stocky",
-   "body_length": 1.248,
+   "body_length": 1.0,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.244,
-   "loin": 0.498,
+   "brisket": 0.5,
+   "loin": 0.56,
    "leg_width": 0.113,
    "hind_angulation": 0.034,
    "nose": [
@@ -3009,11 +3109,12 @@
    "torso": "standard",
    "legs": "long",
    "build": "standard",
-   "body_length": 1.408,
+   "body_length": 1.1,
+   "body_length_from": "standard (interpreted)",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.387,
-   "loin": 0.467,
+   "brisket": 0.52,
+   "loin": 0.6,
    "leg_width": 0.109,
    "hind_angulation": 0.006,
    "nose": [
@@ -3021,10 +3122,10 @@
     1.078
    ],
    "tail": {
-    "kind": "straight",
-    "angle": -45.0,
+    "kind": "sabre",
+    "angle": -55.0,
     "length": 0.5,
-    "thickness": 0.06
+    "thickness": 0.07
    },
    "ears": {
     "shape": "drop",
@@ -3039,11 +3140,12 @@
    "torso": "broad_heavy",
    "legs": "medium",
    "build": "stocky",
-   "body_length": 1.269,
+   "body_length": 1.1,
+   "body_length_from": "standard (interpreted)",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.348,
-   "loin": 0.419,
+   "brisket": 0.5,
+   "loin": 0.54,
    "leg_width": 0.1,
    "hind_angulation": 0.098,
    "nose": [
@@ -3051,10 +3153,10 @@
     1.065
    ],
    "tail": {
-    "kind": "bob",
-    "angle": 20.0,
-    "length": 0.12,
-    "thickness": 0.1
+    "kind": "sabre",
+    "angle": -67.55,
+    "length": 0.391,
+    "thickness": 0.07
    },
    "ears": {
     "shape": "drop",
@@ -3069,11 +3171,12 @@
    "torso": "standard",
    "legs": "long",
    "build": "slim",
-   "body_length": 1.47,
+   "body_length": 1.1,
+   "body_length_from": "standard (interpreted)",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.387,
-   "loin": 0.467,
+   "brisket": 0.52,
+   "loin": 0.6,
    "leg_width": 0.119,
    "hind_angulation": 0.006,
    "nose": [
@@ -3081,10 +3184,10 @@
     1.078
    ],
    "tail": {
-    "kind": "plume",
-    "angle": -48.4,
+    "kind": "sabre",
+    "angle": -78.4,
     "length": 0.316,
-    "thickness": 0.14
+    "thickness": 0.07
    },
    "ears": {
     "shape": "semi_erect",
@@ -3099,11 +3202,12 @@
    "torso": "standard",
    "legs": "long",
    "build": "slim",
-   "body_length": 1.408,
+   "body_length": 1.0,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.387,
-   "loin": 0.467,
+   "brisket": 0.52,
+   "loin": 0.6,
    "leg_width": 0.109,
    "hind_angulation": 0.006,
    "nose": [
@@ -3111,8 +3215,8 @@
     1.078
    ],
    "tail": {
-    "kind": "slight",
-    "angle": 35.0,
+    "kind": "sickle",
+    "angle": 40.0,
     "length": 0.5,
     "thickness": 0.07
    },
@@ -3129,11 +3233,12 @@
    "torso": "broad_heavy",
    "legs": "medium",
    "build": "stocky",
-   "body_length": 1.212,
+   "body_length": 1.111,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.31,
-   "loin": 0.501,
+   "brisket": 0.5,
+   "loin": 0.54,
    "leg_width": 0.086,
    "hind_angulation": 0.113,
    "nose": [
@@ -3141,10 +3246,10 @@
     1.085
    ],
    "tail": {
-    "kind": "plume",
-    "angle": 5.0,
+    "kind": "sabre",
+    "angle": -55.0,
     "length": 0.5,
-    "thickness": 0.14
+    "thickness": 0.07
    },
    "ears": {
     "shape": "drop",
@@ -3159,11 +3264,12 @@
    "torso": "fluffy_round",
    "legs": "medium",
    "build": "standard",
-   "body_length": 1.502,
+   "body_length": 1.05,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.338,
-   "loin": 0.378,
+   "brisket": 0.52,
+   "loin": 0.56,
    "leg_width": 0.175,
    "hind_angulation": -0.004,
    "nose": [
@@ -3189,11 +3295,12 @@
    "torso": "compact",
    "legs": "short",
    "build": "stocky",
-   "body_length": 1.263,
+   "body_length": 1.0,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.213,
-   "loin": 0.414,
+   "brisket": 0.5,
+   "loin": 0.56,
    "leg_width": 0.109,
    "hind_angulation": 0.034,
    "nose": [
@@ -3201,10 +3308,10 @@
     1.197
    ],
    "tail": {
-    "kind": "bob",
-    "angle": 20.0,
-    "length": 0.12,
-    "thickness": 0.1
+    "kind": "sabre",
+    "angle": -55.0,
+    "length": 0.5,
+    "thickness": 0.07
    },
    "ears": {
     "shape": "erect",
@@ -3219,11 +3326,12 @@
    "torso": "standard",
    "legs": "medium",
    "build": "standard",
-   "body_length": 1.354,
+   "body_length": 1.0,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.337,
-   "loin": 0.417,
+   "brisket": 0.5,
+   "loin": 0.58,
    "leg_width": 0.109,
    "hind_angulation": -0.001,
    "nose": [
@@ -3231,10 +3339,10 @@
     1.163
    ],
    "tail": {
-    "kind": "bob",
-    "angle": 20.0,
-    "length": 0.12,
-    "thickness": 0.1
+    "kind": "sickle",
+    "angle": 40.0,
+    "length": 0.5,
+    "thickness": 0.07
    },
    "ears": {
     "shape": "semi_erect",
@@ -3249,11 +3357,12 @@
    "torso": "compact",
    "legs": "short",
    "build": "stocky",
-   "body_length": 1.263,
+   "body_length": 1.25,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.213,
-   "loin": 0.414,
+   "brisket": 0.5,
+   "loin": 0.56,
    "leg_width": 0.109,
    "hind_angulation": 0.034,
    "nose": [
@@ -3261,10 +3370,10 @@
     1.197
    ],
    "tail": {
-    "kind": "straight",
-    "angle": -45.0,
+    "kind": "sickle",
+    "angle": 40.0,
     "length": 0.5,
-    "thickness": 0.06
+    "thickness": 0.07
    },
    "ears": {
     "shape": "erect",
@@ -3279,11 +3388,12 @@
    "torso": "compact",
    "legs": "short",
    "build": "stocky",
-   "body_length": 1.263,
+   "body_length": 1.15,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.213,
-   "loin": 0.414,
+   "brisket": 0.5,
+   "loin": 0.56,
    "leg_width": 0.109,
    "hind_angulation": 0.034,
    "nose": [
@@ -3291,10 +3401,10 @@
     1.197
    ],
    "tail": {
-    "kind": "straight",
-    "angle": -45.0,
+    "kind": "sickle",
+    "angle": 40.0,
     "length": 0.5,
-    "thickness": 0.06
+    "thickness": 0.07
    },
    "ears": {
     "shape": "drop",
@@ -3309,11 +3419,12 @@
    "torso": "standard",
    "legs": "medium",
    "build": "stocky",
-   "body_length": 1.3,
+   "body_length": 1.0,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.337,
-   "loin": 0.417,
+   "brisket": 0.5,
+   "loin": 0.58,
    "leg_width": 0.109,
    "hind_angulation": 0.006,
    "nose": [
@@ -3339,11 +3450,12 @@
    "torso": "standard",
    "legs": "medium",
    "build": "slim",
-   "body_length": 1.385,
+   "body_length": 1.1,
+   "body_length_from": "standard (interpreted)",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.337,
-   "loin": 0.417,
+   "brisket": 0.5,
+   "loin": 0.58,
    "leg_width": 0.11,
    "hind_angulation": 0.003,
    "nose": [
@@ -3351,10 +3463,10 @@
     1.118
    ],
    "tail": {
-    "kind": "plume",
-    "angle": 5.0,
+    "kind": "sabre",
+    "angle": -55.0,
     "length": 0.5,
-    "thickness": 0.14
+    "thickness": 0.07
    },
    "ears": {
     "shape": "semi_erect",
@@ -3369,11 +3481,12 @@
    "torso": "standard",
    "legs": "medium",
    "build": "standard",
-   "body_length": 1.281,
+   "body_length": 1.1,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.337,
-   "loin": 0.497,
+   "brisket": 0.5,
+   "loin": 0.58,
    "leg_width": 0.094,
    "hind_angulation": 0.01,
    "nose": [
@@ -3399,11 +3512,12 @@
    "torso": "fluffy_round",
    "legs": "short",
    "build": "standard",
-   "body_length": 1.4,
+   "body_length": 1.25,
+   "body_length_from": "standard (interpreted)",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.213,
-   "loin": 0.29,
+   "brisket": 0.5,
+   "loin": 0.54,
    "leg_width": 0.168,
    "hind_angulation": -0.009,
    "nose": [
@@ -3411,10 +3525,10 @@
     1.046
    ],
    "tail": {
-    "kind": "slight",
-    "angle": 35.0,
-    "length": 0.5,
-    "thickness": 0.07
+    "kind": "curled",
+    "angle": 70.0,
+    "length": 0.4,
+    "thickness": 0.09
    },
    "ears": {
     "shape": "drop",
@@ -3429,11 +3543,12 @@
    "torso": "fluffy_round",
    "legs": "short",
    "build": "standard",
-   "body_length": 1.4,
+   "body_length": 1.25,
+   "body_length_from": "standard (interpreted)",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.213,
-   "loin": 0.29,
+   "brisket": 0.52,
+   "loin": 0.56,
    "leg_width": 0.168,
    "hind_angulation": -0.009,
    "nose": [
@@ -3459,11 +3574,12 @@
    "torso": "standard",
    "legs": "short",
    "build": "slim",
-   "body_length": 1.408,
+   "body_length": 1.2,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.227,
-   "loin": 0.403,
+   "brisket": 0.5,
+   "loin": 0.58,
    "leg_width": 0.109,
    "hind_angulation": 0.006,
    "nose": [
@@ -3471,10 +3587,10 @@
     1.078
    ],
    "tail": {
-    "kind": "straight",
-    "angle": -45.0,
+    "kind": "sickle",
+    "angle": 40.0,
     "length": 0.5,
-    "thickness": 0.06
+    "thickness": 0.07
    },
    "ears": {
     "shape": "erect",
@@ -3489,11 +3605,12 @@
    "torso": "deep_lean",
    "legs": "long",
    "build": "slim",
-   "body_length": 1.163,
+   "body_length": 1.04,
+   "body_length_from": "group",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.377,
-   "loin": 0.546,
+   "brisket": 0.52,
+   "loin": 0.69,
    "leg_width": 0.096,
    "hind_angulation": 0.075,
    "nose": [
@@ -3501,10 +3618,10 @@
     1.177
    ],
    "tail": {
-    "kind": "curled",
-    "angle": 70.0,
-    "length": 0.4,
-    "thickness": 0.09
+    "kind": "sickle",
+    "angle": 40.0,
+    "length": 0.5,
+    "thickness": 0.07
    },
    "ears": {
     "shape": "erect",
@@ -3519,11 +3636,12 @@
    "torso": "standard",
    "legs": "medium",
    "build": "standard",
-   "body_length": 1.3,
+   "body_length": 1.0,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.337,
-   "loin": 0.417,
+   "brisket": 0.5,
+   "loin": 0.58,
    "leg_width": 0.109,
    "hind_angulation": 0.006,
    "nose": [
@@ -3531,10 +3649,10 @@
     1.118
    ],
    "tail": {
-    "kind": "straight",
-    "angle": -45.0,
+    "kind": "sickle",
+    "angle": 40.0,
     "length": 0.5,
-    "thickness": 0.06
+    "thickness": 0.07
    },
    "ears": {
     "shape": "semi_erect",
@@ -3549,11 +3667,12 @@
    "torso": "standard",
    "legs": "medium",
    "build": "standard",
-   "body_length": 1.3,
+   "body_length": 1.15,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.337,
-   "loin": 0.417,
+   "brisket": 0.5,
+   "loin": 0.58,
    "leg_width": 0.109,
    "hind_angulation": 0.006,
    "nose": [
@@ -3561,10 +3680,10 @@
     1.118
    ],
    "tail": {
-    "kind": "straight",
-    "angle": -45.0,
+    "kind": "sickle",
+    "angle": 40.0,
     "length": 0.5,
-    "thickness": 0.06
+    "thickness": 0.07
    },
    "ears": {
     "shape": "drop",
@@ -3579,11 +3698,12 @@
    "torso": "standard",
    "legs": "medium",
    "build": "standard",
-   "body_length": 1.3,
+   "body_length": 1.1,
+   "body_length_from": "standard (interpreted)",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.337,
-   "loin": 0.417,
+   "brisket": 0.5,
+   "loin": 0.58,
    "leg_width": 0.109,
    "hind_angulation": 0.006,
    "nose": [
@@ -3591,10 +3711,10 @@
     1.118
    ],
    "tail": {
-    "kind": "bob",
-    "angle": 20.0,
-    "length": 0.12,
-    "thickness": 0.1
+    "kind": "plume",
+    "angle": 10.0,
+    "length": 0.5,
+    "thickness": 0.14
    },
    "ears": {
     "shape": "drop",
@@ -3609,11 +3729,12 @@
    "torso": "standard",
    "legs": "medium",
    "build": "stocky",
-   "body_length": 1.294,
+   "body_length": 1.15,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.261,
-   "loin": 0.48,
+   "brisket": 0.5,
+   "loin": 0.58,
    "leg_width": 0.098,
    "hind_angulation": 0.036,
    "nose": [
@@ -3621,10 +3742,10 @@
     1.115
    ],
    "tail": {
-    "kind": "straight",
-    "angle": -45.0,
-    "length": 0.5,
-    "thickness": 0.06
+    "kind": "whip",
+    "angle": -70.0,
+    "length": 0.6,
+    "thickness": 0.04
    },
    "ears": {
     "shape": "rose",
@@ -3639,11 +3760,12 @@
    "torso": "standard",
    "legs": "short",
    "build": "standard",
-   "body_length": 1.408,
+   "body_length": 1.25,
+   "body_length_from": "standard (interpreted)",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.227,
-   "loin": 0.403,
+   "brisket": 0.5,
+   "loin": 0.58,
    "leg_width": 0.109,
    "hind_angulation": 0.006,
    "nose": [
@@ -3669,11 +3791,12 @@
    "torso": "standard",
    "legs": "medium",
    "build": "slim",
-   "body_length": 1.3,
+   "body_length": 1.0,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.337,
-   "loin": 0.417,
+   "brisket": 0.5,
+   "loin": 0.58,
    "leg_width": 0.109,
    "hind_angulation": 0.006,
    "nose": [
@@ -3699,11 +3822,12 @@
    "torso": "deep_lean",
    "legs": "long",
    "build": "slim",
-   "body_length": 1.163,
+   "body_length": 1.1,
+   "body_length_from": "standard (interpreted)",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.377,
-   "loin": 0.546,
+   "brisket": 0.52,
+   "loin": 0.69,
    "leg_width": 0.096,
    "hind_angulation": 0.075,
    "nose": [
@@ -3711,10 +3835,10 @@
     1.177
    ],
    "tail": {
-    "kind": "straight",
-    "angle": -45.0,
+    "kind": "sabre",
+    "angle": -55.0,
     "length": 0.5,
-    "thickness": 0.06
+    "thickness": 0.07
    },
    "ears": {
     "shape": "drop",
@@ -3729,11 +3853,12 @@
    "torso": "deep_lean",
    "legs": "long",
    "build": "slim",
-   "body_length": 1.163,
+   "body_length": 1.09,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.377,
-   "loin": 0.546,
+   "brisket": 0.52,
+   "loin": 0.69,
    "leg_width": 0.096,
    "hind_angulation": 0.075,
    "nose": [
@@ -3741,10 +3866,10 @@
     1.177
    ],
    "tail": {
-    "kind": "bob",
-    "angle": 20.0,
-    "length": 0.12,
-    "thickness": 0.1
+    "kind": "sabre",
+    "angle": -55.0,
+    "length": 0.5,
+    "thickness": 0.07
    },
    "ears": {
     "shape": "drop",
@@ -3759,11 +3884,12 @@
    "torso": "compact",
    "legs": "short",
    "build": "stocky",
-   "body_length": 1.346,
+   "body_length": 1.1,
+   "body_length_from": "standard (interpreted)",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.213,
-   "loin": 0.414,
+   "brisket": 0.5,
+   "loin": 0.56,
    "leg_width": 0.109,
    "hind_angulation": 0.017,
    "nose": [
@@ -3771,10 +3897,10 @@
     1.227
    ],
    "tail": {
-    "kind": "straight",
-    "angle": -45.0,
+    "kind": "sickle",
+    "angle": 40.0,
     "length": 0.5,
-    "thickness": 0.06
+    "thickness": 0.07
    },
    "ears": {
     "shape": "erect",
@@ -3789,11 +3915,12 @@
    "torso": "deep_lean",
    "legs": "long",
    "build": "slim",
-   "body_length": 1.163,
+   "body_length": 1.05,
+   "body_length_from": "standard (interpreted)",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.377,
-   "loin": 0.546,
+   "brisket": 0.52,
+   "loin": 0.69,
    "leg_width": 0.096,
    "hind_angulation": 0.075,
    "nose": [
@@ -3801,10 +3928,10 @@
     1.177
    ],
    "tail": {
-    "kind": "long_thin",
-    "angle": -65.0,
-    "length": 0.55,
-    "thickness": 0.045
+    "kind": "whip",
+    "angle": -70.0,
+    "length": 0.6,
+    "thickness": 0.04
    },
    "ears": {
     "shape": "rose",
@@ -3819,11 +3946,12 @@
    "torso": "standard",
    "legs": "medium",
    "build": "standard",
-   "body_length": 1.3,
+   "body_length": 1.0,
+   "body_length_from": "standard",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.337,
-   "loin": 0.417,
+   "brisket": 0.5,
+   "loin": 0.58,
    "leg_width": 0.109,
    "hind_angulation": 0.006,
    "nose": [
@@ -3831,10 +3959,10 @@
     1.118
    ],
    "tail": {
-    "kind": "straight",
-    "angle": -45.0,
+    "kind": "sickle",
+    "angle": 40.0,
     "length": 0.5,
-    "thickness": 0.06
+    "thickness": 0.07
    },
    "ears": {
     "shape": "semi_erect",
@@ -3849,11 +3977,12 @@
    "torso": "standard",
    "legs": "short",
    "build": "slim",
-   "body_length": 1.542,
+   "body_length": 1.0,
+   "body_length_from": "standard (interpreted)",
    "croup": 0.97,
    "withers": 1.0,
-   "brisket": 0.227,
-   "loin": 0.403,
+   "brisket": 0.5,
+   "loin": 0.58,
    "leg_width": 0.109,
    "hind_angulation": 0.006,
    "nose": [
@@ -3861,10 +3990,10 @@
     0.997
    ],
    "tail": {
-    "kind": "straight",
-    "angle": -58.35,
+    "kind": "plume",
+    "angle": -30.85,
     "length": 0.354,
-    "thickness": 0.06
+    "thickness": 0.14
    },
    "ears": {
     "shape": "erect",

@@ -4,6 +4,8 @@
     .venv/bin/python scripts/breeds/body_primitives.py check    # each fit over the silhouette it was measured on
     .venv/bin/python scripts/breeds/body_primitives.py sheets   # contact sheets of the primitives, to one scale
 
+The body's length to its height, its chest's depth and its tail's kind come from the breed's standard
+(data/breeds/dog_body_research.json): photographs overstate the length (coat, three-quarter poses) and hide the elbow.
 The silhouettes (data/breeds/dog_side_profiles.json, traced from photographs) are measurements, not pictures: from
 each, in units of the height at the withers H, the body's length from rump to forechest, the croup's height, the
 brisket's (the chest's lowest point) and the loin's (the tuck-up), the legs' thickness, how far the hind feet stand
@@ -134,9 +136,11 @@ PLAUSIBLE = {"body_length": (0.85, 2.4), "brisket": (0.1, 0.62), "loin": (0.15, 
 BRISKET = {"short": 0.2, "medium": 0.45, "long": 0.52}
 TUCK = {"deep_lean": 0.17, "standard": 0.08, "compact": 0.06, "broad_heavy": 0.04, "fluffy_round": 0.04,
         "long_low": 0.03}
-TAIL = {  # type: default angle (degrees above the horizontal, pointing back), length, thickness
-    "bob": (20.0, 0.12, 0.1), "curled": (70.0, 0.4, 0.09), "plume": (5.0, 0.5, 0.14),
-    "straight": (-45.0, 0.5, 0.06), "long_thin": (-65.0, 0.55, 0.045), "slight": (35.0, 0.5, 0.07)}
+TAIL = {  # kind (dog_body_research.json): default angle (degrees above the horizontal, pointing back), length, thickness
+    "bob": (20.0, 0.12, 0.1), "curled": (70.0, 0.4, 0.09), "sickle": (40.0, 0.5, 0.07),
+    "plume": (10.0, 0.5, 0.14), "sabre": (-55.0, 0.5, 0.07), "whip": (-70.0, 0.6, 0.04),
+    "otter": (-20.0, 0.5, 0.1)}
+WITHERS_TO_TAIL = 0.15     # withers-to-tail-set falls short of point of shoulder to point of buttock by about this
 
 
 def tail_kind(preset: dict) -> str:
@@ -146,8 +150,17 @@ def tail_kind(preset: dict) -> str:
     if t == "curled" or curl == "tight":
         return "curled"
     if curl == "slight":
-        return "slight"
-    return t if t in TAIL else "straight"
+        return "sickle"
+    return {"plume": "plume", "long_thin": "whip"}.get(t, "sabre")
+
+
+def standard_length(r: dict) -> float | None:
+    """The standard's body length to height, point of shoulder to point of buttock."""
+    v = r.get("body_length_to_height")
+    if v is None:
+        return None
+    frm = (r.get("measured_from") or "").lower()
+    return v + WITHERS_TO_TAIL if "withers" in frm and "tail" in frm else v
 
 
 def groups(bid: str) -> tuple[str, str]:
@@ -166,6 +179,8 @@ def fit() -> dict:
     data_cache["anat"] = {b["id"]: b for b in data("dog_breeds_anatomical.json")["breeds"]}
     scale = data("dog_head_scale.json")["breeds"]
     profiles = data("dog_side_profiles.json")["breeds"]
+    research = {r["breed_id"]: r for r in data("dog_body_research.json")["breeds"]}
+    std = {b: standard_length(r) for b, r in research.items() if standard_length(r) is not None}
     raw = {}
     for bid, p in profiles.items():
         mm = measure(p["outline"], p["height_cm"])
@@ -197,20 +212,36 @@ def fit() -> dict:
         prior["brisket"] = (prior.get("brisket", BRISKET[legs]) + BRISKET[legs]) / 2
         mine = raw.get(bid, {})
         blend = lambda k: (mine[k] + prior[k]) / 2 if k in mine else prior[k]
-        kind = tail_kind(preset)
+        r = research.get(bid, {})
+        # The body's length from the standard; else the median of its group's standards (photographs overstate it).
+        if bid in std:
+            body_length, length_from = std[bid], "standard (interpreted)" if r.get("interpreted") else "standard"
+        else:
+            body_length = next((statistics.median(v) for v in (
+                [std[b] for b in std if groups(b) == (torso, legs)], [std[b] for b in std if groups(b)[0] == torso],
+                list(std.values())) if len(v) >= 3))
+            length_from = "group"
+        kind = r.get("tail_kind") if r.get("tail_kind") in TAIL else tail_kind(preset)
         ta, tl, tt = TAIL[kind]
-        if kind in ("plume", "straight", "long_thin", "slight") and "tail_angle" in mine:
+        if kind in ("plume", "sabre", "whip", "sickle", "otter") and "tail_angle" in mine:
             ta = (mine["tail_angle"] + ta) / 2
         if "tail_length" in mine and kind != "bob":
             tl = (mine["tail_length"] + tl) / 2
-        brisket = blend("brisket")
+        # The brisket's height from the standard's chest depth; else its leg group's standards; else the presets.
+        # (Photographs do not show it: coats and poses hide the elbow.)
+        if r.get("chest_depth_to_height"):
+            brisket = 1 - r["chest_depth_to_height"]
+        else:
+            kin_b = [1 - research[b]["chest_depth_to_height"] for b in research
+                     if research[b].get("chest_depth_to_height") and groups(b)[1] == legs]
+            brisket = statistics.median(kin_b) if len(kin_b) >= 3 else BRISKET[legs]
         loin = max(brisket + TUCK.get(torso, 0.08), min(blend("loin"), brisket + 0.3))
         r3 = lambda v: round(float(v), 3)
         out[bid] = {
             "measured": bid in raw, "photo": profiles.get(bid, {}).get("photo") and profiles[bid]["source"]["page"],
             "height_cm": scale[bid]["inputs"]["height_cm"], "torso": torso, "legs": legs,
             "build": preset["body"]["build"],
-            "body_length": r3(blend("body_length")), "croup": 0.97, "withers": 1.0,
+            "body_length": r3(body_length), "body_length_from": length_from, "croup": 0.97, "withers": 1.0,
             "brisket": r3(brisket), "loin": r3(loin), "leg_width": r3(blend("leg_width")),
             "hind_angulation": r3(blend("hind_angulation")),
             "nose": [r3(blend("nose_dx")), r3(blend("nose_y"))],
@@ -297,9 +328,9 @@ def shapes(bid: str, fitted: dict, heads: dict, scale: dict) -> list[tuple[str, 
         out.append(("body", S(limb(root, (root[0] - tl * math.cos(ang), root[1] + tl * math.sin(ang)), tt, tt * 0.8))))
     else:
         tip = (root[0] - tl * math.cos(ang), root[1] + tl * math.sin(ang))
-        bend = 0.25 if t["kind"] in ("slight", "plume") else -0.12
+        bend = 0.25 if t["kind"] in ("sickle", "plume") else -0.12
         mid = ((root[0] + tip[0]) / 2 - bend * tl * math.sin(ang) * 0.5, (root[1] + tip[1]) / 2 + bend * tl * 0.5)
-        w_tip = tt * (0.8 if t["kind"] == "plume" else 0.35)
+        w_tip = tt * {"plume": 0.8, "otter": 0.3}.get(t["kind"], 0.35)
         out.append(("body", S(sweep([root, mid, tip], tt, w_tip))))
 
     # The legs: far ones first, set a little back.

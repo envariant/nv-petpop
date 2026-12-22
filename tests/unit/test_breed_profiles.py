@@ -86,3 +86,17 @@ def test_every_breed_is_drawn_in_primitives_standing_on_the_ground():
         assert H < max(ys) < 2.4 * H, bid                                  # the head above the withers
         f = fitted[bid]
         assert f["brisket"] < f["loin"] < f["croup"], bid                  # chest below the tuck below the back
+
+
+def test_every_breed_has_its_body_researched_from_its_standard():
+    scale = data("dog_head_scale.json")["breeds"]
+    research = {r["breed_id"]: r for r in data("dog_body_research.json")["breeds"]}
+    assert set(scale) == set(research)
+    kinds = {"bob", "curled", "sickle", "plume", "sabre", "whip", "otter"}
+    for bid, r in research.items():
+        assert r["tail_kind"] in kinds, bid
+        v = r["body_length_to_height"]
+        assert v is None or 0.85 <= v <= 2.0, bid
+        assert v is None or r["body_quote"], bid                       # a number comes with its words
+    fitted = data("dog_body_proportions.json")["breeds"]
+    assert sum(f["body_length_from"].startswith("standard") for f in fitted.values()) >= 0.9 * len(fitted)

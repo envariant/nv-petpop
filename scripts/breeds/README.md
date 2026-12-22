@@ -39,7 +39,11 @@ requests and waits a minute or more whenever it is told 429; a rerun skips the b
 `profile_sheets.py` draws every breed's silhouette to one scale between the smallest and the largest, its head mesh
 over its photographed head at the researched size, and the head meshes alone to a larger scale.
 
-`body_primitives.py` turns the silhouettes into measurements, not pictures. From each it measures, in units of the
+`body_primitives.py` takes each breed's body length to height, chest depth and tail kind from its standard
+(`data/breeds/dog_body_research.json`, quoted; a withers-to-tail length gets 0.15 H added, to reach from the point of
+shoulder to the point of buttock): photographs overstate the body's length (coat, three-quarter poses) and hide the
+elbow. From the photographs it takes the rest.
+It turns the silhouettes into measurements, not pictures. From each it measures, in units of the
 height at the withers, the body's length from rump to forechest, the brisket's and the loin's heights, the legs'
 width, how far the hocks stand behind the rump, where the nose is carried, and the tail's angle and length (legs and
 tail opened away first, so the torso is measured on its own). Each measurement in its plausible range is blended
