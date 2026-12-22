@@ -1,0 +1,404 @@
+"""Every breed's body as a few primitives, its proportions measured from its traced side view.
+
+    .venv/bin/python scripts/breeds/body_primitives.py fit      # data/breeds/dog_body_proportions.json
+    .venv/bin/python scripts/breeds/body_primitives.py check    # each fit over the silhouette it was measured on
+    .venv/bin/python scripts/breeds/body_primitives.py sheets   # contact sheets of the primitives, to one scale
+
+The silhouettes (data/breeds/dog_side_profiles.json, traced from photographs) are measurements, not pictures: from
+each, in units of the height at the withers H, the body's length from rump to forechest, the croup's height, the
+brisket's (the chest's lowest point) and the loin's (the tuck-up), the legs' thickness, how far the hind feet stand
+behind the rump (the angulation), where the nose is carried, and the tail's angle, length and thickness. A breed
+without a usable photograph takes the median of the breeds measured with its torso type and leg length (the breed
+presets in data/breeds/dog.json and dog_breeds_anatomical.json), else of all.
+
+The primitives: the torso a closed smooth curve through eight points those proportions place (rump, croup, back,
+withers, forechest, brisket, loin, thigh); a fore leg tapering to its foot; a hind leg in three tapered parts
+(thigh, second thigh, hock) bent by the angulation; a neck from withers and forechest to the head; the head mesh
+(data/breeds/dog_head_profiles.json) at the researched length (dog_head_scale.json), its nose where the breed
+carries it; a tail of the breed's preset type (bob, curled, plume, sabre, whip) at its measured angle and length.
+"""
+from __future__ import annotations
+
+import json
+import math
+import statistics
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+
+REPO = Path(__file__).resolve().parents[2]
+OUT = REPO / "data/breeds/dog_body_proportions.json"
+SHEETS = REPO / "var/imports/breed-profiles/sheets"
+PPC = 4.0                                  # raster pixels per cm, for measuring
+
+data = lambda name: json.loads((REPO / "data/breeds" / name).read_text())
+
+
+# ---------------------------------------------------------------- measuring a silhouette
+
+def raster(outline: list) -> np.ndarray:
+    """The outline filled, rows from the ground up (row r is y = r / PPC cm), columns from x = 0."""
+    xs, ys = [p[0] for p in outline], [p[1] for p in outline]
+    w, h = int(max(xs) * PPC) + 4, int(max(ys) * PPC) + 4
+    im = Image.new("L", (w, h), 0)
+    ImageDraw.Draw(im).polygon([(x * PPC, h - 1 - y * PPC) for x, y in outline], fill=255)
+    return np.asarray(im)[::-1] > 127
+
+
+def runs(line: np.ndarray) -> list[tuple[int, int]]:
+    """The filled runs of a row or column, as (start, end) inclusive."""
+    d = np.diff(np.concatenate([[0], line.astype(int), [0]]))
+    return list(zip(np.nonzero(d == 1)[0], np.nonzero(d == -1)[0] - 1))
+
+
+def disk(radius: int) -> np.ndarray:
+    y, x = np.ogrid[-radius:radius + 1, -radius:radius + 1]
+    return x * x + y * y <= radius * radius
+
+
+def measure(outline: list, H: float) -> dict | None:
+    """The body's proportions, in units of H, from a silhouette facing right with the ground at y = 0.
+
+    The legs and the tail are opened away first (a disk 7% of H across: anything thinner goes), leaving the torso,
+    neck and head, on which the torso is measured; the tail is the thin part left behind the rump."""
+    from scipy.ndimage import binary_opening, label
+    m = raster(outline)
+    rows, cols = m.shape
+    u = lambda px: px / PPC / H                                  # pixels to units of H
+    body = binary_opening(m, structure=disk(max(1, int(0.07 * H * PPC))))
+    lab, n = label(body)
+    if n == 0:
+        return None
+    body = lab == (1 + int(np.bincount(lab.ravel())[1:].argmax()))
+    filled = np.nonzero(body.any(0))[0]
+    under = np.array([np.nonzero(body[:, c])[0].min() if body[:, c].any() else rows for c in range(cols)])
+    topl = np.array([np.nonzero(body[:, c])[0].max() if body[:, c].any() else -1 for c in range(cols)])
+    rump_c = int(filled.min())
+    # The forechest: the front-most torso column below the neck (under 0.6 H).
+    low = body[: int(0.6 * H * PPC)]
+    chest_c = int(np.nonzero(low.any(0))[0].max()) if low.any() else int(filled.max())
+    L = u(chest_c - rump_c)
+    if L < 0.5:
+        return None
+    at = lambda f: int(rump_c + f * (chest_c - rump_c))
+    brisket = u(min(under[at(f)] for f in np.linspace(0.6, 0.95, 15)))
+    loin = u(float(np.median([under[at(f)] for f in np.linspace(0.25, 0.45, 9)])))
+    croup = u(topl[at(0.1)])
+    withers = u(topl[at(0.75)])
+
+    feet = [b - a + 1 for a, b in runs(m[int(0.12 * H * PPC)])]
+    leg_w = u(statistics.median(feet)) if feet else 0.1
+    ground = np.nonzero(m[: int(0.3 * H * PPC)].any(0))[0]
+    hind_back = u(rump_c - ground.min()) if len(ground) else 0.0
+
+    upper = [(x / H, y / H) for x, y in outline if y > 0.45 * max(p[1] for p in outline)]
+    nose = max(upper, key=lambda p: p[0])
+
+    # The tail: what the opening took away behind the rump and above the hocks, the part that touches the rump.
+    thin = m & ~body
+    thin[: int(0.3 * H * PPC)] = False
+    thin[:, rump_c + int(0.06 * H * PPC):] = False
+    lab, n = label(thin)
+    tail = None
+    root = np.array([rump_c, topl[at(0.05)] * 0.97])
+    best = None
+    for k in range(1, n + 1):
+        ys, xs = np.nonzero(lab == k)
+        if xs.min() < rump_c and np.hypot(xs - root[0], ys - root[1]).min() < 0.15 * H * PPC:
+            if best is None or len(xs) > len(best[0]):
+                best = (xs, ys)
+    if best is not None:
+        xs, ys = best
+        d = np.hypot(xs - root[0], ys - root[1])
+        far = int(d.argmax())
+        length = u(d[far])
+        if length > 0.1:
+            tail = {"angle": round(float(math.degrees(math.atan2(ys[far] - root[1], root[0] - xs[far]))), 1),
+                    "length": round(float(length), 3),
+                    "thickness": round(float(u(len(xs)) / PPC / H / length), 3)}
+    r3 = lambda v: round(float(v), 3)
+    return {"body_length": r3(L), "croup": r3(croup), "withers": r3(withers), "brisket": r3(brisket),
+            "loin": r3(loin), "leg_width": r3(leg_w), "hind_angulation": r3(hind_back),
+            "nose": [r3(nose[0] - u(chest_c)), r3(nose[1])], "tail": tail}
+
+
+# ---------------------------------------------------------------- the proportions of every breed
+
+# What a measurement may be, in units of H; outside it, the photograph is not trusted for it.
+PLAUSIBLE = {"body_length": (0.85, 2.4), "brisket": (0.1, 0.62), "loin": (0.15, 0.7), "leg_width": (0.05, 0.22),
+             "hind_angulation": (-0.05, 0.3), "nose_dx": (0.0, 0.65), "nose_y": (0.85, 1.5),
+             "tail_angle": (-110.0, 110.0), "tail_length": (0.12, 0.75)}
+# The structure the presets give, where nothing better is known (H units).
+BRISKET = {"short": 0.2, "medium": 0.45, "long": 0.52}
+TUCK = {"deep_lean": 0.17, "standard": 0.08, "compact": 0.06, "broad_heavy": 0.04, "fluffy_round": 0.04,
+        "long_low": 0.03}
+TAIL = {  # type: default angle (degrees above the horizontal, pointing back), length, thickness
+    "bob": (20.0, 0.12, 0.1), "curled": (70.0, 0.4, 0.09), "plume": (5.0, 0.5, 0.14),
+    "straight": (-45.0, 0.5, 0.06), "long_thin": (-65.0, 0.55, 0.045), "slight": (35.0, 0.5, 0.07)}
+
+
+def tail_kind(preset: dict) -> str:
+    t, curl = preset["tail"]["type"], preset["tail"].get("curl")
+    if t == "bob":
+        return "bob"
+    if t == "curled" or curl == "tight":
+        return "curled"
+    if curl == "slight":
+        return "slight"
+    return t if t in TAIL else "straight"
+
+
+def groups(bid: str) -> tuple[str, str]:
+    p = data_cache["breeds"][bid]["preset"]
+    torso = data_cache["anat"].get(bid, {}).get("part_types", {}).get("torso", "standard")
+    return torso, p["body"]["leg_length"]
+
+
+data_cache: dict = {}
+
+
+def fit() -> dict:
+    """Every breed's proportions: measured where its photograph is usable, blended half and half with the median of
+    its group (torso type and leg length, else all breeds); the group's median, or the presets', where not."""
+    data_cache["breeds"] = {b["id"]: b for b in data("dog.json")["breeds"]}
+    data_cache["anat"] = {b["id"]: b for b in data("dog_breeds_anatomical.json")["breeds"]}
+    scale = data("dog_head_scale.json")["breeds"]
+    profiles = data("dog_side_profiles.json")["breeds"]
+    raw = {}
+    for bid, p in profiles.items():
+        mm = measure(p["outline"], p["height_cm"])
+        if not mm:
+            continue
+        flat = {k: mm[k] for k in ("body_length", "brisket", "loin", "leg_width", "hind_angulation")}
+        flat["nose_dx"], flat["nose_y"] = mm["nose"]
+        if mm["tail"]:
+            flat["tail_angle"], flat["tail_length"] = mm["tail"]["angle"], mm["tail"]["length"]
+        raw[bid] = {k: v for k, v in flat.items() if v is not None and PLAUSIBLE[k][0] <= v <= PLAUSIBLE[k][1]}
+
+    def median(key: str, members) -> float | None:
+        vals = [raw[b][key] for b in members if b in raw and key in raw[b]]
+        return statistics.median(vals) if len(vals) >= 3 else None
+
+    out = {}
+    for bid in sorted(scale):
+        torso, legs = groups(bid)
+        preset = data_cache["breeds"][bid]["preset"]
+        same = [b for b in raw if groups(b) == (torso, legs)]
+        kin = [b for b in raw if groups(b)[0] == torso]
+        prior = {}
+        for key in PLAUSIBLE:
+            for members in (same, kin, list(raw)):
+                v = median(key, members)
+                if v is not None:
+                    prior[key] = v
+                    break
+        prior["brisket"] = (prior.get("brisket", BRISKET[legs]) + BRISKET[legs]) / 2
+        mine = raw.get(bid, {})
+        blend = lambda k: (mine[k] + prior[k]) / 2 if k in mine else prior[k]
+        kind = tail_kind(preset)
+        ta, tl, tt = TAIL[kind]
+        if kind in ("plume", "straight", "long_thin", "slight") and "tail_angle" in mine:
+            ta = (mine["tail_angle"] + ta) / 2
+        if "tail_length" in mine and kind != "bob":
+            tl = (mine["tail_length"] + tl) / 2
+        brisket = blend("brisket")
+        loin = max(brisket + TUCK.get(torso, 0.08), min(blend("loin"), brisket + 0.3))
+        r3 = lambda v: round(float(v), 3)
+        out[bid] = {
+            "measured": bid in raw, "photo": profiles.get(bid, {}).get("photo") and profiles[bid]["source"]["page"],
+            "height_cm": scale[bid]["inputs"]["height_cm"], "torso": torso, "legs": legs,
+            "build": preset["body"]["build"],
+            "body_length": r3(blend("body_length")), "croup": 0.97, "withers": 1.0,
+            "brisket": r3(brisket), "loin": r3(loin), "leg_width": r3(blend("leg_width")),
+            "hind_angulation": r3(blend("hind_angulation")),
+            "nose": [r3(blend("nose_dx")), r3(blend("nose_y"))],
+            "tail": {"kind": kind, "angle": r3(ta), "length": r3(tl), "thickness": tt},
+            "ears": preset["ears"]}
+    return out
+
+
+# ---------------------------------------------------------------- the primitives
+
+def catmull(points: list, n: int = 12, closed: bool = True) -> list:
+    """A smooth curve through the points (centripetal Catmull-Rom)."""
+    P = [np.array(p, float) for p in points]
+    if closed:
+        P = [P[-1]] + P + [P[0], P[1]]
+    else:
+        P = [2 * P[0] - P[1]] + P + [2 * P[-1] - P[-2]]
+    out = []
+    for i in range(1, len(P) - 2):
+        p0, p1, p2, p3 = P[i - 1], P[i], P[i + 1], P[i + 2]
+        t0 = 0.0
+        t1 = t0 + max(np.linalg.norm(p1 - p0), 1e-6) ** 0.5
+        t2 = t1 + max(np.linalg.norm(p2 - p1), 1e-6) ** 0.5
+        t3 = t2 + max(np.linalg.norm(p3 - p2), 1e-6) ** 0.5
+        for t in np.linspace(t1, t2, n, endpoint=False):
+            a1 = (t1 - t) / (t1 - t0) * p0 + (t - t0) / (t1 - t0) * p1
+            a2 = (t2 - t) / (t2 - t1) * p1 + (t - t1) / (t2 - t1) * p2
+            a3 = (t3 - t) / (t3 - t2) * p2 + (t - t2) / (t3 - t2) * p3
+            b1 = (t2 - t) / (t2 - t0) * a1 + (t - t0) / (t2 - t0) * a2
+            b2 = (t3 - t) / (t3 - t1) * a2 + (t - t1) / (t3 - t1) * a3
+            out.append(tuple((t2 - t) / (t2 - t1) * b1 + (t - t1) / (t2 - t1) * b2))
+    if not closed:
+        out.append(tuple(P[-2]))
+    return out
+
+
+def limb(a, b, w0: float, w1: float) -> list:
+    """A tapered limb from a (w0 wide) to b (w1 wide), its ends rounded."""
+    (x0, y0), (x1, y1) = a, b
+    ang = math.atan2(y1 - y0, x1 - x0)
+    half = [ang + math.pi / 2 - math.pi * i / 8 for i in range(9)]
+    pts = [(x1 + w1 / 2 * math.cos(t), y1 + w1 / 2 * math.sin(t)) for t in half]
+    pts += [(x0 + w0 / 2 * math.cos(t + math.pi), y0 + w0 / 2 * math.sin(t + math.pi)) for t in half]
+    return pts
+
+
+def sweep(points: list, w0: float, w1: float) -> list:
+    """A band along a smooth curve through the points, w0 wide at the first, w1 at the last, its tip rounded."""
+    c = catmull(points, n=10, closed=False)
+    left, right = [], []
+    for i, (x, y) in enumerate(c):
+        j0, j1 = max(0, i - 1), min(len(c) - 1, i + 1)
+        dx, dy = c[j1][0] - c[j0][0], c[j1][1] - c[j0][1]
+        n = math.hypot(dx, dy) or 1.0
+        w = (w0 + (w1 - w0) * i / (len(c) - 1)) / 2
+        left.append((x - dy / n * w, y + dx / n * w))
+        right.append((x + dy / n * w, y - dx / n * w))
+    return left + right[::-1]
+
+
+def shapes(bid: str, fitted: dict, heads: dict, scale: dict) -> list[tuple[str, list]]:
+    """The breed's side view as (part, polygon in cm) pairs, back to front: facing right, the ground at y = 0, the
+    rump at x = 0. Parts: far (the far legs), body, head, ear, dark (nose and eye)."""
+    f = fitted[bid]
+    H, L = f["height_cm"], f["body_length"]
+    br, lo, cr, wi = f["brisket"], f["loin"], f["croup"], f["withers"]
+    lw, ha = f["leg_width"], f["hind_angulation"]
+    S = lambda pts: [(x * H, y * H) for x, y in pts]
+    out: list[tuple[str, list]] = []
+    stocky = {"stocky": 1.25, "standard": 1.0, "slim": 0.85}[f["build"]]
+    lw = lw * stocky
+
+    # Tail, from the croup.
+    t = f["tail"]
+    root = (0.03, cr - 0.04)
+    ang, tl, tt = math.radians(t["angle"]), t["length"], t["thickness"]
+    if t["kind"] == "curled":                  # a ring over the back
+        r = tl * 0.4
+        c = (root[0] + r * 0.4, root[1] + r * 1.05)
+        pts = [root] + [(c[0] + r * math.cos(a), c[1] + r * math.sin(a))
+                        for a in np.linspace(math.pi * 1.25, math.pi * -0.15, 8)]
+        out.append(("body", S(sweep(pts, tt, tt * 0.45))))
+    elif t["kind"] == "bob":
+        out.append(("body", S(limb(root, (root[0] - tl * math.cos(ang), root[1] + tl * math.sin(ang)), tt, tt * 0.8))))
+    else:
+        tip = (root[0] - tl * math.cos(ang), root[1] + tl * math.sin(ang))
+        bend = 0.25 if t["kind"] in ("slight", "plume") else -0.12
+        mid = ((root[0] + tip[0]) / 2 - bend * tl * math.sin(ang) * 0.5, (root[1] + tip[1]) / 2 + bend * tl * 0.5)
+        w_tip = tt * (0.8 if t["kind"] == "plume" else 0.35)
+        out.append(("body", S(sweep([root, mid, tip], tt, w_tip))))
+
+    # The legs: far ones first, set a little back.
+    def fore(dx: float) -> list:
+        fy = lw * 0.5                                       # a foot rests on the ground whatever its width
+        top, foot = (0.83 * L + dx, br + 0.18), (0.85 * L + dx, fy)
+        return [limb(top, foot, lw * 1.5, lw), limb((foot[0], fy), (foot[0] + lw * 0.45, fy), lw * 0.75, lw * 0.6)]
+
+    def hind(dx: float) -> list:
+        # hip, stifle (forward and down), hock (behind, a quarter to a third of the height up), foot under it
+        hock_h = max(min(0.32, max(0.08, 0.3 * br / 0.45)), lw * 0.6)
+        back = min(max(ha, 0.0), 0.25) * 0.6
+        hip = (0.13 * L + dx, (cr + lo) / 2 + 0.04)
+        stifle = (0.17 * L + 0.04 + dx, hock_h + 0.45 * (hip[1] - hock_h))
+        hock = (-back + dx, hock_h)
+        foot = (hock[0] + 0.03, lw * 0.5)
+        buttock = (0.0 + dx, lo + 0.45 * (cr - lo))
+        # The thigh: a rounded triangle from the buttock over the hip to the stifle, down to the hock.
+        thigh = catmull([buttock, (hip[0] + 0.06, hip[1] + 0.02), (stifle[0] + lw * 0.6, stifle[1]),
+                         (hock[0] + lw * 0.6, hock[1] + 0.02), (hock[0] - lw * 0.4, hock[1] + 0.05),
+                         (buttock[0] - 0.03, (buttock[1] + hock[1]) / 2 + 0.05)], n=8)
+        return [thigh, limb(stifle, hock, lw * 1.5, lw * 0.95),
+                limb(hock, foot, lw * 0.95, lw * 0.85), limb(foot, (foot[0] + lw * 0.45, foot[1]), lw * 0.75, lw * 0.6)]
+
+    for poly in fore(-0.1 * L) + hind(0.06 * L):
+        out.append(("far", S(poly)))
+
+    # The torso: a smooth closed curve through eight points.
+    torso = [(0.06 * L, cr),                                    # croup
+             (0.42 * L, (cr + wi) / 2 - 0.02),                  # back
+             (0.74 * L, wi),                                    # withers
+             (1.0 * L, br + 0.6 * (wi - br)),                   # forechest (point of shoulder)
+             (0.82 * L, br),                                    # brisket
+             (0.5 * L, (br + lo) / 2),                          # belly
+             (0.27 * L, lo),                                    # loin
+             (0.0, lo + 0.45 * (cr - lo))]                      # rump, behind the thigh
+    out.append(("body", S(catmull(torso))))
+
+    # The head: its mesh at the researched length, its nose where the breed carries it; the neck joins it.
+    h, sc = heads[bid], scale[bid]
+    k = sc["head_cm"]["length"] / h["length"] / H              # mesh units to H
+    nose = (L + f["nose"][0], f["nose"][1])
+    tz, ty = h["nose_tip"]
+    place = lambda poly: [(nose[0] + (z - tz) * k, nose[1] + (y - ty) * k) for z, y in poly]
+    hd = h["depth"] * k
+    back = nose[0] - (tz - h["back"]) * k
+    eye_y = nose[1] + (h["eye"]["centre"][1] - ty) * k
+    # The neck: its crest from the withers to the nape, its underside from the forechest to the throat, closed
+    # inside the torso; the head covers its upper end.
+    nape = (back + 0.12 * (nose[0] - back), eye_y + 0.12 * hd)
+    throat = (back + 0.42 * (nose[0] - back), eye_y - 0.42 * hd)
+    fc = (0.99 * L, br + 0.6 * (wi - br))
+    crest = catmull([(0.68 * L, wi - 0.01), ((0.68 * L + nape[0]) / 2 + 0.02, (wi + nape[1]) / 2 + 0.02), nape],
+                    n=8, closed=False)
+    under = catmull([throat, ((throat[0] + fc[0]) / 2 + 0.02, (throat[1] + fc[1]) / 2), fc], n=8, closed=False)
+    neck = crest + under + [(0.8 * L, br + 0.45 * (wi - br))]
+    out.append(("body", S(neck)))
+    for poly in hind(0.0) + fore(0.0):
+        out.append(("body", S(poly)))
+    out.append(("head", S(place(h["outline"]))))
+    out += [("ear", S(place(e))) for e in h["ears"]]
+    out += [("dark", S(place(n))) for n in h["nose"]]
+    (cz, cy), r = h["eye"]["centre"], h["eye"]["radius"]
+    ec = place([(cz, cy)])[0]
+    out.append(("dark", S([(ec[0] + r * k * math.cos(a), ec[1] + r * k * math.sin(a))
+                           for a in np.linspace(0, 2 * math.pi, 20, endpoint=False)])))
+    return out
+
+
+def main() -> None:
+    step = sys.argv[1] if len(sys.argv) > 1 else "measure"
+    if step == "fit":
+        doc = {"version": "body-proportions-1",
+               "about": "Every breed's side-view body, in units of its height at the withers (scripts/breeds/"
+                        "body_primitives.py): measured from its traced photograph where usable (measured: true), "
+                        "blended with its group's median; else its group's median and the presets'.",
+               "breeds": fit()}
+        OUT.write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
+        print(OUT, sum(b["measured"] for b in doc["breeds"].values()), "measured of", len(doc["breeds"]))
+        return
+    if step == "sheets":
+        from primitive_sheets import sheets
+        sheets()
+        return
+    if step == "check":
+        from primitive_sheets import check
+        check()
+        return
+    profiles = data("dog_side_profiles.json")["breeds"]
+    for bid, p in sorted(profiles.items()):
+        d = measure(p["outline"], p["height_cm"])
+        if d is None:
+            print(bid, None)
+            continue
+        t = d["tail"] or {}
+        print(f"{bid:26s} L {d['body_length']:.2f} cr {d['croup']:.2f} wi {d['withers']:.2f} br {d['brisket']:.2f} "
+              f"lo {d['loin']:.2f} lw {d['leg_width']:.2f} ha {d['hind_angulation']:+.2f} nose {d['nose']} "
+              f"tail {t.get('angle')} {t.get('length')} {t.get('thickness')}")
+
+
+if __name__ == "__main__":
+    main()

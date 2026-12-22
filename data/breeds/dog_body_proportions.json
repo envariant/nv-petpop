@@ -1,0 +1,3876 @@
+{
+ "version": "body-proportions-1",
+ "about": "Every breed's side-view body, in units of its height at the withers (scripts/breeds/body_primitives.py): measured from its traced photograph where usable (measured: true), blended with its group's median; else its group's median and the presets'.",
+ "breeds": {
+  "affenpinscher": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 27.5,
+   "torso": "compact",
+   "legs": "medium",
+   "build": "stocky",
+   "body_length": 1.263,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.338,
+   "loin": 0.414,
+   "leg_width": 0.109,
+   "hind_angulation": 0.034,
+   "nose": [
+    0.271,
+    1.197
+   ],
+   "tail": {
+    "kind": "bob",
+    "angle": 20.0,
+    "length": 0.12,
+    "thickness": 0.1
+   },
+   "ears": {
+    "shape": "erect",
+    "size": "small",
+    "tip": "pointed"
+   }
+  },
+  "airedale": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 58.5,
+   "torso": "standard",
+   "legs": "long",
+   "build": "standard",
+   "body_length": 1.408,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.387,
+   "loin": 0.467,
+   "leg_width": 0.109,
+   "hind_angulation": 0.006,
+   "nose": [
+    0.26,
+    1.078
+   ],
+   "tail": {
+    "kind": "straight",
+    "angle": -45.0,
+    "length": 0.5,
+    "thickness": 0.06
+   },
+   "ears": {
+    "shape": "semi_erect",
+    "size": "small",
+    "tip": "pointed"
+   }
+  },
+  "akita": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 66.0,
+   "torso": "broad_heavy",
+   "legs": "medium",
+   "build": "stocky",
+   "body_length": 1.308,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.348,
+   "loin": 0.419,
+   "leg_width": 0.112,
+   "hind_angulation": 0.098,
+   "nose": [
+    0.135,
+    1.085
+   ],
+   "tail": {
+    "kind": "curled",
+    "angle": 70.0,
+    "length": 0.4,
+    "thickness": 0.09
+   },
+   "ears": {
+    "shape": "erect",
+    "size": "small",
+    "tip": "pointed"
+   }
+  },
+  "australian_cattle_dog": {
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:17_year_old_ACD_Ruby.jpg",
+   "height_cm": 47.0,
+   "torso": "standard",
+   "legs": "medium",
+   "build": "stocky",
+   "body_length": 1.293,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.384,
+   "loin": 0.464,
+   "leg_width": 0.093,
+   "hind_angulation": 0.006,
+   "nose": [
+    0.165,
+    1.118
+   ],
+   "tail": {
+    "kind": "straight",
+    "angle": -45.0,
+    "length": 0.313,
+    "thickness": 0.06
+   },
+   "ears": {
+    "shape": "erect",
+    "size": "medium",
+    "tip": "pointed"
+   }
+  },
+  "australian_shepherd": {
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:Australian_Shepherd_Blue_Merle.jpg",
+   "height_cm": 52.0,
+   "torso": "standard",
+   "legs": "medium",
+   "build": "standard",
+   "body_length": 1.419,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.222,
+   "loin": 0.301,
+   "leg_width": 0.132,
+   "hind_angulation": 0.006,
+   "nose": [
+    0.168,
+    1.046
+   ],
+   "tail": {
+    "kind": "bob",
+    "angle": 20.0,
+    "length": 0.12,
+    "thickness": 0.1
+   },
+   "ears": {
+    "shape": "semi_erect",
+    "size": "medium",
+    "tip": "rounded"
+   }
+  },
+  "australian_terrier": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 26.5,
+   "torso": "compact",
+   "legs": "short",
+   "build": "standard",
+   "body_length": 1.263,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.213,
+   "loin": 0.414,
+   "leg_width": 0.109,
+   "hind_angulation": 0.034,
+   "nose": [
+    0.271,
+    1.197
+   ],
+   "tail": {
+    "kind": "straight",
+    "angle": -45.0,
+    "length": 0.5,
+    "thickness": 0.06
+   },
+   "ears": {
+    "shape": "erect",
+    "size": "small",
+    "tip": "pointed"
+   }
+  },
+  "basenji": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 41.5,
+   "torso": "deep_lean",
+   "legs": "long",
+   "build": "slim",
+   "body_length": 1.163,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.377,
+   "loin": 0.546,
+   "leg_width": 0.096,
+   "hind_angulation": 0.075,
+   "nose": [
+    0.398,
+    1.177
+   ],
+   "tail": {
+    "kind": "curled",
+    "angle": 70.0,
+    "length": 0.4,
+    "thickness": 0.09
+   },
+   "ears": {
+    "shape": "erect",
+    "size": "medium",
+    "tip": "pointed"
+   }
+  },
+  "basset_hound": {
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:Basset_hound_history.jpg",
+   "height_cm": 35.5,
+   "torso": "long_low",
+   "legs": "short",
+   "build": "stocky",
+   "body_length": 1.829,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.213,
+   "loin": 0.353,
+   "leg_width": 0.109,
+   "hind_angulation": 0.042,
+   "nose": [
+    0.052,
+    1.251
+   ],
+   "tail": {
+    "kind": "straight",
+    "angle": -73.35,
+    "length": 0.372,
+    "thickness": 0.06
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "large",
+    "tip": "rounded"
+   }
+  },
+  "beagle": {
+   "measured": true,
+   "photo": "https://www.flickr.com/photos/194291384@N08/51625631710",
+   "height_cm": 36.5,
+   "torso": "standard",
+   "legs": "medium",
+   "build": "standard",
+   "body_length": 1.506,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.24,
+   "loin": 0.321,
+   "leg_width": 0.118,
+   "hind_angulation": 0.006,
+   "nose": [
+    0.378,
+    1.131
+   ],
+   "tail": {
+    "kind": "straight",
+    "angle": 11.6,
+    "length": 0.5,
+    "thickness": 0.06
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "large",
+    "tip": "rounded"
+   }
+  },
+  "belgian_malinois": {
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:Tervuren.jpg",
+   "height_cm": 61.0,
+   "torso": "deep_lean",
+   "legs": "long",
+   "build": "slim",
+   "body_length": 1.229,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.377,
+   "loin": 0.546,
+   "leg_width": 0.124,
+   "hind_angulation": 0.075,
+   "nose": [
+    0.398,
+    1.177
+   ],
+   "tail": {
+    "kind": "straight",
+    "angle": -73.75,
+    "length": 0.336,
+    "thickness": 0.06
+   },
+   "ears": {
+    "shape": "erect",
+    "size": "large",
+    "tip": "pointed"
+   }
+  },
+  "bernedoodle": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 66.0,
+   "torso": "standard",
+   "legs": "medium",
+   "build": "standard",
+   "body_length": 1.3,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.337,
+   "loin": 0.417,
+   "leg_width": 0.109,
+   "hind_angulation": 0.006,
+   "nose": [
+    0.26,
+    1.118
+   ],
+   "tail": {
+    "kind": "plume",
+    "angle": 5.0,
+    "length": 0.5,
+    "thickness": 0.14
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "medium",
+    "tip": "rounded"
+   }
+  },
+  "bernese": {
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:3-BerneseMountainDogInGrass.jpg",
+   "height_cm": 64.5,
+   "torso": "broad_heavy",
+   "legs": "medium",
+   "build": "stocky",
+   "body_length": 1.459,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.348,
+   "loin": 0.388,
+   "leg_width": 0.123,
+   "hind_angulation": 0.098,
+   "nose": [
+    0.112,
+    1.147
+   ],
+   "tail": {
+    "kind": "plume",
+    "angle": 5.0,
+    "length": 0.5,
+    "thickness": 0.14
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "medium",
+    "tip": "rounded"
+   }
+  },
+  "bichon_frise": {
+   "measured": true,
+   "photo": "https://www.rawpixel.com/image/5912524/image-background-public-domain-green",
+   "height_cm": 27.0,
+   "torso": "fluffy_round",
+   "legs": "short",
+   "build": "standard",
+   "body_length": 1.431,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.172,
+   "loin": 0.307,
+   "leg_width": 0.139,
+   "hind_angulation": -0.009,
+   "nose": [
+    0.137,
+    0.962
+   ],
+   "tail": {
+    "kind": "curled",
+    "angle": 70.0,
+    "length": 0.4,
+    "thickness": 0.09
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "small",
+    "tip": "rounded"
+   }
+  },
+  "bloodhound": {
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:Bloodhound_liver_and_tan_%27blanket%27.jpg",
+   "height_cm": 65.0,
+   "torso": "broad_heavy",
+   "legs": "long",
+   "build": "standard",
+   "body_length": 1.204,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.383,
+   "loin": 0.452,
+   "leg_width": 0.143,
+   "hind_angulation": 0.102,
+   "nose": [
+    0.135,
+    1.052
+   ],
+   "tail": {
+    "kind": "straight",
+    "angle": -38.0,
+    "length": 0.488,
+    "thickness": 0.06
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "large",
+    "tip": "rounded"
+   }
+  },
+  "bolognese": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 27.5,
+   "torso": "fluffy_round",
+   "legs": "short",
+   "build": "standard",
+   "body_length": 1.4,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.213,
+   "loin": 0.29,
+   "leg_width": 0.168,
+   "hind_angulation": -0.009,
+   "nose": [
+    0.137,
+    1.046
+   ],
+   "tail": {
+    "kind": "slight",
+    "angle": 35.0,
+    "length": 0.5,
+    "thickness": 0.07
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "medium",
+    "tip": "rounded"
+   }
+  },
+  "border_collie": {
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:Border_Collie_Macho_Blanco_y_Negro_(Batman,_los_Baganes_Border_Collie).jpg",
+   "height_cm": 51.2,
+   "torso": "standard",
+   "legs": "medium",
+   "build": "slim",
+   "body_length": 1.405,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.222,
+   "loin": 0.367,
+   "leg_width": 0.107,
+   "hind_angulation": 0.006,
+   "nose": [
+    0.211,
+    1.08
+   ],
+   "tail": {
+    "kind": "plume",
+    "angle": -50.9,
+    "length": 0.326,
+    "thickness": 0.14
+   },
+   "ears": {
+    "shape": "semi_erect",
+    "size": "medium",
+    "tip": "rounded"
+   }
+  },
+  "border_terrier": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 34.3,
+   "torso": "standard",
+   "legs": "medium",
+   "build": "standard",
+   "body_length": 1.3,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.337,
+   "loin": 0.417,
+   "leg_width": 0.109,
+   "hind_angulation": 0.006,
+   "nose": [
+    0.26,
+    1.118
+   ],
+   "tail": {
+    "kind": "straight",
+    "angle": -45.0,
+    "length": 0.5,
+    "thickness": 0.06
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "small",
+    "tip": "rounded"
+   }
+  },
+  "boston_terrier": {
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:Boston-terrier-carlos-de.JPG",
+   "height_cm": 40.7,
+   "torso": "standard",
+   "legs": "medium",
+   "build": "standard",
+   "body_length": 1.236,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.3,
+   "loin": 0.477,
+   "leg_width": 0.095,
+   "hind_angulation": 0.031,
+   "nose": [
+    0.321,
+    1.145
+   ],
+   "tail": {
+    "kind": "bob",
+    "angle": 20.0,
+    "length": 0.12,
+    "thickness": 0.1
+   },
+   "ears": {
+    "shape": "erect",
+    "size": "large",
+    "tip": "pointed"
+   }
+  },
+  "boxer": {
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:Male_fawn_Boxer_undocked.jpg",
+   "height_cm": 58.0,
+   "torso": "deep_lean",
+   "legs": "long",
+   "build": "standard",
+   "body_length": 1.131,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.274,
+   "loin": 0.474,
+   "leg_width": 0.085,
+   "hind_angulation": 0.141,
+   "nose": [
+    0.392,
+    1.185
+   ],
+   "tail": {
+    "kind": "bob",
+    "angle": 20.0,
+    "length": 0.12,
+    "thickness": 0.1
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "medium",
+    "tip": "rounded"
+   }
+  },
+  "brittany": {
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:Epagneul_Breton_(cropped).jpg",
+   "height_cm": 49.0,
+   "torso": "deep_lean",
+   "legs": "long",
+   "build": "slim",
+   "body_length": 1.357,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.239,
+   "loin": 0.409,
+   "leg_width": 0.117,
+   "hind_angulation": 0.124,
+   "nose": [
+    0.475,
+    1.26
+   ],
+   "tail": {
+    "kind": "bob",
+    "angle": 20.0,
+    "length": 0.12,
+    "thickness": 0.1
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "small",
+    "tip": "rounded"
+   }
+  },
+  "brussels_griffon": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 21.6,
+   "torso": "compact",
+   "legs": "short",
+   "build": "stocky",
+   "body_length": 1.263,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.213,
+   "loin": 0.414,
+   "leg_width": 0.109,
+   "hind_angulation": 0.034,
+   "nose": [
+    0.271,
+    1.197
+   ],
+   "tail": {
+    "kind": "bob",
+    "angle": 20.0,
+    "length": 0.12,
+    "thickness": 0.1
+   },
+   "ears": {
+    "shape": "semi_erect",
+    "size": "small",
+    "tip": "rounded"
+   }
+  },
+  "bull_terrier": {
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:Close_up_of_a_Bull_Terrier.jpg",
+   "height_cm": 54.6,
+   "torso": "standard",
+   "legs": "medium",
+   "build": "stocky",
+   "body_length": 1.302,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.334,
+   "loin": 0.46,
+   "leg_width": 0.114,
+   "hind_angulation": 0.003,
+   "nose": [
+    0.264,
+    1.028
+   ],
+   "tail": {
+    "kind": "straight",
+    "angle": -10.85,
+    "length": 0.424,
+    "thickness": 0.06
+   },
+   "ears": {
+    "shape": "erect",
+    "size": "medium",
+    "tip": "pointed"
+   }
+  },
+  "bulldog": {
+   "measured": true,
+   "photo": "https://www.rawpixel.com/image/3338086/free-photo-image-dog-animal-bulldog",
+   "height_cm": 36.9,
+   "torso": "broad_heavy",
+   "legs": "short",
+   "build": "stocky",
+   "body_length": 1.192,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.193,
+   "loin": 0.414,
+   "leg_width": 0.102,
+   "hind_angulation": 0.102,
+   "nose": [
+    0.08,
+    1.022
+   ],
+   "tail": {
+    "kind": "bob",
+    "angle": 20.0,
+    "length": 0.12,
+    "thickness": 0.1
+   },
+   "ears": {
+    "shape": "rose",
+    "size": "small",
+    "tip": "rounded"
+   }
+  },
+  "bullmastiff": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 65.0,
+   "torso": "broad_heavy",
+   "legs": "medium",
+   "build": "stocky",
+   "body_length": 1.308,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.348,
+   "loin": 0.419,
+   "leg_width": 0.112,
+   "hind_angulation": 0.098,
+   "nose": [
+    0.135,
+    1.085
+   ],
+   "tail": {
+    "kind": "straight",
+    "angle": -45.0,
+    "length": 0.5,
+    "thickness": 0.06
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "small",
+    "tip": "rounded"
+   }
+  },
+  "cairn_terrier": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 29.5,
+   "torso": "compact",
+   "legs": "short",
+   "build": "stocky",
+   "body_length": 1.263,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.213,
+   "loin": 0.414,
+   "leg_width": 0.109,
+   "hind_angulation": 0.034,
+   "nose": [
+    0.271,
+    1.197
+   ],
+   "tail": {
+    "kind": "straight",
+    "angle": -45.0,
+    "length": 0.5,
+    "thickness": 0.06
+   },
+   "ears": {
+    "shape": "erect",
+    "size": "small",
+    "tip": "pointed"
+   }
+  },
+  "cane_corso": {
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:CaneCorso_(12).jpg",
+   "height_cm": 64.0,
+   "torso": "broad_heavy",
+   "legs": "long",
+   "build": "stocky",
+   "body_length": 1.163,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.301,
+   "loin": 0.393,
+   "leg_width": 0.089,
+   "hind_angulation": 0.102,
+   "nose": [
+    0.27,
+    1.057
+   ],
+   "tail": {
+    "kind": "straight",
+    "angle": -45.0,
+    "length": 0.5,
+    "thickness": 0.06
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "small",
+    "tip": "rounded"
+   }
+  },
+  "cavalier": {
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:CarterBIS.Tiki.13.6.09.jpg",
+   "height_cm": 31.8,
+   "torso": "standard",
+   "legs": "short",
+   "build": "standard",
+   "body_length": 1.592,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.227,
+   "loin": 0.386,
+   "leg_width": 0.109,
+   "hind_angulation": 0.003,
+   "nose": [
+    0.245,
+    1.047
+   ],
+   "tail": {
+    "kind": "plume",
+    "angle": 5.0,
+    "length": 0.5,
+    "thickness": 0.14
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "large",
+    "tip": "rounded"
+   }
+  },
+  "cavapoo": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 33.0,
+   "torso": "fluffy_round",
+   "legs": "short",
+   "build": "standard",
+   "body_length": 1.4,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.213,
+   "loin": 0.29,
+   "leg_width": 0.168,
+   "hind_angulation": -0.009,
+   "nose": [
+    0.137,
+    1.046
+   ],
+   "tail": {
+    "kind": "plume",
+    "angle": 5.0,
+    "length": 0.5,
+    "thickness": 0.14
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "large",
+    "tip": "rounded"
+   }
+  },
+  "cesky_terrier": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 28.5,
+   "torso": "long_low",
+   "legs": "short",
+   "build": "standard",
+   "body_length": 1.644,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.213,
+   "loin": 0.304,
+   "leg_width": 0.109,
+   "hind_angulation": 0.042,
+   "nose": [
+    0.092,
+    1.251
+   ],
+   "tail": {
+    "kind": "straight",
+    "angle": -45.0,
+    "length": 0.5,
+    "thickness": 0.06
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "small",
+    "tip": "rounded"
+   }
+  },
+  "chesapeake_bay_retriever": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 59.5,
+   "torso": "standard",
+   "legs": "medium",
+   "build": "stocky",
+   "body_length": 1.3,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.337,
+   "loin": 0.417,
+   "leg_width": 0.109,
+   "hind_angulation": 0.006,
+   "nose": [
+    0.26,
+    1.118
+   ],
+   "tail": {
+    "kind": "straight",
+    "angle": -45.0,
+    "length": 0.5,
+    "thickness": 0.06
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "small",
+    "tip": "rounded"
+   }
+  },
+  "chihuahua": {
+   "measured": true,
+   "photo": "https://www.flickr.com/photos/93839835@N04/52523837389",
+   "height_cm": 16.5,
+   "torso": "standard",
+   "legs": "medium",
+   "build": "slim",
+   "body_length": 1.294,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.337,
+   "loin": 0.417,
+   "leg_width": 0.109,
+   "hind_angulation": -0.012,
+   "nose": [
+    0.283,
+    1.204
+   ],
+   "tail": {
+    "kind": "curled",
+    "angle": 70.0,
+    "length": 0.4,
+    "thickness": 0.09
+   },
+   "ears": {
+    "shape": "erect",
+    "size": "large",
+    "tip": "pointed"
+   }
+  },
+  "chihuahua_longcoat": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 19.0,
+   "torso": "standard",
+   "legs": "medium",
+   "build": "slim",
+   "body_length": 1.3,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.337,
+   "loin": 0.417,
+   "leg_width": 0.109,
+   "hind_angulation": 0.006,
+   "nose": [
+    0.26,
+    1.118
+   ],
+   "tail": {
+    "kind": "slight",
+    "angle": 35.0,
+    "length": 0.5,
+    "thickness": 0.07
+   },
+   "ears": {
+    "shape": "erect",
+    "size": "large",
+    "tip": "pointed"
+   }
+  },
+  "chinese_crested": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 28.5,
+   "torso": "standard",
+   "legs": "medium",
+   "build": "slim",
+   "body_length": 1.3,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.337,
+   "loin": 0.417,
+   "leg_width": 0.109,
+   "hind_angulation": 0.006,
+   "nose": [
+    0.26,
+    1.118
+   ],
+   "tail": {
+    "kind": "plume",
+    "angle": 5.0,
+    "length": 0.5,
+    "thickness": 0.14
+   },
+   "ears": {
+    "shape": "erect",
+    "size": "large",
+    "tip": "pointed"
+   }
+  },
+  "chow_chow": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 50.2,
+   "torso": "broad_heavy",
+   "legs": "medium",
+   "build": "stocky",
+   "body_length": 1.308,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.348,
+   "loin": 0.419,
+   "leg_width": 0.112,
+   "hind_angulation": 0.098,
+   "nose": [
+    0.135,
+    1.085
+   ],
+   "tail": {
+    "kind": "curled",
+    "angle": 70.0,
+    "length": 0.4,
+    "thickness": 0.09
+   },
+   "ears": {
+    "shape": "erect",
+    "size": "small",
+    "tip": "rounded"
+   }
+  },
+  "cockapoo": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 31.8,
+   "torso": "standard",
+   "legs": "medium",
+   "build": "standard",
+   "body_length": 1.3,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.337,
+   "loin": 0.417,
+   "leg_width": 0.109,
+   "hind_angulation": 0.006,
+   "nose": [
+    0.26,
+    1.118
+   ],
+   "tail": {
+    "kind": "plume",
+    "angle": 5.0,
+    "length": 0.5,
+    "thickness": 0.14
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "large",
+    "tip": "rounded"
+   }
+  },
+  "cocker_spaniel": {
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:Zahir_the_English_Cocker_Spaniel.jpg",
+   "height_cm": 39.2,
+   "torso": "standard",
+   "legs": "medium",
+   "build": "standard",
+   "body_length": 1.374,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.337,
+   "loin": 0.424,
+   "leg_width": 0.109,
+   "hind_angulation": -0.006,
+   "nose": [
+    0.359,
+    1.166
+   ],
+   "tail": {
+    "kind": "bob",
+    "angle": 20.0,
+    "length": 0.12,
+    "thickness": 0.1
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "large",
+    "tip": "rounded"
+   }
+  },
+  "cocker_spaniel_american": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 36.8,
+   "torso": "standard",
+   "legs": "short",
+   "build": "standard",
+   "body_length": 1.408,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.227,
+   "loin": 0.403,
+   "leg_width": 0.109,
+   "hind_angulation": 0.006,
+   "nose": [
+    0.26,
+    1.078
+   ],
+   "tail": {
+    "kind": "bob",
+    "angle": 20.0,
+    "length": 0.12,
+    "thickness": 0.1
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "large",
+    "tip": "rounded"
+   }
+  },
+  "corgi_cardigan": {
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:NordJW-06_Mudpaws_Duke_Silver.jpg",
+   "height_cm": 30.0,
+   "torso": "long_low",
+   "legs": "short",
+   "build": "stocky",
+   "body_length": 1.46,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.213,
+   "loin": 0.256,
+   "leg_width": 0.163,
+   "hind_angulation": 0.08,
+   "nose": [
+    0.104,
+    1.05
+   ],
+   "tail": {
+    "kind": "plume",
+    "angle": 5.0,
+    "length": 0.5,
+    "thickness": 0.14
+   },
+   "ears": {
+    "shape": "erect",
+    "size": "large",
+    "tip": "rounded"
+   }
+  },
+  "corgi_pembroke": {
+   "measured": true,
+   "photo": "https://www.flickr.com/photos/102570359@N08/54897523013",
+   "height_cm": 27.5,
+   "torso": "long_low",
+   "legs": "short",
+   "build": "stocky",
+   "body_length": 1.422,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.179,
+   "loin": 0.361,
+   "leg_width": 0.098,
+   "hind_angulation": 0.042,
+   "nose": [
+    0.081,
+    1.251
+   ],
+   "tail": {
+    "kind": "bob",
+    "angle": 20.0,
+    "length": 0.12,
+    "thickness": 0.1
+   },
+   "ears": {
+    "shape": "erect",
+    "size": "large",
+    "tip": "rounded"
+   }
+  },
+  "coton_de_tulear": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 25.5,
+   "torso": "fluffy_round",
+   "legs": "short",
+   "build": "standard",
+   "body_length": 1.4,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.213,
+   "loin": 0.29,
+   "leg_width": 0.168,
+   "hind_angulation": -0.009,
+   "nose": [
+    0.137,
+    1.046
+   ],
+   "tail": {
+    "kind": "curled",
+    "angle": 70.0,
+    "length": 0.4,
+    "thickness": 0.09
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "medium",
+    "tip": "rounded"
+   }
+  },
+  "dachshund": {
+   "measured": true,
+   "photo": "https://www.flickr.com/photos/158652122@N02/51353409009",
+   "height_cm": 21.6,
+   "torso": "long_low",
+   "legs": "short",
+   "build": "slim",
+   "body_length": 1.945,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.188,
+   "loin": 0.239,
+   "leg_width": 0.109,
+   "hind_angulation": 0.027,
+   "nose": [
+    0.237,
+    1.276
+   ],
+   "tail": {
+    "kind": "straight",
+    "angle": -45.0,
+    "length": 0.5,
+    "thickness": 0.06
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "large",
+    "tip": "rounded"
+   }
+  },
+  "dachshund_longhaired": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 21.5,
+   "torso": "long_low",
+   "legs": "short",
+   "build": "slim",
+   "body_length": 1.644,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.213,
+   "loin": 0.304,
+   "leg_width": 0.109,
+   "hind_angulation": 0.042,
+   "nose": [
+    0.092,
+    1.251
+   ],
+   "tail": {
+    "kind": "plume",
+    "angle": 5.0,
+    "length": 0.5,
+    "thickness": 0.14
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "large",
+    "tip": "rounded"
+   }
+  },
+  "dachshund_wirehaired": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 21.5,
+   "torso": "long_low",
+   "legs": "short",
+   "build": "slim",
+   "body_length": 1.644,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.213,
+   "loin": 0.304,
+   "leg_width": 0.109,
+   "hind_angulation": 0.042,
+   "nose": [
+    0.092,
+    1.251
+   ],
+   "tail": {
+    "kind": "straight",
+    "angle": -45.0,
+    "length": 0.5,
+    "thickness": 0.06
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "medium",
+    "tip": "rounded"
+   }
+  },
+  "dalmatian": {
+   "measured": true,
+   "photo": "https://www.flickr.com/photos/12949199@N00/147546627",
+   "height_cm": 58.0,
+   "torso": "deep_lean",
+   "legs": "long",
+   "build": "slim",
+   "body_length": 1.107,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.272,
+   "loin": 0.515,
+   "leg_width": 0.092,
+   "hind_angulation": 0.054,
+   "nose": [
+    0.224,
+    1.177
+   ],
+   "tail": {
+    "kind": "straight",
+    "angle": -45.0,
+    "length": 0.5,
+    "thickness": 0.06
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "medium",
+    "tip": "rounded"
+   }
+  },
+  "dandie_dinmont": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 24.0,
+   "torso": "long_low",
+   "legs": "short",
+   "build": "stocky",
+   "body_length": 1.644,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.213,
+   "loin": 0.304,
+   "leg_width": 0.109,
+   "hind_angulation": 0.042,
+   "nose": [
+    0.092,
+    1.251
+   ],
+   "tail": {
+    "kind": "slight",
+    "angle": 35.0,
+    "length": 0.5,
+    "thickness": 0.07
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "large",
+    "tip": "rounded"
+   }
+  },
+  "doberman": {
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:Jean_Dark_Sn%C3%B6_of_Sweden.jpg",
+   "height_cm": 67.8,
+   "torso": "deep_lean",
+   "legs": "long",
+   "build": "slim",
+   "body_length": 1.147,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.454,
+   "loin": 0.624,
+   "leg_width": 0.096,
+   "hind_angulation": 0.074,
+   "nose": [
+    0.467,
+    1.172
+   ],
+   "tail": {
+    "kind": "bob",
+    "angle": 20.0,
+    "length": 0.12,
+    "thickness": 0.1
+   },
+   "ears": {
+    "shape": "erect",
+    "size": "large",
+    "tip": "pointed"
+   }
+  },
+  "english_pointer": {
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:English-pointer-164115.jpg",
+   "height_cm": 64.8,
+   "torso": "deep_lean",
+   "legs": "long",
+   "build": "slim",
+   "body_length": 1.108,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.372,
+   "loin": 0.542,
+   "leg_width": 0.101,
+   "hind_angulation": 0.032,
+   "nose": [
+    0.398,
+    1.177
+   ],
+   "tail": {
+    "kind": "straight",
+    "angle": -19.65,
+    "length": 0.432,
+    "thickness": 0.06
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "medium",
+    "tip": "pointed"
+   }
+  },
+  "english_toy_spaniel": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 25.5,
+   "torso": "standard",
+   "legs": "short",
+   "build": "standard",
+   "body_length": 1.408,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.227,
+   "loin": 0.403,
+   "leg_width": 0.109,
+   "hind_angulation": 0.006,
+   "nose": [
+    0.26,
+    1.078
+   ],
+   "tail": {
+    "kind": "plume",
+    "angle": 5.0,
+    "length": 0.5,
+    "thickness": 0.14
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "large",
+    "tip": "rounded"
+   }
+  },
+  "english_toy_terrier": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 27.5,
+   "torso": "deep_lean",
+   "legs": "long",
+   "build": "slim",
+   "body_length": 1.163,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.377,
+   "loin": 0.546,
+   "leg_width": 0.096,
+   "hind_angulation": 0.075,
+   "nose": [
+    0.398,
+    1.177
+   ],
+   "tail": {
+    "kind": "long_thin",
+    "angle": -65.0,
+    "length": 0.55,
+    "thickness": 0.045
+   },
+   "ears": {
+    "shape": "erect",
+    "size": "large",
+    "tip": "pointed"
+   }
+  },
+  "french_bulldog": {
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:French_Bulldog_circa_1901.jpg",
+   "height_cm": 29.5,
+   "torso": "compact",
+   "legs": "short",
+   "build": "stocky",
+   "body_length": 1.263,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.276,
+   "loin": 0.5,
+   "leg_width": 0.101,
+   "hind_angulation": 0.085,
+   "nose": [
+    0.198,
+    1.197
+   ],
+   "tail": {
+    "kind": "bob",
+    "angle": 20.0,
+    "length": 0.12,
+    "thickness": 0.1
+   },
+   "ears": {
+    "shape": "erect",
+    "size": "large",
+    "tip": "rounded"
+   }
+  },
+  "fu_quan": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 41.5,
+   "torso": "fluffy_round",
+   "legs": "short",
+   "build": "stocky",
+   "body_length": 1.4,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.213,
+   "loin": 0.29,
+   "leg_width": 0.168,
+   "hind_angulation": -0.009,
+   "nose": [
+    0.137,
+    1.046
+   ],
+   "tail": {
+    "kind": "curled",
+    "angle": 70.0,
+    "length": 0.4,
+    "thickness": 0.09
+   },
+   "ears": {
+    "shape": "erect",
+    "size": "small",
+    "tip": "rounded"
+   }
+  },
+  "german_hunting_terrier": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 36.5,
+   "torso": "standard",
+   "legs": "medium",
+   "build": "stocky",
+   "body_length": 1.3,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.337,
+   "loin": 0.417,
+   "leg_width": 0.109,
+   "hind_angulation": 0.006,
+   "nose": [
+    0.26,
+    1.118
+   ],
+   "tail": {
+    "kind": "straight",
+    "angle": -45.0,
+    "length": 0.5,
+    "thickness": 0.06
+   },
+   "ears": {
+    "shape": "folded",
+    "size": "small",
+    "tip": "pointed"
+   }
+  },
+  "german_shepherd": {
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:LaikaRosenhof.jpg",
+   "height_cm": 60.0,
+   "torso": "standard",
+   "legs": "long",
+   "build": "standard",
+   "body_length": 1.44,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.321,
+   "loin": 0.406,
+   "leg_width": 0.107,
+   "hind_angulation": 0.082,
+   "nose": [
+    0.424,
+    1.078
+   ],
+   "tail": {
+    "kind": "plume",
+    "angle": 5.0,
+    "length": 0.5,
+    "thickness": 0.14
+   },
+   "ears": {
+    "shape": "erect",
+    "size": "large",
+    "tip": "pointed"
+   }
+  },
+  "german_shorthaired_pointer": {
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:Lord_KS_Vom_Nonnenhaus_(cropped).jpg",
+   "height_cm": 62.2,
+   "torso": "deep_lean",
+   "legs": "long",
+   "build": "slim",
+   "body_length": 1.204,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.305,
+   "loin": 0.539,
+   "leg_width": 0.078,
+   "hind_angulation": 0.075,
+   "nose": [
+    0.474,
+    1.163
+   ],
+   "tail": {
+    "kind": "bob",
+    "angle": 20.0,
+    "length": 0.12,
+    "thickness": 0.1
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "medium",
+    "tip": "rounded"
+   }
+  },
+  "german_wirehaired_pointer": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 62.5,
+   "torso": "standard",
+   "legs": "long",
+   "build": "standard",
+   "body_length": 1.408,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.387,
+   "loin": 0.467,
+   "leg_width": 0.109,
+   "hind_angulation": 0.006,
+   "nose": [
+    0.26,
+    1.078
+   ],
+   "tail": {
+    "kind": "bob",
+    "angle": 20.0,
+    "length": 0.12,
+    "thickness": 0.1
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "medium",
+    "tip": "rounded"
+   }
+  },
+  "giant_schnauzer": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 65.0,
+   "torso": "standard",
+   "legs": "long",
+   "build": "stocky",
+   "body_length": 1.408,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.387,
+   "loin": 0.467,
+   "leg_width": 0.109,
+   "hind_angulation": 0.006,
+   "nose": [
+    0.26,
+    1.078
+   ],
+   "tail": {
+    "kind": "bob",
+    "angle": 20.0,
+    "length": 0.12,
+    "thickness": 0.1
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "medium",
+    "tip": "rounded"
+   }
+  },
+  "golden_retriever": {
+   "measured": true,
+   "photo": "https://www.flickr.com/photos/37402137@N05/51383386862",
+   "height_cm": 56.0,
+   "torso": "standard",
+   "legs": "medium",
+   "build": "standard",
+   "body_length": 1.3,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.337,
+   "loin": 0.417,
+   "leg_width": 0.109,
+   "hind_angulation": 0.006,
+   "nose": [
+    0.261,
+    1.121
+   ],
+   "tail": {
+    "kind": "plume",
+    "angle": 52.25,
+    "length": 0.5,
+    "thickness": 0.14
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "medium",
+    "tip": "rounded"
+   }
+  },
+  "goldendoodle": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 57.0,
+   "torso": "standard",
+   "legs": "medium",
+   "build": "standard",
+   "body_length": 1.3,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.337,
+   "loin": 0.417,
+   "leg_width": 0.109,
+   "hind_angulation": 0.006,
+   "nose": [
+    0.26,
+    1.118
+   ],
+   "tail": {
+    "kind": "plume",
+    "angle": 5.0,
+    "length": 0.5,
+    "thickness": 0.14
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "medium",
+    "tip": "rounded"
+   }
+  },
+  "great_dane": {
+   "measured": true,
+   "photo": "https://www.rawpixel.com/image/13759904/bloedhond-sint-hubertushond-1904-1905-anonymous",
+   "height_cm": 81.5,
+   "torso": "deep_lean",
+   "legs": "long",
+   "build": "slim",
+   "body_length": 1.178,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.377,
+   "loin": 0.546,
+   "leg_width": 0.123,
+   "hind_angulation": 0.064,
+   "nose": [
+    0.398,
+    1.182
+   ],
+   "tail": {
+    "kind": "straight",
+    "angle": -45.0,
+    "length": 0.5,
+    "thickness": 0.06
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "medium",
+    "tip": "rounded"
+   }
+  },
+  "great_pyrenees": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 72.5,
+   "torso": "broad_heavy",
+   "legs": "medium",
+   "build": "stocky",
+   "body_length": 1.308,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.348,
+   "loin": 0.419,
+   "leg_width": 0.112,
+   "hind_angulation": 0.098,
+   "nose": [
+    0.135,
+    1.085
+   ],
+   "tail": {
+    "kind": "slight",
+    "angle": 35.0,
+    "length": 0.5,
+    "thickness": 0.07
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "small",
+    "tip": "rounded"
+   }
+  },
+  "greyhound": {
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:GraceTheGreyhound.jpg",
+   "height_cm": 71.5,
+   "torso": "deep_lean",
+   "legs": "long",
+   "build": "slim",
+   "body_length": 1.163,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.433,
+   "loin": 0.603,
+   "leg_width": 0.073,
+   "hind_angulation": 0.084,
+   "nose": [
+    0.246,
+    1.016
+   ],
+   "tail": {
+    "kind": "long_thin",
+    "angle": -65.0,
+    "length": 0.55,
+    "thickness": 0.045
+   },
+   "ears": {
+    "shape": "rose",
+    "size": "small",
+    "tip": "pointed"
+   }
+  },
+  "griffon_belge": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 25.5,
+   "torso": "compact",
+   "legs": "short",
+   "build": "stocky",
+   "body_length": 1.263,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.213,
+   "loin": 0.414,
+   "leg_width": 0.109,
+   "hind_angulation": 0.034,
+   "nose": [
+    0.271,
+    1.197
+   ],
+   "tail": {
+    "kind": "bob",
+    "angle": 20.0,
+    "length": 0.12,
+    "thickness": 0.1
+   },
+   "ears": {
+    "shape": "semi_erect",
+    "size": "small",
+    "tip": "rounded"
+   }
+  },
+  "hairless_dog": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 45.5,
+   "torso": "deep_lean",
+   "legs": "long",
+   "build": "slim",
+   "body_length": 1.163,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.377,
+   "loin": 0.546,
+   "leg_width": 0.096,
+   "hind_angulation": 0.075,
+   "nose": [
+    0.398,
+    1.177
+   ],
+   "tail": {
+    "kind": "long_thin",
+    "angle": -65.0,
+    "length": 0.55,
+    "thickness": 0.045
+   },
+   "ears": {
+    "shape": "erect",
+    "size": "large",
+    "tip": "pointed"
+   }
+  },
+  "havanese": {
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:A_havanese_dog.jpg",
+   "height_cm": 25.0,
+   "torso": "fluffy_round",
+   "legs": "short",
+   "build": "standard",
+   "body_length": 1.4,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.213,
+   "loin": 0.29,
+   "leg_width": 0.164,
+   "hind_angulation": 0.021,
+   "nose": [
+    0.196,
+    1.179
+   ],
+   "tail": {
+    "kind": "curled",
+    "angle": 70.0,
+    "length": 0.4,
+    "thickness": 0.09
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "medium",
+    "tip": "rounded"
+   }
+  },
+  "husky": {
+   "measured": true,
+   "photo": "https://www.rawpixel.com/image/5913343/image-background-public-domain-dog",
+   "height_cm": 55.0,
+   "torso": "standard",
+   "legs": "medium",
+   "build": "standard",
+   "body_length": 1.482,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.337,
+   "loin": 0.417,
+   "leg_width": 0.134,
+   "hind_angulation": 0.006,
+   "nose": [
+    0.26,
+    1.118
+   ],
+   "tail": {
+    "kind": "slight",
+    "angle": -29.25,
+    "length": 0.324,
+    "thickness": 0.07
+   },
+   "ears": {
+    "shape": "erect",
+    "size": "medium",
+    "tip": "pointed"
+   }
+  },
+  "irish_setter": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 60.5,
+   "torso": "deep_lean",
+   "legs": "long",
+   "build": "slim",
+   "body_length": 1.163,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.377,
+   "loin": 0.546,
+   "leg_width": 0.096,
+   "hind_angulation": 0.075,
+   "nose": [
+    0.398,
+    1.177
+   ],
+   "tail": {
+    "kind": "plume",
+    "angle": 5.0,
+    "length": 0.5,
+    "thickness": 0.14
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "large",
+    "tip": "rounded"
+   }
+  },
+  "italian_greyhound": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 35.0,
+   "torso": "deep_lean",
+   "legs": "long",
+   "build": "slim",
+   "body_length": 1.163,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.377,
+   "loin": 0.546,
+   "leg_width": 0.096,
+   "hind_angulation": 0.075,
+   "nose": [
+    0.398,
+    1.177
+   ],
+   "tail": {
+    "kind": "long_thin",
+    "angle": -65.0,
+    "length": 0.55,
+    "thickness": 0.045
+   },
+   "ears": {
+    "shape": "rose",
+    "size": "small",
+    "tip": "pointed"
+   }
+  },
+  "jack_russell": {
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:Jack_Russell_Terrier_in_Park.jpg",
+   "height_cm": 27.5,
+   "torso": "standard",
+   "legs": "medium",
+   "build": "slim",
+   "body_length": 1.3,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.364,
+   "loin": 0.504,
+   "leg_width": 0.109,
+   "hind_angulation": 0.006,
+   "nose": [
+    0.289,
+    1.196
+   ],
+   "tail": {
+    "kind": "straight",
+    "angle": -45.0,
+    "length": 0.5,
+    "thickness": 0.06
+   },
+   "ears": {
+    "shape": "semi_erect",
+    "size": "small",
+    "tip": "pointed"
+   }
+  },
+  "japanese_chin": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 24.6,
+   "torso": "standard",
+   "legs": "short",
+   "build": "standard",
+   "body_length": 1.408,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.227,
+   "loin": 0.403,
+   "leg_width": 0.109,
+   "hind_angulation": 0.006,
+   "nose": [
+    0.26,
+    1.078
+   ],
+   "tail": {
+    "kind": "curled",
+    "angle": 70.0,
+    "length": 0.4,
+    "thickness": 0.09
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "small",
+    "tip": "rounded"
+   }
+  },
+  "japanese_spitz": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 33.0,
+   "torso": "fluffy_round",
+   "legs": "medium",
+   "build": "standard",
+   "body_length": 1.4,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.338,
+   "loin": 0.378,
+   "leg_width": 0.168,
+   "hind_angulation": -0.004,
+   "nose": [
+    0.152,
+    1.046
+   ],
+   "tail": {
+    "kind": "curled",
+    "angle": 70.0,
+    "length": 0.4,
+    "thickness": 0.09
+   },
+   "ears": {
+    "shape": "erect",
+    "size": "small",
+    "tip": "pointed"
+   }
+  },
+  "keeshond": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 49.0,
+   "torso": "fluffy_round",
+   "legs": "medium",
+   "build": "standard",
+   "body_length": 1.4,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.338,
+   "loin": 0.378,
+   "leg_width": 0.168,
+   "hind_angulation": -0.004,
+   "nose": [
+    0.152,
+    1.046
+   ],
+   "tail": {
+    "kind": "curled",
+    "angle": 70.0,
+    "length": 0.4,
+    "thickness": 0.09
+   },
+   "ears": {
+    "shape": "erect",
+    "size": "small",
+    "tip": "pointed"
+   }
+  },
+  "labradoodle": {
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:Australian_Chocolate_Labradoodle.jpg",
+   "height_cm": 57.1,
+   "torso": "standard",
+   "legs": "medium",
+   "build": "standard",
+   "body_length": 1.263,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.337,
+   "loin": 0.417,
+   "leg_width": 0.126,
+   "hind_angulation": 0.006,
+   "nose": [
+    0.205,
+    1.118
+   ],
+   "tail": {
+    "kind": "plume",
+    "angle": 5.0,
+    "length": 0.5,
+    "thickness": 0.14
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "medium",
+    "tip": "rounded"
+   }
+  },
+  "labrador": {
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:Labrador_on_Quantock_(2175262184).jpg",
+   "height_cm": 55.8,
+   "torso": "standard",
+   "legs": "medium",
+   "build": "standard",
+   "body_length": 1.29,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.317,
+   "loin": 0.452,
+   "leg_width": 0.098,
+   "hind_angulation": 0.032,
+   "nose": [
+    0.256,
+    1.151
+   ],
+   "tail": {
+    "kind": "straight",
+    "angle": -23.35,
+    "length": 0.519,
+    "thickness": 0.06
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "medium",
+    "tip": "rounded"
+   }
+  },
+  "lakeland_terrier": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 35.9,
+   "torso": "standard",
+   "legs": "medium",
+   "build": "standard",
+   "body_length": 1.3,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.337,
+   "loin": 0.417,
+   "leg_width": 0.109,
+   "hind_angulation": 0.006,
+   "nose": [
+    0.26,
+    1.118
+   ],
+   "tail": {
+    "kind": "straight",
+    "angle": -45.0,
+    "length": 0.5,
+    "thickness": 0.06
+   },
+   "ears": {
+    "shape": "folded",
+    "size": "small",
+    "tip": "pointed"
+   }
+  },
+  "lhasa_apso": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 25.0,
+   "torso": "fluffy_round",
+   "legs": "short",
+   "build": "standard",
+   "body_length": 1.4,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.213,
+   "loin": 0.29,
+   "leg_width": 0.168,
+   "hind_angulation": -0.009,
+   "nose": [
+    0.137,
+    1.046
+   ],
+   "tail": {
+    "kind": "curled",
+    "angle": 70.0,
+    "length": 0.4,
+    "thickness": 0.09
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "medium",
+    "tip": "rounded"
+   }
+  },
+  "lowchen": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 29.0,
+   "torso": "fluffy_round",
+   "legs": "medium",
+   "build": "standard",
+   "body_length": 1.4,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.338,
+   "loin": 0.378,
+   "leg_width": 0.168,
+   "hind_angulation": -0.004,
+   "nose": [
+    0.152,
+    1.046
+   ],
+   "tail": {
+    "kind": "slight",
+    "angle": 35.0,
+    "length": 0.5,
+    "thickness": 0.07
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "medium",
+    "tip": "rounded"
+   }
+  },
+  "malamute": {
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:Alaskan_Malamute.jpg",
+   "height_cm": 61.0,
+   "torso": "broad_heavy",
+   "legs": "medium",
+   "build": "stocky",
+   "body_length": 1.351,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.348,
+   "loin": 0.419,
+   "leg_width": 0.138,
+   "hind_angulation": 0.11,
+   "nose": [
+    0.162,
+    1.105
+   ],
+   "tail": {
+    "kind": "curled",
+    "angle": 70.0,
+    "length": 0.4,
+    "thickness": 0.09
+   },
+   "ears": {
+    "shape": "erect",
+    "size": "small",
+    "tip": "pointed"
+   }
+  },
+  "maltese": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 22.2,
+   "torso": "fluffy_round",
+   "legs": "short",
+   "build": "slim",
+   "body_length": 1.4,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.213,
+   "loin": 0.29,
+   "leg_width": 0.168,
+   "hind_angulation": -0.009,
+   "nose": [
+    0.137,
+    1.046
+   ],
+   "tail": {
+    "kind": "slight",
+    "angle": 35.0,
+    "length": 0.5,
+    "thickness": 0.07
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "medium",
+    "tip": "rounded"
+   }
+  },
+  "maltipoo": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 28.0,
+   "torso": "fluffy_round",
+   "legs": "short",
+   "build": "standard",
+   "body_length": 1.4,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.213,
+   "loin": 0.29,
+   "leg_width": 0.168,
+   "hind_angulation": -0.009,
+   "nose": [
+    0.137,
+    1.046
+   ],
+   "tail": {
+    "kind": "slight",
+    "angle": 35.0,
+    "length": 0.5,
+    "thickness": 0.07
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "medium",
+    "tip": "rounded"
+   }
+  },
+  "manchester_terrier": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 39.5,
+   "torso": "standard",
+   "legs": "medium",
+   "build": "slim",
+   "body_length": 1.3,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.337,
+   "loin": 0.417,
+   "leg_width": 0.109,
+   "hind_angulation": 0.006,
+   "nose": [
+    0.26,
+    1.118
+   ],
+   "tail": {
+    "kind": "long_thin",
+    "angle": -65.0,
+    "length": 0.55,
+    "thickness": 0.045
+   },
+   "ears": {
+    "shape": "folded",
+    "size": "small",
+    "tip": "pointed"
+   }
+  },
+  "mastiff": {
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:Mastino_Napoletano_R%C3%BCde_clp.JPG",
+   "height_cm": 73.0,
+   "torso": "broad_heavy",
+   "legs": "medium",
+   "build": "stocky",
+   "body_length": 1.216,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.342,
+   "loin": 0.458,
+   "leg_width": 0.1,
+   "hind_angulation": 0.085,
+   "nose": [
+    0.084,
+    1.085
+   ],
+   "tail": {
+    "kind": "straight",
+    "angle": -43.3,
+    "length": 0.466,
+    "thickness": 0.06
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "small",
+    "tip": "rounded"
+   }
+  },
+  "miniature_american_shepherd": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 39.4,
+   "torso": "standard",
+   "legs": "medium",
+   "build": "standard",
+   "body_length": 1.3,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.337,
+   "loin": 0.417,
+   "leg_width": 0.109,
+   "hind_angulation": 0.006,
+   "nose": [
+    0.26,
+    1.118
+   ],
+   "tail": {
+    "kind": "bob",
+    "angle": 20.0,
+    "length": 0.12,
+    "thickness": 0.1
+   },
+   "ears": {
+    "shape": "semi_erect",
+    "size": "medium",
+    "tip": "rounded"
+   }
+  },
+  "miniature_pinscher": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 27.5,
+   "torso": "standard",
+   "legs": "medium",
+   "build": "slim",
+   "body_length": 1.3,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.337,
+   "loin": 0.417,
+   "leg_width": 0.109,
+   "hind_angulation": 0.006,
+   "nose": [
+    0.26,
+    1.118
+   ],
+   "tail": {
+    "kind": "bob",
+    "angle": 20.0,
+    "length": 0.12,
+    "thickness": 0.1
+   },
+   "ears": {
+    "shape": "erect",
+    "size": "large",
+    "tip": "pointed"
+   }
+  },
+  "newfoundland": {
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:Ohle01.jpg",
+   "height_cm": 68.5,
+   "torso": "broad_heavy",
+   "legs": "medium",
+   "build": "stocky",
+   "body_length": 1.348,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.348,
+   "loin": 0.388,
+   "leg_width": 0.154,
+   "hind_angulation": 0.049,
+   "nose": [
+    0.159,
+    1.056
+   ],
+   "tail": {
+    "kind": "plume",
+    "angle": 5.0,
+    "length": 0.5,
+    "thickness": 0.14
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "small",
+    "tip": "rounded"
+   }
+  },
+  "norfolk_terrier": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 25.0,
+   "torso": "compact",
+   "legs": "short",
+   "build": "stocky",
+   "body_length": 1.263,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.213,
+   "loin": 0.414,
+   "leg_width": 0.109,
+   "hind_angulation": 0.034,
+   "nose": [
+    0.271,
+    1.197
+   ],
+   "tail": {
+    "kind": "straight",
+    "angle": -45.0,
+    "length": 0.5,
+    "thickness": 0.06
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "small",
+    "tip": "rounded"
+   }
+  },
+  "norwegian_lundehund": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 35.0,
+   "torso": "standard",
+   "legs": "medium",
+   "build": "slim",
+   "body_length": 1.3,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.337,
+   "loin": 0.417,
+   "leg_width": 0.109,
+   "hind_angulation": 0.006,
+   "nose": [
+    0.26,
+    1.118
+   ],
+   "tail": {
+    "kind": "curled",
+    "angle": 70.0,
+    "length": 0.4,
+    "thickness": 0.09
+   },
+   "ears": {
+    "shape": "erect",
+    "size": "medium",
+    "tip": "pointed"
+   }
+  },
+  "norwich_terrier": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 25.0,
+   "torso": "compact",
+   "legs": "short",
+   "build": "stocky",
+   "body_length": 1.263,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.213,
+   "loin": 0.414,
+   "leg_width": 0.109,
+   "hind_angulation": 0.034,
+   "nose": [
+    0.271,
+    1.197
+   ],
+   "tail": {
+    "kind": "straight",
+    "angle": -45.0,
+    "length": 0.5,
+    "thickness": 0.06
+   },
+   "ears": {
+    "shape": "erect",
+    "size": "small",
+    "tip": "pointed"
+   }
+  },
+  "nova_scotia_toller": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 48.0,
+   "torso": "standard",
+   "legs": "medium",
+   "build": "standard",
+   "body_length": 1.3,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.337,
+   "loin": 0.417,
+   "leg_width": 0.109,
+   "hind_angulation": 0.006,
+   "nose": [
+    0.26,
+    1.118
+   ],
+   "tail": {
+    "kind": "plume",
+    "angle": 5.0,
+    "length": 0.5,
+    "thickness": 0.14
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "small",
+    "tip": "rounded"
+   }
+  },
+  "old_english_sheepdog": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 58.5,
+   "torso": "fluffy_round",
+   "legs": "medium",
+   "build": "stocky",
+   "body_length": 1.4,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.338,
+   "loin": 0.378,
+   "leg_width": 0.168,
+   "hind_angulation": -0.004,
+   "nose": [
+    0.152,
+    1.046
+   ],
+   "tail": {
+    "kind": "bob",
+    "angle": 20.0,
+    "length": 0.12,
+    "thickness": 0.1
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "small",
+    "tip": "rounded"
+   }
+  },
+  "papillon": {
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:Outdoor_Continental_Toy_Spaniel_Papillon.jpeg",
+   "height_cm": 28.0,
+   "torso": "standard",
+   "legs": "medium",
+   "build": "slim",
+   "body_length": 1.212,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.249,
+   "loin": 0.347,
+   "leg_width": 0.115,
+   "hind_angulation": -0.006,
+   "nose": [
+    0.211,
+    1.041
+   ],
+   "tail": {
+    "kind": "curled",
+    "angle": 70.0,
+    "length": 0.4,
+    "thickness": 0.09
+   },
+   "ears": {
+    "shape": "erect",
+    "size": "large",
+    "tip": "pointed"
+   }
+  },
+  "pekingese": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 19.0,
+   "torso": "fluffy_round",
+   "legs": "short",
+   "build": "stocky",
+   "body_length": 1.4,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.213,
+   "loin": 0.29,
+   "leg_width": 0.168,
+   "hind_angulation": -0.009,
+   "nose": [
+    0.137,
+    1.046
+   ],
+   "tail": {
+    "kind": "curled",
+    "angle": 70.0,
+    "length": 0.4,
+    "thickness": 0.09
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "medium",
+    "tip": "rounded"
+   }
+  },
+  "petit_brabancon": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 25.5,
+   "torso": "compact",
+   "legs": "short",
+   "build": "stocky",
+   "body_length": 1.263,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.213,
+   "loin": 0.414,
+   "leg_width": 0.109,
+   "hind_angulation": 0.034,
+   "nose": [
+    0.271,
+    1.197
+   ],
+   "tail": {
+    "kind": "bob",
+    "angle": 20.0,
+    "length": 0.12,
+    "thickness": 0.1
+   },
+   "ears": {
+    "shape": "semi_erect",
+    "size": "small",
+    "tip": "rounded"
+   }
+  },
+  "phalene": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 24.0,
+   "torso": "standard",
+   "legs": "medium",
+   "build": "slim",
+   "body_length": 1.3,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.337,
+   "loin": 0.417,
+   "leg_width": 0.109,
+   "hind_angulation": 0.006,
+   "nose": [
+    0.26,
+    1.118
+   ],
+   "tail": {
+    "kind": "curled",
+    "angle": 70.0,
+    "length": 0.4,
+    "thickness": 0.09
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "large",
+    "tip": "rounded"
+   }
+  },
+  "pitbull": {
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:01._Bull_and_Terrier,_Paris_1863._%22Rose%22.png",
+   "height_cm": 48.2,
+   "torso": "standard",
+   "legs": "medium",
+   "build": "stocky",
+   "body_length": 1.203,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.371,
+   "loin": 0.502,
+   "leg_width": 0.096,
+   "hind_angulation": 0.053,
+   "nose": [
+    0.287,
+    1.048
+   ],
+   "tail": {
+    "kind": "straight",
+    "angle": -45.0,
+    "length": 0.5,
+    "thickness": 0.06
+   },
+   "ears": {
+    "shape": "rose",
+    "size": "small",
+    "tip": "rounded"
+   }
+  },
+  "pomeranian": {
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:Pomeranian.JPG",
+   "height_cm": 21.0,
+   "torso": "fluffy_round",
+   "legs": "short",
+   "build": "stocky",
+   "body_length": 1.343,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.213,
+   "loin": 0.253,
+   "leg_width": 0.168,
+   "hind_angulation": -0.01,
+   "nose": [
+    0.097,
+    1.046
+   ],
+   "tail": {
+    "kind": "curled",
+    "angle": 70.0,
+    "length": 0.4,
+    "thickness": 0.09
+   },
+   "ears": {
+    "shape": "erect",
+    "size": "small",
+    "tip": "pointed"
+   }
+  },
+  "poodle_miniature": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 31.5,
+   "torso": "fluffy_round",
+   "legs": "medium",
+   "build": "slim",
+   "body_length": 1.4,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.338,
+   "loin": 0.378,
+   "leg_width": 0.168,
+   "hind_angulation": -0.004,
+   "nose": [
+    0.152,
+    1.046
+   ],
+   "tail": {
+    "kind": "straight",
+    "angle": -45.0,
+    "length": 0.5,
+    "thickness": 0.06
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "medium",
+    "tip": "rounded"
+   }
+  },
+  "poodle_standard": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 53.5,
+   "torso": "deep_lean",
+   "legs": "long",
+   "build": "slim",
+   "body_length": 1.163,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.377,
+   "loin": 0.546,
+   "leg_width": 0.096,
+   "hind_angulation": 0.075,
+   "nose": [
+    0.398,
+    1.177
+   ],
+   "tail": {
+    "kind": "straight",
+    "angle": -45.0,
+    "length": 0.5,
+    "thickness": 0.06
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "medium",
+    "tip": "rounded"
+   }
+  },
+  "poodle_toy": {
+   "measured": true,
+   "photo": "https://www.flickr.com/photos/43049047@N00/295429759",
+   "height_cm": 25.5,
+   "torso": "fluffy_round",
+   "legs": "medium",
+   "build": "slim",
+   "body_length": 1.195,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.238,
+   "loin": 0.345,
+   "leg_width": 0.172,
+   "hind_angulation": -0.002,
+   "nose": [
+    0.216,
+    1.074
+   ],
+   "tail": {
+    "kind": "straight",
+    "angle": -45.0,
+    "length": 0.5,
+    "thickness": 0.06
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "medium",
+    "tip": "rounded"
+   }
+  },
+  "portuguese_water_dog": {
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:C%C3%A3o_de_agua_Portugu%C3%AAs_1.jpg",
+   "height_cm": 50.5,
+   "torso": "standard",
+   "legs": "medium",
+   "build": "stocky",
+   "body_length": 1.528,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.25,
+   "loin": 0.412,
+   "leg_width": 0.109,
+   "hind_angulation": 0.013,
+   "nose": [
+    0.137,
+    1.002
+   ],
+   "tail": {
+    "kind": "curled",
+    "angle": 70.0,
+    "length": 0.4,
+    "thickness": 0.09
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "medium",
+    "tip": "rounded"
+   }
+  },
+  "pug": {
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:Henry_Bernard_Chalon_-_A_favorite_pug_(1802).jpg",
+   "height_cm": 29.2,
+   "torso": "compact",
+   "legs": "short",
+   "build": "stocky",
+   "body_length": 1.248,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.244,
+   "loin": 0.498,
+   "leg_width": 0.113,
+   "hind_angulation": 0.034,
+   "nose": [
+    0.271,
+    1.145
+   ],
+   "tail": {
+    "kind": "curled",
+    "angle": 70.0,
+    "length": 0.4,
+    "thickness": 0.09
+   },
+   "ears": {
+    "shape": "rose",
+    "size": "small",
+    "tip": "rounded"
+   }
+  },
+  "rhodesian_ridgeback": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 64.8,
+   "torso": "standard",
+   "legs": "long",
+   "build": "standard",
+   "body_length": 1.408,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.387,
+   "loin": 0.467,
+   "leg_width": 0.109,
+   "hind_angulation": 0.006,
+   "nose": [
+    0.26,
+    1.078
+   ],
+   "tail": {
+    "kind": "straight",
+    "angle": -45.0,
+    "length": 0.5,
+    "thickness": 0.06
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "medium",
+    "tip": "rounded"
+   }
+  },
+  "rottweiler": {
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:%22Prince%22_(7369763074).jpg",
+   "height_cm": 62.0,
+   "torso": "broad_heavy",
+   "legs": "medium",
+   "build": "stocky",
+   "body_length": 1.269,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.348,
+   "loin": 0.419,
+   "leg_width": 0.1,
+   "hind_angulation": 0.098,
+   "nose": [
+    0.17,
+    1.065
+   ],
+   "tail": {
+    "kind": "bob",
+    "angle": 20.0,
+    "length": 0.12,
+    "thickness": 0.1
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "small",
+    "tip": "rounded"
+   }
+  },
+  "rough_collie": {
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:Rough_collie_Panaca.JPG",
+   "height_cm": 56.0,
+   "torso": "standard",
+   "legs": "long",
+   "build": "slim",
+   "body_length": 1.47,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.387,
+   "loin": 0.467,
+   "leg_width": 0.119,
+   "hind_angulation": 0.006,
+   "nose": [
+    0.197,
+    1.078
+   ],
+   "tail": {
+    "kind": "plume",
+    "angle": -48.4,
+    "length": 0.316,
+    "thickness": 0.14
+   },
+   "ears": {
+    "shape": "semi_erect",
+    "size": "small",
+    "tip": "pointed"
+   }
+  },
+  "russian_toy": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 24.5,
+   "torso": "standard",
+   "legs": "long",
+   "build": "slim",
+   "body_length": 1.408,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.387,
+   "loin": 0.467,
+   "leg_width": 0.109,
+   "hind_angulation": 0.006,
+   "nose": [
+    0.26,
+    1.078
+   ],
+   "tail": {
+    "kind": "slight",
+    "angle": 35.0,
+    "length": 0.5,
+    "thickness": 0.07
+   },
+   "ears": {
+    "shape": "erect",
+    "size": "large",
+    "tip": "pointed"
+   }
+  },
+  "saint_bernard": {
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:Barry_der_Rettungshund.jpg",
+   "height_cm": 76.2,
+   "torso": "broad_heavy",
+   "legs": "medium",
+   "build": "stocky",
+   "body_length": 1.212,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.31,
+   "loin": 0.501,
+   "leg_width": 0.086,
+   "hind_angulation": 0.113,
+   "nose": [
+    0.097,
+    1.085
+   ],
+   "tail": {
+    "kind": "plume",
+    "angle": 5.0,
+    "length": 0.5,
+    "thickness": 0.14
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "medium",
+    "tip": "rounded"
+   }
+  },
+  "samoyed": {
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:Samoyed_dog_two_year_old_female_dllu.jpg",
+   "height_cm": 55.0,
+   "torso": "fluffy_round",
+   "legs": "medium",
+   "build": "standard",
+   "body_length": 1.502,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.338,
+   "loin": 0.378,
+   "leg_width": 0.175,
+   "hind_angulation": -0.004,
+   "nose": [
+    0.152,
+    1.017
+   ],
+   "tail": {
+    "kind": "curled",
+    "angle": 70.0,
+    "length": 0.4,
+    "thickness": 0.09
+   },
+   "ears": {
+    "shape": "erect",
+    "size": "small",
+    "tip": "rounded"
+   }
+  },
+  "schipperke": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 29.2,
+   "torso": "compact",
+   "legs": "short",
+   "build": "stocky",
+   "body_length": 1.263,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.213,
+   "loin": 0.414,
+   "leg_width": 0.109,
+   "hind_angulation": 0.034,
+   "nose": [
+    0.271,
+    1.197
+   ],
+   "tail": {
+    "kind": "bob",
+    "angle": 20.0,
+    "length": 0.12,
+    "thickness": 0.1
+   },
+   "ears": {
+    "shape": "erect",
+    "size": "small",
+    "tip": "pointed"
+   }
+  },
+  "schnauzer_mini": {
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:Miniature_Schnauzer_salt_%26_pepper_(cropped).jpg",
+   "height_cm": 32.5,
+   "torso": "standard",
+   "legs": "medium",
+   "build": "standard",
+   "body_length": 1.354,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.337,
+   "loin": 0.417,
+   "leg_width": 0.109,
+   "hind_angulation": -0.001,
+   "nose": [
+    0.26,
+    1.163
+   ],
+   "tail": {
+    "kind": "bob",
+    "angle": 20.0,
+    "length": 0.12,
+    "thickness": 0.1
+   },
+   "ears": {
+    "shape": "semi_erect",
+    "size": "small",
+    "tip": "pointed"
+   }
+  },
+  "scottish_terrier": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 26.5,
+   "torso": "compact",
+   "legs": "short",
+   "build": "stocky",
+   "body_length": 1.263,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.213,
+   "loin": 0.414,
+   "leg_width": 0.109,
+   "hind_angulation": 0.034,
+   "nose": [
+    0.271,
+    1.197
+   ],
+   "tail": {
+    "kind": "straight",
+    "angle": -45.0,
+    "length": 0.5,
+    "thickness": 0.06
+   },
+   "ears": {
+    "shape": "erect",
+    "size": "small",
+    "tip": "pointed"
+   }
+  },
+  "sealyham_terrier": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 28.9,
+   "torso": "compact",
+   "legs": "short",
+   "build": "stocky",
+   "body_length": 1.263,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.213,
+   "loin": 0.414,
+   "leg_width": 0.109,
+   "hind_angulation": 0.034,
+   "nose": [
+    0.271,
+    1.197
+   ],
+   "tail": {
+    "kind": "straight",
+    "angle": -45.0,
+    "length": 0.5,
+    "thickness": 0.06
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "medium",
+    "tip": "rounded"
+   }
+  },
+  "shar_pei": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 47.5,
+   "torso": "standard",
+   "legs": "medium",
+   "build": "stocky",
+   "body_length": 1.3,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.337,
+   "loin": 0.417,
+   "leg_width": 0.109,
+   "hind_angulation": 0.006,
+   "nose": [
+    0.26,
+    1.118
+   ],
+   "tail": {
+    "kind": "curled",
+    "angle": 70.0,
+    "length": 0.4,
+    "thickness": 0.09
+   },
+   "ears": {
+    "shape": "rose",
+    "size": "small",
+    "tip": "rounded"
+   }
+  },
+  "sheltie": {
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:Shetland_Sheepdog_sable.jpg",
+   "height_cm": 36.2,
+   "torso": "standard",
+   "legs": "medium",
+   "build": "slim",
+   "body_length": 1.385,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.337,
+   "loin": 0.417,
+   "leg_width": 0.11,
+   "hind_angulation": 0.003,
+   "nose": [
+    0.134,
+    1.118
+   ],
+   "tail": {
+    "kind": "plume",
+    "angle": 5.0,
+    "length": 0.5,
+    "thickness": 0.14
+   },
+   "ears": {
+    "shape": "semi_erect",
+    "size": "small",
+    "tip": "pointed"
+   }
+  },
+  "shiba_inu": {
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:Taka_Shiba.jpg",
+   "height_cm": 38.0,
+   "torso": "standard",
+   "legs": "medium",
+   "build": "standard",
+   "body_length": 1.281,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.337,
+   "loin": 0.497,
+   "leg_width": 0.094,
+   "hind_angulation": 0.01,
+   "nose": [
+    0.249,
+    1.055
+   ],
+   "tail": {
+    "kind": "curled",
+    "angle": 70.0,
+    "length": 0.4,
+    "thickness": 0.09
+   },
+   "ears": {
+    "shape": "erect",
+    "size": "small",
+    "tip": "pointed"
+   }
+  },
+  "shih_tzu": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 24.8,
+   "torso": "fluffy_round",
+   "legs": "short",
+   "build": "standard",
+   "body_length": 1.4,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.213,
+   "loin": 0.29,
+   "leg_width": 0.168,
+   "hind_angulation": -0.009,
+   "nose": [
+    0.137,
+    1.046
+   ],
+   "tail": {
+    "kind": "slight",
+    "angle": 35.0,
+    "length": 0.5,
+    "thickness": 0.07
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "medium",
+    "tip": "rounded"
+   }
+  },
+  "shihpoo": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 29.2,
+   "torso": "fluffy_round",
+   "legs": "short",
+   "build": "standard",
+   "body_length": 1.4,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.213,
+   "loin": 0.29,
+   "leg_width": 0.168,
+   "hind_angulation": -0.009,
+   "nose": [
+    0.137,
+    1.046
+   ],
+   "tail": {
+    "kind": "curled",
+    "angle": 70.0,
+    "length": 0.4,
+    "thickness": 0.09
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "medium",
+    "tip": "rounded"
+   }
+  },
+  "silky_terrier": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 24.3,
+   "torso": "standard",
+   "legs": "short",
+   "build": "slim",
+   "body_length": 1.408,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.227,
+   "loin": 0.403,
+   "leg_width": 0.109,
+   "hind_angulation": 0.006,
+   "nose": [
+    0.26,
+    1.078
+   ],
+   "tail": {
+    "kind": "straight",
+    "angle": -45.0,
+    "length": 0.5,
+    "thickness": 0.06
+   },
+   "ears": {
+    "shape": "erect",
+    "size": "small",
+    "tip": "pointed"
+   }
+  },
+  "singapore_special": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 43.8,
+   "torso": "deep_lean",
+   "legs": "long",
+   "build": "slim",
+   "body_length": 1.163,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.377,
+   "loin": 0.546,
+   "leg_width": 0.096,
+   "hind_angulation": 0.075,
+   "nose": [
+    0.398,
+    1.177
+   ],
+   "tail": {
+    "kind": "curled",
+    "angle": 70.0,
+    "length": 0.4,
+    "thickness": 0.09
+   },
+   "ears": {
+    "shape": "erect",
+    "size": "medium",
+    "tip": "pointed"
+   }
+  },
+  "smooth_fox_terrier": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 39.0,
+   "torso": "standard",
+   "legs": "medium",
+   "build": "standard",
+   "body_length": 1.3,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.337,
+   "loin": 0.417,
+   "leg_width": 0.109,
+   "hind_angulation": 0.006,
+   "nose": [
+    0.26,
+    1.118
+   ],
+   "tail": {
+    "kind": "straight",
+    "angle": -45.0,
+    "length": 0.5,
+    "thickness": 0.06
+   },
+   "ears": {
+    "shape": "semi_erect",
+    "size": "small",
+    "tip": "pointed"
+   }
+  },
+  "soft_coated_wheaten": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 45.7,
+   "torso": "standard",
+   "legs": "medium",
+   "build": "standard",
+   "body_length": 1.3,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.337,
+   "loin": 0.417,
+   "leg_width": 0.109,
+   "hind_angulation": 0.006,
+   "nose": [
+    0.26,
+    1.118
+   ],
+   "tail": {
+    "kind": "straight",
+    "angle": -45.0,
+    "length": 0.5,
+    "thickness": 0.06
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "small",
+    "tip": "rounded"
+   }
+  },
+  "springer_spaniel": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 51.0,
+   "torso": "standard",
+   "legs": "medium",
+   "build": "standard",
+   "body_length": 1.3,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.337,
+   "loin": 0.417,
+   "leg_width": 0.109,
+   "hind_angulation": 0.006,
+   "nose": [
+    0.26,
+    1.118
+   ],
+   "tail": {
+    "kind": "bob",
+    "angle": 20.0,
+    "length": 0.12,
+    "thickness": 0.1
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "large",
+    "tip": "rounded"
+   }
+  },
+  "staffy": {
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:Staf_LM.jpg",
+   "height_cm": 38.0,
+   "torso": "standard",
+   "legs": "medium",
+   "build": "stocky",
+   "body_length": 1.294,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.261,
+   "loin": 0.48,
+   "leg_width": 0.098,
+   "hind_angulation": 0.036,
+   "nose": [
+    0.338,
+    1.115
+   ],
+   "tail": {
+    "kind": "straight",
+    "angle": -45.0,
+    "length": 0.5,
+    "thickness": 0.06
+   },
+   "ears": {
+    "shape": "rose",
+    "size": "small",
+    "tip": "rounded"
+   }
+  },
+  "tibetan_spaniel": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 25.4,
+   "torso": "standard",
+   "legs": "short",
+   "build": "standard",
+   "body_length": 1.408,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.227,
+   "loin": 0.403,
+   "leg_width": 0.109,
+   "hind_angulation": 0.006,
+   "nose": [
+    0.26,
+    1.078
+   ],
+   "tail": {
+    "kind": "curled",
+    "angle": 70.0,
+    "length": 0.4,
+    "thickness": 0.09
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "small",
+    "tip": "rounded"
+   }
+  },
+  "toy_fox_terrier": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 25.4,
+   "torso": "standard",
+   "legs": "medium",
+   "build": "slim",
+   "body_length": 1.3,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.337,
+   "loin": 0.417,
+   "leg_width": 0.109,
+   "hind_angulation": 0.006,
+   "nose": [
+    0.26,
+    1.118
+   ],
+   "tail": {
+    "kind": "bob",
+    "angle": 20.0,
+    "length": 0.12,
+    "thickness": 0.1
+   },
+   "ears": {
+    "shape": "erect",
+    "size": "large",
+    "tip": "pointed"
+   }
+  },
+  "vizsla": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 59.0,
+   "torso": "deep_lean",
+   "legs": "long",
+   "build": "slim",
+   "body_length": 1.163,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.377,
+   "loin": 0.546,
+   "leg_width": 0.096,
+   "hind_angulation": 0.075,
+   "nose": [
+    0.398,
+    1.177
+   ],
+   "tail": {
+    "kind": "straight",
+    "angle": -45.0,
+    "length": 0.5,
+    "thickness": 0.06
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "large",
+    "tip": "rounded"
+   }
+  },
+  "weimaraner": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 62.8,
+   "torso": "deep_lean",
+   "legs": "long",
+   "build": "slim",
+   "body_length": 1.163,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.377,
+   "loin": 0.546,
+   "leg_width": 0.096,
+   "hind_angulation": 0.075,
+   "nose": [
+    0.398,
+    1.177
+   ],
+   "tail": {
+    "kind": "bob",
+    "angle": 20.0,
+    "length": 0.12,
+    "thickness": 0.1
+   },
+   "ears": {
+    "shape": "drop",
+    "size": "large",
+    "tip": "rounded"
+   }
+  },
+  "west_highland": {
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:West_Highland_White_Terrier_Krakow.jpg",
+   "height_cm": 28.0,
+   "torso": "compact",
+   "legs": "short",
+   "build": "stocky",
+   "body_length": 1.346,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.213,
+   "loin": 0.414,
+   "leg_width": 0.109,
+   "hind_angulation": 0.017,
+   "nose": [
+    0.282,
+    1.227
+   ],
+   "tail": {
+    "kind": "straight",
+    "angle": -45.0,
+    "length": 0.5,
+    "thickness": 0.06
+   },
+   "ears": {
+    "shape": "erect",
+    "size": "small",
+    "tip": "pointed"
+   }
+  },
+  "whippet": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 47.2,
+   "torso": "deep_lean",
+   "legs": "long",
+   "build": "slim",
+   "body_length": 1.163,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.377,
+   "loin": 0.546,
+   "leg_width": 0.096,
+   "hind_angulation": 0.075,
+   "nose": [
+    0.398,
+    1.177
+   ],
+   "tail": {
+    "kind": "long_thin",
+    "angle": -65.0,
+    "length": 0.55,
+    "thickness": 0.045
+   },
+   "ears": {
+    "shape": "rose",
+    "size": "small",
+    "tip": "pointed"
+   }
+  },
+  "wire_fox_terrier": {
+   "measured": false,
+   "photo": null,
+   "height_cm": 36.2,
+   "torso": "standard",
+   "legs": "medium",
+   "build": "standard",
+   "body_length": 1.3,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.337,
+   "loin": 0.417,
+   "leg_width": 0.109,
+   "hind_angulation": 0.006,
+   "nose": [
+    0.26,
+    1.118
+   ],
+   "tail": {
+    "kind": "straight",
+    "angle": -45.0,
+    "length": 0.5,
+    "thickness": 0.06
+   },
+   "ears": {
+    "shape": "semi_erect",
+    "size": "small",
+    "tip": "pointed"
+   }
+  },
+  "yorkshire_terrier": {
+   "measured": true,
+   "photo": "https://www.rawpixel.com/image/5908348/image-background-public-domain-black",
+   "height_cm": 19.1,
+   "torso": "standard",
+   "legs": "short",
+   "build": "slim",
+   "body_length": 1.542,
+   "croup": 0.97,
+   "withers": 1.0,
+   "brisket": 0.227,
+   "loin": 0.403,
+   "leg_width": 0.109,
+   "hind_angulation": 0.006,
+   "nose": [
+    0.288,
+    0.997
+   ],
+   "tail": {
+    "kind": "straight",
+    "angle": -58.35,
+    "length": 0.354,
+    "thickness": 0.06
+   },
+   "ears": {
+    "shape": "erect",
+    "size": "small",
+    "tip": "pointed"
+   }
+  }
+ }
+}

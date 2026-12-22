@@ -1,0 +1,21 @@
+{
+ "about": "Where scripts/breeds/side_profiles.py looks for each breed's side-view photograph, where its own search does not do: article (the English Wikipedia article), commons (a Commons category, for a breed without a fitting article), photo (the candidate to trace, NN, chosen by hand), skip (candidates that are not the breed or not a side view), and why.",
+ "breeds": {
+  "bernedoodle": {
+   "commons": "Category:Bernedoodle",
+   "why": "no article of its own"
+  },
+  "shihpoo": {
+   "commons": "Category:Shih-poo",
+   "why": "no article of its own"
+  },
+  "maltipoo": {
+   "commons": "Category:Maltipoo",
+   "why": "no article of its own; the search found the Maltese"
+  },
+  "hairless_dog": {
+   "article": "Peruvian Hairless Dog",
+   "why": "the breed researched for the head scale"
+  }
+ }
+}
