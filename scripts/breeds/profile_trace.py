@@ -19,7 +19,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from skimage.measure import approximate_polygon, find_contours
 
-from side_profiles import MASKS, PHOTOS, PROFILES, REPO, WORK, sources
+from side_profiles import MASKS, PHOTOS, PROFILES, REPO, WORK, breeds, sources
 
 SCALE = REPO / "data/breeds/dog_head_scale.json"
 
@@ -40,7 +40,10 @@ LIFE = re.compile(r"\(\s*1[5-9]\d\d\s*[-–]\s*1[5-9]\d\d\s*\)")
 NOT_STANDING = re.compile(r"\b(lying|laying|lies|lays|lain|sitting|sits|seated|sleep\w*|resting|crouch\w*|wheel\w*|"
                           r"in (its|his|her) mouth|holding|carrying|puppy|puppies|jumping|running|leaping|swimming|"
                           r"playing|two dogs|three dogs|several dogs|dogs|painting|drawing|illustration|sketch|"
-                          r"engraving|cartoon|statue|figurine|stuffed|toy dog)\b", re.I)
+                          r"engraving|cartoon|statue|figurine|stuffed|toy dog|ornament|card|postcard|print|framed|"
+                          r"frame|museum|bus|sniff\w*|smelling|grazing|bowing|stretching|"
+                          r"on top of (a|the) (car|truck|vehicle|roof)|wearing a (coat|jacket|sweater|vest|shirt|"
+                          r"costume|raincoat|life jacket|dress))\b", re.I)
 
 
 def shared_files() -> Counter:
@@ -57,6 +60,30 @@ def not_this_breed(cand: dict, b: dict, shared: Counter) -> str | None:
         return "on many breeds' articles: another breed"
     if ARTWORK.search(cand["file"]) or LIFE.search(cand["author"]):
         return "an artwork, not a photograph"
+    return None
+
+
+# Names Florence-2 gives in its captions beyond the breeds' own labels, and other names for those breeds.
+OTHER_NAMES = ["tibetan mastiff", "borzoi", "saluki", "afghan hound", "english mastiff", "american bulldog",
+               "pit bull", "labrador", "husky", "doberman", "collie", "dachshund"]
+ALIASES = {"labrador": ["labrador"], "husky": ["husky"], "bulldog": ["bulldog"], "doberman": ["doberman"],
+           "pitbull": ["pit bull"], "rough_collie": ["collie"], "mastiff": ["english mastiff"]}
+
+
+def names(b: dict) -> list[str]:
+    return [re.sub(r"\s*\(.*\)", "", b["label"]).lower(), *ALIASES.get(b["id"], [])]
+
+
+def named_otherwise(caption: str, b: dict, everyone: list[dict]) -> str | None:
+    """Another breed the caption names, when it does not name this one: Florence-2 often names the breed it sees."""
+    cap, own = caption.lower(), names(b)
+    others = {n for o in everyone if o["id"] != b["id"] for n in names(o)} | set(OTHER_NAMES)
+    found = sorted((n for n in others if n not in own and not any(n in o for o in own)
+                    and re.search(rf"\b{re.escape(n)}\b", cap)), key=len, reverse=True)
+    for n in found:
+        cap = cap.replace(n, " ")
+    if found and not any(re.search(rf"\b{re.escape(o)}\b", cap) for o in own):
+        return found[0]
     return None
 
 
@@ -168,6 +195,7 @@ def trace(bid: str, nn: str, height_cm: float) -> dict:
 def pick_all(todo: list[dict]) -> None:
     scale = json.loads(SCALE.read_text())["breeds"]
     src, shared = sources(), shared_files()
+    everyone = breeds()
     doc = json.loads(PROFILES.read_text()) if PROFILES.exists() else {
         "version": "side-profiles-1",
         "about": "Side-view silhouettes traced from freely licensed photographs (scripts/breeds/side_profiles.py): "
@@ -191,6 +219,9 @@ def pick_all(todo: list[dict]) -> None:
             j = {"why": why, "score": -1} if why else judge(*load(bid, nn))
             if j["score"] > 0 and monochrome(PHOTOS / bid / c["photo"]):
                 j |= {"score": round(j["score"] - 0.5, 3), "monochrome": True}
+            other = j["score"] > 0 and named_otherwise(load(bid, nn)[0].get("caption", ""), b, everyone)
+            if other:
+                j |= {"score": round(j["score"] - 0.6, 3), "named": other}
             judged.append((nn, c, j))
         (WORK / "judged").mkdir(parents=True, exist_ok=True)
         (WORK / "judged" / f"{bid}.json").write_text(json.dumps([[nn, j] for nn, _, j in judged], indent=1))

@@ -15,11 +15,11 @@
    "withers": 1.0,
    "brisket": 0.5,
    "loin": 0.56,
-   "leg_width": 0.109,
-   "hind_angulation": 0.034,
+   "leg_width": 0.12,
+   "hind_angulation": 0.009,
    "nose": [
-    0.271,
-    1.197
+    0.22,
+    1.194
    ],
    "tail": {
     "kind": "sickle",
@@ -34,8 +34,8 @@
    }
   },
   "airedale": {
-   "measured": false,
-   "photo": null,
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:Wystawa_Rybnik_02.10.2011_airedale_terrier_1pl.jpg",
    "height_cm": 58.5,
    "torso": "standard",
    "legs": "long",
@@ -46,16 +46,16 @@
    "withers": 1.0,
    "brisket": 0.52,
    "loin": 0.6,
-   "leg_width": 0.109,
-   "hind_angulation": 0.006,
+   "leg_width": 0.162,
+   "hind_angulation": 0.036,
    "nose": [
-    0.26,
-    1.078
+    0.364,
+    1.099
    ],
    "tail": {
     "kind": "sickle",
-    "angle": 40.0,
-    "length": 0.5,
+    "angle": 64.25,
+    "length": 0.41,
     "thickness": 0.07
    },
    "ears": {
@@ -77,11 +77,11 @@
    "withers": 1.0,
    "brisket": 0.5,
    "loin": 0.54,
-   "leg_width": 0.112,
-   "hind_angulation": 0.098,
+   "leg_width": 0.118,
+   "hind_angulation": 0.0,
    "nose": [
-    0.135,
-    1.085
+    0.18,
+    1.044
    ],
    "tail": {
     "kind": "curled",
@@ -109,10 +109,10 @@
    "brisket": 0.5,
    "loin": 0.58,
    "leg_width": 0.093,
-   "hind_angulation": 0.006,
+   "hind_angulation": 0.01,
    "nose": [
-    0.165,
-    1.118
+    0.17,
+    1.111
    ],
    "tail": {
     "kind": "sabre",
@@ -140,10 +140,10 @@
    "brisket": 0.5,
    "loin": 0.58,
    "leg_width": 0.132,
-   "hind_angulation": 0.006,
+   "hind_angulation": 0.01,
    "nose": [
-    0.168,
-    1.046
+    0.173,
+    1.043
    ],
    "tail": {
     "kind": "bob",
@@ -170,11 +170,11 @@
    "withers": 1.0,
    "brisket": 0.5,
    "loin": 0.56,
-   "leg_width": 0.109,
-   "hind_angulation": 0.034,
+   "leg_width": 0.12,
+   "hind_angulation": 0.009,
    "nose": [
-    0.271,
-    1.197
+    0.22,
+    1.194
    ],
    "tail": {
     "kind": "sickle",
@@ -189,8 +189,8 @@
    }
   },
   "basenji": {
-   "measured": false,
-   "photo": null,
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:KinzicaGiotto_02.jpg",
    "height_cm": 41.5,
    "torso": "deep_lean",
    "legs": "long",
@@ -202,10 +202,10 @@
    "brisket": 0.52,
    "loin": 0.69,
    "leg_width": 0.096,
-   "hind_angulation": 0.075,
+   "hind_angulation": 0.09,
    "nose": [
-    0.398,
-    1.177
+    0.405,
+    1.128
    ],
    "tail": {
     "kind": "curled",
@@ -231,12 +231,12 @@
    "croup": 0.97,
    "withers": 1.0,
    "brisket": 0.33,
-   "loin": 0.36,
-   "leg_width": 0.109,
-   "hind_angulation": 0.042,
+   "loin": 0.362,
+   "leg_width": 0.174,
+   "hind_angulation": 0.014,
    "nose": [
-    0.052,
-    1.251
+    0.258,
+    1.127
    ],
    "tail": {
     "kind": "sabre",
@@ -264,10 +264,10 @@
    "brisket": 0.5,
    "loin": 0.58,
    "leg_width": 0.118,
-   "hind_angulation": 0.006,
+   "hind_angulation": 0.01,
    "nose": [
-    0.378,
-    1.131
+    0.383,
+    1.128
    ],
    "tail": {
     "kind": "sickle",
@@ -283,7 +283,7 @@
   },
   "belgian_malinois": {
    "measured": true,
-   "photo": "https://commons.wikimedia.org/wiki/File:Tervuren.jpg",
+   "photo": "https://www.flickr.com/photos/95144427@N00/1420947458",
    "height_cm": 61.0,
    "torso": "deep_lean",
    "legs": "long",
@@ -294,16 +294,16 @@
    "withers": 1.0,
    "brisket": 0.52,
    "loin": 0.69,
-   "leg_width": 0.124,
-   "hind_angulation": 0.075,
+   "leg_width": 0.077,
+   "hind_angulation": 0.084,
    "nose": [
-    0.398,
-    1.177
+    0.282,
+    1.16
    ],
    "tail": {
     "kind": "sabre",
-    "angle": -78.75,
-    "length": 0.336,
+    "angle": -55.0,
+    "length": 0.5,
     "thickness": 0.07
    },
    "ears": {
@@ -313,8 +313,8 @@
    }
   },
   "bernedoodle": {
-   "measured": false,
-   "photo": null,
+   "measured": true,
+   "photo": "https://www.flickr.com/photos/50979393@N00/49907283676",
    "height_cm": 66.0,
    "torso": "standard",
    "legs": "medium",
@@ -325,16 +325,16 @@
    "withers": 1.0,
    "brisket": 0.53,
    "loin": 0.61,
-   "leg_width": 0.109,
-   "hind_angulation": 0.006,
+   "leg_width": 0.105,
+   "hind_angulation": 0.03,
    "nose": [
-    0.26,
-    1.118
+    0.219,
+    1.103
    ],
    "tail": {
     "kind": "plume",
-    "angle": 10.0,
-    "length": 0.5,
+    "angle": -9.05,
+    "length": 0.424,
     "thickness": 0.14
    },
    "ears": {
@@ -356,11 +356,11 @@
    "withers": 1.0,
    "brisket": 0.5,
    "loin": 0.54,
-   "leg_width": 0.123,
-   "hind_angulation": 0.098,
+   "leg_width": 0.126,
+   "hind_angulation": 0.0,
    "nose": [
-    0.112,
-    1.147
+    0.134,
+    1.126
    ],
    "tail": {
     "kind": "sabre",
@@ -376,7 +376,7 @@
   },
   "bichon_frise": {
    "measured": true,
-   "photo": "https://www.rawpixel.com/image/5912524/image-background-public-domain-green",
+   "photo": "https://commons.wikimedia.org/wiki/File:Toby_the_Bichon_Fris%C3%A9.jpg",
    "height_cm": 27.0,
    "torso": "fluffy_round",
    "legs": "short",
@@ -387,11 +387,11 @@
    "withers": 1.0,
    "brisket": 0.5,
    "loin": 0.54,
-   "leg_width": 0.139,
-   "hind_angulation": -0.009,
+   "leg_width": 0.16,
+   "hind_angulation": -0.015,
    "nose": [
-    0.137,
-    0.962
+    0.246,
+    1.102
    ],
    "tail": {
     "kind": "curled",
@@ -407,7 +407,7 @@
   },
   "bloodhound": {
    "measured": true,
-   "photo": "https://commons.wikimedia.org/wiki/File:Bloodhound_liver_and_tan_%27blanket%27.jpg",
+   "photo": "https://commons.wikimedia.org/wiki/File:Bloodhound_Erland22.jpg",
    "height_cm": 65.0,
    "torso": "broad_heavy",
    "legs": "long",
@@ -418,16 +418,16 @@
    "withers": 1.0,
    "brisket": 0.5,
    "loin": 0.54,
-   "leg_width": 0.143,
-   "hind_angulation": 0.102,
+   "leg_width": 0.093,
+   "hind_angulation": 0.108,
    "nose": [
-    0.135,
-    1.052
+    0.254,
+    1.092
    ],
    "tail": {
     "kind": "sabre",
-    "angle": -43.0,
-    "length": 0.488,
+    "angle": -15.9,
+    "length": 0.457,
     "thickness": 0.07
    },
    "ears": {
@@ -449,11 +449,11 @@
    "withers": 1.0,
    "brisket": 0.52,
    "loin": 0.56,
-   "leg_width": 0.168,
-   "hind_angulation": -0.009,
+   "leg_width": 0.16,
+   "hind_angulation": -0.012,
    "nose": [
-    0.137,
-    1.046
+    0.246,
+    1.102
    ],
    "tail": {
     "kind": "curled",
@@ -481,10 +481,10 @@
    "brisket": 0.5,
    "loin": 0.58,
    "leg_width": 0.107,
-   "hind_angulation": 0.006,
+   "hind_angulation": 0.01,
    "nose": [
-    0.211,
-    1.08
+    0.216,
+    1.077
    ],
    "tail": {
     "kind": "sabre",
@@ -512,10 +512,10 @@
    "brisket": 0.5,
    "loin": 0.58,
    "leg_width": 0.109,
-   "hind_angulation": 0.006,
+   "hind_angulation": 0.01,
    "nose": [
-    0.26,
-    1.118
+    0.271,
+    1.111
    ],
    "tail": {
     "kind": "sickle",
@@ -543,10 +543,10 @@
    "brisket": 0.5,
    "loin": 0.58,
    "leg_width": 0.095,
-   "hind_angulation": 0.031,
+   "hind_angulation": 0.033,
    "nose": [
-    0.321,
-    1.145
+    0.326,
+    1.141
    ],
    "tail": {
     "kind": "bob",
@@ -573,11 +573,11 @@
    "withers": 1.0,
    "brisket": 0.5,
    "loin": 0.67,
-   "leg_width": 0.085,
-   "hind_angulation": 0.141,
+   "leg_width": 0.08,
+   "hind_angulation": 0.148,
    "nose": [
-    0.392,
-    1.185
+    0.334,
+    1.182
    ],
    "tail": {
     "kind": "sickle",
@@ -604,11 +604,11 @@
    "withers": 1.0,
    "brisket": 0.52,
    "loin": 0.69,
-   "leg_width": 0.117,
-   "hind_angulation": 0.124,
+   "leg_width": 0.111,
+   "hind_angulation": 0.132,
    "nose": [
-    0.475,
-    1.26
+    0.416,
+    1.257
    ],
    "tail": {
     "kind": "bob",
@@ -635,11 +635,11 @@
    "withers": 1.0,
    "brisket": 0.5,
    "loin": 0.56,
-   "leg_width": 0.109,
-   "hind_angulation": 0.034,
+   "leg_width": 0.12,
+   "hind_angulation": 0.009,
    "nose": [
-    0.271,
-    1.197
+    0.22,
+    1.194
    ],
    "tail": {
     "kind": "sickle",
@@ -667,10 +667,10 @@
    "brisket": 0.5,
    "loin": 0.58,
    "leg_width": 0.114,
-   "hind_angulation": 0.003,
+   "hind_angulation": 0.005,
    "nose": [
-    0.264,
-    1.028
+    0.269,
+    1.024
    ],
    "tail": {
     "kind": "otter",
@@ -700,7 +700,7 @@
    "leg_width": 0.102,
    "hind_angulation": 0.102,
    "nose": [
-    0.08,
+    0.103,
     1.022
    ],
    "tail": {
@@ -716,8 +716,8 @@
    }
   },
   "bullmastiff": {
-   "measured": false,
-   "photo": null,
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:Bullmastiff_edited.JPG",
    "height_cm": 65.0,
    "torso": "broad_heavy",
    "legs": "medium",
@@ -728,16 +728,16 @@
    "withers": 1.0,
    "brisket": 0.5,
    "loin": 0.54,
-   "leg_width": 0.112,
-   "hind_angulation": 0.098,
+   "leg_width": 0.103,
+   "hind_angulation": 0.088,
    "nose": [
-    0.135,
-    1.085
+    0.241,
+    1.153
    ],
    "tail": {
     "kind": "sabre",
     "angle": -55.0,
-    "length": 0.5,
+    "length": 0.347,
     "thickness": 0.07
    },
    "ears": {
@@ -747,8 +747,8 @@
    }
   },
   "cairn_terrier": {
-   "measured": false,
-   "photo": null,
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:Cairn_Terrier_-_002.jpg",
    "height_cm": 29.5,
    "torso": "compact",
    "legs": "short",
@@ -759,11 +759,11 @@
    "withers": 1.0,
    "brisket": 0.5,
    "loin": 0.56,
-   "leg_width": 0.109,
-   "hind_angulation": 0.034,
+   "leg_width": 0.12,
+   "hind_angulation": 0.009,
    "nose": [
-    0.271,
-    1.197
+    0.216,
+    1.192
    ],
    "tail": {
     "kind": "sickle",
@@ -793,7 +793,7 @@
    "leg_width": 0.089,
    "hind_angulation": 0.102,
    "nose": [
-    0.27,
+    0.293,
     1.057
    ],
    "tail": {
@@ -821,11 +821,11 @@
    "withers": 1.0,
    "brisket": 0.5,
    "loin": 0.58,
-   "leg_width": 0.109,
-   "hind_angulation": 0.003,
+   "leg_width": 0.119,
+   "hind_angulation": 0.0,
    "nose": [
-    0.245,
-    1.047
+    0.188,
+    0.968
    ],
    "tail": {
     "kind": "plume",
@@ -852,11 +852,11 @@
    "withers": 1.0,
    "brisket": 0.5,
    "loin": 0.54,
-   "leg_width": 0.168,
-   "hind_angulation": -0.009,
+   "leg_width": 0.16,
+   "hind_angulation": -0.012,
    "nose": [
-    0.137,
-    1.046
+    0.246,
+    1.102
    ],
    "tail": {
     "kind": "plume",
@@ -883,11 +883,11 @@
    "withers": 1.0,
    "brisket": 0.5,
    "loin": 0.53,
-   "leg_width": 0.109,
-   "hind_angulation": 0.042,
+   "leg_width": 0.174,
+   "hind_angulation": 0.014,
    "nose": [
-    0.092,
-    1.251
+    0.502,
+    1.127
    ],
    "tail": {
     "kind": "sabre",
@@ -902,8 +902,8 @@
    }
   },
   "chesapeake_bay_retriever": {
-   "measured": false,
-   "photo": null,
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:CH_Chesapeake.jpg",
    "height_cm": 59.5,
    "torso": "standard",
    "legs": "medium",
@@ -914,11 +914,11 @@
    "withers": 1.0,
    "brisket": 0.5,
    "loin": 0.58,
-   "leg_width": 0.109,
-   "hind_angulation": 0.006,
+   "leg_width": 0.115,
+   "hind_angulation": 0.009,
    "nose": [
-    0.26,
-    1.118
+    0.286,
+    1.143
    ],
    "tail": {
     "kind": "otter",
@@ -934,7 +934,7 @@
   },
   "chihuahua": {
    "measured": true,
-   "photo": "https://www.flickr.com/photos/93839835@N04/52523837389",
+   "photo": "https://commons.wikimedia.org/wiki/File:Chihuahua1_bvdb.jpg",
    "height_cm": 16.5,
    "torso": "standard",
    "legs": "medium",
@@ -945,11 +945,11 @@
    "withers": 1.0,
    "brisket": 0.5,
    "loin": 0.58,
-   "leg_width": 0.109,
-   "hind_angulation": -0.012,
+   "leg_width": 0.112,
+   "hind_angulation": 0.013,
    "nose": [
-    0.283,
-    1.204
+    0.272,
+    1.252
    ],
    "tail": {
     "kind": "sickle",
@@ -964,8 +964,8 @@
    }
   },
   "chihuahua_longcoat": {
-   "measured": false,
-   "photo": null,
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:Chihuahua1_bvdb.jpg",
    "height_cm": 19.0,
    "torso": "standard",
    "legs": "medium",
@@ -976,16 +976,16 @@
    "withers": 1.0,
    "brisket": 0.5,
    "loin": 0.58,
-   "leg_width": 0.109,
-   "hind_angulation": 0.006,
+   "leg_width": 0.107,
+   "hind_angulation": 0.025,
    "nose": [
-    0.26,
-    1.118
+    0.272,
+    1.216
    ],
    "tail": {
     "kind": "plume",
-    "angle": 10.0,
-    "length": 0.5,
+    "angle": -47.45,
+    "length": 0.327,
     "thickness": 0.14
    },
    "ears": {
@@ -995,8 +995,8 @@
    }
   },
   "chinese_crested": {
-   "measured": false,
-   "photo": null,
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:IndyStands.jpg",
    "height_cm": 28.5,
    "torso": "standard",
    "legs": "medium",
@@ -1007,11 +1007,11 @@
    "withers": 1.0,
    "brisket": 0.5,
    "loin": 0.58,
-   "leg_width": 0.109,
-   "hind_angulation": 0.006,
+   "leg_width": 0.14,
+   "hind_angulation": 0.009,
    "nose": [
-    0.26,
-    1.118
+    0.394,
+    1.111
    ],
    "tail": {
     "kind": "plume",
@@ -1026,8 +1026,8 @@
    }
   },
   "chow_chow": {
-   "measured": false,
-   "photo": null,
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:Chow-Chow_from_1915.JPG",
    "height_cm": 50.2,
    "torso": "broad_heavy",
    "legs": "medium",
@@ -1038,11 +1038,11 @@
    "withers": 1.0,
    "brisket": 0.5,
    "loin": 0.54,
-   "leg_width": 0.112,
-   "hind_angulation": 0.098,
+   "leg_width": 0.102,
+   "hind_angulation": -0.01,
    "nose": [
-    0.135,
-    1.085
+    0.163,
+    0.952
    ],
    "tail": {
     "kind": "curled",
@@ -1070,10 +1070,10 @@
    "brisket": 0.5,
    "loin": 0.58,
    "leg_width": 0.109,
-   "hind_angulation": 0.006,
+   "hind_angulation": 0.01,
    "nose": [
-    0.26,
-    1.118
+    0.271,
+    1.111
    ],
    "tail": {
     "kind": "plume",
@@ -1101,10 +1101,10 @@
    "brisket": 0.5,
    "loin": 0.58,
    "leg_width": 0.109,
-   "hind_angulation": -0.006,
+   "hind_angulation": -0.004,
    "nose": [
-    0.359,
-    1.166
+    0.364,
+    1.163
    ],
    "tail": {
     "kind": "plume",
@@ -1131,11 +1131,11 @@
    "withers": 1.0,
    "brisket": 0.5,
    "loin": 0.58,
-   "leg_width": 0.109,
-   "hind_angulation": 0.006,
+   "leg_width": 0.119,
+   "hind_angulation": 0.0,
    "nose": [
-    0.26,
-    1.078
+    0.146,
+    0.92
    ],
    "tail": {
     "kind": "bob",
@@ -1150,8 +1150,8 @@
    }
   },
   "corgi_cardigan": {
-   "measured": true,
-   "photo": "https://commons.wikimedia.org/wiki/File:NordJW-06_Mudpaws_Duke_Silver.jpg",
+   "measured": false,
+   "photo": null,
    "height_cm": 30.0,
    "torso": "long_low",
    "legs": "short",
@@ -1162,11 +1162,11 @@
    "withers": 1.0,
    "brisket": 0.5,
    "loin": 0.53,
-   "leg_width": 0.163,
-   "hind_angulation": 0.08,
+   "leg_width": 0.174,
+   "hind_angulation": 0.014,
    "nose": [
-    0.104,
-    1.05
+    0.502,
+    1.127
    ],
    "tail": {
     "kind": "sabre",
@@ -1181,8 +1181,8 @@
    }
   },
   "corgi_pembroke": {
-   "measured": true,
-   "photo": "https://www.flickr.com/photos/102570359@N08/54897523013",
+   "measured": false,
+   "photo": null,
    "height_cm": 27.5,
    "torso": "long_low",
    "legs": "short",
@@ -1193,11 +1193,11 @@
    "withers": 1.0,
    "brisket": 0.5,
    "loin": 0.53,
-   "leg_width": 0.098,
-   "hind_angulation": 0.042,
+   "leg_width": 0.174,
+   "hind_angulation": 0.014,
    "nose": [
-    0.081,
-    1.251
+    0.502,
+    1.127
    ],
    "tail": {
     "kind": "bob",
@@ -1224,11 +1224,11 @@
    "withers": 1.0,
    "brisket": 0.5,
    "loin": 0.54,
-   "leg_width": 0.168,
-   "hind_angulation": -0.009,
+   "leg_width": 0.16,
+   "hind_angulation": -0.012,
    "nose": [
-    0.137,
-    1.046
+    0.246,
+    1.102
    ],
    "tail": {
     "kind": "curled",
@@ -1244,7 +1244,7 @@
   },
   "dachshund": {
    "measured": true,
-   "photo": "https://www.flickr.com/photos/158652122@N02/51353409009",
+   "photo": "https://commons.wikimedia.org/wiki/File:%EB%8B%A5%EC%8A%A4%ED%9B%88%ED%8A%B8(%EB%8B%A8%EB%AA%A8%EC%A2%85)_(Dachshund_(Short)).jpg",
    "height_cm": 21.6,
    "torso": "long_low",
    "legs": "short",
@@ -1255,11 +1255,11 @@
    "withers": 1.0,
    "brisket": 0.33,
    "loin": 0.36,
-   "leg_width": 0.109,
-   "hind_angulation": 0.027,
+   "leg_width": 0.174,
+   "hind_angulation": -0.005,
    "nose": [
-    0.237,
-    1.276
+    0.511,
+    1.127
    ],
    "tail": {
     "kind": "sabre",
@@ -1274,8 +1274,8 @@
    }
   },
   "dachshund_longhaired": {
-   "measured": false,
-   "photo": null,
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:%EB%8B%A5%EC%8A%A4%ED%9B%88%ED%8A%B8(%EB%8B%A8%EB%AA%A8%EC%A2%85)_(Dachshund_(Short)).jpg",
    "height_cm": 21.5,
    "torso": "long_low",
    "legs": "short",
@@ -1286,11 +1286,11 @@
    "withers": 1.0,
    "brisket": 0.33,
    "loin": 0.36,
-   "leg_width": 0.109,
-   "hind_angulation": 0.042,
+   "leg_width": 0.18,
+   "hind_angulation": -0.005,
    "nose": [
-    0.092,
-    1.251
+    0.505,
+    1.127
    ],
    "tail": {
     "kind": "plume",
@@ -1317,11 +1317,11 @@
    "withers": 1.0,
    "brisket": 0.33,
    "loin": 0.36,
-   "leg_width": 0.109,
-   "hind_angulation": 0.042,
+   "leg_width": 0.174,
+   "hind_angulation": 0.014,
    "nose": [
-    0.092,
-    1.251
+    0.502,
+    1.127
    ],
    "tail": {
     "kind": "sabre",
@@ -1337,7 +1337,7 @@
   },
   "dalmatian": {
    "measured": true,
-   "photo": "https://www.flickr.com/photos/12949199@N00/147546627",
+   "photo": "https://commons.wikimedia.org/wiki/File:Binka_10_06.jpg",
    "height_cm": 58.0,
    "torso": "deep_lean",
    "legs": "long",
@@ -1348,16 +1348,16 @@
    "withers": 1.0,
    "brisket": 0.525,
    "loin": 0.695,
-   "leg_width": 0.092,
-   "hind_angulation": 0.054,
+   "leg_width": 0.088,
+   "hind_angulation": 0.148,
    "nose": [
-    0.224,
-    1.177
+    0.24,
+    1.171
    ],
    "tail": {
     "kind": "sabre",
-    "angle": -55.0,
-    "length": 0.5,
+    "angle": -56.25,
+    "length": 0.418,
     "thickness": 0.07
    },
    "ears": {
@@ -1367,8 +1367,8 @@
    }
   },
   "dandie_dinmont": {
-   "measured": false,
-   "photo": null,
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:Dandie_Dinmont_Terrier_from_1915.JPG",
    "height_cm": 24.0,
    "torso": "long_low",
    "legs": "short",
@@ -1379,16 +1379,16 @@
    "withers": 1.0,
    "brisket": 0.5,
    "loin": 0.53,
-   "leg_width": 0.109,
-   "hind_angulation": 0.042,
+   "leg_width": 0.149,
+   "hind_angulation": 0.014,
    "nose": [
-    0.092,
-    1.251
+    0.5,
+    1.158
    ],
    "tail": {
     "kind": "sabre",
-    "angle": -55.0,
-    "length": 0.5,
+    "angle": 9.65,
+    "length": 0.443,
     "thickness": 0.07
    },
    "ears": {
@@ -1410,11 +1410,11 @@
    "withers": 1.0,
    "brisket": 0.5,
    "loin": 0.67,
-   "leg_width": 0.096,
-   "hind_angulation": 0.074,
+   "leg_width": 0.09,
+   "hind_angulation": 0.082,
    "nose": [
-    0.467,
-    1.172
+    0.408,
+    1.169
    ],
    "tail": {
     "kind": "sickle",
@@ -1429,8 +1429,8 @@
    }
   },
   "english_pointer": {
-   "measured": true,
-   "photo": "https://commons.wikimedia.org/wiki/File:English-pointer-164115.jpg",
+   "measured": false,
+   "photo": null,
    "height_cm": 64.8,
    "torso": "deep_lean",
    "legs": "long",
@@ -1441,16 +1441,16 @@
    "withers": 1.0,
    "brisket": 0.5,
    "loin": 0.67,
-   "leg_width": 0.101,
-   "hind_angulation": 0.032,
+   "leg_width": 0.084,
+   "hind_angulation": 0.09,
    "nose": [
-    0.398,
-    1.177
+    0.282,
+    1.171
    ],
    "tail": {
     "kind": "whip",
-    "angle": -32.15,
-    "length": 0.482,
+    "angle": -70.0,
+    "length": 0.6,
     "thickness": 0.04
    },
    "ears": {
@@ -1472,11 +1472,11 @@
    "withers": 1.0,
    "brisket": 0.5,
    "loin": 0.58,
-   "leg_width": 0.109,
-   "hind_angulation": 0.006,
+   "leg_width": 0.119,
+   "hind_angulation": 0.0,
    "nose": [
-    0.26,
-    1.078
+    0.146,
+    0.92
    ],
    "tail": {
     "kind": "plume",
@@ -1491,8 +1491,8 @@
    }
   },
   "english_toy_terrier": {
-   "measured": false,
-   "photo": null,
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:ENGLISH_TOY_TERRIER,_NO_JV-14_NO_UCH_X-Pected_Dine_Mites_X-Factor_(23995274170).jpg",
    "height_cm": 27.5,
    "torso": "deep_lean",
    "legs": "long",
@@ -1503,16 +1503,16 @@
    "withers": 1.0,
    "brisket": 0.52,
    "loin": 0.69,
-   "leg_width": 0.096,
-   "hind_angulation": 0.075,
+   "leg_width": 0.117,
+   "hind_angulation": 0.108,
    "nose": [
-    0.398,
-    1.177
+    0.261,
+    1.184
    ],
    "tail": {
     "kind": "whip",
-    "angle": -70.0,
-    "length": 0.6,
+    "angle": -69.0,
+    "length": 0.409,
     "thickness": 0.04
    },
    "ears": {
@@ -1534,11 +1534,11 @@
    "withers": 1.0,
    "brisket": 0.5,
    "loin": 0.56,
-   "leg_width": 0.101,
-   "hind_angulation": 0.085,
+   "leg_width": 0.106,
+   "hind_angulation": 0.073,
    "nose": [
-    0.198,
-    1.197
+    0.172,
+    1.195
    ],
    "tail": {
     "kind": "bob",
@@ -1565,11 +1565,11 @@
    "withers": 1.0,
    "brisket": 0.5,
    "loin": 0.54,
-   "leg_width": 0.168,
-   "hind_angulation": -0.009,
+   "leg_width": 0.16,
+   "hind_angulation": -0.012,
    "nose": [
-    0.137,
-    1.046
+    0.246,
+    1.102
    ],
    "tail": {
     "kind": "curled",
@@ -1597,10 +1597,10 @@
    "brisket": 0.425,
    "loin": 0.505,
    "leg_width": 0.109,
-   "hind_angulation": 0.006,
+   "hind_angulation": 0.01,
    "nose": [
-    0.26,
-    1.118
+    0.271,
+    1.111
    ],
    "tail": {
     "kind": "sabre",
@@ -1627,11 +1627,11 @@
    "withers": 1.0,
    "brisket": 0.535,
    "loin": 0.615,
-   "leg_width": 0.107,
-   "hind_angulation": 0.082,
+   "leg_width": 0.131,
+   "hind_angulation": 0.117,
    "nose": [
-    0.424,
-    1.078
+    0.47,
+    1.089
    ],
    "tail": {
     "kind": "sabre",
@@ -1658,11 +1658,11 @@
    "withers": 1.0,
    "brisket": 0.52,
    "loin": 0.69,
-   "leg_width": 0.078,
-   "hind_angulation": 0.075,
+   "leg_width": 0.072,
+   "hind_angulation": 0.083,
    "nose": [
-    0.474,
-    1.163
+    0.416,
+    1.161
    ],
    "tail": {
     "kind": "sabre",
@@ -1677,8 +1677,8 @@
    }
   },
   "german_wirehaired_pointer": {
-   "measured": false,
-   "photo": null,
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:Dan_vom_hardenberg_(cropped).jpg",
    "height_cm": 62.5,
    "torso": "standard",
    "legs": "long",
@@ -1689,11 +1689,11 @@
    "withers": 1.0,
    "brisket": 0.52,
    "loin": 0.6,
-   "leg_width": 0.109,
-   "hind_angulation": 0.006,
+   "leg_width": 0.161,
+   "hind_angulation": 0.139,
    "nose": [
-    0.26,
-    1.078
+    0.231,
+    0.98
    ],
    "tail": {
     "kind": "bob",
@@ -1720,11 +1720,11 @@
    "withers": 1.0,
    "brisket": 0.52,
    "loin": 0.6,
-   "leg_width": 0.109,
-   "hind_angulation": 0.006,
+   "leg_width": 0.155,
+   "hind_angulation": 0.077,
    "nose": [
-    0.26,
-    1.078
+    0.353,
+    1.099
    ],
    "tail": {
     "kind": "sickle",
@@ -1740,7 +1740,7 @@
   },
   "golden_retriever": {
    "measured": true,
-   "photo": "https://www.flickr.com/photos/37402137@N05/51383386862",
+   "photo": "https://commons.wikimedia.org/wiki/File:Golden_Retriever_Dukedestiny01_drvd.jpg",
    "height_cm": 56.0,
    "torso": "standard",
    "legs": "medium",
@@ -1751,15 +1751,15 @@
    "withers": 1.0,
    "brisket": 0.5,
    "loin": 0.58,
-   "leg_width": 0.109,
-   "hind_angulation": 0.006,
+   "leg_width": 0.099,
+   "hind_angulation": 0.01,
    "nose": [
-    0.261,
-    1.121
+    0.297,
+    1.217
    ],
    "tail": {
     "kind": "plume",
-    "angle": 54.75,
+    "angle": 10.0,
     "length": 0.5,
     "thickness": 0.14
    },
@@ -1770,8 +1770,8 @@
    }
   },
   "goldendoodle": {
-   "measured": false,
-   "photo": null,
+   "measured": true,
+   "photo": "https://www.flickr.com/photos/43049047@N00/295429759",
    "height_cm": 57.0,
    "torso": "standard",
    "legs": "medium",
@@ -1782,11 +1782,11 @@
    "withers": 1.0,
    "brisket": 0.5,
    "loin": 0.58,
-   "leg_width": 0.109,
-   "hind_angulation": 0.006,
+   "leg_width": 0.14,
+   "hind_angulation": 0.009,
    "nose": [
-    0.26,
-    1.118
+    0.275,
+    1.106
    ],
    "tail": {
     "kind": "plume",
@@ -1802,7 +1802,7 @@
   },
   "great_dane": {
    "measured": true,
-   "photo": "https://www.rawpixel.com/image/13759904/bloedhond-sint-hubertushond-1904-1905-anonymous",
+   "photo": "https://commons.wikimedia.org/wiki/File:Duffy_the_brindle_Great_Dane.JPG",
    "height_cm": 81.5,
    "torso": "deep_lean",
    "legs": "long",
@@ -1813,11 +1813,11 @@
    "withers": 1.0,
    "brisket": 0.52,
    "loin": 0.69,
-   "leg_width": 0.123,
-   "hind_angulation": 0.064,
+   "leg_width": 0.079,
+   "hind_angulation": 0.062,
    "nose": [
-    0.398,
-    1.182
+    0.224,
+    1.245
    ],
    "tail": {
     "kind": "sabre",
@@ -1832,8 +1832,8 @@
    }
   },
   "great_pyrenees": {
-   "measured": false,
-   "photo": null,
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:Great_Pyrenees_Mountain_Dog_2.png",
    "height_cm": 72.5,
    "torso": "broad_heavy",
    "legs": "medium",
@@ -1844,11 +1844,11 @@
    "withers": 1.0,
    "brisket": 0.51,
    "loin": 0.55,
-   "leg_width": 0.112,
-   "hind_angulation": 0.098,
+   "leg_width": 0.164,
+   "hind_angulation": 0.0,
    "nose": [
-    0.135,
-    1.085
+    0.18,
+    1.002
    ],
    "tail": {
     "kind": "plume",
@@ -1875,11 +1875,11 @@
    "withers": 1.0,
    "brisket": 0.52,
    "loin": 0.69,
-   "leg_width": 0.073,
-   "hind_angulation": 0.084,
+   "leg_width": 0.068,
+   "hind_angulation": 0.092,
    "nose": [
-    0.246,
-    1.016
+    0.189,
+    1.013
    ],
    "tail": {
     "kind": "whip",
@@ -1906,11 +1906,11 @@
    "withers": 1.0,
    "brisket": 0.5,
    "loin": 0.56,
-   "leg_width": 0.109,
-   "hind_angulation": 0.034,
+   "leg_width": 0.12,
+   "hind_angulation": 0.009,
    "nose": [
-    0.271,
-    1.197
+    0.22,
+    1.194
    ],
    "tail": {
     "kind": "sickle",
@@ -1925,8 +1925,8 @@
    }
   },
   "hairless_dog": {
-   "measured": false,
-   "photo": null,
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:Peruvian_Hairless_Dog_1.jpg",
    "height_cm": 45.5,
    "torso": "deep_lean",
    "legs": "long",
@@ -1937,16 +1937,16 @@
    "withers": 1.0,
    "brisket": 0.52,
    "loin": 0.69,
-   "leg_width": 0.096,
-   "hind_angulation": 0.075,
+   "leg_width": 0.082,
+   "hind_angulation": 0.1,
    "nose": [
-    0.398,
-    1.177
+    0.311,
+    1.196
    ],
    "tail": {
     "kind": "whip",
-    "angle": -70.0,
-    "length": 0.6,
+    "angle": 3.2,
+    "length": 0.533,
     "thickness": 0.04
    },
    "ears": {
@@ -1968,11 +1968,11 @@
    "withers": 1.0,
    "brisket": 0.5,
    "loin": 0.54,
-   "leg_width": 0.164,
-   "hind_angulation": 0.021,
+   "leg_width": 0.16,
+   "hind_angulation": 0.019,
    "nose": [
-    0.196,
-    1.179
+    0.25,
+    1.207
    ],
    "tail": {
     "kind": "curled",
@@ -2000,10 +2000,10 @@
    "brisket": 0.5,
    "loin": 0.58,
    "leg_width": 0.134,
-   "hind_angulation": 0.006,
+   "hind_angulation": 0.01,
    "nose": [
-    0.26,
-    1.118
+    0.271,
+    1.111
    ],
    "tail": {
     "kind": "sickle",
@@ -2018,8 +2018,8 @@
    }
   },
   "irish_setter": {
-   "measured": false,
-   "photo": null,
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:Can_Setter_dog_GFDL.jpg",
    "height_cm": 60.5,
    "torso": "deep_lean",
    "legs": "long",
@@ -2031,10 +2031,10 @@
    "brisket": 0.52,
    "loin": 0.69,
    "leg_width": 0.096,
-   "hind_angulation": 0.075,
+   "hind_angulation": 0.049,
    "nose": [
-    0.398,
-    1.177
+    0.255,
+    1.217
    ],
    "tail": {
     "kind": "plume",
@@ -2061,11 +2061,11 @@
    "withers": 1.0,
    "brisket": 0.52,
    "loin": 0.69,
-   "leg_width": 0.096,
-   "hind_angulation": 0.075,
+   "leg_width": 0.084,
+   "hind_angulation": 0.09,
    "nose": [
-    0.398,
-    1.177
+    0.282,
+    1.171
    ],
    "tail": {
     "kind": "whip",
@@ -2093,10 +2093,10 @@
    "brisket": 0.5,
    "loin": 0.58,
    "leg_width": 0.109,
-   "hind_angulation": 0.006,
+   "hind_angulation": 0.01,
    "nose": [
-    0.289,
-    1.196
+    0.294,
+    1.192
    ],
    "tail": {
     "kind": "bob",
@@ -2111,8 +2111,8 @@
    }
   },
   "japanese_chin": {
-   "measured": false,
-   "photo": null,
+   "measured": true,
+   "photo": "https://www.flickr.com/photos/14346946@N07/2860985899",
    "height_cm": 24.6,
    "torso": "standard",
    "legs": "short",
@@ -2123,11 +2123,11 @@
    "withers": 1.0,
    "brisket": 0.5,
    "loin": 0.58,
-   "leg_width": 0.109,
-   "hind_angulation": 0.006,
+   "leg_width": 0.128,
+   "hind_angulation": 0.056,
    "nose": [
-    0.26,
-    1.078
+    0.103,
+    0.919
    ],
    "tail": {
     "kind": "curled",
@@ -2142,8 +2142,8 @@
    }
   },
   "japanese_spitz": {
-   "measured": false,
-   "photo": null,
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:BIR_Grupp_5-_JAPANSK_SPETS,_Chezzay%E2%80%99s_Nice_N%E2%80%99Easy_(23938629860).jpg",
    "height_cm": 33.0,
    "torso": "fluffy_round",
    "legs": "medium",
@@ -2154,11 +2154,11 @@
    "withers": 1.0,
    "brisket": 0.5,
    "loin": 0.54,
-   "leg_width": 0.168,
-   "hind_angulation": -0.004,
+   "leg_width": 0.194,
+   "hind_angulation": -0.038,
    "nose": [
-    0.152,
-    1.046
+    0.115,
+    1.027
    ],
    "tail": {
     "kind": "curled",
@@ -2173,8 +2173,8 @@
    }
   },
   "keeshond": {
-   "measured": false,
-   "photo": null,
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:Keeshond_Majic_standing_cropped.jpg",
    "height_cm": 49.0,
    "torso": "fluffy_round",
    "legs": "medium",
@@ -2185,11 +2185,11 @@
    "withers": 1.0,
    "brisket": 0.5,
    "loin": 0.54,
-   "leg_width": 0.168,
-   "hind_angulation": -0.004,
+   "leg_width": 0.136,
+   "hind_angulation": -0.031,
    "nose": [
-    0.152,
-    1.046
+    0.078,
+    1.027
    ],
    "tail": {
     "kind": "curled",
@@ -2217,10 +2217,10 @@
    "brisket": 0.5,
    "loin": 0.58,
    "leg_width": 0.126,
-   "hind_angulation": 0.006,
+   "hind_angulation": 0.01,
    "nose": [
-    0.205,
-    1.118
+    0.21,
+    1.111
    ],
    "tail": {
     "kind": "plume",
@@ -2248,10 +2248,10 @@
    "brisket": 0.5,
    "loin": 0.58,
    "leg_width": 0.098,
-   "hind_angulation": 0.032,
+   "hind_angulation": 0.034,
    "nose": [
-    0.256,
-    1.151
+    0.261,
+    1.147
    ],
    "tail": {
     "kind": "otter",
@@ -2279,10 +2279,10 @@
    "brisket": 0.5,
    "loin": 0.58,
    "leg_width": 0.109,
-   "hind_angulation": 0.006,
+   "hind_angulation": 0.01,
    "nose": [
-    0.26,
-    1.118
+    0.271,
+    1.111
    ],
    "tail": {
     "kind": "sickle",
@@ -2309,11 +2309,11 @@
    "withers": 1.0,
    "brisket": 0.5,
    "loin": 0.54,
-   "leg_width": 0.168,
-   "hind_angulation": -0.009,
+   "leg_width": 0.16,
+   "hind_angulation": -0.012,
    "nose": [
-    0.137,
-    1.046
+    0.246,
+    1.102
    ],
    "tail": {
     "kind": "curled",
@@ -2340,11 +2340,11 @@
    "withers": 1.0,
    "brisket": 0.5,
    "loin": 0.54,
-   "leg_width": 0.168,
-   "hind_angulation": -0.004,
+   "leg_width": 0.179,
+   "hind_angulation": -0.031,
    "nose": [
-    0.152,
-    1.046
+    0.128,
+    1.027
    ],
    "tail": {
     "kind": "curled",
@@ -2371,11 +2371,11 @@
    "withers": 1.0,
    "brisket": 0.5,
    "loin": 0.54,
-   "leg_width": 0.138,
-   "hind_angulation": 0.11,
+   "leg_width": 0.141,
+   "hind_angulation": 0.061,
    "nose": [
-    0.162,
-    1.105
+    0.185,
+    1.085
    ],
    "tail": {
     "kind": "curled",
@@ -2402,11 +2402,11 @@
    "withers": 1.0,
    "brisket": 0.5,
    "loin": 0.54,
-   "leg_width": 0.168,
-   "hind_angulation": -0.009,
+   "leg_width": 0.16,
+   "hind_angulation": -0.012,
    "nose": [
-    0.137,
-    1.046
+    0.246,
+    1.102
    ],
    "tail": {
     "kind": "curled",
@@ -2433,11 +2433,11 @@
    "withers": 1.0,
    "brisket": 0.5,
    "loin": 0.54,
-   "leg_width": 0.168,
-   "hind_angulation": -0.009,
+   "leg_width": 0.16,
+   "hind_angulation": -0.012,
    "nose": [
-    0.137,
-    1.046
+    0.246,
+    1.102
    ],
    "tail": {
     "kind": "curled",
@@ -2465,10 +2465,10 @@
    "brisket": 0.5,
    "loin": 0.58,
    "leg_width": 0.109,
-   "hind_angulation": 0.006,
+   "hind_angulation": 0.01,
    "nose": [
-    0.26,
-    1.118
+    0.271,
+    1.111
    ],
    "tail": {
     "kind": "whip",
@@ -2483,8 +2483,8 @@
    }
   },
   "mastiff": {
-   "measured": true,
-   "photo": "https://commons.wikimedia.org/wiki/File:Mastino_Napoletano_R%C3%BCde_clp.JPG",
+   "measured": false,
+   "photo": null,
    "height_cm": 73.0,
    "torso": "broad_heavy",
    "legs": "medium",
@@ -2495,16 +2495,16 @@
    "withers": 1.0,
    "brisket": 0.5,
    "loin": 0.54,
-   "leg_width": 0.1,
-   "hind_angulation": 0.085,
+   "leg_width": 0.118,
+   "hind_angulation": 0.0,
    "nose": [
-    0.084,
-    1.085
+    0.18,
+    1.044
    ],
    "tail": {
     "kind": "sabre",
-    "angle": -48.3,
-    "length": 0.466,
+    "angle": -55.0,
+    "length": 0.5,
     "thickness": 0.07
    },
    "ears": {
@@ -2527,10 +2527,10 @@
    "brisket": 0.5,
    "loin": 0.58,
    "leg_width": 0.109,
-   "hind_angulation": 0.006,
+   "hind_angulation": 0.01,
    "nose": [
-    0.26,
-    1.118
+    0.271,
+    1.111
    ],
    "tail": {
     "kind": "bob",
@@ -2558,10 +2558,10 @@
    "brisket": 0.5,
    "loin": 0.58,
    "leg_width": 0.109,
-   "hind_angulation": 0.006,
+   "hind_angulation": 0.01,
    "nose": [
-    0.26,
-    1.118
+    0.271,
+    1.111
    ],
    "tail": {
     "kind": "sickle",
@@ -2588,11 +2588,11 @@
    "withers": 1.0,
    "brisket": 0.48,
    "loin": 0.52,
-   "leg_width": 0.154,
-   "hind_angulation": 0.049,
+   "leg_width": 0.158,
+   "hind_angulation": 0.0,
    "nose": [
-    0.159,
-    1.056
+    0.181,
+    1.036
    ],
    "tail": {
     "kind": "sabre",
@@ -2607,8 +2607,8 @@
    }
   },
   "norfolk_terrier": {
-   "measured": false,
-   "photo": null,
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:Norfolk_terrier_CAC.jpg",
    "height_cm": 25.0,
    "torso": "compact",
    "legs": "short",
@@ -2619,11 +2619,11 @@
    "withers": 1.0,
    "brisket": 0.5,
    "loin": 0.56,
-   "leg_width": 0.109,
-   "hind_angulation": 0.034,
+   "leg_width": 0.125,
+   "hind_angulation": 0.01,
    "nose": [
-    0.271,
-    1.197
+    0.15,
+    1.049
    ],
    "tail": {
     "kind": "sickle",
@@ -2638,8 +2638,8 @@
    }
   },
   "norwegian_lundehund": {
-   "measured": false,
-   "photo": null,
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:Lundehund-2003.jpg",
    "height_cm": 35.0,
    "torso": "standard",
    "legs": "medium",
@@ -2650,16 +2650,16 @@
    "withers": 1.0,
    "brisket": 0.5,
    "loin": 0.58,
-   "leg_width": 0.109,
-   "hind_angulation": 0.006,
+   "leg_width": 0.106,
+   "hind_angulation": 0.01,
    "nose": [
-    0.26,
-    1.118
+    0.145,
+    1.055
    ],
    "tail": {
     "kind": "curled",
     "angle": 70.0,
-    "length": 0.4,
+    "length": 0.278,
     "thickness": 0.09
    },
    "ears": {
@@ -2681,11 +2681,11 @@
    "withers": 1.0,
    "brisket": 0.5,
    "loin": 0.56,
-   "leg_width": 0.109,
-   "hind_angulation": 0.034,
+   "leg_width": 0.12,
+   "hind_angulation": 0.009,
    "nose": [
-    0.271,
-    1.197
+    0.22,
+    1.194
    ],
    "tail": {
     "kind": "sickle",
@@ -2700,8 +2700,8 @@
    }
   },
   "nova_scotia_toller": {
-   "measured": false,
-   "photo": null,
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:Duck_Toller.jpg",
    "height_cm": 48.0,
    "torso": "standard",
    "legs": "medium",
@@ -2712,16 +2712,16 @@
    "withers": 1.0,
    "brisket": 0.5,
    "loin": 0.58,
-   "leg_width": 0.109,
-   "hind_angulation": 0.006,
+   "leg_width": 0.129,
+   "hind_angulation": 0.01,
    "nose": [
-    0.26,
-    1.118
+    0.321,
+    1.111
    ],
    "tail": {
     "kind": "plume",
-    "angle": 10.0,
-    "length": 0.5,
+    "angle": -37.75,
+    "length": 0.317,
     "thickness": 0.14
    },
    "ears": {
@@ -2743,11 +2743,11 @@
    "withers": 1.0,
    "brisket": 0.5,
    "loin": 0.54,
-   "leg_width": 0.168,
-   "hind_angulation": -0.004,
+   "leg_width": 0.179,
+   "hind_angulation": -0.031,
    "nose": [
-    0.152,
-    1.046
+    0.128,
+    1.027
    ],
    "tail": {
     "kind": "bob",
@@ -2775,10 +2775,10 @@
    "brisket": 0.5,
    "loin": 0.58,
    "leg_width": 0.115,
-   "hind_angulation": -0.006,
+   "hind_angulation": -0.004,
    "nose": [
-    0.211,
-    1.041
+    0.216,
+    1.038
    ],
    "tail": {
     "kind": "plume",
@@ -2793,8 +2793,8 @@
    }
   },
   "pekingese": {
-   "measured": false,
-   "photo": null,
+   "measured": true,
+   "photo": "https://www.flickr.com/photos/55658968@N00/8951077160",
    "height_cm": 19.0,
    "torso": "fluffy_round",
    "legs": "short",
@@ -2805,11 +2805,11 @@
    "withers": 1.0,
    "brisket": 0.5,
    "loin": 0.54,
-   "leg_width": 0.168,
-   "hind_angulation": -0.009,
+   "leg_width": 0.152,
+   "hind_angulation": -0.012,
    "nose": [
-    0.137,
-    1.046
+    0.292,
+    1.133
    ],
    "tail": {
     "kind": "curled",
@@ -2824,8 +2824,8 @@
    }
   },
   "petit_brabancon": {
-   "measured": false,
-   "photo": null,
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:Petit_Braban%C3%A7on.jpg",
    "height_cm": 25.5,
    "torso": "compact",
    "legs": "short",
@@ -2836,11 +2836,11 @@
    "withers": 1.0,
    "brisket": 0.5,
    "loin": 0.56,
-   "leg_width": 0.109,
-   "hind_angulation": 0.034,
+   "leg_width": 0.106,
+   "hind_angulation": 0.009,
    "nose": [
-    0.271,
-    1.197
+    0.242,
+    1.024
    ],
    "tail": {
     "kind": "sickle",
@@ -2868,10 +2868,10 @@
    "brisket": 0.5,
    "loin": 0.58,
    "leg_width": 0.109,
-   "hind_angulation": 0.006,
+   "hind_angulation": 0.01,
    "nose": [
-    0.26,
-    1.118
+    0.271,
+    1.111
    ],
    "tail": {
     "kind": "plume",
@@ -2899,10 +2899,10 @@
    "brisket": 0.5,
    "loin": 0.58,
    "leg_width": 0.096,
-   "hind_angulation": 0.053,
+   "hind_angulation": 0.054,
    "nose": [
-    0.287,
-    1.048
+    0.293,
+    1.045
    ],
    "tail": {
     "kind": "whip",
@@ -2929,11 +2929,11 @@
    "withers": 1.0,
    "brisket": 0.5,
    "loin": 0.54,
-   "leg_width": 0.168,
-   "hind_angulation": -0.01,
+   "leg_width": 0.16,
+   "hind_angulation": -0.012,
    "nose": [
-    0.097,
-    1.046
+    0.151,
+    1.102
    ],
    "tail": {
     "kind": "curled",
@@ -2960,11 +2960,11 @@
    "withers": 1.0,
    "brisket": 0.56,
    "loin": 0.6,
-   "leg_width": 0.168,
-   "hind_angulation": -0.004,
+   "leg_width": 0.179,
+   "hind_angulation": -0.031,
    "nose": [
-    0.152,
-    1.046
+    0.128,
+    1.027
    ],
    "tail": {
     "kind": "sickle",
@@ -2979,8 +2979,8 @@
    }
   },
   "poodle_standard": {
-   "measured": false,
-   "photo": null,
+   "measured": true,
+   "photo": "https://www.flickr.com/photos/69166981@N00/2479166101",
    "height_cm": 53.5,
    "torso": "deep_lean",
    "legs": "long",
@@ -2991,11 +2991,11 @@
    "withers": 1.0,
    "brisket": 0.56,
    "loin": 0.73,
-   "leg_width": 0.096,
-   "hind_angulation": 0.075,
+   "leg_width": 0.115,
+   "hind_angulation": 0.045,
    "nose": [
-    0.398,
-    1.177
+    0.282,
+    1.15
    ],
    "tail": {
     "kind": "sickle",
@@ -3022,11 +3022,11 @@
    "withers": 1.0,
    "brisket": 0.56,
    "loin": 0.6,
-   "leg_width": 0.172,
-   "hind_angulation": -0.002,
+   "leg_width": 0.177,
+   "hind_angulation": -0.015,
    "nose": [
-    0.216,
-    1.074
+    0.204,
+    1.065
    ],
    "tail": {
     "kind": "sickle",
@@ -3041,8 +3041,8 @@
    }
   },
   "portuguese_water_dog": {
-   "measured": true,
-   "photo": "https://commons.wikimedia.org/wiki/File:C%C3%A3o_de_agua_Portugu%C3%AAs_1.jpg",
+   "measured": false,
+   "photo": null,
    "height_cm": 50.5,
    "torso": "standard",
    "legs": "medium",
@@ -3054,10 +3054,10 @@
    "brisket": 0.5,
    "loin": 0.58,
    "leg_width": 0.109,
-   "hind_angulation": 0.013,
+   "hind_angulation": 0.01,
    "nose": [
-    0.137,
-    1.002
+    0.271,
+    1.111
    ],
    "tail": {
     "kind": "curled",
@@ -3073,7 +3073,7 @@
   },
   "pug": {
    "measured": true,
-   "photo": "https://commons.wikimedia.org/wiki/File:Henry_Bernard_Chalon_-_A_favorite_pug_(1802).jpg",
+   "photo": "https://commons.wikimedia.org/wiki/File:Pug_in_Tallinn.JPG",
    "height_cm": 29.2,
    "torso": "compact",
    "legs": "short",
@@ -3084,11 +3084,11 @@
    "withers": 1.0,
    "brisket": 0.5,
    "loin": 0.56,
-   "leg_width": 0.113,
-   "hind_angulation": 0.034,
+   "leg_width": 0.12,
+   "hind_angulation": 0.039,
    "nose": [
-    0.271,
-    1.145
+    0.213,
+    1.23
    ],
    "tail": {
     "kind": "curled",
@@ -3103,8 +3103,8 @@
    }
   },
   "rhodesian_ridgeback": {
-   "measured": false,
-   "photo": null,
+   "measured": true,
+   "photo": "https://www.flickr.com/photos/8715708@N03/1461469986",
    "height_cm": 64.8,
    "torso": "standard",
    "legs": "long",
@@ -3115,11 +3115,11 @@
    "withers": 1.0,
    "brisket": 0.52,
    "loin": 0.6,
-   "leg_width": 0.109,
-   "hind_angulation": 0.006,
+   "leg_width": 0.16,
+   "hind_angulation": 0.077,
    "nose": [
-    0.26,
-    1.078
+    0.344,
+    1.099
    ],
    "tail": {
     "kind": "sabre",
@@ -3146,11 +3146,11 @@
    "withers": 1.0,
    "brisket": 0.5,
    "loin": 0.54,
-   "leg_width": 0.1,
-   "hind_angulation": 0.098,
+   "leg_width": 0.103,
+   "hind_angulation": 0.0,
    "nose": [
-    0.17,
-    1.065
+    0.193,
+    1.044
    ],
    "tail": {
     "kind": "sabre",
@@ -3166,7 +3166,7 @@
   },
   "rough_collie": {
    "measured": true,
-   "photo": "https://commons.wikimedia.org/wiki/File:Rough_collie_Panaca.JPG",
+   "photo": "https://commons.wikimedia.org/wiki/File:Rough-Collie-japan08_(cropped).jpg",
    "height_cm": 56.0,
    "torso": "standard",
    "legs": "long",
@@ -3177,16 +3177,16 @@
    "withers": 1.0,
    "brisket": 0.52,
    "loin": 0.6,
-   "leg_width": 0.119,
-   "hind_angulation": 0.006,
+   "leg_width": 0.151,
+   "hind_angulation": 0.029,
    "nose": [
-    0.197,
-    1.078
+    0.304,
+    1.135
    ],
    "tail": {
     "kind": "sabre",
-    "angle": -78.4,
-    "length": 0.316,
+    "angle": -55.0,
+    "length": 0.5,
     "thickness": 0.07
    },
    "ears": {
@@ -3196,8 +3196,8 @@
    }
   },
   "russian_toy": {
-   "measured": false,
-   "photo": null,
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:Russian_toy_Narva_CACIB_2014.JPG",
    "height_cm": 24.5,
    "torso": "standard",
    "legs": "long",
@@ -3208,11 +3208,11 @@
    "withers": 1.0,
    "brisket": 0.52,
    "loin": 0.6,
-   "leg_width": 0.109,
-   "hind_angulation": 0.006,
+   "leg_width": 0.121,
+   "hind_angulation": 0.077,
    "nose": [
-    0.26,
-    1.078
+    0.361,
+    1.245
    ],
    "tail": {
     "kind": "sickle",
@@ -3228,7 +3228,7 @@
   },
   "saint_bernard": {
    "measured": true,
-   "photo": "https://commons.wikimedia.org/wiki/File:Barry_der_Rettungshund.jpg",
+   "photo": "https://commons.wikimedia.org/wiki/File:Hummel_Vedor_vd_Robandahoeve.jpg",
    "height_cm": 76.2,
    "torso": "broad_heavy",
    "legs": "medium",
@@ -3239,11 +3239,11 @@
    "withers": 1.0,
    "brisket": 0.5,
    "loin": 0.54,
-   "leg_width": 0.086,
-   "hind_angulation": 0.113,
+   "leg_width": 0.11,
+   "hind_angulation": 0.0,
    "nose": [
-    0.097,
-    1.085
+    0.129,
+    1.044
    ],
    "tail": {
     "kind": "sabre",
@@ -3270,11 +3270,11 @@
    "withers": 1.0,
    "brisket": 0.52,
    "loin": 0.56,
-   "leg_width": 0.175,
-   "hind_angulation": -0.004,
+   "leg_width": 0.18,
+   "hind_angulation": -0.031,
    "nose": [
-    0.152,
-    1.017
+    0.14,
+    1.008
    ],
    "tail": {
     "kind": "curled",
@@ -3289,8 +3289,8 @@
    }
   },
   "schipperke": {
-   "measured": false,
-   "photo": null,
+   "measured": true,
+   "photo": "https://www.flickr.com/photos/36333395@N06/24284065626",
    "height_cm": 29.2,
    "torso": "compact",
    "legs": "short",
@@ -3301,11 +3301,11 @@
    "withers": 1.0,
    "brisket": 0.5,
    "loin": 0.56,
-   "leg_width": 0.109,
-   "hind_angulation": 0.034,
+   "leg_width": 0.124,
+   "hind_angulation": -0.004,
    "nose": [
-    0.271,
-    1.197
+    0.224,
+    1.253
    ],
    "tail": {
     "kind": "sabre",
@@ -3333,10 +3333,10 @@
    "brisket": 0.5,
    "loin": 0.58,
    "leg_width": 0.109,
-   "hind_angulation": -0.001,
+   "hind_angulation": 0.001,
    "nose": [
-    0.26,
-    1.163
+    0.265,
+    1.16
    ],
    "tail": {
     "kind": "sickle",
@@ -3351,8 +3351,8 @@
    }
   },
   "scottish_terrier": {
-   "measured": false,
-   "photo": null,
+   "measured": true,
+   "photo": "https://www.flickr.com/photos/47149893@N07/8214259409",
    "height_cm": 26.5,
    "torso": "compact",
    "legs": "short",
@@ -3363,16 +3363,16 @@
    "withers": 1.0,
    "brisket": 0.5,
    "loin": 0.56,
-   "leg_width": 0.109,
-   "hind_angulation": 0.034,
+   "leg_width": 0.12,
+   "hind_angulation": 0.009,
    "nose": [
-    0.271,
-    1.197
+    0.294,
+    1.082
    ],
    "tail": {
     "kind": "sickle",
-    "angle": 40.0,
-    "length": 0.5,
+    "angle": 14.35,
+    "length": 0.356,
     "thickness": 0.07
    },
    "ears": {
@@ -3394,11 +3394,11 @@
    "withers": 1.0,
    "brisket": 0.5,
    "loin": 0.56,
-   "leg_width": 0.109,
-   "hind_angulation": 0.034,
+   "leg_width": 0.12,
+   "hind_angulation": 0.009,
    "nose": [
-    0.271,
-    1.197
+    0.22,
+    1.194
    ],
    "tail": {
     "kind": "sickle",
@@ -3413,8 +3413,8 @@
    }
   },
   "shar_pei": {
-   "measured": false,
-   "photo": null,
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:Gorda_-_100.jpg",
    "height_cm": 47.5,
    "torso": "standard",
    "legs": "medium",
@@ -3425,11 +3425,11 @@
    "withers": 1.0,
    "brisket": 0.5,
    "loin": 0.58,
-   "leg_width": 0.109,
-   "hind_angulation": 0.006,
+   "leg_width": 0.094,
+   "hind_angulation": 0.032,
    "nose": [
-    0.26,
-    1.118
+    0.204,
+    1.111
    ],
    "tail": {
     "kind": "curled",
@@ -3445,7 +3445,7 @@
   },
   "sheltie": {
    "measured": true,
-   "photo": "https://commons.wikimedia.org/wiki/File:Shetland_Sheepdog_sable.jpg",
+   "photo": "https://www.rawpixel.com/image/11189331/shetland-sheepdog-pure-breed-domestic",
    "height_cm": 36.2,
    "torso": "standard",
    "legs": "medium",
@@ -3456,11 +3456,11 @@
    "withers": 1.0,
    "brisket": 0.5,
    "loin": 0.58,
-   "leg_width": 0.11,
-   "hind_angulation": 0.003,
+   "leg_width": 0.109,
+   "hind_angulation": 0.005,
    "nose": [
-    0.134,
-    1.118
+    0.25,
+    1.03
    ],
    "tail": {
     "kind": "sabre",
@@ -3488,10 +3488,10 @@
    "brisket": 0.5,
    "loin": 0.58,
    "leg_width": 0.094,
-   "hind_angulation": 0.01,
+   "hind_angulation": 0.011,
    "nose": [
-    0.249,
-    1.055
+    0.255,
+    1.051
    ],
    "tail": {
     "kind": "curled",
@@ -3518,11 +3518,11 @@
    "withers": 1.0,
    "brisket": 0.5,
    "loin": 0.54,
-   "leg_width": 0.168,
-   "hind_angulation": -0.009,
+   "leg_width": 0.16,
+   "hind_angulation": -0.012,
    "nose": [
-    0.137,
-    1.046
+    0.246,
+    1.102
    ],
    "tail": {
     "kind": "curled",
@@ -3537,8 +3537,8 @@
    }
   },
   "shihpoo": {
-   "measured": false,
-   "photo": null,
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:Annapolis_St._Patrick%27s_Day_Parade_(53595594074).jpg",
    "height_cm": 29.2,
    "torso": "fluffy_round",
    "legs": "short",
@@ -3549,11 +3549,11 @@
    "withers": 1.0,
    "brisket": 0.52,
    "loin": 0.56,
-   "leg_width": 0.168,
-   "hind_angulation": -0.009,
+   "leg_width": 0.166,
+   "hind_angulation": -0.012,
    "nose": [
-    0.137,
-    1.046
+    0.135,
+    1.102
    ],
    "tail": {
     "kind": "curled",
@@ -3580,11 +3580,11 @@
    "withers": 1.0,
    "brisket": 0.5,
    "loin": 0.58,
-   "leg_width": 0.109,
-   "hind_angulation": 0.006,
+   "leg_width": 0.119,
+   "hind_angulation": 0.0,
    "nose": [
-    0.26,
-    1.078
+    0.146,
+    0.92
    ],
    "tail": {
     "kind": "sickle",
@@ -3611,11 +3611,11 @@
    "withers": 1.0,
    "brisket": 0.52,
    "loin": 0.69,
-   "leg_width": 0.096,
-   "hind_angulation": 0.075,
+   "leg_width": 0.084,
+   "hind_angulation": 0.09,
    "nose": [
-    0.398,
-    1.177
+    0.282,
+    1.171
    ],
    "tail": {
     "kind": "sickle",
@@ -3643,10 +3643,10 @@
    "brisket": 0.5,
    "loin": 0.58,
    "leg_width": 0.109,
-   "hind_angulation": 0.006,
+   "hind_angulation": 0.01,
    "nose": [
-    0.26,
-    1.118
+    0.271,
+    1.111
    ],
    "tail": {
     "kind": "sickle",
@@ -3674,10 +3674,10 @@
    "brisket": 0.5,
    "loin": 0.58,
    "leg_width": 0.109,
-   "hind_angulation": 0.006,
+   "hind_angulation": 0.01,
    "nose": [
-    0.26,
-    1.118
+    0.271,
+    1.111
    ],
    "tail": {
     "kind": "sickle",
@@ -3705,10 +3705,10 @@
    "brisket": 0.5,
    "loin": 0.58,
    "leg_width": 0.109,
-   "hind_angulation": 0.006,
+   "hind_angulation": 0.01,
    "nose": [
-    0.26,
-    1.118
+    0.271,
+    1.111
    ],
    "tail": {
     "kind": "plume",
@@ -3736,10 +3736,10 @@
    "brisket": 0.5,
    "loin": 0.58,
    "leg_width": 0.098,
-   "hind_angulation": 0.036,
+   "hind_angulation": 0.038,
    "nose": [
-    0.338,
-    1.115
+    0.343,
+    1.111
    ],
    "tail": {
     "kind": "whip",
@@ -3754,8 +3754,8 @@
    }
   },
   "tibetan_spaniel": {
-   "measured": false,
-   "photo": null,
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:TibetanSpanielBuddy.jpg",
    "height_cm": 25.4,
    "torso": "standard",
    "legs": "short",
@@ -3766,11 +3766,11 @@
    "withers": 1.0,
    "brisket": 0.5,
    "loin": 0.58,
-   "leg_width": 0.109,
-   "hind_angulation": 0.006,
+   "leg_width": 0.148,
+   "hind_angulation": -0.019,
    "nose": [
-    0.26,
-    1.078
+    0.097,
+    0.921
    ],
    "tail": {
     "kind": "curled",
@@ -3785,8 +3785,8 @@
    }
   },
   "toy_fox_terrier": {
-   "measured": false,
-   "photo": null,
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:Toy_Fox_Terrier_2.jpg",
    "height_cm": 25.4,
    "torso": "standard",
    "legs": "medium",
@@ -3798,10 +3798,10 @@
    "brisket": 0.5,
    "loin": 0.58,
    "leg_width": 0.109,
-   "hind_angulation": 0.006,
+   "hind_angulation": 0.01,
    "nose": [
     0.26,
-    1.118
+    1.111
    ],
    "tail": {
     "kind": "bob",
@@ -3828,11 +3828,11 @@
    "withers": 1.0,
    "brisket": 0.52,
    "loin": 0.69,
-   "leg_width": 0.096,
-   "hind_angulation": 0.075,
+   "leg_width": 0.084,
+   "hind_angulation": 0.09,
    "nose": [
-    0.398,
-    1.177
+    0.282,
+    1.171
    ],
    "tail": {
     "kind": "sabre",
@@ -3847,8 +3847,8 @@
    }
   },
   "weimaraner": {
-   "measured": false,
-   "photo": null,
+   "measured": true,
+   "photo": "https://www.flickr.com/photos/66999112@N00/4590544092",
    "height_cm": 62.8,
    "torso": "deep_lean",
    "legs": "long",
@@ -3859,11 +3859,11 @@
    "withers": 1.0,
    "brisket": 0.52,
    "loin": 0.69,
-   "leg_width": 0.096,
-   "hind_angulation": 0.075,
+   "leg_width": 0.084,
+   "hind_angulation": 0.135,
    "nose": [
-    0.398,
-    1.177
+    0.281,
+    1.131
    ],
    "tail": {
     "kind": "sabre",
@@ -3890,11 +3890,11 @@
    "withers": 1.0,
    "brisket": 0.5,
    "loin": 0.56,
-   "leg_width": 0.109,
-   "hind_angulation": 0.017,
+   "leg_width": 0.12,
+   "hind_angulation": 0.005,
    "nose": [
-    0.282,
-    1.227
+    0.257,
+    1.225
    ],
    "tail": {
     "kind": "sickle",
@@ -3909,8 +3909,8 @@
    }
   },
   "whippet": {
-   "measured": false,
-   "photo": null,
+   "measured": true,
+   "photo": "https://www.rawpixel.com/image/10042873/whippet-model-1848-pierre-jules-mene",
    "height_cm": 47.2,
    "torso": "deep_lean",
    "legs": "long",
@@ -3921,11 +3921,11 @@
    "withers": 1.0,
    "brisket": 0.52,
    "loin": 0.69,
-   "leg_width": 0.096,
-   "hind_angulation": 0.075,
+   "leg_width": 0.071,
+   "hind_angulation": 0.08,
    "nose": [
-    0.398,
-    1.177
+    0.239,
+    1.174
    ],
    "tail": {
     "kind": "whip",
@@ -3940,8 +3940,8 @@
    }
   },
   "wire_fox_terrier": {
-   "measured": false,
-   "photo": null,
+   "measured": true,
+   "photo": "https://commons.wikimedia.org/wiki/File:Elias1%C4%8Derven2006.jpg",
    "height_cm": 36.2,
    "torso": "standard",
    "legs": "medium",
@@ -3952,11 +3952,11 @@
    "withers": 1.0,
    "brisket": 0.5,
    "loin": 0.58,
-   "leg_width": 0.109,
-   "hind_angulation": 0.006,
+   "leg_width": 0.162,
+   "hind_angulation": 0.005,
    "nose": [
-    0.26,
-    1.118
+    0.333,
+    1.135
    ],
    "tail": {
     "kind": "sickle",
@@ -3983,11 +3983,11 @@
    "withers": 1.0,
    "brisket": 0.5,
    "loin": 0.58,
-   "leg_width": 0.109,
-   "hind_angulation": 0.006,
+   "leg_width": 0.119,
+   "hind_angulation": 0.0,
    "nose": [
-    0.288,
-    0.997
+    0.231,
+    0.918
    ],
    "tail": {
     "kind": "plume",

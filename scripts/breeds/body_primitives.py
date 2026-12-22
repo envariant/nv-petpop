@@ -13,11 +13,13 @@ behind the rump (the angulation), where the nose is carried, and the tail's angl
 without a usable photograph takes the median of the breeds measured with its torso type and leg length (the breed
 presets in data/breeds/dog.json and dog_breeds_anatomical.json), else of all.
 
-The primitives: the torso a closed smooth curve through eight points those proportions place (rump, croup, back,
-withers, forechest, brisket, loin, thigh); a fore leg tapering to its foot; a hind leg in three tapered parts
-(thigh, second thigh, hock) bent by the angulation; a neck from withers and forechest to the head; the head mesh
-(data/breeds/dog_head_profiles.json) at the researched length (dog_head_scale.json), its nose where the breed
-carries it; a tail of the breed's preset type (bob, curled, plume, sabre, whip) at its measured angle and length.
+The primitives: trunk and neck one rounded triangle (bowed sides, arcs at the corners), its rear corner the rump,
+its lower front corner the brisket and its upper front corner drawn out into the neck, ending under the back of the
+head; the hind leg a second rounded triangle, its top the thigh from the buttock to the stifle, its point the foot,
+its back bowed through the hock and set back by the angulation; the fore leg an oblong from the elbow to the ground;
+the head mesh (data/breeds/dog_head_profiles.json) at the researched length (dog_head_scale.json), its nose where the
+breed carries it; a tail of the breed's kind (bob, curled, sickle, plume, sabre, whip, otter) at its measured angle
+and length.
 """
 from __future__ import annotations
 
@@ -302,6 +304,47 @@ def sweep(points: list, w0: float, w1: float) -> list:
     return left + right[::-1]
 
 
+def bezier(p0, p1, p2, n: int = 16) -> list:
+    """A quadratic Bezier from p0 to p2 that passes through p1 at its middle."""
+    c = (2 * p1[0] - (p0[0] + p2[0]) / 2, 2 * p1[1] - (p0[1] + p2[1]) / 2)
+    return [((1 - t) ** 2 * p0[0] + 2 * (1 - t) * t * c[0] + t * t * p2[0],
+             (1 - t) ** 2 * p0[1] + 2 * (1 - t) * t * c[1] + t * t * p2[1]) for t in np.linspace(0, 1, n)]
+
+
+def rounded_triangle(corners: list, through: list, radius: list, n: int = 12) -> list:
+    """A triangle with bowed sides and rounded corners: side i runs from corner i to corner i + 1 through the point
+    through[i]; corner i is rounded off as an arc of about radius[i], tangent to both sides (a cubic Bezier between the
+    points where it leaves them)."""
+    sides = [np.array(bezier(corners[i], through[i], corners[(i + 1) % 3], 64)) for i in range(3)]
+    arc = [np.r_[0, np.cumsum(np.hypot(*np.diff(sd, axis=0).T))] for sd in sides]
+    t_at = []
+    for j in range(3):                                      # corner j: the end of side j - 1, the start of side j
+        sin_, sout = sides[j - 1], sides[j]
+        u, v = sin_[-4] - sin_[-1], sout[3] - sout[0]
+        theta = math.acos(float(np.clip(u @ v / np.linalg.norm(u) / np.linalg.norm(v), -1, 1)))
+        t_at.append(min(radius[j] / math.tan(theta / 2), 0.45 * arc[j - 1][-1], 0.45 * arc[j][-1]))
+
+    def at(i: int, s: float) -> tuple[np.ndarray, np.ndarray]:
+        """The point on side i at arc length s, and the unit direction along it there."""
+        k = int(np.clip(np.searchsorted(arc[i], s), 1, len(arc[i]) - 1))
+        d = sides[i][k] - sides[i][k - 1]
+        return sides[i][k - 1] + d * (s - arc[i][k - 1]) / max(arc[i][k] - arc[i][k - 1], 1e-9), d / np.linalg.norm(d)
+
+    pts = []
+    for i in range(3):
+        j = (i + 1) % 3
+        sel = sides[i][(arc[i] > t_at[i]) & (arc[i] < arc[i][-1] - t_at[j])]
+        pts += [tuple(p) for p in sel]
+        p0, d0 = at(i, arc[i][-1] - t_at[j])
+        p3, d3 = at(j, t_at[j])
+        turn = math.acos(float(np.clip(d0 @ d3, -1, 1)))
+        h = 4 / 3 * math.tan(turn / 4) * float(np.linalg.norm(p3 - p0)) / (2 * max(math.sin(turn / 2), 1e-6))
+        p1, p2 = p0 + d0 * h, p3 - d3 * h
+        pts += [tuple((1 - t) ** 3 * p0 + 3 * (1 - t) ** 2 * t * p1 + 3 * (1 - t) * t * t * p2 + t ** 3 * p3)
+                for t in np.linspace(0, 1, n)]
+    return pts
+
+
 def shapes(bid: str, fitted: dict, heads: dict, scale: dict) -> list[tuple[str, list]]:
     """The breed's side view as (part, polygon in cm) pairs, back to front: facing right, the ground at y = 0, the
     rump at x = 0. Parts: far (the far legs), body, head, ear, dark (nose and eye)."""
@@ -333,43 +376,31 @@ def shapes(bid: str, fitted: dict, heads: dict, scale: dict) -> list[tuple[str, 
         w_tip = tt * {"plume": 0.8, "otter": 0.3}.get(t["kind"], 0.35)
         out.append(("body", S(sweep([root, mid, tip], tt, w_tip))))
 
-    # The legs: far ones first, set a little back.
+    # The legs: the fore leg an oblong from the elbow to the ground; the hind leg a rounded triangle, its top the
+    # thigh from the buttock to the stifle, its point the foot, its back bowed through the hock. Far ones first,
+    # set a little back.
+    hock_h = max(min(0.32, max(0.08, 0.3 * br / 0.45)), lw * 0.6)
+    behind = min(max(ha, 0.0), 0.25) * 0.6                     # the hock behind the buttock, by the angulation
+
     def fore(dx: float) -> list:
-        fy = lw * 0.5                                       # a foot rests on the ground whatever its width
-        top, foot = (0.83 * L + dx, br + 0.18), (0.85 * L + dx, fy)
-        return [limb(top, foot, lw * 1.5, lw), limb((foot[0], fy), (foot[0] + lw * 0.45, fy), lw * 0.75, lw * 0.6)]
+        return [limb((0.83 * L + dx, br + 0.15), (0.85 * L + dx, lw * 0.75), lw * 1.5, lw * 1.2)]
 
     def hind(dx: float) -> list:
-        # hip, stifle (forward and down), hock (behind, a quarter to a third of the height up), foot under it
-        hock_h = max(min(0.32, max(0.08, 0.3 * br / 0.45)), lw * 0.6)
-        back = min(max(ha, 0.0), 0.25) * 0.6
-        hip = (0.13 * L + dx, (cr + lo) / 2 + 0.04)
-        stifle = (0.17 * L + 0.04 + dx, hock_h + 0.45 * (hip[1] - hock_h))
-        hock = (-back + dx, hock_h)
-        foot = (hock[0] + 0.03, lw * 0.5)
-        buttock = (0.0 + dx, lo + 0.45 * (cr - lo))
-        # The thigh: a rounded triangle from the buttock over the hip to the stifle, down to the hock.
-        thigh = catmull([buttock, (hip[0] + 0.06, hip[1] + 0.02), (stifle[0] + lw * 0.6, stifle[1]),
-                         (hock[0] + lw * 0.6, hock[1] + 0.02), (hock[0] - lw * 0.4, hock[1] + 0.05),
-                         (buttock[0] - 0.03, (buttock[1] + hock[1]) / 2 + 0.05)], n=8)
-        return [thigh, limb(stifle, hock, lw * 1.5, lw * 0.95),
-                limb(hock, foot, lw * 0.95, lw * 0.85), limb(foot, (foot[0] + lw * 0.45, foot[1]), lw * 0.75, lw * 0.6)]
+        buttock = (-0.03 + dx, lo + 0.65 * (cr - lo))
+        hip_y = (cr + lo) / 2 + 0.04
+        stifle = (0.17 * L + 0.07 + dx, hock_h + 0.4 * (hip_y - hock_h))
+        foot = (-behind + 0.04 + dx, -0.03)
+        return [rounded_triangle(
+            [buttock, stifle, foot],
+            through=[(0.1 * L + dx, hip_y + 0.03),                                  # over the hip
+                     ((stifle[0] + foot[0]) / 2 - lw * 0.15, (stifle[1] + foot[1]) / 2),  # the shank, hollow
+                     (-behind - lw * 0.1 + dx, hock_h + 0.05)],                    # the hock
+            radius=[0.1, 0.06, lw * 0.55])]
 
     for poly in fore(-0.1 * L) + hind(0.06 * L):
         out.append(("far", S(poly)))
 
-    # The torso: a smooth closed curve through eight points.
-    torso = [(0.06 * L, cr),                                    # croup
-             (0.42 * L, (cr + wi) / 2 - 0.02),                  # back
-             (0.74 * L, wi),                                    # withers
-             (1.0 * L, br + 0.6 * (wi - br)),                   # forechest (point of shoulder)
-             (0.82 * L, br),                                    # brisket
-             (0.5 * L, (br + lo) / 2),                          # belly
-             (0.27 * L, lo),                                    # loin
-             (0.0, lo + 0.45 * (cr - lo))]                      # rump, behind the thigh
-    out.append(("body", S(catmull(torso))))
-
-    # The head: its mesh at the researched length, its nose where the breed carries it; the neck joins it.
+    # The head: its mesh at the researched length, its nose where the breed carries it.
     h, sc = heads[bid], scale[bid]
     k = sc["head_cm"]["length"] / h["length"] / H              # mesh units to H
     nose = (L + f["nose"][0], f["nose"][1])
@@ -378,16 +409,19 @@ def shapes(bid: str, fitted: dict, heads: dict, scale: dict) -> list[tuple[str, 
     hd = h["depth"] * k
     back = nose[0] - (tz - h["back"]) * k
     eye_y = nose[1] + (h["eye"]["centre"][1] - ty) * k
-    # The neck: its crest from the withers to the nape, its underside from the forechest to the throat, closed
-    # inside the torso; the head covers its upper end.
-    nape = (back + 0.12 * (nose[0] - back), eye_y + 0.12 * hd)
-    throat = (back + 0.42 * (nose[0] - back), eye_y - 0.42 * hd)
-    fc = (0.99 * L, br + 0.6 * (wi - br))
-    crest = catmull([(0.68 * L, wi - 0.01), ((0.68 * L + nape[0]) / 2 + 0.02, (wi + nape[1]) / 2 + 0.02), nape],
-                    n=8, closed=False)
-    under = catmull([throat, ((throat[0] + fc[0]) / 2 + 0.02, (throat[1] + fc[1]) / 2), fc], n=8, closed=False)
-    neck = crest + under + [(0.8 * L, br + 0.45 * (wi - br))]
-    out.append(("body", S(neck)))
+
+    # Trunk and neck in one: a rounded triangle, its rear corner the rump, its lower front corner the brisket, and
+    # its upper front corner drawn out into the neck, ending under the back of the head, which covers it.
+    rump = (-0.05, cr - 0.1)
+    poll = (back + 0.22 * (nose[0] - back), eye_y - 0.12 * hd)
+    brisket = (0.95 * L, br - 0.03)
+    trunk = rounded_triangle(
+        [rump, poll, brisket],
+        through=[(0.45 * L, (cr + wi) / 2 - 0.02),              # the back, level to the withers, then the crest
+                 (1.0 * L, br + 0.6 * (wi - br)),               # the throat down to the point of shoulder
+                 (0.42 * L, br + 0.55 * (lo - br))],            # the underline, tucked up to the loin
+        radius=[0.04, 0.3 * hd, 0.12])
+    out.append(("body", S(trunk)))
     for poly in hind(0.0) + fore(0.0):
         out.append(("body", S(poly)))
     out.append(("head", S(place(h["outline"]))))

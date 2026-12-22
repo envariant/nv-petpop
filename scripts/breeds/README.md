@@ -31,7 +31,11 @@ names the candidate to trace, `skip` the ones that are not the breed; then `pick
 `fetch --openverse` adds up to 40 photographs per breed from Openverse (Flickr and other openly licensed
 collections; Wikimedia's own are left to fetch). It uses the Openverse client in the macOS Keychain (service
 `openverse`), which `openverse_register.py` registers once per email address; without one it is anonymous, ten searches
-a day.
+a day. `fetch --openverse --more` searches Openverse again, for "<breed> dog show" (a show stacks the dog side-on) and "<breed> dog" without the photograph category, which Flickr's images lack, for the breeds still without a side view.
+
+Florence-2's caption rules a photograph out when it describes the dog lying, sitting, running, carrying something or
+in a coat, or the picture as a painting, card, print, ornament or the like; a caption that names another breed and
+not this one lowers the photograph's score, since Florence-2 often names the breed it sees.
 
 Wikimedia rate-limits clients that do not identify themselves with contact details: the fetch pauses between
 requests and waits a minute or more whenever it is told 429; a rerun skips the breeds already fetched.
@@ -49,7 +53,7 @@ width, how far the hocks stand behind the rump, where the nose is carried, and t
 tail opened away first, so the torso is measured on its own). Each measurement in its plausible range is blended
 half and half with the median of the breeds of the same torso type and leg length; a breed without a usable
 photograph takes the median, the presets giving the chest's depth and the tuck-up. The dog is drawn from primitives:
-the torso a smooth closed curve through eight points (croup, back, withers, forechest, brisket, belly, loin, rump),
-the thigh a rounded triangle from buttock to hock, the legs tapered parts, the neck from withers and forechest to the
-nape and throat, the head mesh at the researched length, and a tail of the breed's kind (bob, curled, plume, sabre,
-whip, sickle). `primitive_sheets.py` draws them to one scale; `check` draws each fit over its silhouette.
+trunk and neck one rounded triangle (rump, brisket, and a corner drawn out into the neck under the back of the head),
+the hind leg another (the thigh from buttock to stifle, pointing down to the foot, its back bowed through the hock),
+the fore leg an oblong, the head mesh at the researched length, and a tail of the breed's kind (bob, curled, sickle,
+plume, sabre, whip, otter). `primitive_sheets.py` draws them to one scale; `check` draws each fit over its silhouette.

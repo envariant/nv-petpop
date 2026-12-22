@@ -215,10 +215,13 @@ def openverse_token() -> str | None:
         return json.load(r)["access_token"]
 
 
-def openverse(b: dict, token: str | None) -> list[dict]:
-    """Up to 20 openly licensed photographs (Openverse: Flickr and others) of "<label> dog", added to the breed's."""
-    q = urllib.parse.urlencode({"q": f"{b['label']} dog", "license": "cc0,pdm,by,by-sa", "category": "photograph",
-                                "page_size": 40 if token else 20, "mature": "false"})
+def openverse(b: dict, token: str | None, page: int = 1, query: str | None = None) -> list[dict]:
+    """Openly licensed photographs (Openverse: Flickr and others) of "<label> dog", or the query named, added to the
+    breed's: 20 a page, 40 with a registered client. Wikimedia's own are left to fetch; no "photograph" category asked,
+    since Flickr's images carry none and it would leave out nearly all of them."""
+    q = urllib.parse.urlencode({"q": query or f"{b['label']} dog", "license": "cc0,pdm,by,by-sa",
+                                "excluded_source": "wikimedia", "page_size": 40 if token else 20, "mature": "false",
+                                "page": page})
     headers = {"User-Agent": UA} | ({"Authorization": f"Bearer {token}"} if token else {})
     req = urllib.request.Request(f"https://api.openverse.org/v1/images/?{q}", headers=headers)
     with urllib.request.urlopen(req, timeout=60) as r:
@@ -261,6 +264,26 @@ def main() -> None:
         for bid, t in articles(todo).items():
             print(f"{bid:28s} -> {t}", flush=True)
     elif a.step == "fetch":
+        if a.openverse and a.more:      # more of Openverse, for the breeds still without a side view
+            token = openverse_token()
+            have = json.loads(PROFILES.read_text())["breeds"] if PROFILES.exists() else {}
+            for b in todo:
+                cf = PHOTOS / b["id"] / "candidates.json"
+                if b["id"] in have and not a.breed or not cf.exists():
+                    continue
+                asked = json.loads(cf.read_text()).get("openverse_queries", [])
+                for query in (f"{b['label']} dog show", f"{b['label']} dog"):   # a show stacks the dog side-on
+                    if query in asked:
+                        continue
+                    try:
+                        print(f"{b['id']:28s} {len(openverse(b, token, 1, query)):3d} photos (Openverse: {query})", flush=True)
+                    except urllib.error.HTTPError as e:
+                        print(f"{b['id']:28s} Openverse said {e.code} to {query!r}")
+                        continue
+                    doc = json.loads(cf.read_text())
+                    doc["openverse_queries"] = [*doc.get("openverse_queries", []), query]
+                    cf.write_text(json.dumps(doc, indent=1))
+            return
         if a.openverse:
             token = openverse_token()
             for b in todo:
