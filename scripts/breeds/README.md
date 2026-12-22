@@ -56,5 +56,5 @@ photograph takes the median, the presets giving the chest's depth and the tuck-u
 trunk and neck one shape by torso type, a rounded triangle (rump, brisket, and a corner drawn out into the neck
 under the back of the head) for the deep-chested, standard and compact, a rounded oblong for the heavy, fluffy and
 long-and-low; the hind leg another rounded triangle (the thigh from buttock to stifle, pointing down to the foot, its
-back bowed through the hock), the fore leg an oblong, each leg stretched to stand on the ground, the head mesh at the researched length, and a tail of the breed's kind (bob, curled, sickle,
+back bowed through the hock), the fore leg an oblong, each leg stretched to stand on the ground, the head mesh at the researched length times how much bigger the head looks than its skull (its photographed head box over the drawn head, where the detector was sure, blended with the median of its coat length's; never below the skull), and a tail of the breed's kind (bob, curled, sickle,
 plume, sabre, whip, otter). `primitive_sheets.py` draws them to one scale; `check` draws each fit over its silhouette.

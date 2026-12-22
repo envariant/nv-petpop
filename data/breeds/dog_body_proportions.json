@@ -31,7 +31,9 @@
     "shape": "erect",
     "size": "small",
     "tip": "pointed"
-   }
+   },
+   "head_seen": 1.099,
+   "head_seen_from": "group"
   },
   "airedale": {
    "measured": true,
@@ -62,7 +64,9 @@
     "shape": "semi_erect",
     "size": "small",
     "tip": "pointed"
-   }
+   },
+   "head_seen": 1.099,
+   "head_seen_from": "photograph"
   },
   "akita": {
    "measured": false,
@@ -93,7 +97,9 @@
     "shape": "erect",
     "size": "small",
     "tip": "pointed"
-   }
+   },
+   "head_seen": 1.099,
+   "head_seen_from": "group"
   },
   "australian_cattle_dog": {
    "measured": true,
@@ -124,7 +130,9 @@
     "shape": "erect",
     "size": "medium",
     "tip": "pointed"
-   }
+   },
+   "head_seen": 1.023,
+   "head_seen_from": "group"
   },
   "australian_shepherd": {
    "measured": true,
@@ -155,7 +163,9 @@
     "shape": "semi_erect",
     "size": "medium",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.513,
+   "head_seen_from": "photograph"
   },
   "australian_terrier": {
    "measured": false,
@@ -186,7 +196,9 @@
     "shape": "erect",
     "size": "small",
     "tip": "pointed"
-   }
+   },
+   "head_seen": 1.099,
+   "head_seen_from": "group"
   },
   "basenji": {
    "measured": true,
@@ -217,7 +229,9 @@
     "shape": "erect",
     "size": "medium",
     "tip": "pointed"
-   }
+   },
+   "head_seen": 1.023,
+   "head_seen_from": "group"
   },
   "basset_hound": {
    "measured": true,
@@ -248,7 +262,9 @@
     "shape": "drop",
     "size": "large",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.023,
+   "head_seen_from": "group"
   },
   "beagle": {
    "measured": true,
@@ -279,7 +295,9 @@
     "shape": "drop",
     "size": "large",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.023,
+   "head_seen_from": "group"
   },
   "belgian_malinois": {
    "measured": true,
@@ -310,7 +328,9 @@
     "shape": "erect",
     "size": "large",
     "tip": "pointed"
-   }
+   },
+   "head_seen": 1.023,
+   "head_seen_from": "photograph"
   },
   "bernedoodle": {
    "measured": true,
@@ -341,7 +361,9 @@
     "shape": "drop",
     "size": "medium",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.306,
+   "head_seen_from": "group"
   },
   "bernese": {
    "measured": true,
@@ -372,7 +394,9 @@
     "shape": "drop",
     "size": "medium",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.306,
+   "head_seen_from": "group"
   },
   "bichon_frise": {
    "measured": true,
@@ -403,7 +427,9 @@
     "shape": "drop",
     "size": "small",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.659,
+   "head_seen_from": "photograph"
   },
   "bloodhound": {
    "measured": true,
@@ -434,7 +460,9 @@
     "shape": "drop",
     "size": "large",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 0.923,
+   "head_seen_from": "photograph"
   },
   "bolognese": {
    "measured": false,
@@ -465,7 +493,9 @@
     "shape": "drop",
     "size": "medium",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.306,
+   "head_seen_from": "group"
   },
   "border_collie": {
    "measured": true,
@@ -496,7 +526,9 @@
     "shape": "semi_erect",
     "size": "medium",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.099,
+   "head_seen_from": "group"
   },
   "border_terrier": {
    "measured": false,
@@ -527,7 +559,9 @@
     "shape": "drop",
     "size": "small",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.099,
+   "head_seen_from": "group"
   },
   "boston_terrier": {
    "measured": true,
@@ -558,7 +592,9 @@
     "shape": "erect",
     "size": "large",
     "tip": "pointed"
-   }
+   },
+   "head_seen": 1.023,
+   "head_seen_from": "group"
   },
   "boxer": {
    "measured": true,
@@ -589,7 +625,9 @@
     "shape": "drop",
     "size": "medium",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.023,
+   "head_seen_from": "group"
   },
   "brittany": {
    "measured": true,
@@ -620,7 +658,9 @@
     "shape": "drop",
     "size": "small",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.099,
+   "head_seen_from": "group"
   },
   "brussels_griffon": {
    "measured": false,
@@ -651,7 +691,9 @@
     "shape": "semi_erect",
     "size": "small",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.023,
+   "head_seen_from": "group"
   },
   "bull_terrier": {
    "measured": true,
@@ -682,7 +724,9 @@
     "shape": "erect",
     "size": "medium",
     "tip": "pointed"
-   }
+   },
+   "head_seen": 1.023,
+   "head_seen_from": "group"
   },
   "bulldog": {
    "measured": true,
@@ -713,7 +757,9 @@
     "shape": "rose",
     "size": "small",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 0.958,
+   "head_seen_from": "photograph"
   },
   "bullmastiff": {
    "measured": true,
@@ -744,7 +790,9 @@
     "shape": "drop",
     "size": "small",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.023,
+   "head_seen_from": "group"
   },
   "cairn_terrier": {
    "measured": true,
@@ -775,7 +823,9 @@
     "shape": "erect",
     "size": "small",
     "tip": "pointed"
-   }
+   },
+   "head_seen": 1.099,
+   "head_seen_from": "group"
   },
   "cane_corso": {
    "measured": true,
@@ -806,7 +856,9 @@
     "shape": "drop",
     "size": "small",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.023,
+   "head_seen_from": "group"
   },
   "cavalier": {
    "measured": true,
@@ -837,7 +889,9 @@
     "shape": "drop",
     "size": "large",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.306,
+   "head_seen_from": "group"
   },
   "cavapoo": {
    "measured": false,
@@ -868,7 +922,9 @@
     "shape": "drop",
     "size": "large",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.306,
+   "head_seen_from": "group"
   },
   "cesky_terrier": {
    "measured": false,
@@ -899,7 +955,9 @@
     "shape": "drop",
     "size": "small",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.099,
+   "head_seen_from": "group"
   },
   "chesapeake_bay_retriever": {
    "measured": true,
@@ -930,7 +988,9 @@
     "shape": "drop",
     "size": "small",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.023,
+   "head_seen_from": "group"
   },
   "chihuahua": {
    "measured": true,
@@ -961,7 +1021,9 @@
     "shape": "erect",
     "size": "large",
     "tip": "pointed"
-   }
+   },
+   "head_seen": 1.023,
+   "head_seen_from": "group"
   },
   "chihuahua_longcoat": {
    "measured": true,
@@ -992,7 +1054,9 @@
     "shape": "erect",
     "size": "large",
     "tip": "pointed"
-   }
+   },
+   "head_seen": 1.306,
+   "head_seen_from": "group"
   },
   "chinese_crested": {
    "measured": true,
@@ -1023,7 +1087,9 @@
     "shape": "erect",
     "size": "large",
     "tip": "pointed"
-   }
+   },
+   "head_seen": 1.319,
+   "head_seen_from": "photograph"
   },
   "chow_chow": {
    "measured": true,
@@ -1054,7 +1120,9 @@
     "shape": "erect",
     "size": "small",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.306,
+   "head_seen_from": "group"
   },
   "cockapoo": {
    "measured": false,
@@ -1085,7 +1153,9 @@
     "shape": "drop",
     "size": "large",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.306,
+   "head_seen_from": "group"
   },
   "cocker_spaniel": {
    "measured": true,
@@ -1116,7 +1186,9 @@
     "shape": "drop",
     "size": "large",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.099,
+   "head_seen_from": "group"
   },
   "cocker_spaniel_american": {
    "measured": false,
@@ -1147,7 +1219,9 @@
     "shape": "drop",
     "size": "large",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.306,
+   "head_seen_from": "group"
   },
   "corgi_cardigan": {
    "measured": false,
@@ -1178,7 +1252,9 @@
     "shape": "erect",
     "size": "large",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.023,
+   "head_seen_from": "group"
   },
   "corgi_pembroke": {
    "measured": false,
@@ -1209,7 +1285,9 @@
     "shape": "erect",
     "size": "large",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.023,
+   "head_seen_from": "group"
   },
   "coton_de_tulear": {
    "measured": false,
@@ -1240,7 +1318,9 @@
     "shape": "drop",
     "size": "medium",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.306,
+   "head_seen_from": "group"
   },
   "dachshund": {
    "measured": true,
@@ -1271,7 +1351,9 @@
     "shape": "drop",
     "size": "large",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.023,
+   "head_seen_from": "group"
   },
   "dachshund_longhaired": {
    "measured": true,
@@ -1302,7 +1384,9 @@
     "shape": "drop",
     "size": "large",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.306,
+   "head_seen_from": "group"
   },
   "dachshund_wirehaired": {
    "measured": false,
@@ -1333,7 +1417,9 @@
     "shape": "drop",
     "size": "medium",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.099,
+   "head_seen_from": "group"
   },
   "dalmatian": {
    "measured": true,
@@ -1364,7 +1450,9 @@
     "shape": "drop",
     "size": "medium",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.023,
+   "head_seen_from": "group"
   },
   "dandie_dinmont": {
    "measured": true,
@@ -1395,7 +1483,9 @@
     "shape": "drop",
     "size": "large",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.099,
+   "head_seen_from": "group"
   },
   "doberman": {
    "measured": true,
@@ -1426,7 +1516,9 @@
     "shape": "erect",
     "size": "large",
     "tip": "pointed"
-   }
+   },
+   "head_seen": 1.023,
+   "head_seen_from": "group"
   },
   "english_pointer": {
    "measured": false,
@@ -1457,7 +1549,9 @@
     "shape": "drop",
     "size": "medium",
     "tip": "pointed"
-   }
+   },
+   "head_seen": 1.023,
+   "head_seen_from": "group"
   },
   "english_toy_spaniel": {
    "measured": false,
@@ -1488,7 +1582,9 @@
     "shape": "drop",
     "size": "large",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.306,
+   "head_seen_from": "group"
   },
   "english_toy_terrier": {
    "measured": true,
@@ -1519,7 +1615,9 @@
     "shape": "erect",
     "size": "large",
     "tip": "pointed"
-   }
+   },
+   "head_seen": 1.023,
+   "head_seen_from": "group"
   },
   "french_bulldog": {
    "measured": true,
@@ -1550,7 +1648,9 @@
     "shape": "erect",
     "size": "large",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.023,
+   "head_seen_from": "group"
   },
   "fu_quan": {
    "measured": false,
@@ -1581,7 +1681,9 @@
     "shape": "erect",
     "size": "small",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.306,
+   "head_seen_from": "group"
   },
   "german_hunting_terrier": {
    "measured": false,
@@ -1612,7 +1714,9 @@
     "shape": "folded",
     "size": "small",
     "tip": "pointed"
-   }
+   },
+   "head_seen": 1.023,
+   "head_seen_from": "group"
   },
   "german_shepherd": {
    "measured": true,
@@ -1643,7 +1747,9 @@
     "shape": "erect",
     "size": "large",
     "tip": "pointed"
-   }
+   },
+   "head_seen": 1.099,
+   "head_seen_from": "group"
   },
   "german_shorthaired_pointer": {
    "measured": true,
@@ -1674,7 +1780,9 @@
     "shape": "drop",
     "size": "medium",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.023,
+   "head_seen_from": "group"
   },
   "german_wirehaired_pointer": {
    "measured": true,
@@ -1705,7 +1813,9 @@
     "shape": "drop",
     "size": "medium",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.152,
+   "head_seen_from": "photograph"
   },
   "giant_schnauzer": {
    "measured": false,
@@ -1736,7 +1846,9 @@
     "shape": "drop",
     "size": "medium",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.099,
+   "head_seen_from": "group"
   },
   "golden_retriever": {
    "measured": true,
@@ -1767,7 +1879,9 @@
     "shape": "drop",
     "size": "medium",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.306,
+   "head_seen_from": "group"
   },
   "goldendoodle": {
    "measured": true,
@@ -1798,7 +1912,9 @@
     "shape": "drop",
     "size": "medium",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.186,
+   "head_seen_from": "photograph"
   },
   "great_dane": {
    "measured": true,
@@ -1829,7 +1945,9 @@
     "shape": "drop",
     "size": "medium",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.023,
+   "head_seen_from": "group"
   },
   "great_pyrenees": {
    "measured": true,
@@ -1860,7 +1978,9 @@
     "shape": "drop",
     "size": "small",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.306,
+   "head_seen_from": "group"
   },
   "greyhound": {
    "measured": true,
@@ -1891,7 +2011,9 @@
     "shape": "rose",
     "size": "small",
     "tip": "pointed"
-   }
+   },
+   "head_seen": 1.023,
+   "head_seen_from": "group"
   },
   "griffon_belge": {
    "measured": false,
@@ -1922,7 +2044,9 @@
     "shape": "semi_erect",
     "size": "small",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.023,
+   "head_seen_from": "group"
   },
   "hairless_dog": {
    "measured": true,
@@ -1953,7 +2077,9 @@
     "shape": "erect",
     "size": "large",
     "tip": "pointed"
-   }
+   },
+   "head_seen": 1.023,
+   "head_seen_from": "group"
   },
   "havanese": {
    "measured": true,
@@ -1984,7 +2110,9 @@
     "shape": "drop",
     "size": "medium",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.258,
+   "head_seen_from": "photograph"
   },
   "husky": {
    "measured": true,
@@ -2015,7 +2143,9 @@
     "shape": "erect",
     "size": "medium",
     "tip": "pointed"
-   }
+   },
+   "head_seen": 1.099,
+   "head_seen_from": "group"
   },
   "irish_setter": {
    "measured": true,
@@ -2046,7 +2176,9 @@
     "shape": "drop",
     "size": "large",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.334,
+   "head_seen_from": "photograph"
   },
   "italian_greyhound": {
    "measured": false,
@@ -2077,7 +2209,9 @@
     "shape": "rose",
     "size": "small",
     "tip": "pointed"
-   }
+   },
+   "head_seen": 1.023,
+   "head_seen_from": "group"
   },
   "jack_russell": {
    "measured": true,
@@ -2108,7 +2242,9 @@
     "shape": "semi_erect",
     "size": "small",
     "tip": "pointed"
-   }
+   },
+   "head_seen": 1.023,
+   "head_seen_from": "group"
   },
   "japanese_chin": {
    "measured": true,
@@ -2139,7 +2275,9 @@
     "shape": "drop",
     "size": "small",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.418,
+   "head_seen_from": "photograph"
   },
   "japanese_spitz": {
    "measured": true,
@@ -2170,7 +2308,9 @@
     "shape": "erect",
     "size": "small",
     "tip": "pointed"
-   }
+   },
+   "head_seen": 1.306,
+   "head_seen_from": "group"
   },
   "keeshond": {
    "measured": true,
@@ -2201,7 +2341,9 @@
     "shape": "erect",
     "size": "small",
     "tip": "pointed"
-   }
+   },
+   "head_seen": 1.306,
+   "head_seen_from": "group"
   },
   "labradoodle": {
    "measured": true,
@@ -2232,7 +2374,9 @@
     "shape": "drop",
     "size": "medium",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.213,
+   "head_seen_from": "photograph"
   },
   "labrador": {
    "measured": true,
@@ -2263,7 +2407,9 @@
     "shape": "drop",
     "size": "medium",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.046,
+   "head_seen_from": "photograph"
   },
   "lakeland_terrier": {
    "measured": false,
@@ -2294,7 +2440,9 @@
     "shape": "folded",
     "size": "small",
     "tip": "pointed"
-   }
+   },
+   "head_seen": 1.099,
+   "head_seen_from": "group"
   },
   "lhasa_apso": {
    "measured": false,
@@ -2325,7 +2473,9 @@
     "shape": "drop",
     "size": "medium",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.306,
+   "head_seen_from": "group"
   },
   "lowchen": {
    "measured": false,
@@ -2356,7 +2506,9 @@
     "shape": "drop",
     "size": "medium",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.306,
+   "head_seen_from": "group"
   },
   "malamute": {
    "measured": true,
@@ -2387,7 +2539,9 @@
     "shape": "erect",
     "size": "small",
     "tip": "pointed"
-   }
+   },
+   "head_seen": 1.306,
+   "head_seen_from": "group"
   },
   "maltese": {
    "measured": false,
@@ -2418,7 +2572,9 @@
     "shape": "drop",
     "size": "medium",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.306,
+   "head_seen_from": "group"
   },
   "maltipoo": {
    "measured": false,
@@ -2449,7 +2605,9 @@
     "shape": "drop",
     "size": "medium",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.306,
+   "head_seen_from": "group"
   },
   "manchester_terrier": {
    "measured": false,
@@ -2480,7 +2638,9 @@
     "shape": "folded",
     "size": "small",
     "tip": "pointed"
-   }
+   },
+   "head_seen": 1.023,
+   "head_seen_from": "group"
   },
   "mastiff": {
    "measured": false,
@@ -2511,7 +2671,9 @@
     "shape": "drop",
     "size": "small",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.023,
+   "head_seen_from": "group"
   },
   "miniature_american_shepherd": {
    "measured": false,
@@ -2542,7 +2704,9 @@
     "shape": "semi_erect",
     "size": "medium",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.099,
+   "head_seen_from": "group"
   },
   "miniature_pinscher": {
    "measured": false,
@@ -2573,7 +2737,9 @@
     "shape": "erect",
     "size": "large",
     "tip": "pointed"
-   }
+   },
+   "head_seen": 1.023,
+   "head_seen_from": "group"
   },
   "newfoundland": {
    "measured": true,
@@ -2604,7 +2770,9 @@
     "shape": "drop",
     "size": "small",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.306,
+   "head_seen_from": "group"
   },
   "norfolk_terrier": {
    "measured": true,
@@ -2635,7 +2803,9 @@
     "shape": "drop",
     "size": "small",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.099,
+   "head_seen_from": "group"
   },
   "norwegian_lundehund": {
    "measured": true,
@@ -2666,7 +2836,9 @@
     "shape": "erect",
     "size": "medium",
     "tip": "pointed"
-   }
+   },
+   "head_seen": 1.023,
+   "head_seen_from": "group"
   },
   "norwich_terrier": {
    "measured": false,
@@ -2697,7 +2869,9 @@
     "shape": "erect",
     "size": "small",
     "tip": "pointed"
-   }
+   },
+   "head_seen": 1.099,
+   "head_seen_from": "group"
   },
   "nova_scotia_toller": {
    "measured": true,
@@ -2728,7 +2902,9 @@
     "shape": "drop",
     "size": "small",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.099,
+   "head_seen_from": "group"
   },
   "old_english_sheepdog": {
    "measured": false,
@@ -2759,7 +2935,9 @@
     "shape": "drop",
     "size": "small",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.306,
+   "head_seen_from": "group"
   },
   "papillon": {
    "measured": true,
@@ -2790,7 +2968,9 @@
     "shape": "erect",
     "size": "large",
     "tip": "pointed"
-   }
+   },
+   "head_seen": 1.279,
+   "head_seen_from": "photograph"
   },
   "pekingese": {
    "measured": true,
@@ -2821,7 +3001,9 @@
     "shape": "drop",
     "size": "medium",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.56,
+   "head_seen_from": "photograph"
   },
   "petit_brabancon": {
    "measured": true,
@@ -2852,7 +3034,9 @@
     "shape": "semi_erect",
     "size": "small",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.023,
+   "head_seen_from": "group"
   },
   "phalene": {
    "measured": false,
@@ -2883,7 +3067,9 @@
     "shape": "drop",
     "size": "large",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.306,
+   "head_seen_from": "group"
   },
   "pitbull": {
    "measured": true,
@@ -2914,7 +3100,9 @@
     "shape": "rose",
     "size": "small",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 0.935,
+   "head_seen_from": "photograph"
   },
   "pomeranian": {
    "measured": true,
@@ -2945,7 +3133,9 @@
     "shape": "erect",
     "size": "small",
     "tip": "pointed"
-   }
+   },
+   "head_seen": 1.306,
+   "head_seen_from": "group"
   },
   "poodle_miniature": {
    "measured": false,
@@ -2976,7 +3166,9 @@
     "shape": "drop",
     "size": "medium",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.099,
+   "head_seen_from": "group"
   },
   "poodle_standard": {
    "measured": true,
@@ -3007,7 +3199,9 @@
     "shape": "drop",
     "size": "medium",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.099,
+   "head_seen_from": "group"
   },
   "poodle_toy": {
    "measured": true,
@@ -3038,7 +3232,9 @@
     "shape": "drop",
     "size": "medium",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 0.949,
+   "head_seen_from": "photograph"
   },
   "portuguese_water_dog": {
    "measured": false,
@@ -3069,7 +3265,9 @@
     "shape": "drop",
     "size": "medium",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.099,
+   "head_seen_from": "group"
   },
   "pug": {
    "measured": true,
@@ -3100,7 +3298,9 @@
     "shape": "rose",
     "size": "small",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.023,
+   "head_seen_from": "group"
   },
   "rhodesian_ridgeback": {
    "measured": true,
@@ -3131,7 +3331,9 @@
     "shape": "drop",
     "size": "medium",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.023,
+   "head_seen_from": "group"
   },
   "rottweiler": {
    "measured": true,
@@ -3162,7 +3364,9 @@
     "shape": "drop",
     "size": "small",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 0.992,
+   "head_seen_from": "photograph"
   },
   "rough_collie": {
    "measured": true,
@@ -3193,7 +3397,9 @@
     "shape": "semi_erect",
     "size": "small",
     "tip": "pointed"
-   }
+   },
+   "head_seen": 1.306,
+   "head_seen_from": "group"
   },
   "russian_toy": {
    "measured": true,
@@ -3224,7 +3430,9 @@
     "shape": "erect",
     "size": "large",
     "tip": "pointed"
-   }
+   },
+   "head_seen": 1.023,
+   "head_seen_from": "group"
   },
   "saint_bernard": {
    "measured": true,
@@ -3255,7 +3463,9 @@
     "shape": "drop",
     "size": "medium",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.099,
+   "head_seen_from": "group"
   },
   "samoyed": {
    "measured": true,
@@ -3286,7 +3496,9 @@
     "shape": "erect",
     "size": "small",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.306,
+   "head_seen_from": "group"
   },
   "schipperke": {
    "measured": true,
@@ -3317,7 +3529,9 @@
     "shape": "erect",
     "size": "small",
     "tip": "pointed"
-   }
+   },
+   "head_seen": 1.099,
+   "head_seen_from": "group"
   },
   "schnauzer_mini": {
    "measured": true,
@@ -3348,7 +3562,9 @@
     "shape": "semi_erect",
     "size": "small",
     "tip": "pointed"
-   }
+   },
+   "head_seen": 1.099,
+   "head_seen_from": "group"
   },
   "scottish_terrier": {
    "measured": true,
@@ -3379,7 +3595,9 @@
     "shape": "erect",
     "size": "small",
     "tip": "pointed"
-   }
+   },
+   "head_seen": 1.099,
+   "head_seen_from": "group"
   },
   "sealyham_terrier": {
    "measured": false,
@@ -3410,7 +3628,9 @@
     "shape": "drop",
     "size": "medium",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.099,
+   "head_seen_from": "group"
   },
   "shar_pei": {
    "measured": true,
@@ -3441,7 +3661,9 @@
     "shape": "rose",
     "size": "small",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.023,
+   "head_seen_from": "group"
   },
   "sheltie": {
    "measured": true,
@@ -3472,7 +3694,9 @@
     "shape": "semi_erect",
     "size": "small",
     "tip": "pointed"
-   }
+   },
+   "head_seen": 1.306,
+   "head_seen_from": "group"
   },
   "shiba_inu": {
    "measured": true,
@@ -3503,7 +3727,9 @@
     "shape": "erect",
     "size": "small",
     "tip": "pointed"
-   }
+   },
+   "head_seen": 1.023,
+   "head_seen_from": "group"
   },
   "shih_tzu": {
    "measured": false,
@@ -3534,7 +3760,9 @@
     "shape": "drop",
     "size": "medium",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.306,
+   "head_seen_from": "group"
   },
   "shihpoo": {
    "measured": true,
@@ -3565,7 +3793,9 @@
     "shape": "drop",
     "size": "medium",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.306,
+   "head_seen_from": "group"
   },
   "silky_terrier": {
    "measured": false,
@@ -3596,7 +3826,9 @@
     "shape": "erect",
     "size": "small",
     "tip": "pointed"
-   }
+   },
+   "head_seen": 1.306,
+   "head_seen_from": "group"
   },
   "singapore_special": {
    "measured": false,
@@ -3627,7 +3859,9 @@
     "shape": "erect",
     "size": "medium",
     "tip": "pointed"
-   }
+   },
+   "head_seen": 1.023,
+   "head_seen_from": "group"
   },
   "smooth_fox_terrier": {
    "measured": false,
@@ -3658,7 +3892,9 @@
     "shape": "semi_erect",
     "size": "small",
     "tip": "pointed"
-   }
+   },
+   "head_seen": 1.023,
+   "head_seen_from": "group"
   },
   "soft_coated_wheaten": {
    "measured": false,
@@ -3689,7 +3925,9 @@
     "shape": "drop",
     "size": "small",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.306,
+   "head_seen_from": "group"
   },
   "springer_spaniel": {
    "measured": false,
@@ -3720,7 +3958,9 @@
     "shape": "drop",
     "size": "large",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.099,
+   "head_seen_from": "group"
   },
   "staffy": {
    "measured": true,
@@ -3751,7 +3991,9 @@
     "shape": "rose",
     "size": "small",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.052,
+   "head_seen_from": "photograph"
   },
   "tibetan_spaniel": {
    "measured": true,
@@ -3782,7 +4024,9 @@
     "shape": "drop",
     "size": "small",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.306,
+   "head_seen_from": "group"
   },
   "toy_fox_terrier": {
    "measured": true,
@@ -3813,7 +4057,9 @@
     "shape": "erect",
     "size": "large",
     "tip": "pointed"
-   }
+   },
+   "head_seen": 1.023,
+   "head_seen_from": "group"
   },
   "vizsla": {
    "measured": false,
@@ -3844,7 +4090,9 @@
     "shape": "drop",
     "size": "large",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.023,
+   "head_seen_from": "group"
   },
   "weimaraner": {
    "measured": true,
@@ -3875,7 +4123,9 @@
     "shape": "drop",
     "size": "large",
     "tip": "rounded"
-   }
+   },
+   "head_seen": 1.067,
+   "head_seen_from": "photograph"
   },
   "west_highland": {
    "measured": true,
@@ -3906,7 +4156,9 @@
     "shape": "erect",
     "size": "small",
     "tip": "pointed"
-   }
+   },
+   "head_seen": 1.084,
+   "head_seen_from": "photograph"
   },
   "whippet": {
    "measured": true,
@@ -3937,7 +4189,9 @@
     "shape": "rose",
     "size": "small",
     "tip": "pointed"
-   }
+   },
+   "head_seen": 1.023,
+   "head_seen_from": "group"
   },
   "wire_fox_terrier": {
    "measured": true,
@@ -3968,7 +4222,9 @@
     "shape": "semi_erect",
     "size": "small",
     "tip": "pointed"
-   }
+   },
+   "head_seen": 1.099,
+   "head_seen_from": "group"
   },
   "yorkshire_terrier": {
    "measured": true,
@@ -3999,7 +4255,9 @@
     "shape": "erect",
     "size": "small",
     "tip": "pointed"
-   }
+   },
+   "head_seen": 1.306,
+   "head_seen_from": "group"
   }
  }
 }

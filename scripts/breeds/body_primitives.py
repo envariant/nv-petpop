@@ -21,7 +21,7 @@ low. The hind leg a second rounded triangle, its top the thigh from the buttock 
 back bowed through the hock and set back by the angulation; the fore leg an oblong from the elbow down. Each leg is
 stretched from its top to stand on the ground: photographs a little off the side make the measures that place them
 uncertain, and a foot is not left in the air. The head mesh (data/breeds/dog_head_profiles.json) at the researched
-length (dog_head_scale.json), its nose where the breed carries it; a tail of the breed's kind (bob, curled, sickle,
+length (dog_head_scale.json) times head_seen, how much bigger the head looks than its skull (coat, ears), its nose where the breed carries it; a tail of the breed's kind (bob, curled, sickle,
 plume, sabre, whip, otter) at its measured angle and length.
 """
 from __future__ import annotations
@@ -201,6 +201,21 @@ def fit() -> dict:
         vals = [raw[b][key] for b in members if b in raw and key in raw[b]]
         return statistics.median(vals) if len(vals) >= 3 else None
 
+    # How much bigger the head looks than its skull: the photographed head (its box where the detector was sure, ears
+    # and coat and all) over the head mesh at the researched skull length, ears included. Coat, ears and soft tissue
+    # make the visible head of a fluffy or long-coated breed far bigger than its skull. A breed without a sure box
+    # takes the median of its coat length's (short about 1.0, medium 1.1, long 1.3), never below its skull.
+    heads = data("dog_head_profiles.json")["breeds"]
+    seen = {}
+    for bid, p in profiles.items():
+        if "head_box" not in p:
+            continue
+        x0, y0, x1, y1 = p["head_box"]
+        h = heads[bid]
+        k = scale[bid]["head_cm"]["length"] / h["length"]
+        pts = np.array(h["outline"] + [q for e in h["ears"] for q in e])
+        seen[bid] = math.sqrt((x1 - x0) * (y1 - y0) / (np.ptp(pts[:, 0]) * k * np.ptp(pts[:, 1]) * k))
+
     out = {}
     for bid in sorted(scale):
         torso, legs = groups(bid)
@@ -241,6 +256,10 @@ def fit() -> dict:
                      if research[b].get("chest_depth_to_height") and groups(b)[1] == legs]
             brisket = statistics.median(kin_b) if len(kin_b) >= 3 else BRISKET[legs]
         loin = max(brisket + TUCK.get(torso, 0.08), min(blend("loin"), brisket + 0.3))
+        coat = preset["coat"]["length"]
+        kin_seen = [seen[b] for b in seen if data_cache["breeds"][b]["preset"]["coat"]["length"] == coat]
+        prior_seen = max(1.0, statistics.median(kin_seen) if len(kin_seen) >= 3 else statistics.median(seen.values()))
+        head_seen = min(1.7, max(0.85, (seen[bid] + prior_seen) / 2)) if bid in seen else prior_seen
         r3 = lambda v: round(float(v), 3)
         out[bid] = {
             "measured": bid in raw, "photo": profiles.get(bid, {}).get("photo") and profiles[bid]["source"]["page"],
@@ -251,7 +270,8 @@ def fit() -> dict:
             "hind_angulation": r3(blend("hind_angulation")),
             "nose": [r3(blend("nose_dx")), r3(blend("nose_y"))],
             "tail": {"kind": kind, "angle": r3(ta), "length": r3(tl), "thickness": tt},
-            "ears": preset["ears"]}
+            "ears": preset["ears"],
+            "head_seen": r3(head_seen), "head_seen_from": "photograph" if bid in seen else "group"}
     return out
 
 
@@ -443,7 +463,7 @@ def shapes(bid: str, fitted: dict, heads: dict, scale: dict) -> list[tuple[str, 
 
     # The head: its mesh at the researched length, its nose where the breed carries it.
     h, sc = heads[bid], scale[bid]
-    k = sc["head_cm"]["length"] / h["length"] / H              # mesh units to H
+    k = sc["head_cm"]["length"] * f.get("head_seen", 1.0) / h["length"] / H   # mesh units to H, as the head looks
     nose = (L + f["nose"][0], f["nose"][1])
     tz, ty = h["nose_tip"]
     place = lambda poly: [(nose[0] + (z - tz) * k, nose[1] + (y - ty) * k) for z, y in poly]
