@@ -1,6 +1,7 @@
 <script lang="ts">
   /** The verdict buttons record a new version, and wait until the shape on the stage is in none of the breed's versions. */
   import { editor } from '../lib/editor.svelte';
+  import Problems from './Problems.svelte';
 
   const latest = $derived(editor.cur ? editor.latest(editor.cur) : null);
   const blocked = $derived(!!editor.here || editor.busy);
@@ -8,6 +9,7 @@
 </script>
 
 <div class="shrink-0 px-3.5 pb-3 pt-2.5" aria-label="Review">
+  <Problems />
   <textarea
     rows="2"
     class="field min-h-[52px] resize-y"

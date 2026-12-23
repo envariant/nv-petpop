@@ -5,7 +5,7 @@
     npm run start -w @petpop/body-editor        # the app built, served by this alone on :8766 (make body-editor-start)
     .venv/bin/python apps/body-editor/server/body_editor.py adduser NAME    # a reviewer (asks for a password)
 
-Each breed is drawn in primitives from a few parameters (schema body-shape-1, packages/body-shape, the one geometry
+Each breed is drawn in primitives from a few parameters (schema body-shape-2, packages/body-shape, the one geometry
 the app draws with and this runs through node). A breed starts from its fitted proportions (dog_body_proportions.json)
 and head (dog_head_profiles.json, dog_head_scale.json).
 
@@ -46,9 +46,10 @@ SHAPE_CLI = REPO / "packages/body-shape/src/cli.js"
 DIST = Path(__file__).resolve().parents[1] / "dist"     # the built app (npm run build -w @petpop/body-editor)
 VERSIONS = BREEDS / "dog_body_versions.json"
 STATE = REPO / "var/body-editor"                    # users.json and secret.key: never committed
-SHAPE_SCHEMA = "body-shape-1"
+SHAPE_SCHEMA = "body-shape-2"
+OLD_SHAPE_SCHEMA = "body-shape-1"         # no size: its height was the breed's standard
 TAILS = {"bob", "curled", "sickle", "plume", "sabre", "whip", "otter"}
-GROUP_KEYS = {"trunk", "neck", "head", "fore", "hind", "tail"}
+GROUP_KEYS = {"size", "trunk", "neck", "head", "fore", "hind", "tail"}
 VERDICTS = {"right", "fix"}
 NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9 ._-]{0,39}")
 COOKIE = "body_editor"
@@ -227,6 +228,14 @@ def same_shape(a: dict, b: dict) -> bool:
     return json.dumps(canon(a), sort_keys=True) == json.dumps(canon(b), sort_keys=True)
 
 
+def upgrade(shape, height_cm: float):
+    """A body-shape-1 shape (from before the height could change) in the current schema, at the breed's standard
+    height, as the package's upgrade() makes it. A copy; anything else is returned as it is."""
+    if not isinstance(shape, dict) or shape.get("schema") != OLD_SHAPE_SCHEMA:
+        return shape
+    return {**shape, "schema": SHAPE_SCHEMA, "size": {"height": round(min(110.0, max(10.0, height_cm)) * 2) / 2}}
+
+
 def check_shape(shape) -> dict:
     """A shape of the right structure (the page holds the ranges), or ValueError."""
     if not isinstance(shape, dict) or shape.get("schema") != SHAPE_SCHEMA:
@@ -252,7 +261,7 @@ def check_notes(notes) -> str:
     return notes
 
 
-def pose(shape: dict, height_cm: float) -> dict:
+def pose(shape: dict) -> dict:
     """The pose the shape resolves to, in cm (the ground at y = 0, the rump at x = 0): each leg's joints, the nape and
     the withers; the angle at each joint (180 is straight) and each section's slope from the vertical (above 0, its
     lower end further forward); and how far any leg falls short of the ground. Run through body_shape.js, the
@@ -260,6 +269,7 @@ def pose(shape: dict, height_cm: float) -> dict:
     out = subprocess.run(["node", str(SHAPE_CLI)], input=json.dumps({"breeds": [{"id": "x", "shape": shape, "ctx": None}]}),
                          capture_output=True, text=True, check=True, timeout=30)
     b = json.loads(out.stdout)["x"]
+    height_cm = shape["size"]["height"]
     cm = lambda p: [round(p[0] * height_cm, 2), round(p[1] * height_cm, 2)]
 
     def angle(a, m, c) -> float:
@@ -413,18 +423,18 @@ def make_server(versions: Path, port: int, state: Path = STATE, host: str = "127
                 return
             try:
                 b = self.body()
-                shape, notes = check_shape(b.get("shape")), check_notes(b.get("notes"))
+                shape, notes = check_shape(upgrade(b.get("shape"), heights[bid])), check_notes(b.get("notes"))
                 if b.get("verdict") not in VERDICTS:
                     raise ValueError("verdict: right or fix")
                 with lock:
                     doc = read_versions(versions)
                     e = doc["breeds"].setdefault(bid, {"versions": []})
-                    dup = next((v for v in e["versions"] if same_shape(v["shape"], shape)), None)
+                    dup = next((v for v in e["versions"] if same_shape(upgrade(v["shape"], heights[bid]), shape)), None)
                     if dup:
                         return self.text(409, f"This shape is already version {dup['version']}: change a parameter first.")
                     e["versions"].append({"version": len(e["versions"]) + 1, "verdict": b["verdict"], "notes": notes,
                                           "user": self.user(), "created_at": datetime.now(UTC).isoformat(timespec="seconds"),
-                                          "shape": canon(shape), "pose": pose(shape, heights[bid])})
+                                          "shape": canon(shape), "pose": pose(shape)})
                     e.pop("draft", None)
                     doc["breeds"] = dict(sorted(doc["breeds"].items()))
                     write_json(versions, doc)
@@ -440,7 +450,7 @@ def make_server(versions: Path, port: int, state: Path = STATE, host: str = "127
                 return
             try:
                 b = self.body()
-                shape = None if b.get("shape") is None else check_shape(b["shape"])
+                shape = None if b.get("shape") is None else check_shape(upgrade(b["shape"], heights[bid]))
                 notes = check_notes(b.get("notes"))
             except (ValueError, json.JSONDecodeError) as exc:
                 return self.text(400, str(exc))

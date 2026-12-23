@@ -2,7 +2,7 @@
   /** The dog to scale in cm on a 10 cm grid, as the contact sheets draw it, with handles to drag. */
   import * as BS from '@petpop/body-shape';
   import type { Param, Part, Point, Shape } from '@petpop/body-shape';
-  import { editor } from '../lib/editor.svelte';
+  import { editor, type ScaleHandle } from '../lib/editor.svelte';
   import PressMenu from './PressMenu.svelte';
   import type { Snippet } from 'svelte';
 
@@ -12,14 +12,27 @@
   // head, which reaches past the fore paws, sits above it and the paws stay clear; open, the dog moves out of its way
   const PAD = 40;
   const open = $derived(editor.showParams || editor.showVersions);
-  const insetRight = $derived(open ? editor.cardW + 16 : PAD);
+  // Closed, where the room is short (a tablet), the dog either shrinks until its fore paws end left of the card or
+  // rises above it, whichever leaves it bigger
+  const fitted = $derived.by(() => {
+    if (open) return { right: editor.cardW + 16, bottom: 0 };
+    if (!view) return { right: PAD, bottom: 0 };
+    const vh = view.top - view.bottom, scale = (w: number, h: number) => Math.min(w / view.w, h / vh);
+    const s0 = scale(width - PAD, height);
+    const room = width - 8 - editor.cardW - 12;
+    const sLeft = Math.min(s0, room / Math.max(view.paw - view.x, 1e-6));
+    if (sLeft >= s0) return { right: PAD, bottom: 0 };
+    const above = editor.cardH + 16, sUp = scale(width - PAD, height - above);
+    return sLeft >= sUp ? { right: width - sLeft * view.w, bottom: 0 } : { right: PAD, bottom: above };
+  });
   let svgW = $state(800);
   let svgH = $state(600);
 
   const FILL: Record<Part, string> = {
     far: 'fill-dog-far', body: 'fill-dog-body', head: 'fill-dog-head', ear: 'fill-dog-ear', dark: 'fill-dog-dark',
   };
-  type Box = { x: number; w: number; top: number; bottom: number };
+  /** paw: where the fore paws end, in cm, as the box was set */
+  type Box = { x: number; w: number; top: number; bottom: number; paw: number };
 
   let svg: SVGSVGElement | undefined = $state();
   let width = $state(800);
@@ -54,10 +67,11 @@
     const d = editor.data;
     if (!d || !editor.show.ghosts) return [];
     return [d.largest, d.smallest].map((id) => ({
-      id, k: editor.byId[id].height_cm, parts: BS.build(ghostShape(id), editor.byId[id].ctx).parts,
+      id, k: ghostShape(id).size?.height ?? editor.byId[id].height_cm, parts: BS.build(ghostShape(id), editor.byId[id].ctx).parts,
     }));
   });
   const startParts = $derived(editor.cur && editor.breed ? BS.build(editor.start(editor.cur), editor.breed.ctx).parts : []);
+  const startK = $derived(editor.cur ? editor.start(editor.cur).size.height : 1);
 
   // The frame grows to keep the dog in view but does not shrink while you drag; it is set afresh on another breed.
   let box: Box | null = null;
@@ -65,11 +79,14 @@
   const view = $derived.by((): Box | null => {
     const b = editor.breed, built = editor.built;
     if (!b || !built) return null;
-    const k = b.height_cm;
+    const k = editor.k;
     const key = `${editor.cur}|${editor.show.ghosts}|${editor.reframe}`;
     const [x0, x1, y1] = extent(built.parts, k);
-    if (!box || key !== boxKey || x0 < box.x || x1 > box.x + box.w || y1 > box.top) {
-      let [a, c, t] = extent([...built.parts, ...startParts], k);
+    // held still while a handle is dragged (the dog may run past it then), so the pointer and the drawing stay together
+    if (!box || key !== boxKey || (!dragging && (x0 < box.x || x1 > box.x + box.w || y1 > box.top))) {
+      let [a, c, t] = extent(built.parts, k);
+      const s = extent(startParts, startK);
+      [a, c, t] = [Math.min(a, s[0]), Math.max(c, s[1]), Math.max(t, s[2])];
       for (const g of ghosts) {
         const e = extent(g.parts, g.k);
         a = Math.min(a, e[0]);
@@ -77,7 +94,8 @@
         t = Math.max(t, e[2]);
       }
       const m = Math.max(c - a, t) * 0.12;
-      box = { x: a - m, w: c - a + 2 * m, top: t + m, bottom: -m * 0.6 };
+      const paw = Math.max(...built.regions.fore.flat().map((q) => q[0] * k));
+      box = { x: a - m, w: c - a + 2 * m, top: t + m, bottom: -m * 0.6, paw };
       boxKey = key;
     }
     return box;
@@ -92,18 +110,38 @@
     return out;
   });
   const hs = $derived(editor.built && editor.show.joints ? BS.handles(editor.built) : []);
-  const problems = $derived(
-    (editor.built?.problems ?? [])
-      .map((p) => p.text.replace(/([0-9.]+) H/, (_, v) => `${(+v * (editor.breed?.height_cm ?? 1)).toFixed(1)} cm`))
-      .join(' · '),
-  );
+  // the height scale, at the drawing's left edge: the withers (the height), and where the body meets the legs, the
+  // brisket in front and the loin behind; dragging those two refits the legs to the ground
+  const lv = $derived(editor.built ? BS.levels(editor.built) : null);
+  const xs = $derived(view ? view.x + 20 * px : 0);
+  const scaleHandles = $derived.by(() => {
+    if (!lv || !editor.built) return [];
+    const k = editor.k, a = editor.built.anchors, cm = (y: number) => `${(y * k).toFixed(1)} cm`;
+    return [
+      { id: 'scale-height' as const, y: 1, to: null, label: 'Withers: the height', text: [`${k.toFixed(1)} cm at the withers`] },
+      { id: 'scale-brisket' as const, y: lv.brisket, to: a.brisket[0], label: 'Brisket: where the fore leg leaves the body; the legs refit',
+        text: [`Brisket ${cm(lv.brisket)}`, `legs ${Math.round(lv.brisket * 100)}% of the height`] },
+      { id: 'scale-loin' as const, y: lv.loin, to: a.loin[0], label: 'Loin: where the hind leg leaves the body; the legs refit',
+        text: [`Loin ${cm(lv.loin)}`] },
+    ];
+  });
+  const isScale = (n: string | null): n is ScaleHandle => !!n && n.startsWith('scale-');
+  let scaleOff = 0;
 
+  /** where the pointer is in the drawing, in cm */
+  function pointerCm(e: PointerEvent): [number, number] {
+    const pt = svg!.createSVGPoint();
+    pt.x = e.clientX;
+    pt.y = e.clientY;
+    const q = pt.matrixTransform(svg!.getScreenCTM()!.inverse());
+    return [q.x, -q.y];
+  }
   function pointer(e: PointerEvent): [number, number] {
     const pt = svg!.createSVGPoint();
     pt.x = e.clientX;
     pt.y = e.clientY;
     const q = pt.matrixTransform(svg!.getScreenCTM()!.inverse());
-    const k = editor.breed!.height_cm;
+    const k = editor.k;
     return [q.x / k, -q.y / k];
   }
   // the dragged handle's reach, worked out once as the drag starts (it depends only on the other values)
@@ -113,7 +151,7 @@
   /** a value as the panel shows it: lengths in cm, angles in degrees */
   function value(spec: Param, v: number): string {
     const unit = spec[6];
-    if (unit === 'H') return `${(v * (editor.breed?.height_cm ?? 1)).toFixed(1)} cm`;
+    if (unit === 'H') return `${(v * editor.k).toFixed(1)} cm`;
     if (unit === 'deg') return `${v.toFixed(0)}°`;
     if (unit === 'x') return `${v.toFixed(2)}×`;
     return v.toFixed(2);
@@ -176,6 +214,14 @@
   function grab(e: PointerEvent, name: string) {
     e.stopPropagation();
     dragging = name;
+    if (isScale(name)) {
+      const sh = scaleHandles.find((x) => x.id === name)!;
+      scaleOff = sh.y * editor.k - pointerCm(e)[1];
+      range = null;
+      svg?.setPointerCapture(e.pointerId);
+      e.preventDefault();
+      return;
+    }
     const h = hs.find((x) => x.id === name), at = pointer(e);
     offset = h ? [h.anchor[0] - at[0], h.anchor[1] - at[1]] : [0, 0];
     range = editor.shape && editor.breed ? BS.handleRange($state.snapshot(editor.shape) as Shape, editor.breed.ctx, name) : null;
@@ -184,7 +230,8 @@
   }
   const move = (e: PointerEvent) => {
     holdMove(e);
-    if (dragging) {
+    if (isScale(dragging)) editor.dragScale(dragging, pointerCm(e)[1] + scaleOff);
+    else if (dragging) {
       const at = pointer(e);
       editor.drag(dragging, [at[0] + offset[0], at[1] + offset[1]]);
     }
@@ -259,11 +306,11 @@
   {/if}
 {/snippet}
 
-<div class="relative min-h-0 flex-1 border-y border-line" bind:clientWidth={width} bind:clientHeight={height} bind:this={stage}>
-  <div class="absolute inset-y-0 left-0 transition-[right] duration-200" style:right="{insetRight}px"
+<div class="relative min-h-0 flex-1 border-t border-line" bind:clientWidth={width} bind:clientHeight={height} bind:this={stage}>
+  <div class="absolute left-0 top-0 transition-[right,bottom] duration-200" style:right="{fitted.right}px" style:bottom="{fitted.bottom}px"
     bind:clientWidth={svgW} bind:clientHeight={svgH}>
   {#if view && editor.breed && editor.built}
-    {const k = $derived(editor.breed.height_cm)}
+    {const k = $derived(editor.k)}
     {const built = $derived(editor.built)}
     <svg
       bind:this={svg}
@@ -282,7 +329,7 @@
         {#each rows as y (y)}
           <line x1={view.x} x2={view.x + view.w} y1={y} y2={y} stroke-width={px} class={y % 50 ? 'stroke-grid' : 'stroke-line'} />
           {#if y % 50 === 0}
-            <text x={view.x + 6 * px} y={-y - 4 * px} font-size={11 * px} class="fill-faint" transform="scale(1,-1)">{y} cm</text>
+            <text x={view.x + 30 * px} y={-y - 4 * px} font-size={11 * px} class="fill-faint" transform="scale(1,-1)">{y} cm</text>
           {/if}
         {/each}
         {#each cols as x (x)}
@@ -295,7 +342,7 @@
         {/each}
         {#if editor.show.start}
           {#each startParts as [part, p], i (i)}
-            {#if part !== 'far'}<path d={path(p, k)} class="fill-dog-start" />{/if}
+            {#if part !== 'far'}<path d={path(p, startK)} class="fill-dog-start" />{/if}
           {/each}
         {/if}
         {#each built.parts as [part, p], i (i)}
@@ -308,6 +355,17 @@
           {/each}
           {@render reach(k)}
           {#each hs as h (h.id)}{@render handle(h.point, h.id, h.label, k, h.axis)}{/each}
+          <!-- the height scale -->
+          <line x1={xs} x2={xs} y1={0} y2={k} stroke-width={px * 2} class="pointer-events-none stroke-pick/50" />
+          {#each scaleHandles as sh (sh.id)}
+            {const on = $derived(dragging === sh.id || editor.hot === sh.id)}
+            {#if sh.to !== null}
+              <line x1={xs} x2={sh.to * k} y1={sh.y * k} y2={sh.y * k} stroke-width={px * (on ? 1.5 : 1)}
+                stroke-dasharray="{px * 4} {px * 3}" class="pointer-events-none {on ? 'stroke-pick' : 'stroke-pick/35'}" />
+            {/if}
+            {@render handle([xs / k, sh.y], sh.id, sh.label, k)}
+            {#if on || sh.id === 'scale-height'}{@render tag([xs / k, sh.y], sh.text, k, 'start', 14, sh.id === 'scale-height' ? 8 : -4, on)}{/if}
+          {/each}
           {#if dragged && reading.length}
             <!-- the values as they change, on whichever side of the handle has room -->
             {const left = $derived(dragged.point[0] * k > view.x + view.w * 0.55)}
@@ -328,4 +386,3 @@
     <PressMenu what={menu.what} x={menu.x} y={menu.y} bounds={{ w: width, h: height }} onclose={() => (menu = null)} />
   {/if}
 </div>
-<div class="min-h-[34px] px-5 py-2 text-dog-ear" role="status">{problems}</div>

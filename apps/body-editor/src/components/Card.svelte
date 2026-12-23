@@ -12,7 +12,7 @@
   <div
     class="pointer-events-auto flex max-h-full flex-col rounded border border-line bg-paper/95 shadow-[0_6px_24px_rgba(29,31,35,0.10)]
       {editor.showParams ? 'w-[360px]' : 'w-[320px]'}"
-    bind:clientWidth={editor.cardW}
+    bind:clientWidth={editor.cardW} bind:clientHeight={editor.cardH}
   >
     <Status />
     <button

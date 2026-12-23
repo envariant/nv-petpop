@@ -70,7 +70,7 @@
     <div class="mb-2 text-xs font-bold uppercase tracking-wider text-muted">{BS.GROUPS[what]}</div>
     <button class="btn w-full font-bold" onclick={fitLeg}>Fit to the ground</button>
     <div class="mt-1.5 text-xs text-muted">
-      {short ? `Now ${(short.short * (editor.breed?.height_cm ?? 1)).toFixed(1)} cm short of the ground.` : 'Stretches or shrinks the two upper sections together so the foot just reaches the ground.'}
+      {short ? `Now ${(short.short * editor.k).toFixed(1)} cm short of the ground.` : 'Stretches or shrinks the two upper sections together so the foot just reaches the ground.'}
     </div>
   {/if}
 </div>

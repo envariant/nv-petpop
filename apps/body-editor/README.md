@@ -42,11 +42,21 @@ Give each reviewer their own name and a long password (`make body-editor-user NA
   - `components/`: `Sidebar` (the breeds and progress), `Stage` (the drawing and its handles), `Params`,
     `ParamRow` (a slider) and `DragRow` (a value set on the drawing), `PressMenu` (what holding a part offers),
     `Card` (what floats on the drawing), holding `Review` (the verdict buttons) and `Versions`.
-  - The screen is the breed list and the drawing, with one card floating at the drawing's bottom right (`Card`): the
-    parameters on top (opened by the card's "Parameters" link, remembered between visits), the notes and the two verdicts
-    in the middle, and the breed's versions below (opened from the box beside its name in the list, or the card's
-    "Versions" link). Closed, the dog is drawn from the left with a little room on the right, so its head sits above
-    the card and its fore paws stay clear; once the card opens, the dog moves left out of its way.
+  - The screen is the breed list and the drawing, with one card floating at the drawing's bottom right (`Card`). Top
+    to bottom: what the shape is (`Status`: a version, changed since the latest, or the starting shape); a Parameters
+    row with how many values changed since the latest version, opening the parameters beneath it (remembered between
+    visits); anything wrong with the shape, each with its fix (`Problems`: a leg short of the ground, "Fit to the
+    ground"); the notes and the two verdicts; and the breed's versions (opened from the box beside its name in the
+    list, or the card's "Versions" link). Closed, the dog is drawn from the left with a little room on the right, so
+    its head sits above the card and its fore paws stay clear; where the screen is short of room (a tablet), the dog
+    shrinks until its paws end left of the card, or rises above it, whichever leaves it bigger. Once the card opens,
+    the dog moves left out of its way.
+- The height scale stands at the drawing's left edge, from the ground to the withers, with three handles: the
+  withers, which sets the height in cm (`size.height`; the whole dog scales with it, head and all), and where the
+  body meets the legs, the brisket in front (the body's depth) and the loin behind (its tuck-up). Dragging the
+  brisket or the loin refits both legs so the feet stay on the ground, each keeping its bend, its pastern or hock
+  scaled with the pivot's height (`setLevel` in packages/body-shape). The header gives the height, and the breed
+  standard's when they differ.
 - Every value with a natural place on the drawing has a handle there (`HANDLES` in packages/body-shape): the rump,
   under the rump, the loin, the brisket and the point of the shoulder; the nape and throat; the nose; each leg's
   pivot, elbow or stifle, wrist or hock, foot and toe; the tail's tip. Dragging one solves just its own values so the

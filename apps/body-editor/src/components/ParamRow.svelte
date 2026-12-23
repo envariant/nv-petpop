@@ -5,7 +5,7 @@
 
   let { spec }: { spec: Param } = $props();
   const [g, k, label, lo, hi, step, unit] = $derived(spec);
-  const SUFFIX = { deg: ', °', x: ', ×', H: ', H', '': '' } as const;
+  const SUFFIX = { deg: ', °', x: ', ×', H: ', H', cm: ', cm', '': '' } as const;
 
   const value = $derived((editor.shape![g as Group] as Record<string, number>)[k]);
   const start = $derived((editor.start(editor.cur!)[g as Group] as Record<string, number>)[k]);
@@ -25,7 +25,7 @@
         onclick={() => editor.reset(g, k)}
       ></button>
     {/if}
-    {#if unit === 'H'}<span class="ml-auto text-xs text-faint">{(value * editor.breed!.height_cm).toFixed(1)} cm</span>{/if}
+    {#if unit === 'H'}<span class="ml-auto text-xs text-faint">{(value * editor.k).toFixed(1)} cm</span>{/if}
   </label>
   <input
     {id}

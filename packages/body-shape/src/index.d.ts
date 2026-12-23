@@ -2,8 +2,8 @@
 export type Point = [number, number];
 export type Part = 'far' | 'body' | 'head' | 'ear' | 'dark';
 export type TailKind = 'bob' | 'curled' | 'sickle' | 'plume' | 'sabre' | 'whip' | 'otter';
-export type Group = 'trunk' | 'neck' | 'head' | 'fore' | 'hind' | 'tail';
-export type Unit = 'H' | 'deg' | 'x' | '';
+export type Group = 'size' | 'trunk' | 'neck' | 'head' | 'fore' | 'hind' | 'tail';
+export type Unit = 'H' | 'deg' | 'x' | 'cm' | '';
 /** group, key, label, min, max, step, unit */
 export type Param = [Group, string, string, number, number, number, Unit];
 
@@ -13,7 +13,9 @@ export interface Leg {
   pastern: number; pastern_w: number; pastern_angle: number; foot: number; stance: number;
 }
 export interface Shape {
-  schema: 'body-shape-1';
+  schema: 'body-shape-2';
+  /** the height at the withers in cm: the whole dog scales with it */
+  size: { height: number };
   trunk: { length: number; depth: number; inflate: number; tuck: number; lean: number; round: number; chest: number };
   neck: { angle: number; length: number; thick: number };
   head: { size: number; tilt: number };
@@ -69,7 +71,7 @@ export interface Handle {
   head?: boolean;
 }
 
-export const SCHEMA: 'body-shape-1';
+export const SCHEMA: 'body-shape-2';
 export const PARAMS: Param[];
 export const GROUPS: Record<Group, string>;
 export const TAILS: TailKind[];
@@ -90,3 +92,9 @@ export function handleRange(shape: Shape, ctx: Context | null, id: string, n?: n
 };
 /** Solve the handle's parameters so it lands as near the target as their ranges allow; changes the shape in place. */
 export function dragHandle(shape: Shape, ctx: Context | null, id: string, target: Point, iterations?: number): Shape;
+/** A shape in the current schema: a body-shape-1 shape (no size) takes the breed's standard height. */
+export function upgrade<T>(shape: T, heightCm: number): T extends { schema: 'body-shape-1' } ? Shape : T;
+/** Where the body meets the legs, in H: the brisket and the loin. */
+export function levels(built: Built): { brisket: number; loin: number };
+/** The brisket or loin moved to height y (in H) by the depth or the tuck-up, both legs refitted to the ground. */
+export function setLevel(shape: Shape, ctx: Context | null, which: 'brisket' | 'loin', y: number): Shape;

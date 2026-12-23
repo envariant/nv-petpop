@@ -1,8 +1,10 @@
-// A dog's side view from a few parameters (schema body-shape-1): the one geometry the body editor draws
+// A dog's side view from a few parameters (schema body-shape-2): the one geometry the body editor draws
 // (apps/body-editor) and the scripts read (node packages/body-shape/src/cli.js < input.json). Plain JavaScript, no
 // dependencies, browser or node; its types are in index.d.ts.
 //
 // Units: the height at the withers is 1 (H); x points to the nose, y up, the ground at y = 0, the rump at x = 0.
+// size.height is that height in cm (body-shape-2; a body-shape-1 shape had none and took its breed's standard): it
+// scales the whole dog, head and all, and nothing else depends on it.
 //
 // The trunk is one primitive, trunk and neck together: a rounded polygon from the rump over the withers up the neck
 // to the nape, down the throat and the chest to the brisket, back along the underline and up the rear.
@@ -17,11 +19,13 @@
 // vertical, and the two upper sections bend to meet it, the elbow back, the stifle forward. A leg too short to
 // reach the ground hangs straight, and says by how much.
 // The head is the breed's own mesh outline at its researched length (times size), its nape on the neck's, tilted.
-const SCHEMA = 'body-shape-1';
+const SCHEMA = 'body-shape-2';
+const OLD_SCHEMA = 'body-shape-1';
 const TAILS = ['bob', 'curled', 'sickle', 'plume', 'sabre', 'whip', 'otter'];
 
 // Every parameter: group, key, label, min, max, step, unit (H: a fraction of the height, shown in cm too).
 const PARAMS = [
+  ['size', 'height', 'Height at the withers', 10, 110, 0.5, 'cm'],
   ['trunk', 'length', 'Length, rump to chest', 0.7, 2.4, 0.01, 'H'],
   ['trunk', 'depth', 'Depth, withers to brisket', 0.2, 0.8, 0.01, 'H'],
   ['trunk', 'inflate', 'Wedge to oblong', 0, 1, 0.01, ''],
@@ -60,7 +64,7 @@ const PARAMS = [
   ['tail', 'length', 'Tail length', 0.03, 0.9, 0.005, 'H'],
   ['tail', 'width', 'Tail width', 0.02, 0.3, 0.005, 'H'],
 ];
-const GROUPS = { trunk: 'Trunk', neck: 'Neck', head: 'Head', fore: 'Fore leg', hind: 'Hind leg', tail: 'Tail' };
+const GROUPS = { size: 'Size', trunk: 'Trunk', neck: 'Neck', head: 'Head', fore: 'Fore leg', hind: 'Hind leg', tail: 'Tail' };
 
 // ------------------------------------------------------------------ vectors and curves
 const add = (a, b) => [a[0] + b[0], a[1] + b[1]];
@@ -510,6 +514,7 @@ function defaults(fit, ctx) {
   const foreFoot = L + chest + (fit.fore_foot ?? -0.18);           // the fore foot's x, behind the chest's front
   const s = {
     schema: SCHEMA,
+    size: { height: +(Math.round(clamp(fit.height_cm, 10, 110) * 2) / 2).toFixed(1) },
     trunk: { length: r4(L), depth: r4(D), inflate: INFLATE[torso] ?? 0.35, tuck: r4(clamp(fit.loin - fit.brisket, 0, 0.35)),
       lean: r4((Math.atan2(fit.withers - fit.croup, 0.8 * L) * 180) / Math.PI), round: ROUND[torso] ?? 0.4, chest: r4(chest) },
     neck: { angle: 50, length: 0.3, thick: 0.25 },
@@ -559,4 +564,56 @@ function validate(s) {
   return bad;
 }
 
-export { SCHEMA, PARAMS, GROUPS, TAILS, HANDLES, build, defaults, fitLeg, validate, frame, pivotAt, rot, headScale, handles, handleRange, dragHandle };
+// ------------------------------------------------------------------ the height scale
+/** A shape in the current schema: a body-shape-1 shape takes its breed's standard height. A copy; the input stays. */
+function upgrade(s, heightCm) {
+  if (!s || s.schema !== OLD_SCHEMA) return s;
+  return { ...s, schema: SCHEMA, size: { height: +(Math.round(clamp(heightCm, 10, 110) * 2) / 2).toFixed(1) } };
+}
+
+/** Where the body meets the legs, in H: the brisket (the chest's floor, where the fore leg leaves the body) and the
+ * loin (the underline at the tuck-up, where the hind leg leaves it). */
+function levels(built) {
+  return { brisket: built.anchors.brisket[1], loin: built.anchors.loin[1] };
+}
+
+const LEVEL = { brisket: 'depth', loin: 'tuck' };
+/** The brisket or the loin moved to height y (in H), by the body's depth or its tuck-up, and both legs refitted so
+ * their feet stay on the ground: each leg keeps its bend, its pastern (or hock) scaled with the pivot's height. */
+function setLevel(s, ctx, which, y) {
+  const key = LEVEL[which], spec = PARAMS.find((p) => p[0] === 'trunk' && p[1] === key);
+  const at = (v) => {
+    const t = structuredClone(s);
+    t.trunk[key] = v;
+    return levels(build(t, ctx))[which];
+  };
+  // the level falls as the depth grows and rises as the tuck-up does: bisect within the range
+  let lo = spec[3], hi = spec[4];
+  const rising = at(hi) > at(lo);
+  for (let i = 0; i < 40; i++) {
+    const mid = (lo + hi) / 2;
+    if ((at(mid) < y) === rising) lo = mid;
+    else hi = mid;
+  }
+  const out = structuredClone(s);
+  out.trunk[key] = r4((lo + hi) / 2);
+  return keepGrounded(s, out, ctx);
+}
+
+/** after: before with its trunk changed; each leg's pastern scaled with its pivot's height and its two upper sections
+ * fitted, with the bend they had, so the foot stands on the ground as it did. */
+function keepGrounded(before, after, ctx) {
+  const b0 = build(before, ctx), b1 = build(after, ctx);
+  for (const k of ['fore', 'hind']) {
+    const j = b0.joints[k], h0 = j[0][1], h1 = b1.joints[k][0][1];
+    const leg = after[k], spec = (key) => PARAMS.find((p) => p[0] === k && p[1] === key);
+    const bend = clamp(len(sub(j[2], j[0])) / Math.max(before[k].upper + before[k].lower, 1e-6), 0.3, 1);
+    const ps = spec('pastern');
+    leg.pastern = r4(clamp(leg.pastern * (h1 / Math.max(h0, 1e-6)), ps[3], ps[4]));
+    fitLeg(after, k, bend);
+    for (const key of ['upper', 'lower']) leg[key] = r4(clamp(leg[key], spec(key)[3], spec(key)[4]));
+  }
+  return after;
+}
+
+export { SCHEMA, PARAMS, GROUPS, TAILS, HANDLES, build, defaults, fitLeg, validate, frame, pivotAt, rot, headScale, handles, handleRange, dragHandle, upgrade, levels, setLevel };

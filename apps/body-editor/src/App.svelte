@@ -11,7 +11,9 @@
   const b = $derived(editor.breed);
   const facts = $derived(
     b
-      ? `${b.height_cm.toFixed(0)} cm at the withers, ${b.weight_kg.toFixed(0)} kg · head ${b.head_scale.toFixed(2)} × a Labrador's` +
+      ? `${editor.k.toFixed(Number.isInteger(editor.k) ? 0 : 1)} cm at the withers` +
+          (Math.abs(editor.k - b.height_cm) >= 0.5 ? ` (standard ${b.height_cm.toFixed(0)})` : '') +
+          `, ${b.weight_kg.toFixed(0)} kg · head ${b.head_scale.toFixed(2)} × a Labrador's` +
           (b.measured ? '' : ' · no side-view photo: started from similar breeds')
       : '',
   );
@@ -52,10 +54,8 @@
         <label class="mr-2.5 inline-flex cursor-pointer items-center gap-1.5"><input type="checkbox" bind:checked={editor.show.joints} /> Handles</label>
         <label class="mr-2.5 inline-flex cursor-pointer items-center gap-1.5"><input type="checkbox" bind:checked={editor.show.start} /> Starting shape</label>
         <label class="mr-2.5 inline-flex cursor-pointer items-center gap-1.5"><input type="checkbox" bind:checked={editor.show.ghosts} /> Smallest and largest breeds</label>
-        <span class="min-w-0 flex-1 truncate text-xs text-muted">Grid lines every 10 cm. Drag the blue points to reshape; hover one to see what it sets. Press and hold the tail or a leg for more.</span>
       </div>
       <Stage><Card /></Stage>
-      <div class="px-5 pb-2.5 text-xs text-faint">J / K or the arrow keys: next and previous breed.</div>
     </main>
   </div>
 {:else}

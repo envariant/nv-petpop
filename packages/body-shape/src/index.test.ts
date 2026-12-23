@@ -1,7 +1,7 @@
 // The body shape geometry on every breed's starting shape (make test-web runs it).
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { build, defaults, dragHandle, fitLeg, handleRange, handles, HANDLES, PARAMS, validate, type Context, type Fit } from './index.js';
+import { build, defaults, dragHandle, fitLeg, handleRange, handles, HANDLES, levels, PARAMS, setLevel, upgrade, validate, type Context, type Fit } from './index.js';
 
 const data = (name: string) => JSON.parse(readFileSync(new URL(`../../../data/breeds/${name}`, import.meta.url), 'utf8'));
 const fits = data('dog_body_proportions.json').breeds as Record<string, Fit>;
@@ -10,7 +10,7 @@ const scale = data('dog_head_scale.json').breeds;
 const ctx = (id: string): Context => ({ head: heads[id], headLengthCm: scale[id].head_cm.length,
   headSeen: (fits[id].head_seen as number) ?? 1, heightCm: fits[id].height_cm });
 
-describe('body-shape-1', () => {
+describe('body-shape-2', () => {
   it('starts every breed valid, standing, with every part', () => {
     for (const id of Object.keys(fits)) {
       const s = defaults(fits[id], ctx(id));
@@ -70,9 +70,36 @@ describe('body-shape-1', () => {
       }
     }
   });
-  it('sets every value but the tail kind from a handle', () => {
+  it('sets every value but the tail kind and the height (the scale\'s) from a handle', () => {
     const drawn = new Set(HANDLES.flatMap((h) => h.params.map(([g, k]) => `${g}.${k}`)));
-    expect(PARAMS.filter(([g, k]) => !drawn.has(`${g}.${k}`))).toEqual([]);
+    expect(PARAMS.filter(([g, k]) => !drawn.has(`${g}.${k}`)).map(([g, k]) => `${g}.${k}`)).toEqual(['size.height']);
+  });
+  it('starts each breed at its standard height, and gives an older shape its breed\'s', () => {
+    const s = defaults(fits.labrador, ctx('labrador'));
+    expect(s.size.height).toBeCloseTo(fits.labrador.height_cm as number, 0);
+    const { size: _size, ...rest } = s;
+    const old = { ...rest, schema: 'body-shape-1' as const };
+    const up = upgrade(old, 57.2);
+    expect(up.schema).toBe('body-shape-2');
+    expect(up.size.height).toBe(57);
+    expect(validate(up)).toEqual([]);
+    expect(old).not.toHaveProperty('size');
+    expect(upgrade(s, 99)).toBe(s);
+  });
+  it('moves the brisket and the loin to a height, the feet staying on the ground', () => {
+    for (const id of ['labrador', 'dachshund', 'great_dane', 'pug', 'greyhound']) {
+      const s = defaults(fits[id], ctx(id)), c = ctx(id), at = levels(build(s, c));
+      for (const [which, d] of [['brisket', 0.08], ['brisket', -0.08], ['loin', 0.05], ['loin', -0.03]] as const) {
+        const t = setLevel(s, c, which, at[which] + d), b = build(t, c);
+        expect(validate(t), `${id} ${which} ${d}`).toEqual([]);
+        // past its range (a dachshund has almost no tuck-up to lose), the value stops at the range's end
+        const key = which === 'brisket' ? 'depth' : 'tuck', [, , , lo, hi] = PARAMS.find((p) => p[0] === 'trunk' && p[1] === key)!;
+        if (t.trunk[key] > lo + 1e-3 && t.trunk[key] < hi - 1e-3) expect(levels(b)[which], `${id} ${which} ${d}`).toBeCloseTo(at[which] + d, 2);
+        expect(b.problems, `${id} ${which} ${d}`).toEqual([]);
+        for (const leg of ['fore', 'hind'] as const) expect(b.joints[leg][3][1], `${id} ${which} ${d} ${leg}`).toBeLessThan(0.2);
+        expect(t.fore.stance).toBe(s.fore.stance);
+      }
+    }
   });
   it('shows where each handle can go, through where it is now', () => {
     const c = ctx('labrador');

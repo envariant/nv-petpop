@@ -12,9 +12,12 @@ const FIT_BEND: Record<Leg, number> = { fore: 0.97, hind: 0.88 };
 const SLIDERS = 'body-editor-sliders';
 const PARAMS_OPEN = 'body-editor-params-open';
 /** which handle sets each parameter, "group.key" to handle id */
-export const HANDLE_OF: Record<string, string> = Object.fromEntries(
-  BS.HANDLES.flatMap((h) => h.params.map(([g, k]) => [`${g}.${k}`, h.id])),
-);
+export const HANDLE_OF: Record<string, string> = {
+  ...Object.fromEntries(BS.HANDLES.flatMap((h) => h.params.map(([g, k]) => [`${g}.${k}`, h.id]))),
+  'size.height': 'scale-height',
+};
+/** the height scale's handles: the withers (the height), the brisket and the loin (where the body meets the legs) */
+export type ScaleHandle = 'scale-height' | 'scale-brisket' | 'scale-loin';
 
 export class Editor {
   me = $state<string | null>(null);
@@ -41,12 +44,15 @@ export class Editor {
   showVersions = $state(false);
   /** the card's width on screen: once it opens, the drawing keeps clear of it */
   cardW = $state(320);
+  cardH = $state(0);
   /** bumped when the view should be framed afresh: another breed, a version shown, the starting shape */
   reframe = $state(0);
 
   byId = $derived(Object.fromEntries((this.data?.breeds ?? []).map((b) => [b.id, b])) as Record<string, Breed>);
   order = $derived((this.data?.breeds ?? []).map((b) => b.id));
   breed = $derived(this.cur ? this.byId[this.cur] : null);
+  /** the height at the withers in cm: everything drawn in H is drawn this many cm to the H */
+  k = $derived(this.shape?.size?.height ?? this.breed?.height_cm ?? 1);
   built = $derived<Built | null>(this.shape && this.breed ? BS.build(this.shape, this.breed.ctx) : null);
   /** the version whose shape is on the stage, if any: the review buttons wait until the shape is new */
   here = $derived(this.cur && this.shape ? this.versionOf(this.cur, this.shape) : null);
@@ -126,10 +132,17 @@ export class Editor {
     this.me = null;
     this.signedIn = false;
   }
+  /** versions and drafts kept before the height could change are read at their breed's standard height */
+  #upgrade(id: string, e: Entry): Entry {
+    const h = this.byId[id]?.height_cm ?? 60, up = (s: Shape) => BS.upgrade(s, h) as Shape;
+    return { ...e, versions: (e.versions ?? []).map((v) => ({ ...v, shape: up(v.shape) })),
+      ...(e.draft ? { draft: { ...e.draft, shape: e.draft.shape && up(e.draft.shape) } } : {}) };
+  }
   async load(): Promise<void> {
     try {
       this.data ??= await api<BreedData>('GET', '/api/breeds');
-      this.entries = (await api<{ breeds: Record<string, Entry> }>('GET', '/api/versions')).breeds ?? {};
+      const all = (await api<{ breeds: Record<string, Entry> }>('GET', '/api/versions')).breeds ?? {};
+      this.entries = Object.fromEntries(Object.entries(all).map(([id, e]) => [id, this.#upgrade(id, e)]));
     } catch (err) {
       return this.#fail(err);
     }
@@ -233,7 +246,7 @@ export class Editor {
     const fresh = !this.versionOf(id, shape) && !(this.versions(id).length === 0 && shapeKey(shape) === shapeKey(this.start(id)));
     try {
       const e = await api<Entry>('PUT', `/api/drafts/${id}`, { shape: fresh ? shape : null, notes });
-      this.entries = { ...this.entries, [id]: e };
+      this.entries = { ...this.entries, [id]: this.#upgrade(id, e) };
     } catch (err) {
       if (err instanceof Error && !(err instanceof SignedOut)) this.message = `Draft not saved: ${err.message}`;
       else this.#fail(err);
@@ -248,7 +261,7 @@ export class Editor {
     this.#pending = null;
     try {
       const e = await api<Entry>('POST', `/api/versions/${id}`, { shape: $state.snapshot(this.shape), verdict, notes: this.notes });
-      this.entries = { ...this.entries, [id]: e };
+      this.entries = { ...this.entries, [id]: this.#upgrade(id, e) };
       this.notes = '';
       this.message = '';
     } catch (err) {
@@ -275,6 +288,21 @@ export class Editor {
 
   // ---------------------------------------------------------------- dragging on the stage
   /** a handle dragged to p (in H): its parameters are solved on a copy, then only they are written back */
+  /** a handle on the height scale dragged to y cm above the ground: the height, or the brisket or the loin (the legs
+   * refitted to the ground) */
+  dragScale(id: ScaleHandle, yCm: number): void {
+    const S = this.shape;
+    if (!S || !this.breed) return;
+    if (id === 'scale-height') {
+      const [, , , lo, hi, step] = BS.PARAMS.find((p) => p[0] === 'size' && p[1] === 'height')!;
+      S.size.height = Math.round(Math.min(hi, Math.max(lo, yCm)) / step) * step;
+    } else {
+      const which = id === 'scale-brisket' ? 'brisket' : 'loin';
+      const solved = BS.setLevel($state.snapshot(S) as Shape, this.breed.ctx, which, yCm / this.k);
+      for (const g of ['trunk', 'fore', 'hind'] as const) Object.assign(S[g], solved[g]);
+    }
+    this.changed();
+  }
   drag(id: string, p: [number, number]): void {
     const S = this.shape;
     const h = BS.HANDLES.find((x) => x.id === id);

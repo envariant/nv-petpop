@@ -61,7 +61,7 @@ def test_a_leg_too_short_says_so_and_fitting_it_brings_the_foot_down():
 
 
 def test_a_shape_is_checked_before_it_is_kept():
-    shape = {"schema": "body-shape-1", **{g: {"a": 1.0} for g in body_editor.GROUP_KEYS}}
+    shape = {"schema": "body-shape-2", **{g: {"a": 1.0} for g in body_editor.GROUP_KEYS}}
     shape["tail"] = {"kind": "otter", "angle": -10}
     assert body_editor.check_shape(shape) is shape
     for bad in ({**shape, "schema": "x"}, {**shape, "tail": {"kind": "fan"}}, {**shape, "neck": {"angle": "steep"}},
@@ -70,6 +70,12 @@ def test_a_shape_is_checked_before_it_is_kept():
             body_editor.check_shape(bad)
     with pytest.raises(ValueError):
         body_editor.check_notes("x" * 5000)
+    # a shape from before the height could change takes its breed's standard height; others pass as they are
+    old = {"schema": "body-shape-1", **{g: {"a": 1.0} for g in body_editor.GROUP_KEYS - {"size"}}}
+    old["tail"] = {"kind": "otter", "angle": -10}
+    up = body_editor.upgrade(old, 57.2)
+    assert up["schema"] == "body-shape-2" and up["size"] == {"height": 57.0} and "size" not in old
+    assert body_editor.check_shape(up) is up and body_editor.upgrade(shape, 99) is shape
     # the same shape to 4 places is the same version
     a = json.loads(json.dumps(shape))
     a["neck"]["a"] = 1.00001
@@ -150,17 +156,23 @@ def test_versions_are_signed_in_numbered_and_never_repeat_a_shape(tmp_path):
         assert 0 < pose["legs"]["hind"]["joints"]["foot"][1] < 5             # the foot on the ground, in cm
 
         assert c.call("POST", "/api/versions/pug", {"shape": start, "verdict": "fix"})[0] == 409   # the same shape
+        older = {k: v for k, v in start.items() if k != "size"} | {"schema": "body-shape-1"}     # from an open old page
+        assert c.call("POST", "/api/versions/pug", {"shape": older, "verdict": "fix"})[0] == 409   # the same, upgraded
         changed = json.loads(json.dumps(start))
         changed["neck"]["angle"] += 5
         assert c.call("PUT", "/api/drafts/pug", {"shape": changed, "notes": "neck up"})[1]["draft"]["user"] == "nishant"
         code, e = c.call("POST", "/api/versions/pug", {"shape": changed, "verdict": "fix", "notes": "neck up"})
         assert code == 200 and [v["version"] for v in e["versions"]] == [1, 2] and "draft" not in e
         assert c.call("POST", "/api/versions/pug", {"shape": start, "verdict": "fix"})[0] == 409    # back to v1: no
+        taller = json.loads(json.dumps(changed))
+        taller["size"]["height"] += 10
+        code, e = c.call("POST", "/api/versions/pug", {"shape": taller, "verdict": "fix", "notes": "taller"})
+        assert code == 200 and abs(e["versions"][-1]["pose"]["withers"][1] - taller["size"]["height"]) < 0.5
         assert c.call("POST", "/api/versions/pug", {"shape": changed, "verdict": "maybe"})[0] == 400
         assert c.call("POST", "/api/versions/no_such_breed", {"shape": changed, "verdict": "fix"})[0] == 404
 
         kept = json.loads(versions.read_text())["breeds"]["pug"]
-        assert [v["verdict"] for v in kept["versions"]] == ["right", "fix"]
+        assert [v["verdict"] for v in kept["versions"]] == ["right", "fix", "fix"]
         assert c.call("POST", "/api/logout")[0] == 200
         assert c.call("GET", "/api/versions")[0] == 401
     finally:

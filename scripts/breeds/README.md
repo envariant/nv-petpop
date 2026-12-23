@@ -76,10 +76,12 @@ slope), so the pose can be read without running the geometry. The buttons work o
 breed's versions: change a parameter first. Clicking a version shows it; changing it and marking it records the next
 version after the latest. Edits between versions are the breed's draft, kept as they are made.
 
-The shape is a few parameters, schema `body-shape-1`, drawn by [packages/body-shape](../../packages/body-shape): the
+The shape is a few parameters, schema `body-shape-2`, drawn by [packages/body-shape](../../packages/body-shape): the
 only geometry, which the app imports and the server runs through node (`node packages/body-shape/src/cli.js < breeds.json`). In units of the height at the
 withers:
 
+- size: the height at the withers in cm, which scales the whole dog (body-shape-1 had none; such a shape takes its
+  breed's standard height, as `upgrade` makes it).
 - trunk: length, depth, wedge to oblong (how full the rear is), tuck-up, lean (the trunk turned about the withers;
   above 0 the rump drops), roundness, forechest. The trunk and neck are one shape.
 - neck: its angle and length from the withers to the nape, and its thickness there. The neck does not turn with the
