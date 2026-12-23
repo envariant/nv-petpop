@@ -1,0 +1,262 @@
+/** Everything the editor knows, as runes: who is signed in, the breeds, their versions, and the shape on the stage.
+ * Every edit goes through a method here, which saves the breed's draft 600 ms after the last change. */
+import * as BS from '@petpop/body-shape';
+import type { Built, Group, Shape } from '@petpop/body-shape';
+import { api, SignedOut } from './api';
+import { shapeKey } from './canon';
+import type { Breed, BreedData, Entry, Filter, Verdict, Version } from './types';
+
+type Leg = 'fore' | 'hind';
+/** How much each leg's upper joint bends when "Fit to the ground" stretches it. */
+const FIT_BEND: Record<Leg, number> = { fore: 0.97, hind: 0.88 };
+
+export class Editor {
+  me = $state<string | null>(null);
+  /** null until the first answer from /api/me */
+  signedIn = $state<boolean | null>(null);
+  loginError = $state('');
+  data = $state.raw<BreedData | null>(null);
+  entries = $state.raw<Record<string, Entry>>({});
+  cur = $state<string | null>(null);
+  shape = $state<Shape | null>(null);
+  notes = $state('');
+  filter = $state<Filter>('all');
+  query = $state('');
+  busy = $state(false);
+  /** a message under the review buttons: a draft or version the server refused */
+  message = $state('');
+  show = $state({ joints: true, start: false, ghosts: false });
+  /** bumped when the view should be framed afresh: another breed, a version shown, the starting shape */
+  reframe = $state(0);
+
+  byId = $derived(Object.fromEntries((this.data?.breeds ?? []).map((b) => [b.id, b])) as Record<string, Breed>);
+  order = $derived((this.data?.breeds ?? []).map((b) => b.id));
+  breed = $derived(this.cur ? this.byId[this.cur] : null);
+  built = $derived<Built | null>(this.shape && this.breed ? BS.build(this.shape, this.breed.ctx) : null);
+  /** the version whose shape is on the stage, if any: the review buttons wait until the shape is new */
+  here = $derived(this.cur && this.shape ? this.versionOf(this.cur, this.shape) : null);
+  atStart = $derived(!!(this.cur && this.shape && shapeKey(this.shape) === shapeKey(this.start(this.cur))));
+
+  #starts: Record<string, Shape> = {};
+  #timer: ReturnType<typeof setTimeout> | null = null;
+  #pending: (() => Promise<void>) | null = null;
+
+  // ---------------------------------------------------------------- versions
+  start(id: string): Shape {
+    const b = this.byId[id];
+    return (this.#starts[id] ??= BS.defaults(b.fit, b.ctx));
+  }
+  versions(id: string): Version[] {
+    return this.entries[id]?.versions ?? [];
+  }
+  latest(id: string): Version | null {
+    const v = this.versions(id);
+    return v.length ? v[v.length - 1] : null;
+  }
+  versionOf(id: string, shape: Shape): Version | null {
+    const k = shapeKey(shape);
+    return this.versions(id).find((v) => shapeKey(v.shape) === k) ?? null;
+  }
+  verdict(id: string): Verdict | '' {
+    return this.latest(id)?.verdict ?? '';
+  }
+  /** what the list marks a breed with: unsaved edits, or its latest verdict */
+  status(id: string): Verdict | 'draft' | '' {
+    return this.entries[id]?.draft ? 'draft' : this.verdict(id);
+  }
+
+  // ---------------------------------------------------------------- signing in
+  async boot(): Promise<void> {
+    const res = await fetch('/api/me');
+    if (!res.ok) {
+      this.signedIn = false;
+      return;
+    }
+    this.me = (await res.json()).user;
+    await this.load();
+  }
+  async login(name: string, password: string): Promise<boolean> {
+    const res = await fetch('/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, password }),
+    });
+    if (!res.ok) {
+      this.loginError = (await res.text()) || 'Could not sign in.';
+      return false;
+    }
+    this.loginError = '';
+    this.me = (await res.json()).user;
+    await this.load();
+    return true;
+  }
+  async logout(): Promise<void> {
+    await this.flush();
+    await fetch('/api/logout', { method: 'POST' });
+    this.me = null;
+    this.signedIn = false;
+  }
+  async load(): Promise<void> {
+    try {
+      this.data ??= await api<BreedData>('GET', '/api/breeds');
+      this.entries = (await api<{ breeds: Record<string, Entry> }>('GET', '/api/versions')).breeds ?? {};
+    } catch (err) {
+      return this.#fail(err);
+    }
+    this.signedIn = true;
+    const want = decodeURIComponent(location.hash.slice(1));
+    this.open(this.byId[want] ? want : (this.cur ?? this.order[0]));
+  }
+  #fail(err: unknown): void {
+    if (err instanceof SignedOut) {
+      this.signedIn = false;
+      return;
+    }
+    this.message = err instanceof Error ? err.message : String(err);
+  }
+
+  // ---------------------------------------------------------------- moving between breeds
+  open(id: string): void {
+    void this.flush();
+    this.cur = id;
+    const e = this.entries[id];
+    this.shape = structuredClone(e?.draft?.shape ?? this.latest(id)?.shape ?? this.start(id));
+    this.notes = e?.draft?.notes ?? '';
+    this.message = '';
+    this.reframe++;
+    if (location.hash.slice(1) !== id) history.replaceState(null, '', `#${id}`);
+  }
+  step(d: number): void {
+    if (!this.cur) return;
+    const i = this.order.indexOf(this.cur);
+    this.open(this.order[(i + d + this.order.length) % this.order.length]);
+  }
+  visible(): Breed[] {
+    const q = this.query.trim().toLowerCase();
+    return (this.data?.breeds ?? []).filter((b) => {
+      const v = this.verdict(b.id);
+      if (q && !b.label.toLowerCase().includes(q) && !b.id.includes(q)) return false;
+      if (this.filter === 'todo') return !v;
+      if (this.filter === 'right' || this.filter === 'fix') return v === this.filter;
+      return true;
+    });
+  }
+
+  // ---------------------------------------------------------------- editing
+  set(g: Group, k: string, v: number): void {
+    const spec = BS.PARAMS.find((p) => p[0] === g && p[1] === k);
+    if (!this.shape || !spec || !Number.isFinite(v)) return;
+    (this.shape[g] as Record<string, number>)[k] = Math.min(spec[4], Math.max(spec[3], v));
+    this.changed();
+  }
+  setTail(kind: Shape['tail']['kind']): void {
+    if (!this.shape) return;
+    this.shape.tail.kind = kind;
+    this.changed();
+  }
+  /** a parameter back to its starting value */
+  reset(g: Group, k: string): void {
+    if (!this.shape || !this.cur) return;
+    (this.shape[g] as Record<string, unknown>)[k] = (this.start(this.cur)[g] as Record<string, unknown>)[k];
+    this.changed();
+  }
+  fitLeg(leg: Leg): void {
+    if (!this.shape) return;
+    BS.fitLeg(this.shape, leg, FIT_BEND[leg]);
+    this.changed();
+  }
+  showShape(shape: Shape): void {
+    this.shape = structuredClone($state.snapshot(shape) as Shape);
+    this.reframe++;
+    this.changed();
+  }
+  toStart(): void {
+    if (this.cur) this.showShape(this.start(this.cur));
+  }
+  toLatest(): void {
+    const l = this.cur && this.latest(this.cur);
+    if (l) this.showShape(l.shape);
+  }
+  setNotes(notes: string): void {
+    this.notes = notes;
+    this.changed();
+  }
+  changed(): void {
+    if (!this.cur || !this.shape) return;
+    const id = this.cur;
+    const shape = $state.snapshot(this.shape) as Shape;
+    const notes = this.notes;
+    if (this.#timer) clearTimeout(this.#timer);
+    this.#pending = () => this.#saveDraft(id, shape, notes);
+    this.#timer = setTimeout(() => void this.flush(), 600);
+  }
+  /** save the waiting draft now: before moving to another breed, signing out or recording a version */
+  async flush(): Promise<void> {
+    if (this.#timer) clearTimeout(this.#timer);
+    this.#timer = null;
+    const job = this.#pending;
+    this.#pending = null;
+    if (job) await job();
+  }
+  /** a draft is kept while the shape is in no version (and is not the untouched starting shape), or there are notes */
+  async #saveDraft(id: string, shape: Shape, notes: string): Promise<void> {
+    const fresh = !this.versionOf(id, shape) && !(this.versions(id).length === 0 && shapeKey(shape) === shapeKey(this.start(id)));
+    try {
+      const e = await api<Entry>('PUT', `/api/drafts/${id}`, { shape: fresh ? shape : null, notes });
+      this.entries = { ...this.entries, [id]: e };
+    } catch (err) {
+      if (err instanceof Error && !(err instanceof SignedOut)) this.message = `Draft not saved: ${err.message}`;
+      else this.#fail(err);
+    }
+  }
+  async record(verdict: Verdict): Promise<void> {
+    if (!this.cur || !this.shape || this.here || this.busy) return;
+    const id = this.cur;
+    this.busy = true;
+    if (this.#timer) clearTimeout(this.#timer);
+    this.#timer = null;
+    this.#pending = null;
+    try {
+      const e = await api<Entry>('POST', `/api/versions/${id}`, { shape: $state.snapshot(this.shape), verdict, notes: this.notes });
+      this.entries = { ...this.entries, [id]: e };
+      this.notes = '';
+      this.message = '';
+    } catch (err) {
+      if (err instanceof Error && !(err instanceof SignedOut)) this.message = `Not recorded: ${err.message}`;
+      else this.#fail(err);
+    }
+    this.busy = false;
+  }
+
+  // ---------------------------------------------------------------- dragging on the stage
+  /** a handle dragged to p (in H): the nape sets the neck, a pivot its place in the trunk, a foot the stance */
+  drag(handle: string, p: [number, number]): void {
+    const S = this.shape;
+    const built = this.built;
+    if (!S || !built) return;
+    const lim = (g: Group, k: string, v: number) => {
+      const s = BS.PARAMS.find((x) => x[0] === g && x[1] === k)!;
+      return Math.min(s[4], Math.max(s[3], v));
+    };
+    const f = BS.frame(S.trunk);
+    const W = f.W;
+    if (handle === 'nape') {
+      const d = [p[0] - W[0], p[1] - W[1]];
+      S.neck.angle = +lim('neck', 'angle', (Math.atan2(d[1], d[0]) * 180) / Math.PI).toFixed(1);
+      S.neck.length = +lim('neck', 'length', Math.hypot(d[0], d[1])).toFixed(3);
+    } else {
+      const [leg, what] = handle.split('-') as [Leg, 'pivot' | 'foot'];
+      if (what === 'foot') S[leg].stance = +lim(leg, 'stance', p[0] - built.joints[leg][0][0]).toFixed(3);
+      else {
+        const q = BS.rot(p, W, -(S.trunk.lean * Math.PI) / 180);
+        const top = f.top(q[0]);
+        const bot = f.bottom(q[0]);
+        S[leg].u = +lim(leg, 'u', q[0] / f.L).toFixed(3);
+        S[leg].v = +lim(leg, 'v', (q[1] - bot) / Math.max(top - bot, 1e-6)).toFixed(3);
+      }
+    }
+    this.changed();
+  }
+}
+
+export const editor = new Editor();

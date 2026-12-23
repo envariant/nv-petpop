@@ -1,0 +1,56 @@
+<script lang="ts">
+  import { editor } from '../lib/editor.svelte';
+  import type { Filter } from '../lib/types';
+
+  const FILTERS: [Filter, string][] = [['all', 'All'], ['todo', 'To do'], ['right', 'Right'], ['fix', 'Needs work']];
+  const MARK = { right: 'mark-right', fix: 'mark-fix', draft: 'mark-draft', '': '' } as const;
+
+  const total = $derived(editor.order.length);
+  const done = $derived(editor.order.filter((id) => editor.verdict(id)).length);
+  const fix = $derived(editor.order.filter((id) => editor.verdict(id) === 'fix').length);
+  const rows = $derived(editor.visible());
+
+  let list: HTMLElement | undefined = $state();
+  $effect(() => {
+    void editor.cur;
+    list?.querySelector('[aria-current="true"]')?.scrollIntoView({ block: 'nearest' });
+  });
+</script>
+
+<aside class="flex min-h-0 flex-col border-r border-line">
+  <div class="px-4 py-3.5">
+    <h1 class="mb-0.5 text-lg font-bold">Breed bodies</h1>
+    <div class="text-xs text-muted">{done} of {total} have a version · {fix} need work</div>
+    <div class="mb-2.5 mt-2 h-[3px] bg-grid"><i class="block h-full bg-dog-body" style:width="{(100 * done) / Math.max(total, 1)}%"></i></div>
+    <input class="field" type="search" placeholder="Find a breed" aria-label="Find a breed" bind:value={editor.query} />
+    <div class="mt-2 flex border border-line">
+      {#each FILTERS as [f, label], i (f)}
+        <button
+          class="flex-auto whitespace-nowrap px-1.5 py-[5px] text-xs {i ? 'border-l border-line' : ''} {editor.filter === f ? 'bg-ink text-paper' : 'hover:bg-wash'}"
+          aria-pressed={editor.filter === f}
+          onclick={() => (editor.filter = f)}>{label}</button
+        >
+      {/each}
+    </div>
+  </div>
+  <nav class="flex-1 overflow-y-auto border-t border-line" bind:this={list}>
+    {#each rows as b (b.id)}
+      {const l = $derived(editor.latest(b.id))}
+      <button
+        class="flex w-full items-center gap-2 whitespace-nowrap px-4 py-[5px] text-left hover:bg-wash {b.id === editor.cur ? 'bg-wash font-bold' : ''}"
+        aria-current={b.id === editor.cur}
+        title={editor.entries[b.id]?.draft ? 'Unsaved changes' : undefined}
+        onclick={() => editor.open(b.id)}
+      >
+        <span class="w-[26px] flex-none text-right text-xs font-normal text-faint">{b.n}</span>
+        <span class="flex-1 overflow-hidden text-ellipsis">{b.label}</span>
+        <span class="text-[11px] font-normal text-faint">{l ? `v${l.version}` : ''}</span>
+        <span class="mark {MARK[editor.status(b.id)]}"></span>
+      </button>
+    {/each}
+  </nav>
+  <div class="flex items-center gap-2 border-t border-line px-4 py-3.5 text-xs">
+    <span class="flex-1 text-muted">Signed in as <b class="text-ink">{editor.me}</b></span>
+    <button class="btn" onclick={() => editor.logout()}>Sign out</button>
+  </div>
+</aside>

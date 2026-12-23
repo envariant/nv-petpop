@@ -1,4 +1,4 @@
-"""The body shape model (scripts/breeds/body_shape.js) and the body editor's server (scripts/breeds/body_editor.py)."""
+"""The body shape model (packages/body-shape) and the body editor's server (apps/body-editor/server/body_editor.py)."""
 from __future__ import annotations
 
 import json
@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO / "scripts/breeds"))
+sys.path.insert(0, str(REPO / "apps/body-editor/server"))
 
 import body_editor  # noqa: E402
 
@@ -21,7 +21,7 @@ needs_node = pytest.mark.skipif(shutil.which("node") is None, reason="node is no
 
 
 def run_shapes(breeds: list[dict]) -> dict:
-    out = subprocess.run(["node", str(body_editor.SHAPE_JS)], input=json.dumps({"breeds": breeds}),
+    out = subprocess.run(["node", str(body_editor.SHAPE_CLI)], input=json.dumps({"breeds": breeds}),
                          capture_output=True, text=True, check=True)
     return json.loads(out.stdout)
 
@@ -115,20 +115,29 @@ class Client:
 
 @needs_node
 def test_versions_are_signed_in_numbered_and_never_repeat_a_shape(tmp_path):
-    versions, state = tmp_path / "dog_body_versions.json", tmp_path / "state"
+    versions, state, dist = tmp_path / "dog_body_versions.json", tmp_path / "state", tmp_path / "dist"
+    (dist / "assets").mkdir(parents=True)
+    (dist / "index.html").write_text("<title>Breed bodies</title>")
+    (dist / "assets/app.js").write_text("export {}")
     body_editor.add_user(state, "nishant", "long password")
     b = next(x for x in body_editor.data()["breeds"] if x["id"] == "pug")
     start = run_shapes([{"id": "x", "fit": b["fit"], "ctx": b["ctx"]}])["x"]["shape"]
-    httpd = body_editor.make_server(versions, 0, state=state)
+    httpd = body_editor.make_server(versions, 0, state=state, dist=dist)
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     c = Client(f"http://127.0.0.1:{httpd.server_port}")
     try:
-        assert "Breed bodies" in urllib.request.urlopen(c.base + "/").read().decode()
+        assert "Breed bodies" in urllib.request.urlopen(c.base + "/").read().decode()             # the built app
+        assert "Breed bodies" in urllib.request.urlopen(c.base + "/some/page").read().decode()    # any page: the app
+        assert urllib.request.urlopen(c.base + "/assets/app.js").headers["Content-Type"] == "text/javascript"
+        assert "Breed bodies" in urllib.request.urlopen(c.base + "/../../etc/passwd").read().decode()  # never outside
+        assert c.call("GET", "/api/breeds")[0] == 401
         assert c.call("GET", "/api/versions")[0] == 401                     # signed out: nothing
         assert c.call("POST", "/api/versions/pug", {"shape": start, "verdict": "right"})[0] == 401
         assert c.call("POST", "/api/login", {"name": "nishant", "password": "wrong"})[0] == 401
         assert c.call("POST", "/api/login", {"name": "nishant", "password": "long password"}) == (200, {"user": "nishant"})
         assert c.call("GET", "/api/me") == (200, {"user": "nishant"})
+        code, d = c.call("GET", "/api/breeds")
+        assert code == 200 and len(d["breeds"]) == 129 and {d["smallest"], d["largest"]} == {"chihuahua", "great_dane"}
 
         code, e = c.call("POST", "/api/versions/pug", {"shape": start, "verdict": "right", "notes": "as it starts"})
         assert code == 200 and [v["version"] for v in e["versions"]] == [1]
@@ -158,18 +167,12 @@ def test_versions_are_signed_in_numbered_and_never_repeat_a_shape(tmp_path):
         httpd.shutdown()
 
 
-@needs_node
-def test_reviews_from_before_versions_are_folded_in(tmp_path):
-    b = next(x for x in body_editor.data()["breeds"] if x["id"] == "beagle")
-    shape = run_shapes([{"id": "x", "fit": b["fit"], "ctx": b["ctx"]}])["x"]["shape"]
-    legacy = tmp_path / "dog_body_reviews.json"
-    legacy.write_text(json.dumps({"breeds": {
-        "beagle": {"shape": shape, "verdict": "fix", "notes": "legs", "reviewer": "N", "saved_at": "2026-12-23T01:00:00+00:00"},
-        "pug": {"shape": shape, "verdict": "", "notes": "", "reviewer": "", "saved_at": "2026-12-23T01:00:00+00:00"}}}))
-    versions = tmp_path / "dog_body_versions.json"
-    heights = {x["id"]: x["height_cm"] for x in body_editor.data()["breeds"]}
-    assert body_editor.fold_legacy(versions, legacy, heights) == 2
-    doc = json.loads(versions.read_text())["breeds"]
-    assert doc["beagle"]["versions"][0]["version"] == 1 and doc["beagle"]["versions"][0]["user"] == "N"
-    assert doc["pug"]["versions"] == [] and doc["pug"]["draft"]["shape"]["schema"] == "body-shape-1"
-    assert not legacy.exists()
+def test_without_a_build_the_server_says_how_to_make_one(tmp_path):
+    httpd = body_editor.make_server(tmp_path / "v.json", 0, state=tmp_path / "state", dist=tmp_path / "none")
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    try:
+        with pytest.raises(urllib.error.HTTPError) as e:
+            urllib.request.urlopen(f"http://127.0.0.1:{httpd.server_port}/")
+        assert e.value.code == 503 and "npm run" in e.value.read().decode()
+    finally:
+        httpd.shutdown()

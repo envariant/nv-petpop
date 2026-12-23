@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""A page for reviewing and reshaping every breed's body, one breed at a time, served from a small local server.
+"""The body editor's server: sign-in, each breed's versions and draft, the breeds' data, and the built app.
 
-    .venv/bin/python scripts/breeds/body_editor.py adduser NAME     # a reviewer (asks for a password); make body-editor-user NAME=...
-    .venv/bin/python scripts/breeds/body_editor.py                  # http://127.0.0.1:8766 (make body-editor)
-    .venv/bin/python scripts/breeds/body_editor.py --port 8800 --versions other.json
+    npm run dev -w @petpop/body-editor          # this on :8766 and the app with hot reload on :5176 (make body-editor)
+    npm run start -w @petpop/body-editor        # the app built, served by this alone on :8766 (make body-editor-start)
+    .venv/bin/python apps/body-editor/server/body_editor.py adduser NAME    # a reviewer (asks for a password)
 
-Each breed is drawn in primitives from a few parameters (schema body-shape-1, scripts/breeds/body_shape.js, the one
-geometry the page and the scripts share). A breed starts from its fitted proportions (dog_body_proportions.json) and
-head (dog_head_profiles.json, dog_head_scale.json).
+Each breed is drawn in primitives from a few parameters (schema body-shape-1, packages/body-shape, the one geometry
+the app draws with and this runs through node). A breed starts from its fitted proportions (dog_body_proportions.json)
+and head (dog_head_profiles.json, dog_head_scale.json).
 
 Reviewers sign in. Marking a breed "looks right" or "needs work" records a new version of it: the shape, the verdict,
 the notes, who and when, and the pose that shape resolves to (each joint in cm, and the angles at the elbow, wrist,
@@ -39,10 +39,10 @@ from datetime import UTC, datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parents[2]
+REPO = Path(__file__).resolve().parents[3]
 BREEDS = REPO / "data/breeds"
-SHAPE_JS = Path(__file__).with_name("body_shape.js")
-PAGE = Path(__file__).with_name("body_editor.html")
+SHAPE_CLI = REPO / "packages/body-shape/src/cli.js"
+DIST = Path(__file__).resolve().parents[1] / "dist"     # the built app (npm run build -w @petpop/body-editor)
 VERSIONS = BREEDS / "dog_body_versions.json"
 STATE = REPO / "var/body-editor"                    # users.json and secret.key: never committed
 SHAPE_SCHEMA = "body-shape-1"
@@ -59,7 +59,7 @@ def read(name: str) -> dict:
 
 
 def data() -> dict:
-    """Every breed the page shows: its facts, its fitted proportions and what its head is drawn from."""
+    """Every breed the app shows: its facts, its fitted proportions and what its head is drawn from."""
     fit = read("dog_body_proportions.json")["breeds"]
     heads = read("dog_head_profiles.json")["breeds"]
     scale = read("dog_head_scale.json")["breeds"]
@@ -80,9 +80,19 @@ def data() -> dict:
             "largest": max(height, key=height.get)}
 
 
-def page(d: dict) -> str:
-    blob = json.dumps(d, separators=(",", ":")).replace("</", "<\\/")
-    return PAGE.read_text().replace("__SHAPE_JS__", SHAPE_JS.read_text().replace("</", "<\\/")).replace("__DATA__", blob)
+TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml",
+         ".json": "application/json", ".png": "image/png", ".woff2": "font/woff2", ".ico": "image/x-icon"}
+
+
+def static(dist: Path, path: str) -> tuple[bytes, str] | None:
+    """A file of the built app, or its index.html for any other page path; None when the app is not built."""
+    index = dist / "index.html"
+    if not index.exists():
+        return None
+    f = (dist / path.lstrip("/")).resolve()
+    if not f.is_file() or not f.is_relative_to(dist.resolve()):
+        f = index
+    return f.read_bytes(), TYPES.get(f.suffix, "application/octet-stream")
 
 
 def write_json(path: Path, doc: dict, mode: int = 0o644) -> None:
@@ -200,8 +210,8 @@ def pose(shape: dict, height_cm: float) -> dict:
     """The pose the shape resolves to, in cm (the ground at y = 0, the rump at x = 0): each leg's joints, the nape and
     the withers; the angle at each joint (180 is straight) and each section's slope from the vertical (above 0, its
     lower end further forward); and how far any leg falls short of the ground. Run through body_shape.js, the
-    geometry the page draws with."""
-    out = subprocess.run(["node", str(SHAPE_JS)], input=json.dumps({"breeds": [{"id": "x", "shape": shape, "ctx": None}]}),
+    geometry the app draws with."""
+    out = subprocess.run(["node", str(SHAPE_CLI)], input=json.dumps({"breeds": [{"id": "x", "shape": shape, "ctx": None}]}),
                          capture_output=True, text=True, check=True, timeout=30)
     b = json.loads(out.stdout)["x"]
     cm = lambda p: [round(p[0] * height_cm, 2), round(p[1] * height_cm, 2)]
@@ -231,38 +241,16 @@ def read_versions(path: Path) -> dict:
     return {"schema": "body-versions-1", "shape_schema": SHAPE_SCHEMA, "breeds": {}}
 
 
-def fold_legacy(path: Path, legacy: Path, heights: dict) -> int:
-    """The reviews kept before versions (dog_body_reviews.json): one with a verdict becomes the breed's version 1, a
-    shape or notes without one its draft. The old file goes once folded in."""
-    if not legacy.exists():
-        return 0
-    doc, old = read_versions(path), json.loads(legacy.read_text()).get("breeds", {})
-    for bid, r in old.items():
-        if bid not in heights:
-            continue
-        e = doc["breeds"].setdefault(bid, {"versions": []})
-        if r.get("verdict") in VERDICTS and r.get("shape") and not e["versions"]:
-            e["versions"].append({"version": 1, "verdict": r["verdict"], "notes": r.get("notes", ""),
-                                  "user": r.get("reviewer") or "unknown", "created_at": r.get("saved_at"),
-                                  "shape": canon(r["shape"]), "pose": pose(r["shape"], heights[bid])})
-        elif r.get("shape") or r.get("notes"):
-            e["draft"] = {"shape": r.get("shape"), "notes": r.get("notes", ""), "user": r.get("reviewer") or "",
-                          "saved_at": r.get("saved_at")}
-    doc["breeds"] = dict(sorted(doc["breeds"].items()))
-    write_json(path, doc)
-    legacy.unlink()
-    return len(old)
-
-
 # ---------------------------------------------------------------- the server
 
-def make_server(versions: Path, port: int, state: Path = STATE, host: str = "127.0.0.1") -> ThreadingHTTPServer:
-    """The page at /; sign-in at /api/login, /api/logout and /api/me; the breeds' versions and drafts at
-    /api/versions (GET), /api/versions/<breed> (POST: record a version) and /api/drafts/<breed> (PUT)."""
+def make_server(versions: Path, port: int, state: Path = STATE, host: str = "127.0.0.1",
+                dist: Path = DIST) -> ThreadingHTTPServer:
+    """Sign-in at /api/login, /api/logout and /api/me; the breeds at /api/breeds; their versions and drafts at
+    /api/versions (GET), /api/versions/<breed> (POST: record a version) and /api/drafts/<breed> (PUT); the built app
+    at every other path."""
     lock = threading.Lock()
     heights = {b["id"]: b["height_cm"] for b in data()["breeds"]}
     key = secret_key(state)
-    fold_legacy(versions, versions.with_name("dog_body_reviews.json"), heights)
 
     class Handler(BaseHTTPRequestHandler):
         def send(self, code: int, body: bytes, kind: str = "application/json", headers: dict | None = None) -> None:
@@ -308,8 +296,14 @@ def make_server(versions: Path, port: int, state: Path = STATE, host: str = "127
 
         def do_GET(self) -> None:  # noqa: N802
             p = self.path.split("?")[0]
-            if p in ("/", "/index.html"):
-                return self.send(200, page(data()).encode(), "text/html; charset=utf-8")
+            if not p.startswith("/api/"):
+                got = static(dist, p)
+                if got is None:
+                    return self.text(503, "The app is not built: npm run build -w @petpop/body-editor, or run it with "
+                                          "npm run dev -w @petpop/body-editor and open http://127.0.0.1:5176/")
+                return self.send(200, *got)
+            if p == "/api/breeds":
+                return self.send(200, json.dumps(data()).encode()) if self.user() else self.text(401, "sign in")
             if p == "/api/me":
                 u = self.user()
                 return self.send(200, json.dumps({"user": u}).encode()) if u else self.text(401, "sign in")
@@ -397,8 +391,8 @@ def serve(versions: Path, port: int, host: str, state: Path = STATE) -> None:
     httpd = make_server(versions, port, state=state, host=host)
     shown = versions.relative_to(REPO) if versions.is_relative_to(REPO) else versions
     if not read_users(state):
-        print("No reviewers yet: add one with  make body-editor-user NAME=yourname")
-    print(f"breed bodies: http://{host}:{httpd.server_port}/  (versions in {shown}; Ctrl-C to stop)")
+        print("No reviewers yet: add one with  make body-editor-user NAME=yourname", flush=True)
+    print(f"body editor API: http://{host}:{httpd.server_port}/api/  (versions in {shown}; Ctrl-C to stop)", flush=True)
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:

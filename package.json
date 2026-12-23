@@ -8,7 +8,9 @@
     "packages/scene",
     "apps/studio",
     "packages/ui-vue",
-    "apps/customer"
+    "apps/customer",
+    "packages/body-shape",
+    "apps/body-editor"
   ],
   "scripts": {
     "gen:client": "npm run -s gen:client -w @petpop/core"

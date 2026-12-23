@@ -13,7 +13,7 @@ Tools for judging each breed's head size against its body, to real proportions. 
 | `profile_sheets.py` | the three data files and the head scale | contact sheets, `var/imports/breed-profiles/sheets/` |
 | `body_primitives.py fit` | the silhouettes and the breed presets | `data/breeds/dog_body_proportions.json` |
 | `body_primitives.py sheets` / `check` | the proportions, head outlines and head scale | `primitives-N.png`, `check-N.png` in the sheets folder |
-| `body_editor.py` (`make body-editor`) | the proportions, head outlines and head scale; the versions | a page at http://127.0.0.1:8766 to reshape and review each breed; `data/breeds/dog_body_versions.json` |
+| `apps/body-editor` (`make body-editor`) | the proportions, head outlines and head scale; the versions | an app to reshape and review each breed; `data/breeds/dog_body_versions.json` |
 | `body_primitives.py pdf` | the same | `review.pdf` in the sheets folder: A4, 15 breeds a page, a notes line under each, to print for a reviewer |
 
 `head_profiles.py` sees each head mesh from the side (z toward the nose, y up) and traces its outline, ears and nose
@@ -63,8 +63,8 @@ plume, sabre, whip, otter). `primitive_sheets.py` draws them to one scale; `chec
 
 ## The body editor
 
-`body_editor.py` serves a page for reviewing every breed's body and reshaping it, one breed at a time, like
-`scripts/part_prompts.py`: a small server on this computer only. Reviewers sign in (`make body-editor-user NAME=...`
+The body editor is its own app, [apps/body-editor](../../apps/body-editor/README.md): reviewing every breed's body and
+reshaping it, one breed at a time, served from this computer only. Reviewers sign in (`make body-editor-user NAME=...`
 adds one, or changes their password; the names, password hashes and signing key stay in `var/body-editor/`, never
 committed).
 
@@ -76,8 +76,8 @@ slope), so the pose can be read without running the geometry. The buttons work o
 breed's versions: change a parameter first. Clicking a version shows it; changing it and marking it records the next
 version after the latest. Edits between versions are the breed's draft, kept as they are made.
 
-The shape is a few parameters, schema `body-shape-1`, drawn by `body_shape.js`: the only geometry, which the page runs
-and the scripts run through node (`node scripts/breeds/body_shape.js < breeds.json`). In units of the height at the
+The shape is a few parameters, schema `body-shape-1`, drawn by [packages/body-shape](../../packages/body-shape): the
+only geometry, which the app imports and the server runs through node (`node packages/body-shape/src/cli.js < breeds.json`). In units of the height at the
 withers:
 
 - trunk: length, depth, wedge to oblong (how full the rear is), tuck-up, lean (the trunk turned about the withers;
