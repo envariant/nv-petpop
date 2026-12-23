@@ -4,16 +4,18 @@
   import Login from './components/Login.svelte';
   import Sidebar from './components/Sidebar.svelte';
   import Stage from './components/Stage.svelte';
-  import Params from './components/Params.svelte';
-  import Review from './components/Review.svelte';
-  import Versions from './components/Versions.svelte';
+  import Card from './components/Card.svelte';
+  import Toolbar from './components/Toolbar.svelte';
+  import References from './components/References.svelte';
 
   onMount(() => void editor.boot());
 
   const b = $derived(editor.breed);
   const facts = $derived(
     b
-      ? `${b.height_cm.toFixed(0)} cm at the withers, ${b.weight_kg.toFixed(0)} kg · head ${b.head_scale.toFixed(2)} × a Labrador's` +
+      ? `${editor.k.toFixed(Number.isInteger(editor.k) ? 0 : 1)} cm at the withers` +
+          (Math.abs(editor.k - b.height_cm) >= 0.5 ? ` (standard ${b.height_cm.toFixed(0)})` : '') +
+          `, ${b.weight_kg.toFixed(0)} kg · head ${b.head_scale.toFixed(2)} × a Labrador's` +
           (b.measured ? '' : ' · no side-view photo: started from similar breeds')
       : '',
   );
@@ -41,30 +43,18 @@
 {#if editor.signedIn === false}
   <Login />
 {:else if editor.signedIn && b && editor.shape}
-  <div class="grid h-screen grid-cols-[270px_minmax(0,1fr)_380px]">
+  <div class="grid h-dvh grid-cols-[270px_minmax(0,1fr)]">
     <Sidebar />
     <main class="flex min-h-0 min-w-0 flex-col">
-      <div class="flex items-baseline gap-3.5 px-5 pb-2 pt-3.5">
+      <div class="flex items-baseline gap-3.5 px-5 pb-3 pt-3.5">
         <h2 class="whitespace-nowrap text-[26px] font-bold">{b.n}. {b.label}</h2>
         <span class="min-w-0 flex-1 truncate text-muted" title={facts}>{facts}</span>
         <button class="btn flex-none" onclick={() => editor.step(-1)}>‹ Previous</button>
         <button class="btn flex-none" onclick={() => editor.step(1)}>Next ›</button>
       </div>
-      <div class="flex flex-wrap items-center gap-1.5 px-5 pb-2">
-        <label class="mr-2.5 inline-flex cursor-pointer items-center gap-1.5"><input type="checkbox" bind:checked={editor.show.joints} /> Joints</label>
-        <label class="mr-2.5 inline-flex cursor-pointer items-center gap-1.5"><input type="checkbox" bind:checked={editor.show.start} /> Starting shape</label>
-        <label class="mr-2.5 inline-flex cursor-pointer items-center gap-1.5"><input type="checkbox" bind:checked={editor.show.ghosts} /> Smallest and largest breeds</label>
-        <span class="text-xs text-muted">Grid lines every 10 cm. Drag a leg pivot, the nape or a foot. The starting shape shows behind in pale orange.</span>
-      </div>
-      <Stage />
-      <div class="px-5 pb-2.5 text-xs text-faint">J / K or the arrow keys: next and previous breed.</div>
+      <Stage><Toolbar />{#if editor.show.refs}<References />{/if}<Card /></Stage>
     </main>
-    <section class="flex min-h-0 flex-col border-l border-line">
-      {#key editor.cur}<Params />{/key}
-      <Review />
-      <Versions />
-    </section>
   </div>
 {:else}
-  <div class="grid h-screen place-items-center text-muted">{editor.message || 'Loading…'}</div>
+  <div class="grid h-dvh place-items-center text-muted">{editor.message || 'Loading…'}</div>
 {/if}

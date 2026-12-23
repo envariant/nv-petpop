@@ -36,17 +36,27 @@
   <nav class="flex-1 overflow-y-auto border-t border-line" bind:this={list}>
     {#each rows as b (b.id)}
       {const l = $derived(editor.latest(b.id))}
-      <button
-        class="flex w-full items-center gap-2 whitespace-nowrap px-4 py-[5px] text-left hover:bg-wash {b.id === editor.cur ? 'bg-wash font-bold' : ''}"
-        aria-current={b.id === editor.cur}
-        title={editor.entries[b.id]?.draft ? 'Unsaved changes' : undefined}
-        onclick={() => editor.open(b.id)}
-      >
-        <span class="w-[26px] flex-none text-right text-xs font-normal text-faint">{b.n}</span>
-        <span class="flex-1 overflow-hidden text-ellipsis">{b.label}</span>
-        <span class="text-[11px] font-normal text-faint">{l ? `v${l.version}` : ''}</span>
-        <span class="mark {MARK[editor.status(b.id)]}"></span>
-      </button>
+      <div class="flex items-center hover:bg-wash {b.id === editor.cur ? 'bg-wash' : ''}">
+        <button
+          class="flex min-w-0 flex-1 items-center gap-2 whitespace-nowrap py-[5px] pl-4 text-left {b.id === editor.cur ? 'font-bold' : ''}"
+          aria-current={b.id === editor.cur}
+          onclick={() => editor.open(b.id)}
+        >
+          <span class="w-[26px] flex-none text-right text-xs font-normal text-faint">{b.n}</span>
+          <span class="flex-1 overflow-hidden text-ellipsis">{b.label}</span>
+        </button>
+        <!-- the version and its mark: open this breed's versions -->
+        <button
+          class="flex flex-none items-center gap-2 rounded py-[5px] pl-2 pr-4 hover:text-ink {editor.showVersions && b.id === editor.cur ? 'text-pick' : 'text-faint'}"
+          title={editor.entries[b.id]?.draft ? 'Unsaved changes · show the versions' : 'Show the versions'}
+          aria-label="Versions of {b.label}"
+          data-versions={b.id}
+          onclick={() => editor.openVersions(b.id)}
+        >
+          <span class="text-[11px]">{l ? `v${l.version}` : ''}</span>
+          <span class="mark {MARK[editor.status(b.id)]}"></span>
+        </button>
+      </div>
     {/each}
   </nav>
   <div class="flex items-center gap-2 border-t border-line px-4 py-3.5 text-xs">

@@ -16,6 +16,8 @@ export default {
         verdict: { right: v('verdict-right'), fix: v('verdict-fix') },
       },
       borderRadius: { DEFAULT: '2px' },
+      keyframes: { hold: { from: { transform: 'translate(-50%, -50%) scale(0.2)', opacity: '0.2' }, to: { transform: 'translate(-50%, -50%) scale(1)', opacity: '1' } } },
+      animation: { hold: 'hold 450ms linear forwards' },
     },
   },
   plugins: [],

@@ -8,7 +8,7 @@ STUDIO := apps/studio
 export PYTHONPATH := $(CURDIR):$(CURDIR)/mock-server:$(CURDIR)/packages/core/python:$(CURDIR)/packages/library/python
 
 .PHONY: help setup dev stop mock api worker kiosk studio test test-py test-web openapi client proxies fixtures tiles \
-        regress up down smoke-stack workflows models compose-parts draft-parts part-sizes breed-parts part-prompts part-prompts-serve body-editor body-editor-start body-editor-user heads heads-status gate-0 gate-1 gate-2 gate-3 gate-4 gate-5 gate-6 gate-7 gate-8 gate-9 clean
+        regress up down smoke-stack workflows models compose-parts draft-parts part-sizes breed-parts part-prompts part-prompts-serve body-editor body-editor-start body-editor-user body-editor-reset-user heads heads-status gate-0 gate-1 gate-2 gate-3 gate-4 gate-5 gate-6 gate-7 gate-8 gate-9 clean
 
 help:
 	@grep -E '^[a-z0-9-]+:.*?## ' $(MAKEFILE_LIST) | sed 's/:.*## /\t/'
@@ -108,6 +108,9 @@ body-editor-start: ## the body editor built and served from one port: http://127
 
 body-editor-user: ## add a body editor reviewer, or change their password (asks for it) NAME=...
 	$(PY) apps/body-editor/server/body_editor.py adduser "$(NAME)"
+
+body-editor-reset-user: ## take every body editor version and draft by one reviewer out (lists them, asks first) NAME=...
+	$(PY) apps/body-editor/server/body_editor.py reset-user "$(NAME)"
 
 part-prompts-serve: ## the same page at http://127.0.0.1:8765, ticks and notes saved to data/breeds/dog_part_prompts.progress.json [PORT=...]
 	$(PY) scripts/part_prompts.py --serve --part $(or $(PART),head) $(if $(PORT),--port $(PORT))

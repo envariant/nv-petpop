@@ -19,14 +19,47 @@
   --dog-dark: 29 31 35;
   --dog-ghost: 228 230 234;
   --dog-start: 255 211 176;
-  --verdict-right: 59 64 73;
+  --verdict-right: 58 196 104;  /* a green as bright as the orange: the two verdicts are a pair */
   --verdict-fix: 255 138 61;
 }
 
 @layer base {
-  html, body, #app { height: 100%; }
+  /* the app is exactly the visible screen (100dvh in App.svelte: on a tablet, 100vh would count the browser's toolbars
+     as screen and run past the bottom); only its own panes scroll, never the page */
+  html, body, #app { height: 100%; overflow: hidden; overscroll-behavior: none; }
   body { @apply bg-paper text-ink font-sans text-sm antialiased; }
-  input[type='range'] { accent-color: rgb(var(--dog-body)); }
+  /* every slider made for a finger: a tall hit area and a large round thumb that shows when it is held */
+  input[type='range'] {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 32px;
+    background: transparent;
+    cursor: pointer;
+    touch-action: none;
+  }
+  input[type='range']::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: rgb(var(--line)); }
+  input[type='range']::-moz-range-track { height: 6px; border-radius: 3px; background: rgb(var(--line)); }
+  input[type='range']::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 24px;
+    height: 24px;
+    margin-top: -9px;
+    border-radius: 50%;
+    border: 2px solid rgb(var(--pick));
+    background: rgb(var(--paper));
+    box-shadow: 0 1px 4px rgb(29 31 35 / 0.18);
+  }
+  input[type='range']::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid rgb(var(--pick));
+    background: rgb(var(--paper));
+    box-shadow: 0 1px 4px rgb(29 31 35 / 0.18);
+  }
+  input[type='range']:active::-webkit-slider-thumb { background: rgb(var(--pick)); }
+  input[type='range']:active::-moz-range-thumb { background: rgb(var(--pick)); }
+  input[type='range']:focus-visible { outline: 2px solid rgb(var(--pick) / 0.4); outline-offset: 2px; border-radius: 4px; }
 }
 
 @layer components {
@@ -38,4 +71,19 @@
   .mark-right { @apply border-verdict-right bg-verdict-right; }
   .mark-fix { @apply border-verdict-fix bg-verdict-fix; }
   .mark-draft { @apply border-verdict-fix; }
+}
+
+/* The drawing and what floats on it: a long press (the tail's menu, a held handle) must not select or highlight
+   anything on a tablet. Safari heeds only its own prefixed forms; the notes stay selectable. */
+.no-select,
+.no-select * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.no-select textarea,
+.no-select input {
+  -webkit-user-select: text;
+  user-select: text;
 }

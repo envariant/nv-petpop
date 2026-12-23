@@ -1,4 +1,5 @@
 <script lang="ts">
+  /** A breed's versions, newest first, at the bottom of the review card. Clicking one shows it. */
   import { editor } from '../lib/editor.svelte';
 
   const list = $derived(editor.cur ? [...editor.versions(editor.cur)].reverse() : []);
@@ -6,9 +7,12 @@
     new Date(iso).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 </script>
 
-{#if list.length}
-  <div class="max-h-[32vh] overflow-y-auto border-t border-line">
-    <h3 class="mx-4 mb-1 mt-2.5 text-xs uppercase tracking-wider text-muted">Versions</h3>
+<section class="flex max-h-[260px] min-h-[96px] shrink flex-col border-t border-line" aria-label="Versions">
+  <div class="flex items-center gap-2 border-b border-line px-4 py-2.5">
+    <h3 class="flex-1 text-xs font-bold uppercase tracking-wider text-muted">Versions · {editor.breed?.label}</h3>
+    <button class="link text-xs" onclick={() => (editor.showVersions = false)} aria-label="Close the versions">Close</button>
+  </div>
+  <div class="min-h-0 flex-1 overflow-y-auto">
     {#each list as v (v.version)}
       <button
         class="block w-full border-l-[3px] px-4 pb-[7px] pt-1.5 text-left hover:bg-wash {editor.here?.version === v.version ? 'border-pick bg-wash' : 'border-transparent'}"
@@ -23,6 +27,8 @@
         </span>
         {#if v.notes}<span class="ml-[17px] mt-0.5 block whitespace-pre-wrap text-xs text-muted">{v.notes}</span>{/if}
       </button>
+    {:else}
+      <p class="px-4 py-3 text-xs text-muted">No versions yet. Marking the shape "Looks right" or "Needs work" records version 1.</p>
     {/each}
   </div>
-{/if}
+</section>

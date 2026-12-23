@@ -61,7 +61,7 @@ def test_a_leg_too_short_says_so_and_fitting_it_brings_the_foot_down():
 
 
 def test_a_shape_is_checked_before_it_is_kept():
-    shape = {"schema": "body-shape-1", **{g: {"a": 1.0} for g in body_editor.GROUP_KEYS}}
+    shape = {"schema": "body-shape-4", **{g: {"a": 1.0} for g in body_editor.GROUP_KEYS}}
     shape["tail"] = {"kind": "otter", "angle": -10}
     assert body_editor.check_shape(shape) is shape
     for bad in ({**shape, "schema": "x"}, {**shape, "tail": {"kind": "fan"}}, {**shape, "neck": {"angle": "steep"}},
@@ -70,6 +70,9 @@ def test_a_shape_is_checked_before_it_is_kept():
             body_editor.check_shape(bad)
     with pytest.raises(ValueError):
         body_editor.check_notes("x" * 5000)
+    # only the current schema: an older shape is refused (the versions file is converted once when it changes)
+    with pytest.raises(ValueError):
+        body_editor.check_shape({**shape, "schema": "body-shape-3"})
     # the same shape to 4 places is the same version
     a = json.loads(json.dumps(shape))
     a["neck"]["a"] = 1.00001
@@ -149,20 +152,58 @@ def test_versions_are_signed_in_numbered_and_never_repeat_a_shape(tmp_path):
         assert abs(pose["withers"][1] - b["height_cm"]) < 0.5               # the withers at the breed's height
         assert 0 < pose["legs"]["hind"]["joints"]["foot"][1] < 5             # the foot on the ground, in cm
 
-        assert c.call("POST", "/api/versions/pug", {"shape": start, "verdict": "fix"})[0] == 409   # the same shape
+        assert c.call("POST", "/api/versions/pug", {"shape": start, "verdict": "right"})[0] == 409  # the same again
+        older = {**start, "schema": "body-shape-3"}                                         # from an open old page
+        assert c.call("POST", "/api/versions/pug", {"shape": older, "verdict": "right"})[0] == 400  # refused
+        code, e = c.call("POST", "/api/versions/pug", {"shape": start, "verdict": "fix", "notes": "on second look"})
+        assert code == 200 and e["versions"][-1]["version"] == 2                  # the other verdict, no change: kept
+        assert e["versions"][-1]["shape"] == e["versions"][0]["shape"]
+        assert c.call("POST", "/api/versions/pug", {"shape": start, "verdict": "fix"})[0] == 409   # and not twice
         changed = json.loads(json.dumps(start))
         changed["neck"]["angle"] += 5
         assert c.call("PUT", "/api/drafts/pug", {"shape": changed, "notes": "neck up"})[1]["draft"]["user"] == "nishant"
         code, e = c.call("POST", "/api/versions/pug", {"shape": changed, "verdict": "fix", "notes": "neck up"})
-        assert code == 200 and [v["version"] for v in e["versions"]] == [1, 2] and "draft" not in e
-        assert c.call("POST", "/api/versions/pug", {"shape": start, "verdict": "fix"})[0] == 409    # back to v1: no
+        assert code == 200 and [v["version"] for v in e["versions"]] == [1, 2, 3] and "draft" not in e
+        assert c.call("POST", "/api/versions/pug", {"shape": start, "verdict": "fix"})[0] == 409    # v2's, as it was
+        taller = json.loads(json.dumps(changed))
+        taller["size"]["height"] += 10
+        code, e = c.call("POST", "/api/versions/pug", {"shape": taller, "verdict": "fix", "notes": "taller"})
+        assert code == 200 and abs(e["versions"][-1]["pose"]["withers"][1] - taller["size"]["height"]) < 0.5
         assert c.call("POST", "/api/versions/pug", {"shape": changed, "verdict": "maybe"})[0] == 400
         assert c.call("POST", "/api/versions/no_such_breed", {"shape": changed, "verdict": "fix"})[0] == 404
 
         kept = json.loads(versions.read_text())["breeds"]["pug"]
-        assert [v["verdict"] for v in kept["versions"]] == ["right", "fix"]
+        assert [v["verdict"] for v in kept["versions"]] == ["right", "fix", "fix", "fix"]
         assert c.call("POST", "/api/logout")[0] == 200
         assert c.call("GET", "/api/versions")[0] == 401
+    finally:
+        httpd.shutdown()
+
+
+def test_reference_photos_are_listed_and_served_only_when_signed_in(tmp_path):
+    library, state = tmp_path / "library", tmp_path / "state"
+    (library / "pug").mkdir(parents=True)
+    (library / "pug/03.webp").write_bytes(b"RIFF....WEBP")
+    entry = {"id": "03", "image": "03.webp", "px": [10, 8], "flipped": True, "box": {"x": 0, "y": 0, "w": 40, "h": 30},
+             "front": 39, "back_cm": 30, "picked": True, "score": 1.0,
+             "source": {"file": "File:Pug.jpg", "page": "https://example.org/Pug", "author": "A", "licence": "CC0"}}
+    (library / "index.json").write_text(json.dumps({"breeds": {"pug": [entry]}}))
+    body_editor.add_user(state, "nishant", "long password")
+    httpd = body_editor.make_server(tmp_path / "v.json", 0, state=state, dist=tmp_path / "none", library=library)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    c = Client(f"http://127.0.0.1:{httpd.server_port}")
+    try:
+        assert c.call("GET", "/api/references/pug")[0] == 401
+        assert c.call("GET", "/api/references/pug/03.webp")[0] == 401
+        c.call("POST", "/api/login", {"name": "nishant", "password": "long password"})
+        assert c.call("GET", "/api/references/pug") == (200, {"references": [entry], "library": True})
+        assert c.call("GET", "/api/references/beagle") == (200, {"references": [], "library": True})  # none for it
+        assert c.call("GET", "/api/references/no_such_breed")[0] == 404
+        with c.open(c.base + "/api/references/pug/03.webp") as r:
+            assert r.headers["Content-Type"] == "image/webp" and r.read() == b"RIFF....WEBP"
+            assert "max-age" in r.headers["Cache-Control"]
+        assert c.call("GET", "/api/references/pug/04.webp")[0] == 404
+        assert c.call("GET", "/api/references/pug/..%2F..%2Fv.json")[0] == 404
     finally:
         httpd.shutdown()
 
@@ -176,3 +217,73 @@ def test_without_a_build_the_server_says_how_to_make_one(tmp_path):
         assert e.value.code == 503 and "npm run" in e.value.read().decode()
     finally:
         httpd.shutdown()
+
+
+def test_failed_sign_ins_are_throttled_per_client_and_per_name():
+    now = [1000.0]
+    t = body_editor.Throttle(per_client=3, per_name=5, window=60, clock=lambda: now[0])
+    for _ in range(3):
+        assert t.wait("1.1.1.1", "nishant") == 0
+        t.failed("1.1.1.1", "nishant")
+    assert t.wait("1.1.1.1", "nishant") == 60 and t.wait("1.1.1.1", "someone else") == 60   # this client: wait
+    assert t.wait("2.2.2.2", "nishant") == 0                                               # another may still try
+    t.failed("2.2.2.2", "nishant")
+    t.failed("3.3.3.3", "nishant")
+    assert t.wait("4.4.4.4", "nishant") == 60                                              # the name: 5 failures
+    assert t.wait("4.4.4.4", "other") == 0
+    now[0] += 61                                                                           # the window passes
+    assert t.wait("1.1.1.1", "nishant") == 0
+    t.failed("1.1.1.1", "nishant")
+    t.passed("1.1.1.1", "nishant")                                                         # a success clears both
+    assert not t.fails.get(("client", "1.1.1.1")) and not t.fails.get(("name", "nishant"))
+
+
+def test_sign_in_through_a_tunnel_is_secure_and_throttled(tmp_path):
+    state = tmp_path / "state"
+    body_editor.add_user(state, "nishant", "long password")
+    httpd = body_editor.make_server(tmp_path / "v.json", 0, state=state, dist=tmp_path / "none",
+                                    throttle=body_editor.Throttle(per_client=2, per_name=4, window=600))
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{httpd.server_port}"
+
+    def login(password, **headers):
+        req = urllib.request.Request(base + "/api/login", method="POST", data=json.dumps(
+            {"name": "nishant", "password": password}).encode(), headers={"Content-Type": "application/json", **headers})
+        try:
+            with urllib.request.urlopen(req) as r:
+                return r.status, r.headers
+        except urllib.error.HTTPError as e:
+            return e.code, e.headers
+
+    try:
+        code, h = login("long password")                                     # plain http on this computer
+        assert code == 200 and "Secure" not in h["Set-Cookie"] and h["X-Frame-Options"] == "DENY"
+        code, h = login("long password", **{"X-Forwarded-Proto": "https", "CF-Connecting-IP": "9.9.9.9"})
+        assert code == 200 and "; Secure" in h["Set-Cookie"] and "HttpOnly" in h["Set-Cookie"]
+        a, b = {"CF-Connecting-IP": "1.1.1.1"}, {"CF-Connecting-IP": "2.2.2.2"}
+        assert login("wrong", **a)[0] == 401 and login("wrong", **a)[0] == 401
+        code, h = login("long password", **a)                                # even the right password waits
+        assert code == 429 and 0 < int(h["Retry-After"]) <= 600
+        assert login("wrong", **b)[0] == 401 and login("wrong", **b)[0] == 401
+        assert login("long password", **{"CF-Connecting-IP": "3.3.3.3"})[0] == 429   # the name's limit holds too
+    finally:
+        httpd.shutdown()
+
+
+def test_a_reviewers_versions_and_drafts_can_be_taken_out(tmp_path):
+    v = lambda n, user, verdict="fix": {"version": n, "user": user, "verdict": verdict, "notes": "", "shape": {"n": n}}
+    doc = {"schema": "body-versions-1", "breeds": {
+        "pug": {"versions": [v(1, "tester"), v(2, "nishant", "right"), v(3, "tester"), v(4, "nishant")],
+                "draft": {"user": "tester", "shape": {}}},
+        "beagle": {"versions": [v(1, "tester")]},
+        "akita": {"versions": [v(1, "nishant")], "draft": {"user": "nishant", "shape": {}}},
+        "boxer": {"versions": [], "draft": {"user": "tester", "shape": {}}},
+    }}
+    report = body_editor.reset_user(doc, "tester")
+    assert report == {"pug": {"versions": 2, "drafts": 1, "left": 2}, "beagle": {"versions": 1, "drafts": 0, "left": 0},
+                      "boxer": {"versions": 0, "drafts": 1, "left": 0}}
+    pug = doc["breeds"]["pug"]
+    assert [(x["version"], x["user"], x["verdict"]) for x in pug["versions"]] == [(1, "nishant", "right"), (2, "nishant", "fix")]
+    assert "draft" not in pug and "beagle" not in doc["breeds"] and "boxer" not in doc["breeds"]
+    assert doc["breeds"]["akita"]["draft"]["user"] == "nishant"                 # another reviewer's are kept
+    assert body_editor.reset_user(doc, "tester") == {}

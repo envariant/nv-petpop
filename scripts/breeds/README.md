@@ -10,6 +10,7 @@ Tools for judging each breed's head size against its body, to real proportions. 
 | `side_profiles.py segment` | the photographs | the dog cut out of each, `var/imports/breed-profiles/masks/` |
 | `side_profiles.py pick` | the cut-outs | `data/breeds/dog_side_profiles.json` |
 | `side_profiles.py review` | the picks | each pick over its photograph, `var/imports/breed-profiles/review/` |
+| `reference_library.py [breed ...]` | the accepted photographs and their cut-outs | each cut out, facing right, as WebP, and `index.json` (where each stands in cm, its credit), `var/imports/breed-profiles/library/`: the body editor's reference photographs |
 | `profile_sheets.py` | the three data files and the head scale | contact sheets, `var/imports/breed-profiles/sheets/` |
 | `body_primitives.py fit` | the silhouettes and the breed presets | `data/breeds/dog_body_proportions.json` |
 | `body_primitives.py sheets` / `check` | the proportions, head outlines and head scale | `primitives-N.png`, `check-N.png` in the sheets folder |
@@ -18,7 +19,9 @@ Tools for judging each breed's head size against its body, to real proportions. 
 
 `head_profiles.py` sees each head mesh from the side (z toward the nose, y up) and traces its outline, ears and nose
 as vectors, with the nearer eye's circle and the head's length (nose tip to the back of the skull), so an outline can
-be drawn at the researched length.
+be drawn at the researched length. It traces finely (20 pixels a mesh unit), smooths each contour along its length to
+take out the pixel steps (the ears and nose, whose inner edges follow the faces' region labels, more than the head) and
+keeps the points every 0.04 units of change, so the outlines draw as smooth splines with their tips intact.
 
 `side_profiles.py` finds a side view of every breed: the photographs on its English Wikipedia article (or the
 Commons category `data/breeds/side_profile_sources.json` names), free ones only (public domain, CC0, CC BY,
@@ -72,22 +75,34 @@ Each breed has a line of versions, numbered from 1, no branches, in one committa
 `data/breeds/dog_body_versions.json`. Clicking "Looks right" or "Needs work" records the next version: the shape, the
 verdict, the notes, the reviewer and the time, and the pose the shape resolves to (each joint in cm: shoulder, elbow,
 wrist and foot; hip, stifle, hock and foot; the nape and the withers; the angle at each joint and each section's
-slope), so the pose can be read without running the geometry. The buttons work only on a shape that is in none of the
-breed's versions: change a parameter first. Clicking a version shows it; changing it and marking it records the next
+slope), so the pose can be read without running the geometry. A changed shape can be marked either way; a shape that
+is already a version can be marked only with the other verdict than its newest version's, which promotes it (or sends
+it back) as the next version, with no change. Clicking a version shows it; changing it and marking it records the next
 version after the latest. Edits between versions are the breed's draft, kept as they are made.
 
-The shape is a few parameters, schema `body-shape-1`, drawn by [packages/body-shape](../../packages/body-shape): the
+The shape is a few parameters, schema `body-shape-4`, drawn by [packages/body-shape](../../packages/body-shape): the
 only geometry, which the app imports and the server runs through node (`node packages/body-shape/src/cli.js < breeds.json`). In units of the height at the
 withers:
 
+- size: the height at the withers in cm, which scales the whole dog.
 - trunk: length, depth, wedge to oblong (how full the rear is), tuck-up, lean (the trunk turned about the withers;
   above 0 the rump drops), roundness, forechest. The trunk and neck are one shape.
 - neck: its angle and length from the withers to the nape, and its thickness there. The neck does not turn with the
   lean, so the lean sets how high the back sits against the nape.
-- head: the breed's mesh outline at its researched size, times a size; its tilt.
+- head: the breed's mesh outline at its researched size, times a size; its tilt; its pivot, the point of the head
+  that sits on the neck's pivot point (a quarter of the neck's thickness in from the middle of its flat end, the side
+  from the nape to the throat, so it follows from the neck's shape) and that the head tilts about: from the back of
+  the skull (0) to the nose (1), and below or above the eye in head depths. It starts at 0.33 and -0.39, the point
+  of the head that sat there in every breed's starting shape before the pivot could move (the median).
+
+Only shapes of the current schema are read, by the app and the server alike: when the schema changes, the stored
+versions and drafts are converted once (with a backup in `var/body-editor/backups/`) rather than on every read.
+body-shape-4's conversion gave the 24 versions from before the pivot the starting pivot, and moved the few made with
+the first pivot by the difference between its point on the neck and the current one.
 - each leg: a pivot fixed in the trunk, (u, v) from the rump to the brisket and the underline to the topline, so it
   moves with the trunk; three sections (fore: upper arm, forearm, pastern; hind: thigh, second thigh, hock) and a
-  foot, each with a length and a width; the pastern's or hock's slope; where the foot stands from the pivot. The two
+  foot, each with a length and a width (the foot's back sits at the pastern's back, so a longer foot reaches only
+  forward); the pastern's or hock's slope; where the foot stands from the pivot. The two
   upper sections bend to meet the pastern (the elbow back, the stifle forward); a leg that cannot reach the ground
   hangs straight and the page says by how much. "Fit to the ground" scales the two upper sections to reach.
 - tail: kind, angle, length, width.

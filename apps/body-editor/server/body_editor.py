@@ -5,14 +5,15 @@
     npm run start -w @petpop/body-editor        # the app built, served by this alone on :8766 (make body-editor-start)
     .venv/bin/python apps/body-editor/server/body_editor.py adduser NAME    # a reviewer (asks for a password)
 
-Each breed is drawn in primitives from a few parameters (schema body-shape-1, packages/body-shape, the one geometry
+Each breed is drawn in primitives from a few parameters (schema body-shape-4, packages/body-shape, the one geometry
 the app draws with and this runs through node). A breed starts from its fitted proportions (dog_body_proportions.json)
 and head (dog_head_profiles.json, dog_head_scale.json).
 
 Reviewers sign in. Marking a breed "looks right" or "needs work" records a new version of it: the shape, the verdict,
 the notes, who and when, and the pose that shape resolves to (each joint in cm, and the angles at the elbow, wrist,
 stifle and hock), so the pose can be read without running the geometry. A breed's versions are one line, numbered
-from 1, no branches. A shape already in a breed's versions cannot be recorded again: change a parameter first. Edits
+from 1, no branches. A shape already in a breed's versions can be recorded again only with the other verdict than its
+newest version's, which promotes it (or sends it back) without a change; otherwise change a parameter first. Edits
 between versions are kept as the breed's draft (one per breed, whoever made it), so a refresh loses nothing.
 
 Everything is kept in one committable file, data/breeds/dog_body_versions.json (--versions to put it elsewhere). The
@@ -35,6 +36,7 @@ import subprocess
 import tempfile
 import threading
 import time
+from collections import deque
 from datetime import UTC, datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -45,13 +47,20 @@ SHAPE_CLI = REPO / "packages/body-shape/src/cli.js"
 DIST = Path(__file__).resolve().parents[1] / "dist"     # the built app (npm run build -w @petpop/body-editor)
 VERSIONS = BREEDS / "dog_body_versions.json"
 STATE = REPO / "var/body-editor"                    # users.json and secret.key: never committed
-SHAPE_SCHEMA = "body-shape-1"
+# the reference cut-outs of each breed's side-view photographs (scripts/breeds/reference_library.py); not committed
+LIBRARY = REPO / "var/imports/breed-profiles/library"
+SHAPE_SCHEMA = "body-shape-4"     # only this schema is taken: when it changes, the versions file is converted once
 TAILS = {"bob", "curled", "sickle", "plume", "sabre", "whip", "otter"}
-GROUP_KEYS = {"trunk", "neck", "head", "fore", "hind", "tail"}
+GROUP_KEYS = {"size", "trunk", "neck", "head", "fore", "hind", "tail"}
 VERDICTS = {"right", "fix"}
 NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9 ._-]{0,39}")
 COOKIE = "body_editor"
 SESSION_S = 30 * 24 * 3600
+# Failed sign-ins allowed in a window, per client and per name: past either, sign-in is refused until the oldest
+# failure leaves the window. The name's limit holds even when the guesses come from many addresses.
+THROTTLE_WINDOW_S = 15 * 60
+THROTTLE_PER_CLIENT = 5
+THROTTLE_PER_NAME = 10
 
 
 def read(name: str) -> dict:
@@ -164,6 +173,46 @@ def read_token(key: bytes, token: str | None) -> str | None:
         return None
 
 
+class Throttle:
+    """Failed sign-ins over a sliding window, counted per client and per name (in memory: a restart forgets them)."""
+
+    def __init__(self, per_client: int = THROTTLE_PER_CLIENT, per_name: int = THROTTLE_PER_NAME,
+                 window: float = THROTTLE_WINDOW_S, clock=time.monotonic):
+        self.limits = {"client": per_client, "name": per_name}
+        self.window, self.clock = window, clock
+        self.fails: dict[tuple[str, str], deque] = {}
+        self.lock = threading.Lock()
+
+    def _recent(self, key: tuple[str, str]) -> deque:
+        q = self.fails.setdefault(key, deque())
+        while q and q[0] <= self.clock() - self.window:
+            q.popleft()
+        return q
+
+    def wait(self, client: str, name: str) -> int:
+        """Seconds until this client may try this name again; 0 when it may now."""
+        with self.lock:
+            out = 0.0
+            for key in (("client", client), ("name", name)):
+                q = self._recent(key)
+                if len(q) >= self.limits[key[0]]:
+                    out = max(out, q[0] + self.window - self.clock())
+            return math.ceil(out)
+
+    def failed(self, client: str, name: str) -> None:
+        with self.lock:
+            for key in (("client", client), ("name", name)):
+                self._recent(key).append(self.clock())
+            if len(self.fails) > 10_000:          # many made-up names: drop every count that has aged out
+                for k in [k for k in self.fails if not self._recent(k)]:
+                    del self.fails[k]
+
+    def passed(self, client: str, name: str) -> None:
+        with self.lock:
+            self.fails.pop(("client", client), None)
+            self.fails.pop(("name", name), None)
+
+
 # ---------------------------------------------------------------- versions
 
 def canon(o):
@@ -206,7 +255,7 @@ def check_notes(notes) -> str:
     return notes
 
 
-def pose(shape: dict, height_cm: float) -> dict:
+def pose(shape: dict) -> dict:
     """The pose the shape resolves to, in cm (the ground at y = 0, the rump at x = 0): each leg's joints, the nape and
     the withers; the angle at each joint (180 is straight) and each section's slope from the vertical (above 0, its
     lower end further forward); and how far any leg falls short of the ground. Run through body_shape.js, the
@@ -214,6 +263,7 @@ def pose(shape: dict, height_cm: float) -> dict:
     out = subprocess.run(["node", str(SHAPE_CLI)], input=json.dumps({"breeds": [{"id": "x", "shape": shape, "ctx": None}]}),
                          capture_output=True, text=True, check=True, timeout=30)
     b = json.loads(out.stdout)["x"]
+    height_cm = shape["size"]["height"]
     cm = lambda p: [round(p[0] * height_cm, 2), round(p[1] * height_cm, 2)]
 
     def angle(a, m, c) -> float:
@@ -241,30 +291,75 @@ def read_versions(path: Path) -> dict:
     return {"schema": "body-versions-1", "shape_schema": SHAPE_SCHEMA, "breeds": {}}
 
 
+def reset_user(doc: dict, name: str) -> dict[str, dict[str, int]]:
+    """Every version and draft by one reviewer taken out of doc, in place. The versions left are numbered again from 1
+    in their order, so each breed stays one line with no gaps; a breed left with nothing is dropped. Returns, per breed
+    touched, how many versions and drafts went and how many versions stay."""
+    out = {}
+    for bid in list(doc["breeds"]):
+        e = doc["breeds"][bid]
+        keep = [v for v in e["versions"] if v.get("user") != name]
+        gone, draft = len(e["versions"]) - len(keep), int((e.get("draft") or {}).get("user") == name)
+        if not gone and not draft:
+            continue
+        for i, v in enumerate(keep, 1):
+            v["version"] = i
+        e["versions"] = keep
+        if draft:
+            e.pop("draft")
+        if not keep and "draft" not in e:
+            del doc["breeds"][bid]
+        out[bid] = {"versions": gone, "drafts": draft, "left": len(keep)}
+    return out
+
+
 # ---------------------------------------------------------------- the server
 
 def make_server(versions: Path, port: int, state: Path = STATE, host: str = "127.0.0.1",
-                dist: Path = DIST) -> ThreadingHTTPServer:
+                dist: Path = DIST, throttle: Throttle | None = None, library: Path = LIBRARY) -> ThreadingHTTPServer:
     """Sign-in at /api/login, /api/logout and /api/me; the breeds at /api/breeds; their versions and drafts at
-    /api/versions (GET), /api/versions/<breed> (POST: record a version) and /api/drafts/<breed> (PUT); the built app
-    at every other path."""
+    /api/versions (GET), /api/versions/<breed> (POST: record a version) and /api/drafts/<breed> (PUT); a breed's
+    reference photographs, cut out, at /api/references/<breed> (the list, with credits) and
+    /api/references/<breed>/<id>.webp; the built app at every other path.
+
+    Safe behind a tunnel (Cloudflare's, say) to the public internet: the sign-in cookie is marked Secure when the
+    request reached the tunnel over HTTPS, and failed sign-ins are throttled per client (Cloudflare's
+    CF-Connecting-IP, else X-Forwarded-For, else the socket's address) and per name."""
     lock = threading.Lock()
     heights = {b["id"]: b["height_cm"] for b in data()["breeds"]}
     key = secret_key(state)
+    throttle = throttle or Throttle()
+    nobody = hash_password(secrets.token_hex(16))    # checked for an unknown name, so it takes as long as a known one
 
     class Handler(BaseHTTPRequestHandler):
         def send(self, code: int, body: bytes, kind: str = "application/json", headers: dict | None = None) -> None:
             self.send_response(code)
             self.send_header("Content-Type", kind)
-            self.send_header("Cache-Control", "no-store")
+            self.send_header("Cache-Control", (headers or {}).pop("Cache-Control", "no-store"))
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("X-Frame-Options", "DENY")
+            self.send_header("Referrer-Policy", "same-origin")
             self.send_header("Content-Length", str(len(body)))
             for k, v in (headers or {}).items():
                 self.send_header(k, v)
             self.end_headers()
             self.wfile.write(body)
 
-        def text(self, code: int, msg: str) -> None:
-            self.send(code, msg.encode(), "text/plain; charset=utf-8")
+        def text(self, code: int, msg: str, headers: dict | None = None) -> None:
+            self.send(code, msg.encode(), "text/plain; charset=utf-8", headers)
+
+        def client(self) -> str:
+            """Who is asking: behind a tunnel every request comes from 127.0.0.1, so the tunnel's header says."""
+            fwd = self.headers.get("CF-Connecting-IP") or (self.headers.get("X-Forwarded-For") or "").split(",")[0]
+            return fwd.strip() or self.client_address[0]
+
+        def cookie(self, value: str, max_age: int) -> dict:
+            """The sign-in cookie; Secure when the browser reached us over HTTPS (through the tunnel), so it is never
+            sent in the clear. Plain http on this computer keeps working."""
+            https = self.headers.get("X-Forwarded-Proto", "").lower() == "https" or \
+                '"scheme":"https"' in (self.headers.get("Cf-Visitor") or "").replace(" ", "")
+            secure = "; Secure" if https else ""
+            return {"Set-Cookie": f"{COOKIE}={value}; HttpOnly; SameSite=Strict; Path=/; Max-Age={max_age}{secure}"}
 
         def user(self) -> str | None:
             for part in (self.headers.get("Cookie") or "").split(";"):
@@ -312,6 +407,21 @@ def make_server(versions: Path, port: int, state: Path = STATE, host: str = "127
                     return self.text(401, "sign in")
                 with lock:
                     return self.send(200, json.dumps(read_versions(versions)).encode())
+            m = re.fullmatch(r"/api/references/([a-z0-9_]{1,48})/(\d{2,3})\.webp", p)
+            if m:
+                if not self.user():
+                    return self.text(401, "sign in")
+                f = library / m.group(1) / f"{m.group(2)}.webp"
+                if m.group(1) not in heights or not f.is_file():
+                    return self.text(404, "no such reference")
+                return self.send(200, f.read_bytes(), "image/webp", headers={"Cache-Control": "private, max-age=86400"})
+            if p.startswith("/api/references/"):
+                bid = self.breed(r"/api/references/([a-z0-9_]{1,48})")
+                if not bid:
+                    return
+                index = library / "index.json"
+                refs = json.loads(index.read_text())["breeds"].get(bid, []) if index.is_file() else []
+                return self.send(200, json.dumps({"references": refs, "library": index.is_file()}).encode())
             self.text(404, "not found")
 
         def do_POST(self) -> None:  # noqa: N802
@@ -321,16 +431,25 @@ def make_server(versions: Path, port: int, state: Path = STATE, host: str = "127
                     b = self.body()
                 except (ValueError, json.JSONDecodeError) as exc:
                     return self.text(400, str(exc))
-                name, password = str(b.get("name") or ""), str(b.get("password") or "")
+                name, password = str(b.get("name") or "")[:64], str(b.get("password") or "")[:256]
                 users = read_users(state)
                 if not users:
                     return self.text(401, "No reviewers yet: add one with  make body-editor-user NAME=yourname")
-                if name not in users or not check_password(password, users[name]["password"]):
+                client = self.client()
+                wait = throttle.wait(client, name)
+                if wait:
+                    mins = math.ceil(wait / 60)
+                    return self.text(429, f"Too many failed sign-ins. Try again in {mins} minute{'s' * (mins != 1)}.",
+                                     headers={"Retry-After": str(wait)})
+                ok = check_password(password, users[name]["password"] if name in users else nobody) and name in users
+                if not ok:
+                    throttle.failed(client, name)
                     return self.text(401, "Wrong name or password.")
-                cookie = f"{COOKIE}={make_token(key, name)}; HttpOnly; SameSite=Strict; Path=/; Max-Age={SESSION_S}"
-                return self.send(200, json.dumps({"user": name}).encode(), headers={"Set-Cookie": cookie})
+                throttle.passed(client, name)
+                return self.send(200, json.dumps({"user": name}).encode(),
+                                 headers=self.cookie(make_token(key, name), SESSION_S))
             if p == "/api/logout":
-                return self.send(200, b"{}", headers={"Set-Cookie": f"{COOKIE}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0"})
+                return self.send(200, b"{}", headers=self.cookie("", 0))
             bid = self.breed(r"/api/versions/([a-z0-9_]{1,48})")
             if not bid:
                 return
@@ -342,12 +461,15 @@ def make_server(versions: Path, port: int, state: Path = STATE, host: str = "127
                 with lock:
                     doc = read_versions(versions)
                     e = doc["breeds"].setdefault(bid, {"versions": []})
-                    dup = next((v for v in e["versions"] if same_shape(v["shape"], shape)), None)
-                    if dup:
-                        return self.text(409, f"This shape is already version {dup['version']}: change a parameter first.")
+                    dup = next((v for v in reversed(e["versions"])
+                                if same_shape(v["shape"], shape)), None)
+                    if dup and dup["verdict"] == b["verdict"]:
+                        said = "looks right" if dup["verdict"] == "right" else "needs work"
+                        return self.text(409, f"This shape is already version {dup['version']}, marked {said}: "
+                                              "change a parameter first.")
                     e["versions"].append({"version": len(e["versions"]) + 1, "verdict": b["verdict"], "notes": notes,
                                           "user": self.user(), "created_at": datetime.now(UTC).isoformat(timespec="seconds"),
-                                          "shape": canon(shape), "pose": pose(shape, heights[bid])})
+                                          "shape": canon(shape), "pose": pose(shape)})
                     e.pop("draft", None)
                     doc["breeds"] = dict(sorted(doc["breeds"].items()))
                     write_json(versions, doc)
@@ -387,8 +509,11 @@ def make_server(versions: Path, port: int, state: Path = STATE, host: str = "127
     return ThreadingHTTPServer((host, port), Handler)
 
 
-def serve(versions: Path, port: int, host: str, state: Path = STATE) -> None:
-    httpd = make_server(versions, port, state=state, host=host)
+def serve(versions: Path, port: int, host: str, state: Path = STATE, library: Path = LIBRARY) -> None:
+    httpd = make_server(versions, port, state=state, host=host, library=library)
+    if not (library / "index.json").is_file():
+        print(f"No reference library at {library}: make one with  .venv/bin/python scripts/breeds/reference_library.py",
+              flush=True)
     shown = versions.relative_to(REPO) if versions.is_relative_to(REPO) else versions
     if not read_users(state):
         print("No reviewers yet: add one with  make body-editor-user NAME=yourname", flush=True)
@@ -401,8 +526,11 @@ def serve(versions: Path, port: int, host: str, state: Path = STATE) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("command", nargs="?", choices=["serve", "adduser", "users"], default="serve")
-    ap.add_argument("name", nargs="?", help="adduser: the reviewer's name")
+    ap.add_argument("command", nargs="?", choices=["serve", "adduser", "users", "reset-user"], default="serve")
+    ap.add_argument("name", nargs="?", help="adduser, reset-user: the reviewer's name")
+    ap.add_argument("--yes", action="store_true", help="reset-user: do it without asking")
+    ap.add_argument("--library", type=Path, default=LIBRARY, help="the reference cut-outs (default: "
+                    "var/imports/breed-profiles/library)")
     ap.add_argument("--port", type=int, default=8766)
     ap.add_argument("--host", default="127.0.0.1", help="the address to listen on (default: this computer only)")
     ap.add_argument("--versions", type=Path, default=VERSIONS,
@@ -427,7 +555,28 @@ def main() -> None:
             raise SystemExit(str(exc)) from None
         print(f"{a.name} can sign in (kept in {state}/users.json)")
         return
-    serve(a.versions.resolve(), a.port, a.host, state)
+    if a.command == "reset-user":
+        if not a.name:
+            raise SystemExit("reset-user NAME")
+        path = a.versions.resolve()
+        doc = read_versions(path)
+        before = json.dumps(doc)
+        report = reset_user(doc, a.name)
+        if not report:
+            raise SystemExit(f"{a.name} has no versions or drafts in {path}")
+        for bid, r in sorted(report.items()):
+            print(f"  {bid}: {r['versions']} version(s), {r['drafts']} draft(s) go; {r['left']} version(s) stay")
+        n, d = sum(r["versions"] for r in report.values()), sum(r["drafts"] for r in report.values())
+        print(f"{a.name}: {n} version(s) and {d} draft(s) in {len(report)} breed(s)")
+        if not a.yes and input(f"Type {a.name} to take them out: ").strip() != a.name:
+            raise SystemExit("nothing changed")
+        backup = state / "backups" / f"{path.stem}-{datetime.now(UTC).strftime('%Y%m%dT%H%M%SZ')}.json"
+        backup.parent.mkdir(parents=True, exist_ok=True)
+        backup.write_text(before)
+        write_json(path, doc)
+        print(f"done; the file as it was is kept in {backup}")
+        return
+    serve(a.versions.resolve(), a.port, a.host, state, a.library.resolve())
 
 
 if __name__ == "__main__":

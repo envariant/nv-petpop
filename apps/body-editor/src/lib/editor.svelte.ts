@@ -3,12 +3,26 @@
 import * as BS from '@petpop/body-shape';
 import type { Built, Group, Shape } from '@petpop/body-shape';
 import { api, SignedOut } from './api';
-import { shapeKey } from './canon';
-import type { Breed, BreedData, Entry, Filter, Verdict, Version } from './types';
+import { canon, shapeKey } from './canon';
+import type { Breed, BreedData, Entry, Filter, Reference, Verdict, Version } from './types';
 
 type Leg = 'fore' | 'hind';
 /** How much each leg's upper joint bends when "Fit to the ground" stretches it. */
 const FIT_BEND: Record<Leg, number> = { fore: 0.97, hind: 0.88 };
+const SLIDERS = 'body-editor-sliders';
+const PARAMS_OPEN = 'body-editor-params-open';
+const CARD_SIDE = 'body-editor-card-side';
+const REF_CHOICE = 'body-editor-reference';
+const SHAPE_OPACITY = 'body-editor-shape-opacity';
+const REFS_PANEL = 'body-editor-references-open';
+/** which handle sets each parameter, "group.key" to handle id */
+export const HANDLE_OF: Record<string, string> = {
+  ...Object.fromEntries(BS.HANDLES.flatMap((h) => h.params.map(([g, k]) => [`${g}.${k}`, h.id]))),
+  'size.height': 'scale-height',
+  'tail.kind': 'tail-kind',
+};
+/** the height scale's handles: the withers (the height), the brisket and the loin (where the body meets the legs) */
+export type ScaleHandle = 'scale-height' | 'scale-brisket' | 'scale-loin';
 
 export class Editor {
   me = $state<string | null>(null);
@@ -25,16 +39,59 @@ export class Editor {
   busy = $state(false);
   /** a message under the review buttons: a draft or version the server refused */
   message = $state('');
-  show = $state({ joints: true, start: false, ghosts: false });
+  show = $state({ joints: true, start: false, ghosts: false, refs: false });
+  /** each breed's reference photographs, once asked for (undefined: not yet; null: the server has no library) */
+  refs = $state.raw<Record<string, Reference[] | null>>({});
+  /** the reference laid under each breed, by its id: remembered between visits */
+  refChoice = $state<Record<string, string>>(JSON.parse(localStorage.getItem(REF_CHOICE) ?? '{}'));
+  /** how solid the drawn dog is over a reference: 1 hides the photograph under it, 0 shows only the photograph */
+  /** the reference panel open, or folded to its title while the photograph stays under the drawing: remembered */
+  refsPanel = $state(localStorage.getItem(REFS_PANEL) !== '0');
+  shapeOpacity = $state(Math.min(1, Math.max(0, +(localStorage.getItem(SHAPE_OPACITY) ?? 0.6))));
+  /** the handle under the pointer, on the drawing or in the parameters: both light it up */
+  hot = $state<string | null>(null);
+  /** the sections whose drag-set parameters show their sliders too (by default only the drawing sets them) */
+  sliders = $state<Record<string, boolean>>(JSON.parse(localStorage.getItem(SLIDERS) ?? '{}'));
+  /** the overlays on the drawing: the parameters on its right (remembered), a breed's versions on its left */
+  showParams = $state(localStorage.getItem(PARAMS_OPEN) === '1');
+  showVersions = $state(false);
+  /** the card's width on screen: once it opens, the drawing keeps clear of it */
+  cardW = $state(320);
+  /** which side the card is snapped to: the drawing keeps clear of it there */
+  cardSide = $state<'left' | 'right'>(localStorage.getItem(CARD_SIDE) === 'left' ? 'left' : 'right');
+  cardH = $state(0);
   /** bumped when the view should be framed afresh: another breed, a version shown, the starting shape */
   reframe = $state(0);
+  /** the drawing is zoomed or panned away from the whole dog; fit() brings the whole dog back */
+  zoomed = $state(false);
+  fitCount = $state(0);
+  fit(): void {
+    this.fitCount++;
+  }
 
   byId = $derived(Object.fromEntries((this.data?.breeds ?? []).map((b) => [b.id, b])) as Record<string, Breed>);
   order = $derived((this.data?.breeds ?? []).map((b) => b.id));
   breed = $derived(this.cur ? this.byId[this.cur] : null);
+  /** the height at the withers in cm: everything drawn in H is drawn this many cm to the H */
+  k = $derived(this.shape?.size?.height ?? this.breed?.height_cm ?? 1);
   built = $derived<Built | null>(this.shape && this.breed ? BS.build(this.shape, this.breed.ctx) : null);
   /** the version whose shape is on the stage, if any: the review buttons wait until the shape is new */
   here = $derived(this.cur && this.shape ? this.versionOf(this.cur, this.shape) : null);
+  /** how many values differ from the latest version, or from the starting shape before there is one */
+  changes = $derived.by(() => {
+    if (!this.cur || !this.shape) return 0;
+    const a = canon(this.shape) as Record<string, unknown>;
+    const b = canon(this.latest(this.cur)?.shape ?? this.start(this.cur)) as Record<string, unknown>;
+    let n = 0;
+    for (const g of new Set([...Object.keys(a), ...Object.keys(b)])) {
+      const x = a[g], y = b[g];
+      if (x && y && typeof x === 'object' && typeof y === 'object') {
+        const xs = x as Record<string, unknown>, ys = y as Record<string, unknown>;
+        for (const k of new Set([...Object.keys(xs), ...Object.keys(ys)])) if (JSON.stringify(xs[k]) !== JSON.stringify(ys[k])) n++;
+      } else if (JSON.stringify(x) !== JSON.stringify(y)) n++;
+    }
+    return n;
+  });
   atStart = $derived(!!(this.cur && this.shape && shapeKey(this.shape) === shapeKey(this.start(this.cur))));
 
   #starts: Record<string, Shape> = {};
@@ -53,9 +110,14 @@ export class Editor {
     const v = this.versions(id);
     return v.length ? v[v.length - 1] : null;
   }
+  /** the newest version with this shape: its verdict is the shape's standing one */
   versionOf(id: string, shape: Shape): Version | null {
     const k = shapeKey(shape);
-    return this.versions(id).find((v) => shapeKey(v.shape) === k) ?? null;
+    return [...this.versions(id)].reverse().find((v) => shapeKey(v.shape) === k) ?? null;
+  }
+  /** a verdict can be recorded for a new shape, or for a known one to change its standing verdict, without edits */
+  canRecord(verdict: Verdict): boolean {
+    return !!this.cur && !!this.shape && !this.busy && this.here?.verdict !== verdict;
   }
   verdict(id: string): Verdict | '' {
     return this.latest(id)?.verdict ?? '';
@@ -99,7 +161,8 @@ export class Editor {
   async load(): Promise<void> {
     try {
       this.data ??= await api<BreedData>('GET', '/api/breeds');
-      this.entries = (await api<{ breeds: Record<string, Entry> }>('GET', '/api/versions')).breeds ?? {};
+      const all = (await api<{ breeds: Record<string, Entry> }>('GET', '/api/versions')).breeds ?? {};
+      this.entries = all;
     } catch (err) {
       return this.#fail(err);
     }
@@ -113,6 +176,41 @@ export class Editor {
       return;
     }
     this.message = err instanceof Error ? err.message : String(err);
+  }
+
+  // ---------------------------------------------------------------- reference photographs
+  #asking = new Set<string>();
+  /** Ask the server for a breed's references, once. */
+  async loadRefs(id: string): Promise<void> {
+    if (id in this.refs || this.#asking.has(id)) return;
+    this.#asking.add(id);
+    try {
+      const got = await api<{ references: Reference[]; library: boolean }>('GET', `/api/references/${id}`);
+      this.refs = { ...this.refs, [id]: got.library ? got.references : null };
+    } catch (err) {
+      this.#fail(err);
+    } finally {
+      this.#asking.delete(id);
+    }
+  }
+  /** the reference under the current breed: the one chosen, else the one its outline was traced from, else the first */
+  ref = $derived.by<Reference | null>(() => {
+    const list = this.cur ? this.refs[this.cur] : null;
+    if (!list?.length) return null;
+    return list.find((r) => r.id === this.refChoice[this.cur!]) ?? list.find((r) => r.picked) ?? list[0];
+  });
+  chooseRef(id: string): void {
+    if (!this.cur) return;
+    this.refChoice = { ...this.refChoice, [this.cur]: id };
+    localStorage.setItem(REF_CHOICE, JSON.stringify(this.refChoice));
+  }
+  toggleRefsPanel(): void {
+    this.refsPanel = !this.refsPanel;
+    localStorage.setItem(REFS_PANEL, this.refsPanel ? '1' : '0');
+  }
+  setShapeOpacity(v: number): void {
+    this.shapeOpacity = Math.min(1, Math.max(0, v));
+    localStorage.setItem(SHAPE_OPACITY, String(this.shapeOpacity));
   }
 
   // ---------------------------------------------------------------- moving between breeds
@@ -210,7 +308,7 @@ export class Editor {
     }
   }
   async record(verdict: Verdict): Promise<void> {
-    if (!this.cur || !this.shape || this.here || this.busy) return;
+    if (!this.cur || !this.canRecord(verdict)) return;
     const id = this.cur;
     this.busy = true;
     if (this.#timer) clearTimeout(this.#timer);
@@ -228,33 +326,48 @@ export class Editor {
     this.busy = false;
   }
 
+  setCardSide(side: 'left' | 'right'): void {
+    this.cardSide = side;
+    localStorage.setItem(CARD_SIDE, side);
+  }
+  toggleParams(): void {
+    this.showParams = !this.showParams;
+    localStorage.setItem(PARAMS_OPEN, this.showParams ? '1' : '0');
+  }
+  /** a breed's versions, at the bottom of the card */
+  openVersions(id: string): void {
+    if (id !== this.cur) this.open(id);
+    this.showVersions = true;
+  }
+
+  toggleSliders(g: Group): void {
+    this.sliders = { ...this.sliders, [g]: !this.sliders[g] };
+    localStorage.setItem(SLIDERS, JSON.stringify(this.sliders));
+  }
+
   // ---------------------------------------------------------------- dragging on the stage
-  /** a handle dragged to p (in H): the nape sets the neck, a pivot its place in the trunk, a foot the stance */
-  drag(handle: string, p: [number, number]): void {
+  /** a handle dragged to p (in H): its parameters are solved on a copy, then only they are written back */
+  /** a handle on the height scale dragged to y cm above the ground: the height, or the brisket or the loin (the legs
+   * refitted to the ground) */
+  dragScale(id: ScaleHandle, yCm: number): void {
     const S = this.shape;
-    const built = this.built;
-    if (!S || !built) return;
-    const lim = (g: Group, k: string, v: number) => {
-      const s = BS.PARAMS.find((x) => x[0] === g && x[1] === k)!;
-      return Math.min(s[4], Math.max(s[3], v));
-    };
-    const f = BS.frame(S.trunk);
-    const W = f.W;
-    if (handle === 'nape') {
-      const d = [p[0] - W[0], p[1] - W[1]];
-      S.neck.angle = +lim('neck', 'angle', (Math.atan2(d[1], d[0]) * 180) / Math.PI).toFixed(1);
-      S.neck.length = +lim('neck', 'length', Math.hypot(d[0], d[1])).toFixed(3);
+    if (!S || !this.breed) return;
+    if (id === 'scale-height') {
+      const [, , , lo, hi, step] = BS.PARAMS.find((p) => p[0] === 'size' && p[1] === 'height')!;
+      S.size.height = Math.round(Math.min(hi, Math.max(lo, yCm)) / step) * step;
     } else {
-      const [leg, what] = handle.split('-') as [Leg, 'pivot' | 'foot'];
-      if (what === 'foot') S[leg].stance = +lim(leg, 'stance', p[0] - built.joints[leg][0][0]).toFixed(3);
-      else {
-        const q = BS.rot(p, W, -(S.trunk.lean * Math.PI) / 180);
-        const top = f.top(q[0]);
-        const bot = f.bottom(q[0]);
-        S[leg].u = +lim(leg, 'u', q[0] / f.L).toFixed(3);
-        S[leg].v = +lim(leg, 'v', (q[1] - bot) / Math.max(top - bot, 1e-6)).toFixed(3);
-      }
+      const which = id === 'scale-brisket' ? 'brisket' : 'loin';
+      const solved = BS.setLevel($state.snapshot(S) as Shape, this.breed.ctx, which, yCm / this.k);
+      for (const g of ['trunk', 'fore', 'hind'] as const) Object.assign(S[g], solved[g]);
     }
+    this.changed();
+  }
+  drag(id: string, p: [number, number]): void {
+    const S = this.shape;
+    const h = BS.HANDLES.find((x) => x.id === id);
+    if (!S || !h || !this.breed) return;
+    const solved = BS.dragHandle($state.snapshot(S) as Shape, this.breed.ctx, id, p);
+    for (const [g, k] of h.params) (S[g] as Record<string, number>)[k] = (solved[g] as Record<string, number>)[k];
     this.changed();
   }
 }
