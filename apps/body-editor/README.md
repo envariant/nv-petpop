@@ -78,7 +78,10 @@ Give each reviewer their own name and a long password (`make body-editor-user NA
   under the finger chosen, and letting go keeps it; a tap leaves the card open to tap a kind or use the slider,
   until it is tapped away. A drag moves a handle by as much as the pointer
   moves from where it caught it, so nothing jumps. Those values show without sliders unless a section's "Show
-  sliders" is on. Each handle takes the pointer a little beyond what is drawn. While one is dragged, the drawing
+  sliders" is on. A press takes the handle nearest it within reach (34 pixels for a finger, 24 for a pen, 16 for a mouse), the
+  nearest winning where reaches overlap, so close handles stay easy to tell apart and nothing drawn over a handle hides
+  it; a press near none goes to the drawing. Hovering with a mouse lights and names the handle it would take. Every
+  slider has a tall hit area and a large thumb for a finger. While one is dragged, the drawing
   shows where it can go (`handleRange`: the path from its least to its greatest value, or for a two-value handle the
   region it can reach) and its values as they change. Pressing and holding the tail opens its shapes, drawn on the
   dog, to choose from; holding a leg offers "Fit to the ground" (`PressMenu`).

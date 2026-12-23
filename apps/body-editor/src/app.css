@@ -28,7 +28,38 @@
      as screen and run past the bottom); only its own panes scroll, never the page */
   html, body, #app { height: 100%; overflow: hidden; overscroll-behavior: none; }
   body { @apply bg-paper text-ink font-sans text-sm antialiased; }
-  input[type='range'] { accent-color: rgb(var(--dog-body)); }
+  /* every slider made for a finger: a tall hit area and a large round thumb that shows when it is held */
+  input[type='range'] {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 32px;
+    background: transparent;
+    cursor: pointer;
+    touch-action: none;
+  }
+  input[type='range']::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: rgb(var(--line)); }
+  input[type='range']::-moz-range-track { height: 6px; border-radius: 3px; background: rgb(var(--line)); }
+  input[type='range']::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 24px;
+    height: 24px;
+    margin-top: -9px;
+    border-radius: 50%;
+    border: 2px solid rgb(var(--pick));
+    background: rgb(var(--paper));
+    box-shadow: 0 1px 4px rgb(29 31 35 / 0.18);
+  }
+  input[type='range']::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid rgb(var(--pick));
+    background: rgb(var(--paper));
+    box-shadow: 0 1px 4px rgb(29 31 35 / 0.18);
+  }
+  input[type='range']:active::-webkit-slider-thumb { background: rgb(var(--pick)); }
+  input[type='range']:active::-moz-range-thumb { background: rgb(var(--pick)); }
+  input[type='range']:focus-visible { outline: 2px solid rgb(var(--pick) / 0.4); outline-offset: 2px; border-radius: 4px; }
 }
 
 @layer components {

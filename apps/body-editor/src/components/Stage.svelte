@@ -242,6 +242,41 @@
     for (const what of ['fore', 'hind', 'tail'] as const) if (r[what].some((poly) => inside(p, poly))) return what;
     return null;
   }
+  // A press takes the handle nearest it within reach (a finger's reach is wide), the nearest winning where reaches
+  // overlap, so handles stay easy to catch however close they sit and whatever is drawn over them; a press near none
+  // goes to the drawing. Hovering with a mouse lights the handle it would take, and names it.
+  const REACH: Record<string, number> = { touch: 34, pen: 24, mouse: 16 };
+  let hovering = $state(false);
+  const hotLabel = $derived.by(() => {
+    if (!hovering || !editor.hot || dragging) return null;
+    const el = svg?.querySelector(`[data-handle="${editor.hot}"]`);
+    return el ? { p: [+el.getAttribute('cx')! / editor.k, +el.getAttribute('cy')! / editor.k] as Point, text: el.getAttribute('data-label') ?? '' } : null;
+  });
+  function nearest(e: PointerEvent | MouseEvent): string | null {
+    if (!svg || !editor.show.joints) return null;
+    const at = pointer(e as PointerEvent), k = editor.k;
+    let best: string | null = null, bd = ((REACH[(e as PointerEvent).pointerType] ?? 16) * px) / k;
+    const take = (id: string, p: Point) => {
+      const d = Math.hypot(p[0] - at[0], p[1] - at[1]);
+      if (d < bd) [bd, best] = [d, id];
+    };
+    for (const h of hs) take(h.id, h.point);
+    for (const sh of scaleHandles) take(sh.id, [xs / k, sh.y]);
+    if (kindAt && tailGlyph) take('tail-kind', kindAt);
+    return best;
+  }
+  function hover(e: PointerEvent) {
+    const n = nearest(e);
+    if (n) [editor.hot, hovering] = [n, true];
+    else if (hovering) [editor.hot, hovering] = [null, false];
+  }
+  function press(e: PointerEvent) {
+    if (dragging) return;
+    const n = touches.size || (e.pointerType === 'mouse' && e.button !== 0) || space ? null : nearest(e);
+    if (n) grab(e, n);
+    else down(e);
+  }
+
   // The fingers (or the mouse) on the drawing but not on a handle. Two fingers pan and pinch; one finger, or the left
   // button, never pans (a press that just misses a handle must not move the view): it can only be held for the
   // part's menu. The middle button, or the left with Space held, pans alone, as a trackpad's scroll does.
@@ -381,9 +416,10 @@
   let slider = $state<{ x: number; y: number; open: boolean } | null>(null);
   let track: HTMLInputElement | undefined = $state();
   /** a press on one of the two shape handles: where its card goes, and the drag that follows it */
-  function popAt(e: PointerEvent) {
+  function popAt(e: PointerEvent, name: string) {
     kindDrag = { x0: e.clientX, moved: false };
-    const r = (e.currentTarget as Element).getBoundingClientRect(), sr = stage!.getBoundingClientRect();
+    const el = svg!.querySelector(`[data-handle="${name}"]`)!;
+    const r = el.getBoundingClientRect(), sr = stage!.getBoundingClientRect();
     return { x: r.left + r.width / 2 - sr.left, y: r.top + r.height / 2 - sr.top, open: false };
   }
   const kindAt = $derived(editor.built?.grips.tailKind?.point ?? null);
@@ -404,8 +440,8 @@
     e.stopPropagation();
     dragging = name;
     if (name === 'tail-kind' || name === 'inflate') {
-      if (name === 'tail-kind') strip = popAt(e);
-      else slider = popAt(e);
+      if (name === 'tail-kind') strip = popAt(e, name);
+      else slider = popAt(e, name);
       range = null;
       svg?.setPointerCapture(e.pointerId);
       e.preventDefault();
@@ -426,6 +462,7 @@
     e.preventDefault();
   }
   const move = (e: PointerEvent) => {
+    if (!dragging && e.pointerType === 'mouse' && !e.buttons) hover(e);
     if (!dragging && gestureMove(e)) return;
     holdMove(e);
     if (dragging === 'tail-kind' && kindDrag) {
@@ -485,18 +522,8 @@
     <circle cx={p[0] * k} cy={p[1] * k} r={px * (on ? 8.5 : 6.5)} stroke-width={px * 2}
       class="pointer-events-none stroke-pick {on ? 'fill-pick' : 'fill-paper'}" />
   {/if}
-  <!-- the part that takes the pointer: larger than what is drawn, so a handle is easy to catch -->
-  <!-- svelte-ignore a11y_no_static_element_interactions -->
-  <circle
-    data-handle={name}
-    cx={p[0] * k}
-    cy={p[1] * k}
-    r={px * (axis || glyph ? 17 : 13)}
-    class="fill-transparent {glyph ? 'cursor-ew-resize' : axis ? 'cursor-move' : 'cursor-grab'}"
-    onpointerdown={(e) => grab(e, name)}
-    onpointerenter={() => (editor.hot = name)}
-    onpointerleave={() => editor.hot === name && !dragging && (editor.hot = null)}
-  ><title>{label}</title></circle>
+  <!-- where the handle is, for its card and for tests; the drawing finds the handle nearest a press itself (`nearest`) -->
+  <circle data-handle={name} data-label={label} cx={p[0] * k} cy={p[1] * k} r={px * 6} class="pointer-events-none fill-transparent" />
 {/snippet}
 
 {#snippet tag(p: Point, lines: string[], k: number, anchor: 'start' | 'end' = 'start', dx = 14, dy = 14, strong = false)}
@@ -544,12 +571,13 @@
     {const built = $derived(editor.built)}
     <svg
       bind:this={svg}
-      class="block h-full w-full touch-none select-none {panning ? 'cursor-grabbing' : space ? 'cursor-grab' : ''}"
+      class="block h-full w-full touch-none select-none {panning || dragging ? 'cursor-grabbing' : space || hovering ? 'cursor-grab' : ''}"
       viewBox="{vb!.x} {-vb!.top} {vb!.w} {vb!.h}"
       preserveAspectRatio="xMinYMin meet"
-      onpointerdown={down}
-      ondblclick={(e) => e.target === svg && editor.fit()}
+      onpointerdown={press}
+      ondblclick={(e) => !nearest(e) && editor.fit()}
       onpointermove={move}
+      onpointerleave={() => !dragging && hovering && ((editor.hot = null), (hovering = false))}
       oncontextmenu={(e) => e.preventDefault()}
       onpointerup={drop}
       onpointercancel={drop}
@@ -602,6 +630,7 @@
             {@render handle([xs / k, sh.y], sh.id, sh.label, k)}
             {#if on}{@render tag([xs / k, sh.y], sh.text, k, onRight ? 'start' : 'end', onRight ? 14 : -14, sh.id === 'scale-height' ? 8 : -4, on)}{/if}
           {/each}
+          {#if hotLabel}{@render tag(hotLabel.p, [hotLabel.text], k)}{/if}
           {#if dragged && reading.length && !dragged.glyph}
             <!-- the values as they change, on whichever side of the handle has room -->
             {const left = $derived(dragged.point[0] * k > vb!.x + vb!.w * 0.55)}
