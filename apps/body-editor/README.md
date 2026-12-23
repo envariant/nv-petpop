@@ -12,6 +12,7 @@ From the repo root, after `npm install` and `make setup` (for `.venv`):
 | Command | What it does |
 |---|---|
 | `make body-editor-user NAME=Nishant` | adds a reviewer, or changes their password; it asks for the password |
+| `make body-editor-reset-user NAME=...` | takes every version and draft by one reviewer out of the versions file (say after testing): it lists them per breed and asks for the name before changing anything, numbers each breed's remaining versions again from 1, and keeps the file as it was in `var/body-editor/backups/`. The reviewer can still sign in. Safe while the editor runs, which reads the file afresh on every request; a page already open shows the change on its next reload |
 | `make body-editor-start` | builds the app if it changed and serves it with its API: http://127.0.0.1:8766/ (`PORT=...` moves it) |
 | `make body-editor` | development: the app with hot reload at http://127.0.0.1:5176/, its API on :8766 |
 
@@ -39,6 +40,9 @@ Give each reviewer their own name and a long password (`make body-editor-user NA
   live in `var/body-editor/`, never committed.
 - `src/`: the app, Svelte 5 with runes and Tailwind.
   - `lib/editor.svelte.ts`: all the state and every edit; a draft is saved 600 ms after the last change.
+  - `lib/smooth.ts`: every outline is drawn as a smooth spline through its points (a sharp turn, such as an ear's
+    tip, stays a corner), so nothing shows facets. The leg sections bow outward like muscle, most on the thigh and
+    upper arm; the far pair of legs sits just behind the near pair.
   - `components/`: `Sidebar` (the breeds and progress), `Stage` (the drawing and its handles), `Params`,
     `ParamRow` (a slider) and `DragRow` (a value set on the drawing), `PressMenu` (what holding a part offers),
     `Card` (what floats on the drawing), holding `Review` (the verdict buttons) and `Versions`.
@@ -60,18 +64,28 @@ Give each reviewer their own name and a long password (`make body-editor-user NA
   brisket or the loin refits both legs so the feet stay on the ground, each keeping its bend, its pastern or hock
   scaled with the pivot's height (`setLevel` in packages/body-shape). The header gives the height, and the breed
   standard's when they differ.
-- Every value with a natural place on the drawing has a handle there (`HANDLES` in packages/body-shape): the rump,
-  under the rump, the loin, the brisket and the point of the shoulder; the nape and throat; the nose; each leg's
+- Every value has a handle on the drawing (`HANDLES` in packages/body-shape): the rump, the loin, the brisket and the
+  point of the shoulder; the nape and throat; the nose; each leg's
   pivot, elbow or stifle, wrist or hock, foot and toe; the tail's tip. Dragging one solves just its own values so the
   point lands where it is dropped (within their ranges). Each width is a two-headed arrow on its section's centre
   line (the line joining its joints), pulled across it: outward (the fore leg's front, the hind leg's back, the
   tail's top) widens; roundness, which rounds every corner, is a diagonal arrow in the trunk's middle, up and forward
-  the rounder. A drag moves a handle by as much as the pointer
-  moves from where it caught it, so nothing jumps. Those values show without sliders unless a section's "Show sliders" is on; only the tail's kind is
-  chosen from a list. Each handle takes the pointer a little beyond what is drawn. While one is dragged, the drawing
+  the rounder. Two are shape handles, a small picture of their value between chevrons: wedge to oblong, in the
+  trunk's middle under the roundness, a little trunk whose rear deepens as it is pulled toward the rump; and the
+  tail's kind, beside the tail's root on the side the tail is not, the tail as it is, which steps through the seven
+  kinds every 30 pixels dragged sideways, snapping to each. A drag moves a handle by as much as the pointer
+  moves from where it caught it, so nothing jumps. Those values show without sliders unless a section's "Show
+  sliders" is on. Each handle takes the pointer a little beyond what is drawn. While one is dragged, the drawing
   shows where it can go (`handleRange`: the path from its least to its greatest value, or for a two-value handle the
   region it can reach) and its values as they change. Pressing and holding the tail opens its shapes, drawn on the
   dog, to choose from; holding a leg offers "Fit to the ground" (`PressMenu`).
+- Zoom and pan, to work where handles crowd: pinch with two fingers (a tablet) or on a trackpad, or scroll with Ctrl
+  or Cmd held, to zoom about the fingers or the pointer; drag anywhere but a handle, or scroll on a trackpad, to pan.
+  Handles keep their size on screen, so zooming in spreads them apart. While zoomed, a "Fit" button at the top right
+  (or a double click on the drawing) brings the whole dog back; another breed starts fitted. The drawing fills the
+  stage; fitted, the dog sits in the room beside (or above) the card, and zoomed it runs under the card.
+- A long press on the drawing never selects or highlights anything on a tablet (`.no-select` in `app.css`, with
+  Safari's own prefixed forms); the notes stay selectable.
   - `app.css`: the theme. Every colour is a CSS variable there, used through Tailwind names (`text-muted`,
     `fill-dog-head`, …) set up in `tailwind.config.js`.
 - `scripts/`: `dev.mjs`, `start.mjs` and `python.mjs`, which finds the Python.
@@ -86,5 +100,5 @@ All under `/api/`, all but `login` signed in (an HttpOnly cookie, 30 days):
 | `POST /api/login` `{name, password}`, `POST /api/logout`, `GET /api/me` | signing in |
 | `GET /api/breeds` | every breed: facts, fitted proportions, head outline; the smallest and largest |
 | `GET /api/versions` | every breed's versions and draft |
-| `POST /api/versions/<breed>` `{shape, verdict: right\|fix, notes}` | records the next version; 409 if the shape is already one |
+| `POST /api/versions/<breed>` `{shape, verdict: right\|fix, notes}` | records the next version; 409 if the shape's newest version already has that verdict |
 | `PUT /api/drafts/<breed>` `{shape \| null, notes}` | keeps the edits between versions |

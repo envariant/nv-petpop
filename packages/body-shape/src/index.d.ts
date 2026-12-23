@@ -49,7 +49,7 @@ export interface Built {
   anchors: Record<'rump' | 'underRump' | 'loin' | 'brisket' | 'chest' | 'nape' | 'throat' | 'tailTip' | 'foreToe' | 'hindToe', Point> & {
     nose: Point | null;
   };
-  /** where each width (and the roundness) can be pulled, and the direction it moves */
+  /** where each width (and the roundness, wedge to oblong, and the tail's kind) can be pulled, and the direction */
   grips: Record<string, { point: Point; axis: Point; centre?: Point }>;
   /** each leg's sections (near and far) and the tail, for finding what a point is on */
   regions: { fore: Point[][]; hind: Point[][]; tail: Point[][] };
@@ -68,6 +68,8 @@ export interface Handle {
   anchor: Point;
   /** a grip moves along this unit vector only, drawn as a two-headed arrow */
   axis?: Point;
+  /** drawn as a small picture of its value instead of an arrow */
+  glyph?: 'inflate';
   head?: boolean;
 }
 

@@ -70,7 +70,7 @@ describe('body-shape-2', () => {
       }
     }
   });
-  it('sets every value but the tail kind and the height (the scale\'s) from a handle', () => {
+  it('sets every value but the tail kind (its own slider) and the height (the scale\'s) from a handle', () => {
     const drawn = new Set(HANDLES.flatMap((h) => h.params.map(([g, k]) => `${g}.${k}`)));
     expect(PARAMS.filter(([g, k]) => !drawn.has(`${g}.${k}`)).map(([g, k]) => `${g}.${k}`)).toEqual(['size.height']);
   });

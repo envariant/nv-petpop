@@ -155,15 +155,19 @@ def test_versions_are_signed_in_numbered_and_never_repeat_a_shape(tmp_path):
         assert abs(pose["withers"][1] - b["height_cm"]) < 0.5               # the withers at the breed's height
         assert 0 < pose["legs"]["hind"]["joints"]["foot"][1] < 5             # the foot on the ground, in cm
 
-        assert c.call("POST", "/api/versions/pug", {"shape": start, "verdict": "fix"})[0] == 409   # the same shape
+        assert c.call("POST", "/api/versions/pug", {"shape": start, "verdict": "right"})[0] == 409  # the same again
         older = {k: v for k, v in start.items() if k != "size"} | {"schema": "body-shape-1"}     # from an open old page
-        assert c.call("POST", "/api/versions/pug", {"shape": older, "verdict": "fix"})[0] == 409   # the same, upgraded
+        assert c.call("POST", "/api/versions/pug", {"shape": older, "verdict": "right"})[0] == 409  # the same, upgraded
+        code, e = c.call("POST", "/api/versions/pug", {"shape": start, "verdict": "fix", "notes": "on second look"})
+        assert code == 200 and e["versions"][-1]["version"] == 2                  # the other verdict, no change: kept
+        assert e["versions"][-1]["shape"] == e["versions"][0]["shape"]
+        assert c.call("POST", "/api/versions/pug", {"shape": start, "verdict": "fix"})[0] == 409   # and not twice
         changed = json.loads(json.dumps(start))
         changed["neck"]["angle"] += 5
         assert c.call("PUT", "/api/drafts/pug", {"shape": changed, "notes": "neck up"})[1]["draft"]["user"] == "nishant"
         code, e = c.call("POST", "/api/versions/pug", {"shape": changed, "verdict": "fix", "notes": "neck up"})
-        assert code == 200 and [v["version"] for v in e["versions"]] == [1, 2] and "draft" not in e
-        assert c.call("POST", "/api/versions/pug", {"shape": start, "verdict": "fix"})[0] == 409    # back to v1: no
+        assert code == 200 and [v["version"] for v in e["versions"]] == [1, 2, 3] and "draft" not in e
+        assert c.call("POST", "/api/versions/pug", {"shape": start, "verdict": "fix"})[0] == 409    # v2's, as it was
         taller = json.loads(json.dumps(changed))
         taller["size"]["height"] += 10
         code, e = c.call("POST", "/api/versions/pug", {"shape": taller, "verdict": "fix", "notes": "taller"})
@@ -172,7 +176,7 @@ def test_versions_are_signed_in_numbered_and_never_repeat_a_shape(tmp_path):
         assert c.call("POST", "/api/versions/no_such_breed", {"shape": changed, "verdict": "fix"})[0] == 404
 
         kept = json.loads(versions.read_text())["breeds"]["pug"]
-        assert [v["verdict"] for v in kept["versions"]] == ["right", "fix", "fix"]
+        assert [v["verdict"] for v in kept["versions"]] == ["right", "fix", "fix", "fix"]
         assert c.call("POST", "/api/logout")[0] == 200
         assert c.call("GET", "/api/versions")[0] == 401
     finally:
@@ -239,3 +243,22 @@ def test_sign_in_through_a_tunnel_is_secure_and_throttled(tmp_path):
         assert login("long password", **{"CF-Connecting-IP": "3.3.3.3"})[0] == 429   # the name's limit holds too
     finally:
         httpd.shutdown()
+
+
+def test_a_reviewers_versions_and_drafts_can_be_taken_out(tmp_path):
+    v = lambda n, user, verdict="fix": {"version": n, "user": user, "verdict": verdict, "notes": "", "shape": {"n": n}}
+    doc = {"schema": "body-versions-1", "breeds": {
+        "pug": {"versions": [v(1, "tester"), v(2, "nishant", "right"), v(3, "tester"), v(4, "nishant")],
+                "draft": {"user": "tester", "shape": {}}},
+        "beagle": {"versions": [v(1, "tester")]},
+        "akita": {"versions": [v(1, "nishant")], "draft": {"user": "nishant", "shape": {}}},
+        "boxer": {"versions": [], "draft": {"user": "tester", "shape": {}}},
+    }}
+    report = body_editor.reset_user(doc, "tester")
+    assert report == {"pug": {"versions": 2, "drafts": 1, "left": 2}, "beagle": {"versions": 1, "drafts": 0, "left": 0},
+                      "boxer": {"versions": 0, "drafts": 1, "left": 0}}
+    pug = doc["breeds"]["pug"]
+    assert [(x["version"], x["user"], x["verdict"]) for x in pug["versions"]] == [(1, "nishant", "right"), (2, "nishant", "fix")]
+    assert "draft" not in pug and "beagle" not in doc["breeds"] and "boxer" not in doc["breeds"]
+    assert doc["breeds"]["akita"]["draft"]["user"] == "nishant"                 # another reviewer's are kept
+    assert body_editor.reset_user(doc, "tester") == {}

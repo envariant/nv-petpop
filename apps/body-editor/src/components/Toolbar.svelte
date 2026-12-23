@@ -1,5 +1,5 @@
 <script lang="ts">
-  /** What the drawing shows, as icon toggles floating at its top right. */
+  /** What the drawing shows, as icon toggles floating at its top right, and, while zoomed, a button to fit it. */
   import { editor } from '../lib/editor.svelte';
 
   type Key = 'joints' | 'start' | 'ghosts';
@@ -11,6 +11,19 @@
 </script>
 
 <div class="pointer-events-auto absolute right-2 top-2 z-[5] flex gap-1">
+  {#if editor.zoomed}
+    <button
+      class="grid h-8 w-8 place-items-center rounded border border-line bg-paper/95 text-muted shadow-[0_2px_8px_rgba(29,31,35,0.08)] hover:border-faint hover:text-ink"
+      title="Fit the whole dog (or double-click the drawing)"
+      aria-label="Fit the whole dog"
+      onclick={() => editor.fit()}
+    >
+      <svg viewBox="0 0 20 20" class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <!-- four corners, drawn in -->
+        <path d="M3 7.5V3h4.5M12.5 3H17v4.5M17 12.5V17h-4.5M7.5 17H3v-4.5" />
+      </svg>
+    </button>
+  {/if}
   {#each TOGGLES as t (t.key)}
     {const on = $derived(editor.show[t.key])}
     <button

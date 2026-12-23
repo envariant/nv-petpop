@@ -16,6 +16,7 @@ const CARD_SIDE = 'body-editor-card-side';
 export const HANDLE_OF: Record<string, string> = {
   ...Object.fromEntries(BS.HANDLES.flatMap((h) => h.params.map(([g, k]) => [`${g}.${k}`, h.id]))),
   'size.height': 'scale-height',
+  'tail.kind': 'tail-kind',
 };
 /** the height scale's handles: the withers (the height), the brisket and the loin (where the body meets the legs) */
 export type ScaleHandle = 'scale-height' | 'scale-brisket' | 'scale-loin';
@@ -50,6 +51,12 @@ export class Editor {
   cardH = $state(0);
   /** bumped when the view should be framed afresh: another breed, a version shown, the starting shape */
   reframe = $state(0);
+  /** the drawing is zoomed or panned away from the whole dog; fit() brings the whole dog back */
+  zoomed = $state(false);
+  fitCount = $state(0);
+  fit(): void {
+    this.fitCount++;
+  }
 
   byId = $derived(Object.fromEntries((this.data?.breeds ?? []).map((b) => [b.id, b])) as Record<string, Breed>);
   order = $derived((this.data?.breeds ?? []).map((b) => b.id));
@@ -92,9 +99,14 @@ export class Editor {
     const v = this.versions(id);
     return v.length ? v[v.length - 1] : null;
   }
+  /** the newest version with this shape: its verdict is the shape's standing one */
   versionOf(id: string, shape: Shape): Version | null {
     const k = shapeKey(shape);
-    return this.versions(id).find((v) => shapeKey(v.shape) === k) ?? null;
+    return [...this.versions(id)].reverse().find((v) => shapeKey(v.shape) === k) ?? null;
+  }
+  /** a verdict can be recorded for a new shape, or for a known one to change its standing verdict, without edits */
+  canRecord(verdict: Verdict): boolean {
+    return !!this.cur && !!this.shape && !this.busy && this.here?.verdict !== verdict;
   }
   verdict(id: string): Verdict | '' {
     return this.latest(id)?.verdict ?? '';
@@ -256,7 +268,7 @@ export class Editor {
     }
   }
   async record(verdict: Verdict): Promise<void> {
-    if (!this.cur || !this.shape || this.here || this.busy) return;
+    if (!this.cur || !this.canRecord(verdict)) return;
     const id = this.cur;
     this.busy = true;
     if (this.#timer) clearTimeout(this.#timer);

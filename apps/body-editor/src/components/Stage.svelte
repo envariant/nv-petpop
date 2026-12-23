@@ -4,6 +4,7 @@
   import type { Param, Part, Point, Shape } from '@petpop/body-shape';
   import { editor, type ScaleHandle } from '../lib/editor.svelte';
   import PressMenu from './PressMenu.svelte';
+  import { smoothPath } from '../lib/smooth';
   import type { Snippet } from 'svelte';
 
   /** what floats on the drawing: the card */
@@ -41,7 +42,8 @@
   let width = $state(800);
   let dragging = $state<string | null>(null);
 
-  const path = (pts: Point[], k: number) => 'M' + pts.map(([x, y]) => `${(x * k).toFixed(2)},${(y * k).toFixed(2)}`).join('L') + 'Z';
+  /** an outline as a smooth curve through its points, in cm */
+  const path = (pts: Point[], k: number) => smoothPath(pts, ([x, y]) => [x * k, y * k]);
   /** a two-headed arrow centred on p along the axis, its size fixed on screen */
   function arrow(p: Point, a: Point, k: number): string {
     const L = px * 13, head = px * 5.5, wing = px * 4.5, n = [-a[1], a[0]];
@@ -104,21 +106,70 @@
     }
     return box;
   });
+  // Zoom and pan: a camera over the frame, in cm (y up). None: the whole frame, the dog fitted. It is let go on
+  // another breed, or by fit (the toolbar's button, or a double click).
+  type Cam = { x: number; top: number; w: number; h: number };
+  let cam = $state<Cam | null>(null);
+  const ZMIN = 0.5, ZMAX = 12;
+  $effect(() => {
+    void editor.cur;
+    void editor.fitCount;
+    cam = null;
+  });
+  // The drawing fills the stage; with no camera, the frame is fitted into the room beside (or above) the card, the
+  // rest of the stage showing past it, so a zoomed drawing runs to the stage's edges, under the card.
+  const vb = $derived.by((): Cam | null => {
+    if (!view) return null;
+    if (cam) return cam;
+    const W = Math.max(svgW, 1), H = Math.max(svgH, 1), vh = view.top - view.bottom;
+    const Wi = Math.max(W - fitted.near, 1), Hi = Math.max(H - fitted.bottom, 1);
+    const s = Math.min(Wi / view.w, Hi / vh), w = W / s, h = H / s;
+    return { x: onRight ? view.x : view.x + view.w - w, top: view.top + (Hi / s - vh) / 2, w, h };
+  });
+  $effect(() => {
+    editor.zoomed = cam !== null;
+  });
   // one screen pixel in the drawing's units: the drawing is scaled to fit, so the tighter of width and height decides
-  const px = $derived(view ? Math.max(view.w / Math.max(svgW, 1), (view.top - view.bottom) / Math.max(svgH, 1)) : 1);
-  const rows = $derived(view ? Array.from({ length: Math.max(0, Math.ceil(view.top / 10) - 1) }, (_, i) => (i + 1) * 10) : []);
-  const cols = $derived.by(() => {
-    if (!view) return [];
+  const px = $derived(vb ? Math.max(vb.w / Math.max(svgW, 1), vb.h / Math.max(svgH, 1)) : 1);
+  const rows = $derived.by(() => {
+    if (!vb) return [];
     const out = [];
-    for (let x = Math.ceil(view.x / 10) * 10; x < view.x + view.w; x += 10) out.push(x);
+    for (let y = Math.max(10, Math.ceil((vb.top - vb.h) / 10) * 10); y < vb.top; y += 10) out.push(y);
     return out;
   });
+  const cols = $derived.by(() => {
+    if (!vb) return [];
+    const out = [];
+    for (let x = Math.ceil(vb.x / 10) * 10; x < vb.x + vb.w; x += 10) out.push(x);
+    return out;
+  });
+  /** the camera zoomed by f about q (a point of the drawing, in the svg's own units, y down) */
+  function zoomedAbout(c: Cam, q: { x: number; y: number }, f: number): Cam {
+    if (!view) return c;
+    const z = view.w / c.w, z1 = Math.min(ZMAX, Math.max(ZMIN, z * f));
+    f = z1 / z;
+    const minY = -c.top, x = q.x - (q.x - c.x) / f, y = q.y - (q.y - minY) / f;
+    return { x, top: -y, w: c.w / f, h: c.h / f };
+  }
+  /** the camera moved so the drawing follows the fingers by (dx, dy) screen pixels */
+  function panned(c: Cam, dx: number, dy: number): Cam {
+    const p = Math.max(c.w / Math.max(svgW, 1), c.h / Math.max(svgH, 1));
+    return { ...c, x: c.x - dx * p, top: c.top + dy * p };
+  }
+  /** a screen point in the svg's own units */
+  function svgPoint(cx: number, cy: number): { x: number; y: number } {
+    const pt = svg!.createSVGPoint();
+    pt.x = cx;
+    pt.y = cy;
+    const q = pt.matrixTransform(svg!.getScreenCTM()!.inverse());
+    return { x: q.x, y: q.y };
+  }
   const hs = $derived(editor.built && editor.show.joints ? BS.handles(editor.built) : []);
   // the height scale, at the drawing's left edge: the withers (the height), and where the body meets the legs, the
   // brisket in front and the loin behind; dragging those two refits the legs to the ground
   const lv = $derived(editor.built ? BS.levels(editor.built) : null);
   // on the side away from the card, so it never covers the scale
-  const xs = $derived(view ? (onRight ? view.x + 20 * px : view.x + view.w - 20 * px) : 0);
+  const xs = $derived(vb ? (onRight ? vb.x + 20 * px : vb.x + vb.w - 20 * px) : 0);
   const scaleHandles = $derived.by(() => {
     if (!lv || !editor.built) return [];
     const k = editor.k, a = editor.built.anchors, cm = (y: number) => `${(y * k).toFixed(1)} cm`;
@@ -189,6 +240,95 @@
     for (const what of ['fore', 'hind', 'tail'] as const) if (r[what].some((poly) => inside(p, poly))) return what;
     return null;
   }
+  // the fingers (or the mouse) on the drawing but not on a handle: one pans, two pinch
+  const touches = new Map<number, { x: number; y: number }>();
+  let gesture: { cam: Cam; mid: { x: number; y: number }; dist: number; q: { x: number; y: number } } | null = null;
+  let panning = $state(false);
+  function baseline() {
+    const ps = [...touches.values()];
+    if (!ps.length || !vb) return (gesture = null);
+    const mid = { x: ps.reduce((a, p) => a + p.x, 0) / ps.length, y: ps.reduce((a, p) => a + p.y, 0) / ps.length };
+    const dist = ps.length > 1 ? Math.hypot(ps[0].x - ps[1].x, ps[0].y - ps[1].y) : 0;
+    gesture = { cam: { ...vb }, mid, dist, q: svgPoint(mid.x, mid.y) };
+  }
+  function down(e: PointerEvent) {
+    if (dragging || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    svg?.setPointerCapture(e.pointerId);
+    if (touches.size > 1) holdEnd();
+    else holdStart(e);
+    baseline();
+  }
+  function gestureMove(e: PointerEvent): boolean {
+    if (!touches.has(e.pointerId) || !gesture) return false;
+    touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const ps = [...touches.values()];
+    const mid = { x: ps.reduce((a, p) => a + p.x, 0) / ps.length, y: ps.reduce((a, p) => a + p.y, 0) / ps.length };
+    const dx = mid.x - gesture.mid.x, dy = mid.y - gesture.mid.y;
+    if (ps.length > 1 && gesture.dist > 0) {
+      const f = Math.hypot(ps[0].x - ps[1].x, ps[0].y - ps[1].y) / gesture.dist;
+      cam = panned(zoomedAbout(gesture.cam, gesture.q, f), dx, dy);
+      panning = true;
+    } else if (panning || Math.hypot(dx, dy) > 6) {
+      holdEnd();
+      cam = panned(gesture.cam, dx, dy);
+      panning = true;
+    }
+    return true;
+  }
+  function up(e: PointerEvent) {
+    if (!touches.delete(e.pointerId)) return;
+    if (touches.size) baseline();
+    else {
+      gesture = null;
+      panning = false;
+    }
+  }
+  // the trackpad: pinching (or Ctrl or Cmd with the wheel) zooms about the pointer, scrolling pans
+  function wheel(e: WheelEvent) {
+    if (!vb || !svg) return;
+    e.preventDefault();
+    const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? svgH : 1;
+    if (e.ctrlKey || e.metaKey) cam = zoomedAbout(vb, svgPoint(e.clientX, e.clientY), Math.exp(-e.deltaY * unit * 0.01));
+    else cam = panned(vb, -e.deltaX * unit, -e.deltaY * unit);
+  }
+  // Safari's own pinch (a Mac trackpad); on a tablet the fingers are already followed, so it is only kept from
+  // zooming the page
+  let gScale = 1, gAt = { x: 0, y: 0 };
+  function gestureStart(e: Event) {
+    e.preventDefault();
+    gScale = 1;
+    const g = e as unknown as { clientX: number; clientY: number };
+    gAt = { x: g.clientX, y: g.clientY };
+  }
+  function gestureChange(e: Event) {
+    e.preventDefault();
+    const s = (e as unknown as { scale: number }).scale;
+    if (touches.size > 1 || !vb || !svg) return;
+    cam = zoomedAbout(vb, svgPoint(gAt.x, gAt.y), s / gScale);
+    gScale = s;
+  }
+  $effect(() => {
+    const el = stage;
+    if (!el) return;
+    const opts = { passive: false } as const, stop = (e: Event) => e.preventDefault();
+    el.addEventListener('gesturestart', gestureStart, opts);
+    el.addEventListener('gesturechange', gestureChange, opts);
+    el.addEventListener('gestureend', stop, opts);
+    return () => {
+      el.removeEventListener('gesturestart', gestureStart);
+      el.removeEventListener('gesturechange', gestureChange);
+      el.removeEventListener('gestureend', stop);
+    };
+  });
+  // on the drawing only, so the card's lists still scroll
+  $effect(() => {
+    const el = svg;
+    if (!el) return;
+    el.addEventListener('wheel', wheel, { passive: false });
+    return () => el.removeEventListener('wheel', wheel);
+  });
+
   function holdStart(e: PointerEvent) {
     if (dragging || e.button !== 0) return;
     const what = partAt(pointer(e));
@@ -216,9 +356,34 @@
   // moves from where it caught the handle, so nothing jumps
   let offset: Point = [0, 0];
 
+  // the tail's kind: a slider of steps, a kind for every STEP pixels dragged sideways
+  const KIND_STEP = 30;
+  let kindDrag: { x0: number; i0: number } | null = null;
+  const kindAt = $derived(editor.built?.grips.tailKind?.point ?? null);
+  const kindIndex = $derived(editor.shape ? BS.TAILS.indexOf(editor.shape.tail.kind) : 0);
+  /** the tail as it is, fitted into a small box, in screen pixels about the glyph's middle (y down) */
+  const tailGlyph = $derived.by(() => {
+    const poly = editor.built?.regions.tail[0];
+    if (!poly?.length) return '';
+    const xs = poly.map((q) => q[0]), ys = poly.map((q) => q[1]);
+    const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+    const sc = Math.min(20 / Math.max(x1 - x0, 1e-6), 14 / Math.max(y1 - y0, 1e-6));
+    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    return smoothPath(poly, ([x, y]) => [(x - cx) * sc, -(y - cy) * sc]);
+  });
+  /** wedge to oblong as a small trunk, the rump on the left: the rear's depth follows the value (y down) */
+  const inflateGlyph = (i: number) => `M-9,-6L9,-6L9,6L-9,${(-3 + 9 * i).toFixed(2)}Z`;
+
   function grab(e: PointerEvent, name: string) {
     e.stopPropagation();
     dragging = name;
+    if (name === 'tail-kind') {
+      kindDrag = { x0: e.clientX, i0: kindIndex };
+      range = null;
+      svg?.setPointerCapture(e.pointerId);
+      e.preventDefault();
+      return;
+    }
     if (isScale(name)) {
       const sh = scaleHandles.find((x) => x.id === name)!;
       scaleOff = sh.y * editor.k - pointerCm(e)[1];
@@ -234,24 +399,41 @@
     e.preventDefault();
   }
   const move = (e: PointerEvent) => {
+    if (!dragging && gestureMove(e)) return;
     holdMove(e);
-    if (isScale(dragging)) editor.dragScale(dragging, pointerCm(e)[1] + scaleOff);
+    if (dragging === 'tail-kind' && kindDrag) {
+      const i = Math.min(BS.TAILS.length - 1, Math.max(0, kindDrag.i0 + Math.round((e.clientX - kindDrag.x0) / KIND_STEP)));
+      if (BS.TAILS[i] !== editor.shape?.tail.kind) editor.setTail(BS.TAILS[i]);
+    } else if (isScale(dragging)) editor.dragScale(dragging, pointerCm(e)[1] + scaleOff);
     else if (dragging) {
       const at = pointer(e);
       editor.drag(dragging, [at[0] + offset[0], at[1] + offset[1]]);
     }
   };
-  const drop = () => {
+  const drop = (e: PointerEvent) => {
+    up(e);
     holdEnd();
     dragging = null;
+    kindDrag = null;
     range = null;
     editor.hot = null;
   };
 </script>
 
-{#snippet handle(p: Point, name: string, label: string, k: number, axis?: Point)}
+{#snippet glyphBox(p: Point, k: number, on: boolean, d: string)}
+  <!-- a shape handle: a small picture of its value between two chevrons, its size fixed on screen -->
+  <g transform="translate({p[0] * k},{p[1] * k}) scale({px},{-px})" class="pointer-events-none">
+    <rect x="-21" y="-12" width="42" height="24" rx="6" stroke-width={on ? 2.2 : 1.6} class="fill-paper stroke-pick" />
+    <path d="M-18,0L-14.5,-3.5V3.5Z M18,0L14.5,-3.5V3.5Z" class="fill-pick" />
+    <path d={d} class={on ? 'fill-pick' : 'fill-pick/80'} />
+  </g>
+{/snippet}
+
+{#snippet handle(p: Point, name: string, label: string, k: number, axis?: Point, glyph?: string)}
   {const on = $derived(dragging === name || editor.hot === name)}
-  {#if axis}
+  {#if glyph}
+    {@render glyphBox(p, k, on, glyph)}
+  {:else if axis}
     <!-- a grip: a two-headed arrow across the feature, pulled along it -->
     {const d = $derived(arrow(p, axis, k))}
     <path d={d} fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width={px * 7} class="pointer-events-none stroke-paper" />
@@ -267,15 +449,15 @@
     data-handle={name}
     cx={p[0] * k}
     cy={p[1] * k}
-    r={px * (axis ? 17 : 13)}
-    class="fill-transparent {axis ? 'cursor-move' : 'cursor-grab'}"
+    r={px * (axis || glyph ? 17 : 13)}
+    class="fill-transparent {glyph ? 'cursor-ew-resize' : axis ? 'cursor-move' : 'cursor-grab'}"
     onpointerdown={(e) => grab(e, name)}
     onpointerenter={() => (editor.hot = name)}
     onpointerleave={() => editor.hot === name && !dragging && (editor.hot = null)}
   ><title>{label}</title></circle>
 {/snippet}
 
-{#snippet tag(p: Point, lines: string[], k: number, anchor: 'start' | 'end' = 'start', dx = 14, dy = 14, strong = false)}
+{#snippet tag(p: Point, lines: string[], k: number, anchor: 'start' | 'middle' | 'end' = 'start', dx = 14, dy = 14, strong = false)}
   <text
     y={-(p[1] * k) - dy * px}
     transform="scale(1,-1)"
@@ -311,19 +493,20 @@
   {/if}
 {/snippet}
 
-<div class="relative min-h-0 flex-1 border-t border-line" bind:clientWidth={width} bind:clientHeight={height} bind:this={stage}>
-  <div class="absolute top-0 transition-[left,right,bottom] duration-200" style:left="{onRight ? 0 : fitted.near}px"
-    style:right="{onRight ? fitted.near : 0}px" style:bottom="{fitted.bottom}px"
-    bind:clientWidth={svgW} bind:clientHeight={svgH}>
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<div class="no-select relative min-h-0 flex-1 border-t border-line" bind:clientWidth={width} bind:clientHeight={height} bind:this={stage}
+  onselectstart={(e) => !(e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLInputElement) && e.preventDefault()}>
+  <div class="absolute inset-0" bind:clientWidth={svgW} bind:clientHeight={svgH}>
   {#if view && editor.breed && editor.built}
     {const k = $derived(editor.k)}
     {const built = $derived(editor.built)}
     <svg
       bind:this={svg}
-      class="block h-full w-full touch-none select-none"
-      viewBox="{view.x} {-view.top} {view.w} {view.top - view.bottom}"
-      preserveAspectRatio={onRight ? 'xMinYMid meet' : 'xMaxYMid meet'}
-      onpointerdown={holdStart}
+      class="block h-full w-full touch-none select-none {panning ? 'cursor-grabbing' : ''}"
+      viewBox="{vb!.x} {-vb!.top} {vb!.w} {vb!.h}"
+      preserveAspectRatio="xMinYMin meet"
+      onpointerdown={down}
+      ondblclick={(e) => e.target === svg && editor.fit()}
       onpointermove={move}
       oncontextmenu={(e) => e.preventDefault()}
       onpointerup={drop}
@@ -333,13 +516,13 @@
     >
       <g transform="scale(1,-1)">
         {#each rows as y (y)}
-          <line x1={view.x} x2={view.x + view.w} y1={y} y2={y} stroke-width={px} class={y % 50 ? 'stroke-grid' : 'stroke-line'} />
+          <line x1={vb!.x} x2={vb!.x + vb!.w} y1={y} y2={y} stroke-width={px} class={y % 50 ? 'stroke-grid' : 'stroke-line'} />
           {#if y % 50 === 0}
-            <text x={view.x + 30 * px} y={-y - 4 * px} font-size={11 * px} class="fill-faint" transform="scale(1,-1)">{y} cm</text>
+            <text x={vb!.x + 30 * px} y={-y - 4 * px} font-size={11 * px} class="fill-faint" transform="scale(1,-1)">{y} cm</text>
           {/if}
         {/each}
         {#each cols as x (x)}
-          <line x1={x} x2={x} y1={0} y2={view.top} stroke-width={px} class="stroke-grid/60" />
+          <line x1={x} x2={x} y1={Math.max(0, vb!.top - vb!.h)} y2={vb!.top} stroke-width={px} class="stroke-grid/60" />
         {/each}
         {#each ghosts as g (g.id)}
           {#each g.parts as [part, p], i (i)}
@@ -354,13 +537,21 @@
         {#each built.parts as [part, p], i (i)}
           <path d={path(p, k)} class={FILL[part]} />
         {/each}
-        <line x1={view.x} x2={view.x + view.w} y1={0} y2={0} stroke-width={1.5 * px} class="stroke-faint" />
+        <line x1={vb!.x} x2={vb!.x + vb!.w} y1={0} y2={0} stroke-width={1.5 * px} class="stroke-faint" />
         {#if editor.show.joints}
           {#each ['fore', 'hind'] as const as leg (leg)}
             <path d={line(built.joints[leg], k)} fill="none" stroke-width={px} class="stroke-pick opacity-60" />
           {/each}
           {@render reach(k)}
-          {#each hs as h (h.id)}{@render handle(h.point, h.id, h.label, k, h.axis)}{/each}
+          {#each hs as h (h.id)}
+            {@render handle(h.point, h.id, h.label, k, h.axis, h.glyph === 'inflate' && editor.shape ? inflateGlyph(editor.shape.trunk.inflate) : undefined)}
+          {/each}
+          {#if kindAt && tailGlyph}
+            {@render handle(kindAt, 'tail-kind', 'Tail shape: drag sideways through the kinds', k, [1, 0], tailGlyph)}
+            {#if dragging === 'tail-kind' && editor.shape}
+              {@render tag(kindAt, [`Tail: ${editor.shape.tail.kind}`, `${kindIndex + 1} of ${BS.TAILS.length}`], k, 'middle', 0, -34, true)}
+            {/if}
+          {/if}
           <!-- the height scale -->
           <line x1={xs} x2={xs} y1={0} y2={k} stroke-width={px * 2} class="pointer-events-none stroke-pick/50" />
           {#each scaleHandles as sh (sh.id)}
@@ -374,7 +565,7 @@
           {/each}
           {#if dragged && reading.length}
             <!-- the values as they change, on whichever side of the handle has room -->
-            {const left = $derived(dragged.point[0] * k > view.x + view.w * 0.55)}
+            {const left = $derived(dragged.point[0] * k > vb!.x + vb!.w * 0.55)}
             {@render tag(dragged.point, reading, k, left ? 'end' : 'start', left ? -18 : 18, 24 + 15 * (reading.length - 1), true)}
           {/if}
         {/if}

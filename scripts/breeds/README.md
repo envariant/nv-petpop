@@ -18,7 +18,9 @@ Tools for judging each breed's head size against its body, to real proportions. 
 
 `head_profiles.py` sees each head mesh from the side (z toward the nose, y up) and traces its outline, ears and nose
 as vectors, with the nearer eye's circle and the head's length (nose tip to the back of the skull), so an outline can
-be drawn at the researched length.
+be drawn at the researched length. It traces finely (20 pixels a mesh unit), smooths each contour along its length to
+take out the pixel steps (the ears and nose, whose inner edges follow the faces' region labels, more than the head) and
+keeps the points every 0.04 units of change, so the outlines draw as smooth splines with their tips intact.
 
 `side_profiles.py` finds a side view of every breed: the photographs on its English Wikipedia article (or the
 Commons category `data/breeds/side_profile_sources.json` names), free ones only (public domain, CC0, CC BY,
@@ -72,8 +74,9 @@ Each breed has a line of versions, numbered from 1, no branches, in one committa
 `data/breeds/dog_body_versions.json`. Clicking "Looks right" or "Needs work" records the next version: the shape, the
 verdict, the notes, the reviewer and the time, and the pose the shape resolves to (each joint in cm: shoulder, elbow,
 wrist and foot; hip, stifle, hock and foot; the nape and the withers; the angle at each joint and each section's
-slope), so the pose can be read without running the geometry. The buttons work only on a shape that is in none of the
-breed's versions: change a parameter first. Clicking a version shows it; changing it and marking it records the next
+slope), so the pose can be read without running the geometry. A changed shape can be marked either way; a shape that
+is already a version can be marked only with the other verdict than its newest version's, which promotes it (or sends
+it back) as the next version, with no change. Clicking a version shows it; changing it and marking it records the next
 version after the latest. Edits between versions are the breed's draft, kept as they are made.
 
 The shape is a few parameters, schema `body-shape-2`, drawn by [packages/body-shape](../../packages/body-shape): the
@@ -89,7 +92,8 @@ withers:
 - head: the breed's mesh outline at its researched size, times a size; its tilt.
 - each leg: a pivot fixed in the trunk, (u, v) from the rump to the brisket and the underline to the topline, so it
   moves with the trunk; three sections (fore: upper arm, forearm, pastern; hind: thigh, second thigh, hock) and a
-  foot, each with a length and a width; the pastern's or hock's slope; where the foot stands from the pivot. The two
+  foot, each with a length and a width (the foot's back sits at the pastern's back, so a longer foot reaches only
+  forward); the pastern's or hock's slope; where the foot stands from the pivot. The two
   upper sections bend to meet the pastern (the elbow back, the stifle forward); a leg that cannot reach the ground
   hangs straight and the page says by how much. "Fit to the ground" scales the two upper sections to reach.
 - tail: kind, angle, length, width.

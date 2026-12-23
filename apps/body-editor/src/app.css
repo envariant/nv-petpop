@@ -41,3 +41,18 @@
   .mark-fix { @apply border-verdict-fix bg-verdict-fix; }
   .mark-draft { @apply border-verdict-fix; }
 }
+
+/* The drawing and what floats on it: a long press (the tail's menu, a held handle) must not select or highlight
+   anything on a tablet. Safari heeds only its own prefixed forms; the notes stay selectable. */
+.no-select,
+.no-select * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.no-select textarea,
+.no-select input {
+  -webkit-user-select: text;
+  user-select: text;
+}

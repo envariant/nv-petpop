@@ -12,7 +12,8 @@ and head (dog_head_profiles.json, dog_head_scale.json).
 Reviewers sign in. Marking a breed "looks right" or "needs work" records a new version of it: the shape, the verdict,
 the notes, who and when, and the pose that shape resolves to (each joint in cm, and the angles at the elbow, wrist,
 stifle and hock), so the pose can be read without running the geometry. A breed's versions are one line, numbered
-from 1, no branches. A shape already in a breed's versions cannot be recorded again: change a parameter first. Edits
+from 1, no branches. A shape already in a breed's versions can be recorded again only with the other verdict than its
+newest version's, which promotes it (or sends it back) without a change; otherwise change a parameter first. Edits
 between versions are kept as the breed's draft (one per breed, whoever made it), so a refresh loses nothing.
 
 Everything is kept in one committable file, data/breeds/dog_body_versions.json (--versions to put it elsewhere). The
@@ -297,6 +298,28 @@ def read_versions(path: Path) -> dict:
     return {"schema": "body-versions-1", "shape_schema": SHAPE_SCHEMA, "breeds": {}}
 
 
+def reset_user(doc: dict, name: str) -> dict[str, dict[str, int]]:
+    """Every version and draft by one reviewer taken out of doc, in place. The versions left are numbered again from 1
+    in their order, so each breed stays one line with no gaps; a breed left with nothing is dropped. Returns, per breed
+    touched, how many versions and drafts went and how many versions stay."""
+    out = {}
+    for bid in list(doc["breeds"]):
+        e = doc["breeds"][bid]
+        keep = [v for v in e["versions"] if v.get("user") != name]
+        gone, draft = len(e["versions"]) - len(keep), int((e.get("draft") or {}).get("user") == name)
+        if not gone and not draft:
+            continue
+        for i, v in enumerate(keep, 1):
+            v["version"] = i
+        e["versions"] = keep
+        if draft:
+            e.pop("draft")
+        if not keep and "draft" not in e:
+            del doc["breeds"][bid]
+        out[bid] = {"versions": gone, "drafts": draft, "left": len(keep)}
+    return out
+
+
 # ---------------------------------------------------------------- the server
 
 def make_server(versions: Path, port: int, state: Path = STATE, host: str = "127.0.0.1",
@@ -429,9 +452,12 @@ def make_server(versions: Path, port: int, state: Path = STATE, host: str = "127
                 with lock:
                     doc = read_versions(versions)
                     e = doc["breeds"].setdefault(bid, {"versions": []})
-                    dup = next((v for v in e["versions"] if same_shape(upgrade(v["shape"], heights[bid]), shape)), None)
-                    if dup:
-                        return self.text(409, f"This shape is already version {dup['version']}: change a parameter first.")
+                    dup = next((v for v in reversed(e["versions"])
+                                if same_shape(upgrade(v["shape"], heights[bid]), shape)), None)
+                    if dup and dup["verdict"] == b["verdict"]:
+                        said = "looks right" if dup["verdict"] == "right" else "needs work"
+                        return self.text(409, f"This shape is already version {dup['version']}, marked {said}: "
+                                              "change a parameter first.")
                     e["versions"].append({"version": len(e["versions"]) + 1, "verdict": b["verdict"], "notes": notes,
                                           "user": self.user(), "created_at": datetime.now(UTC).isoformat(timespec="seconds"),
                                           "shape": canon(shape), "pose": pose(shape)})
@@ -488,8 +514,9 @@ def serve(versions: Path, port: int, host: str, state: Path = STATE) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("command", nargs="?", choices=["serve", "adduser", "users"], default="serve")
-    ap.add_argument("name", nargs="?", help="adduser: the reviewer's name")
+    ap.add_argument("command", nargs="?", choices=["serve", "adduser", "users", "reset-user"], default="serve")
+    ap.add_argument("name", nargs="?", help="adduser, reset-user: the reviewer's name")
+    ap.add_argument("--yes", action="store_true", help="reset-user: do it without asking")
     ap.add_argument("--port", type=int, default=8766)
     ap.add_argument("--host", default="127.0.0.1", help="the address to listen on (default: this computer only)")
     ap.add_argument("--versions", type=Path, default=VERSIONS,
@@ -513,6 +540,27 @@ def main() -> None:
         except ValueError as exc:
             raise SystemExit(str(exc)) from None
         print(f"{a.name} can sign in (kept in {state}/users.json)")
+        return
+    if a.command == "reset-user":
+        if not a.name:
+            raise SystemExit("reset-user NAME")
+        path = a.versions.resolve()
+        doc = read_versions(path)
+        before = json.dumps(doc)
+        report = reset_user(doc, a.name)
+        if not report:
+            raise SystemExit(f"{a.name} has no versions or drafts in {path}")
+        for bid, r in sorted(report.items()):
+            print(f"  {bid}: {r['versions']} version(s), {r['drafts']} draft(s) go; {r['left']} version(s) stay")
+        n, d = sum(r["versions"] for r in report.values()), sum(r["drafts"] for r in report.values())
+        print(f"{a.name}: {n} version(s) and {d} draft(s) in {len(report)} breed(s)")
+        if not a.yes and input(f"Type {a.name} to take them out: ").strip() != a.name:
+            raise SystemExit("nothing changed")
+        backup = state / "backups" / f"{path.stem}-{datetime.now(UTC).strftime('%Y%m%dT%H%M%SZ')}.json"
+        backup.parent.mkdir(parents=True, exist_ok=True)
+        backup.write_text(before)
+        write_json(path, doc)
+        print(f"done; the file as it was is kept in {backup}")
         return
     serve(a.versions.resolve(), a.port, a.host, state)
 

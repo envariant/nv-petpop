@@ -129,6 +129,28 @@ function roundedPolygon(corners, through, radius, n = 10) {
   return pts;
 }
 
+/** How far each leg section's sides bow out at its middle, as a share of its mean width: most on the thigh and the
+ * upper arm, which carry the muscle, least on the pastern and hock. The drawing's alone; no parameter sets it. */
+const BULGE = { fore: [0.16, 0.08, 0.03], hind: [0.22, 0.12, 0.03] };
+const bulged = (w0, w1, bulge, t) => w0 + (w1 - w0) * t + bulge * ((w0 + w1) / 2) * Math.sin(Math.PI * t) ** 2;
+
+/** A leg section from a (w0 wide) to b (w1 wide), its sides bowed out by bulge at the middle and meeting the round
+ * ends along the section, so each end runs into the next section without a step. */
+function limb(a, b, w0, w1, bulge) {
+  const d = unit(sub(b, a)), n = [-d[1], d[0]], ang = Math.atan2(d[1], d[0]), N = 16, one = [], two = [];
+  for (let i = 0; i <= N; i++) {
+    const t = i / N, c = lerp(a, b, t), w = bulged(w0, w1, bulge, t) / 2;
+    one.push(add(c, mul(n, w)));
+    two.push(sub(c, mul(n, w)));
+  }
+  const end = (p, from, r) => {
+    const out = [];
+    for (let i = 1; i < 12; i++) { const t = from - (Math.PI * i) / 12; out.push([p[0] + r * Math.cos(t), p[1] + r * Math.sin(t)]); }
+    return out;
+  };
+  return [...one, ...end(b, ang + Math.PI / 2, w1 / 2), ...two.reverse(), ...end(a, ang - Math.PI / 2, w0 / 2)];
+}
+
 /** A tapered section from a (w0 wide) to b (w1 wide), both ends rounded. */
 function capsule(a, b, w0, w1) {
   const ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
@@ -243,14 +265,20 @@ function legJoints(leg, pivot, kind) {
   return { joints: [pivot, mid, wrist, foot], short: 0, lift: 0 };
 }
 
-function legParts(leg, j) {
-  const [p, m, w, f] = j.joints;
+/** The foot's two end centres: its back sits flush with the back of the pastern, so a longer foot reaches only forward. */
+function footEnds(leg, f) {
   const footH = leg.pastern_w * 0.9;
-  const toe = add(f, [leg.foot * 0.55, 0]), heel = add(f, [-leg.foot * 0.45 + footH / 2, 0]);
+  const heel = add(f, [(footH - leg.pastern_w) / 2, 0]);
+  return { heel, toe: add(heel, [Math.max(leg.foot - footH, 0), 0]), footH };
+}
+
+function legParts(leg, j, kind) {
+  const [p, m, w, f] = j.joints, [b0, b1, b2] = BULGE[kind];
+  const { heel, toe, footH } = footEnds(leg, f);
   return [
-    capsule(p, m, leg.upper_w, leg.lower_w * 1.05),
-    capsule(m, w, leg.lower_w, leg.pastern_w * 1.05),
-    capsule(w, f, leg.pastern_w, footH),
+    limb(p, m, leg.upper_w, leg.lower_w * 1.05, b0),
+    limb(m, w, leg.lower_w, leg.pastern_w * 1.05, b1),
+    limb(w, f, leg.pastern_w, footH, b2),
     capsule(heel, toe, footH, footH * 0.95),
   ];
 }
@@ -320,8 +348,8 @@ function build(s, ctx) {
   const root = tr.tilt([0.03, 1 - 0.04]);
   const tl = tail(s.tail, root);
   parts.push(['body', tl.poly]);
-  const near = { fore: legParts(s.fore, legs.fore), hind: legParts(s.hind, legs.hind) };
-  const away = { fore: near.fore.map(far(-0.08 * f.L)), hind: near.hind.map(far(0.07 * f.L)) };
+  const near = { fore: legParts(s.fore, legs.fore, 'fore'), hind: legParts(s.hind, legs.hind, 'hind') };
+  const away = { fore: near.fore.map(far(-0.035 * f.L)), hind: near.hind.map(far(0.03 * f.L)) };   // the far pair, just behind the near
   away.fore.forEach((p) => parts.push(['far', p]));
   away.hind.forEach((p) => parts.push(['far', p]));
   parts.push(['body', tr.poly]);
@@ -332,27 +360,33 @@ function build(s, ctx) {
   const problems = [];
   for (const k of ['fore', 'hind'])
     if (legs[k].short > 1e-4) problems.push({ leg: k, short: legs[k].short, text: `${GROUPS[k]} is ${legs[k].short.toFixed(3)} H too short to reach the ground` });
-  const toe = (k) => add(legs[k].joints[3], [s[k].foot * 0.55, 0]);
+  const toe = (k) => footEnds(s[k], legs[k].joints[3]).toe;
   // width grips: on each leg section's edge a third of the way down, the fore leg's front, the hind leg's back
   const grips = {};
   for (const k of ['fore', 'hind']) {
     const j = legs[k].joints, side = k === 'fore' ? 1 : -1, leg = s[k], footH = leg.pastern_w * 0.9;
     const sections = [['upper_w', j[0], j[1], leg.upper_w, leg.lower_w * 1.05], ['lower_w', j[1], j[2], leg.lower_w, leg.pastern_w * 1.05],
       ['pastern_w', j[2], j[3], leg.pastern_w, footH]];
-    for (const [key, a, b, w0, w1] of sections) {
+    sections.forEach(([key, a, b, w0, w1], i) => {
       const d = unit(sub(b, a));
       let n = [-d[1], d[0]];
       if (n[0] * side < 0) n = mul(n, -1);
-      const t = key === 'pastern_w' ? 0.4 : 0.35, w = w0 + (w1 - w0) * t;
+      const t = key === 'pastern_w' ? 0.4 : 0.35, w = bulged(w0, w1, BULGE[k][i], t);
       grips[`${k}-${key}`] = { point: add(lerp(a, b, t), mul(n, w / 2)), centre: lerp(a, b, t), axis: n };
-    }
+    });
   }
   grips.tail = tl.grip;
   {                                                          // roundness, for every corner: in the trunk's middle,
     const x = 0.5 * f.L, centre = tr.tilt([x, (f.top(x) + f.bottom(x)) / 2]);   // up and forward the rounder
     const axis = [Math.SQRT1_2, Math.SQRT1_2];
     grips.round = { point: add(centre, mul(axis, 0.3 * s.trunk.round)), centre, axis };
+    // wedge to oblong: in the middle too, under the roundness, pulled toward the rump the fuller the rear
+    const low = tr.tilt([x, f.bottom(x) + 0.28 * (f.top(x) - f.bottom(x))]), back = [-1, 0];
+    grips.inflate = { point: add(low, mul(back, 0.3 * s.trunk.inflate)), centre: low, axis: back };
   }
+  // the tail's kind, a slider of steps: beside the tail's root, behind the rump, on the side the tail is not (below a
+  // raised tail, above a hanging one); by the angle alone, so it stays put while the kinds are stepped through
+  grips.tailKind = { point: add(root, s.tail.angle > 0 ? [-0.12, -0.13] : [-0.1, 0.16]), axis: [1, 0] };
   const anchors = { rump: tr.R, underRump: tr.Q, loin: tr.U, brisket: tr.B, chest: tr.C, nape: tr.N, throat: tr.T,
     nose: hd ? hd.nose : null, tailTip: tl.tip, foreToe: toe('fore'), hindToe: toe('hind') };
   // which outlines are which, front to back, for finding what was pressed: a leg's near and far sections, the tail
@@ -363,12 +397,13 @@ function build(s, ctx) {
 
 // ------------------------------------------------------------------ handles: parameters set by dragging a point
 /** Every point of the drawing that can be dragged, and the parameters it sets. A parameter named here is set on the
- * drawing; only the tail's kind is not. A handle with an axis (a grip) moves along it: the widths, across their
- * section from its centre line, and the roundness, diagonally from the trunk's middle. `at` is the point the drag moves, `shown`
+ * drawing; the tail's kind is too, by its own slider of steps (grips.tailKind), as it is no number. A handle with an
+ * axis (a grip) moves along it: the widths, across their section from its centre line, the roundness diagonally and
+ * wedge to oblong sideways, both from the trunk's middle; a grip with a glyph is drawn as a small picture of its value. `at` is the point the drag moves, `shown`
  * where the handle is drawn when that differs. */
 const HANDLES = [
   { id: 'rump', group: 'trunk', label: 'Rump: the lean', params: [['trunk', 'lean']], at: (b) => b.anchors.rump },
-  { id: 'under-rump', group: 'trunk', label: 'Under the rump: wedge to oblong', params: [['trunk', 'inflate']], at: (b) => b.anchors.underRump },
+  { id: 'inflate', group: 'trunk', label: 'Wedge to oblong: toward the rump the fuller the rear', params: [['trunk', 'inflate']], at: (b) => b.grips.inflate.point, shown: (b) => b.grips.inflate.centre, axis: (b) => b.grips.inflate.axis, glyph: 'inflate' },
   { id: 'loin', group: 'trunk', label: 'Loin: the tuck-up', params: [['trunk', 'tuck']], at: (b) => b.anchors.loin },
   { id: 'brisket', group: 'trunk', label: 'Brisket: length and depth', params: [['trunk', 'length'], ['trunk', 'depth']], at: (b) => b.anchors.brisket },
   { id: 'chest', group: 'trunk', label: 'Point of the shoulder: the forechest', params: [['trunk', 'chest']], at: (b) => b.anchors.chest },
