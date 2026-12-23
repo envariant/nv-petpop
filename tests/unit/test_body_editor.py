@@ -70,20 +70,9 @@ def test_a_shape_is_checked_before_it_is_kept():
             body_editor.check_shape(bad)
     with pytest.raises(ValueError):
         body_editor.check_notes("x" * 5000)
-    # a shape from before the height could change takes its breed's standard height; others pass as they are
-    old = {"schema": "body-shape-1", **{g: {"a": 1.0} for g in body_editor.GROUP_KEYS - {"size"}}}
-    old["tail"] = {"kind": "otter", "angle": -10}
-    up = body_editor.upgrade(old, 57.2)
-    assert up["schema"] == "body-shape-4" and up["size"] == {"height": 57.0} and "size" not in old
-    assert up["head"] == {"a": 1.0, "pivot_x": 0.33, "pivot_y": -0.39} and "pivot_x" not in old["head"]
-    assert body_editor.check_shape(up) is up and body_editor.upgrade(shape, 99) is shape
-    # one from before the head had a pivot keeps its height and gains the pivot it always had
-    two = {**shape, "schema": "body-shape-2", "size": {"height": 61.5}}
-    up2 = body_editor.upgrade(two, 99)
-    assert up2["size"] == {"height": 61.5} and up2["head"]["pivot_x"] == 0.33 and two["schema"] == "body-shape-2"
-    # one from the first pivot keeps its own, moved to where the neck now meets the head (as the package does)
-    three = {**shape, "schema": "body-shape-3", "head": {"a": 1.0, "pivot_x": 0.3, "pivot_y": -0.1}}
-    assert body_editor.upgrade(three, 99)["head"] == {"a": 1.0, "pivot_x": 0.41, "pivot_y": -0.37}
+    # only the current schema: an older shape is refused (the versions file is converted once when it changes)
+    with pytest.raises(ValueError):
+        body_editor.check_shape({**shape, "schema": "body-shape-3"})
     # the same shape to 4 places is the same version
     a = json.loads(json.dumps(shape))
     a["neck"]["a"] = 1.00001
@@ -164,9 +153,8 @@ def test_versions_are_signed_in_numbered_and_never_repeat_a_shape(tmp_path):
         assert 0 < pose["legs"]["hind"]["joints"]["foot"][1] < 5             # the foot on the ground, in cm
 
         assert c.call("POST", "/api/versions/pug", {"shape": start, "verdict": "right"})[0] == 409  # the same again
-        older = {k: v for k, v in start.items() if k != "size"} | {"schema": "body-shape-1",       # from an open old page
-                 "head": {k: v for k, v in start["head"].items() if not k.startswith("pivot_")}}
-        assert c.call("POST", "/api/versions/pug", {"shape": older, "verdict": "right"})[0] == 409  # the same, upgraded
+        older = {**start, "schema": "body-shape-3"}                                         # from an open old page
+        assert c.call("POST", "/api/versions/pug", {"shape": older, "verdict": "right"})[0] == 400  # refused
         code, e = c.call("POST", "/api/versions/pug", {"shape": start, "verdict": "fix", "notes": "on second look"})
         assert code == 200 and e["versions"][-1]["version"] == 2                  # the other verdict, no change: kept
         assert e["versions"][-1]["shape"] == e["versions"][0]["shape"]

@@ -49,12 +49,7 @@ VERSIONS = BREEDS / "dog_body_versions.json"
 STATE = REPO / "var/body-editor"                    # users.json and secret.key: never committed
 # the reference cut-outs of each breed's side-view photographs (scripts/breeds/reference_library.py); not committed
 LIBRARY = REPO / "var/imports/breed-profiles/library"
-SHAPE_SCHEMA = "body-shape-4"
-# 1: no size (its height was the breed's standard); 2: no head pivot; 3: the pivot on the neck's top corner
-OLD_SHAPE_SCHEMAS = ("body-shape-1", "body-shape-2", "body-shape-3")
-HEAD_PIVOT = {"pivot_x": 0.33, "pivot_y": -0.39}       # the pivot that puts a 1 or 2 shape's head where it sat
-PIVOT_3_TO_4 = {"pivot_x": 0.11, "pivot_y": -0.27}     # a 3 shape's pivot, moved to where the neck now meets the head
-PIVOT_RANGE = {"pivot_x": (0.0, 0.8), "pivot_y": (-1.0, 0.6)}
+SHAPE_SCHEMA = "body-shape-4"     # only this schema is taken: when it changes, the versions file is converted once
 TAILS = {"bob", "curled", "sickle", "plume", "sabre", "whip", "otter"}
 GROUP_KEYS = {"size", "trunk", "neck", "head", "fore", "hind", "tail"}
 VERDICTS = {"right", "fix"}
@@ -233,26 +228,6 @@ def canon(o):
 
 def same_shape(a: dict, b: dict) -> bool:
     return json.dumps(canon(a), sort_keys=True) == json.dumps(canon(b), sort_keys=True)
-
-
-def upgrade(shape, height_cm: float):
-    """An older shape in the current schema, as the package's upgrade() makes it: a body-shape-1 shape (from before
-    the height could change) at the breed's standard height; a 1 or 2 shape (from before the head had a pivot) with
-    the pivot that puts its head where it sat; a 3 shape's own pivot moved to where the neck now meets the head. A
-    copy; anything else is returned as it is."""
-    if not isinstance(shape, dict) or shape.get("schema") not in OLD_SHAPE_SCHEMAS:
-        return shape
-    size = shape.get("size")
-    if shape["schema"] == "body-shape-1":
-        size = {"height": round(min(110.0, max(10.0, height_cm)) * 2) / 2}
-    head = shape.get("head")
-    if isinstance(head, dict):
-        if shape["schema"] == "body-shape-3":
-            head = {**head, **{k: round(min(PIVOT_RANGE[k][1], max(PIVOT_RANGE[k][0], head[k] + d)), 4)
-                               for k, d in PIVOT_3_TO_4.items() if isinstance(head.get(k), (int, float))}}
-        else:
-            head = {**head, **HEAD_PIVOT}
-    return {**shape, "schema": SHAPE_SCHEMA, "size": size, "head": head}
 
 
 def check_shape(shape) -> dict:
@@ -480,14 +455,14 @@ def make_server(versions: Path, port: int, state: Path = STATE, host: str = "127
                 return
             try:
                 b = self.body()
-                shape, notes = check_shape(upgrade(b.get("shape"), heights[bid])), check_notes(b.get("notes"))
+                shape, notes = check_shape(b.get("shape")), check_notes(b.get("notes"))
                 if b.get("verdict") not in VERDICTS:
                     raise ValueError("verdict: right or fix")
                 with lock:
                     doc = read_versions(versions)
                     e = doc["breeds"].setdefault(bid, {"versions": []})
                     dup = next((v for v in reversed(e["versions"])
-                                if same_shape(upgrade(v["shape"], heights[bid]), shape)), None)
+                                if same_shape(v["shape"], shape)), None)
                     if dup and dup["verdict"] == b["verdict"]:
                         said = "looks right" if dup["verdict"] == "right" else "needs work"
                         return self.text(409, f"This shape is already version {dup['version']}, marked {said}: "
@@ -510,7 +485,7 @@ def make_server(versions: Path, port: int, state: Path = STATE, host: str = "127
                 return
             try:
                 b = self.body()
-                shape = None if b.get("shape") is None else check_shape(upgrade(b["shape"], heights[bid]))
+                shape = None if b.get("shape") is None else check_shape(b["shape"])
                 notes = check_notes(b.get("notes"))
             except (ValueError, json.JSONDecodeError) as exc:
                 return self.text(400, str(exc))

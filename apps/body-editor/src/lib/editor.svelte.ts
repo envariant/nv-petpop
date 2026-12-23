@@ -158,17 +158,11 @@ export class Editor {
     this.me = null;
     this.signedIn = false;
   }
-  /** versions and drafts kept before the height could change are read at their breed's standard height */
-  #upgrade(id: string, e: Entry): Entry {
-    const h = this.byId[id]?.height_cm ?? 60, up = (s: Shape) => BS.upgrade(s, h) as Shape;
-    return { ...e, versions: (e.versions ?? []).map((v) => ({ ...v, shape: up(v.shape) })),
-      ...(e.draft ? { draft: { ...e.draft, shape: e.draft.shape && up(e.draft.shape) } } : {}) };
-  }
   async load(): Promise<void> {
     try {
       this.data ??= await api<BreedData>('GET', '/api/breeds');
       const all = (await api<{ breeds: Record<string, Entry> }>('GET', '/api/versions')).breeds ?? {};
-      this.entries = Object.fromEntries(Object.entries(all).map(([id, e]) => [id, this.#upgrade(id, e)]));
+      this.entries = all;
     } catch (err) {
       return this.#fail(err);
     }
@@ -307,7 +301,7 @@ export class Editor {
     const fresh = !this.versionOf(id, shape) && !(this.versions(id).length === 0 && shapeKey(shape) === shapeKey(this.start(id)));
     try {
       const e = await api<Entry>('PUT', `/api/drafts/${id}`, { shape: fresh ? shape : null, notes });
-      this.entries = { ...this.entries, [id]: this.#upgrade(id, e) };
+      this.entries = { ...this.entries, [id]: e };
     } catch (err) {
       if (err instanceof Error && !(err instanceof SignedOut)) this.message = `Draft not saved: ${err.message}`;
       else this.#fail(err);
@@ -322,7 +316,7 @@ export class Editor {
     this.#pending = null;
     try {
       const e = await api<Entry>('POST', `/api/versions/${id}`, { shape: $state.snapshot(this.shape), verdict, notes: this.notes });
-      this.entries = { ...this.entries, [id]: this.#upgrade(id, e) };
+      this.entries = { ...this.entries, [id]: e };
       this.notes = '';
       this.message = '';
     } catch (err) {

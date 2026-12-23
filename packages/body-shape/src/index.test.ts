@@ -1,7 +1,7 @@
 // The body shape geometry on every breed's starting shape (make test-web runs it).
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { build, defaults, dragHandle, fitLeg, handleRange, handles, HANDLES, levels, PARAMS, setLevel, upgrade, validate, type Context, type Fit } from './index.js';
+import { build, defaults, dragHandle, fitLeg, handleRange, handles, HANDLES, levels, PARAMS, setLevel, validate, type Context, type Fit } from './index.js';
 
 const data = (name: string) => JSON.parse(readFileSync(new URL(`../../../data/breeds/${name}`, import.meta.url), 'utf8'));
 const fits = data('dog_body_proportions.json').breeds as Record<string, Fit>;
@@ -74,28 +74,10 @@ describe('body-shape-4', () => {
     const drawn = new Set(HANDLES.flatMap((h) => h.params.map(([g, k]) => `${g}.${k}`)));
     expect(PARAMS.filter(([g, k]) => !drawn.has(`${g}.${k}`)).map(([g, k]) => `${g}.${k}`)).toEqual(['size.height']);
   });
-  it('starts each breed at its standard height, and gives an older shape its breed\'s', () => {
+  it('starts each breed at its standard height, and takes only this schema', () => {
     const s = defaults(fits.labrador, ctx('labrador'));
     expect(s.size.height).toBeCloseTo(fits.labrador.height_cm as number, 0);
-    const { size: _size, ...rest } = s;
-    const old = { ...rest, schema: 'body-shape-1' as const };
-    const up = upgrade(old, 57.2);
-    expect(up.schema).toBe('body-shape-4');
-    expect(up.size.height).toBe(57);
-    expect(validate(up)).toEqual([]);
-    expect(old).not.toHaveProperty('size');
-    expect(upgrade(s, 99)).toBe(s);
-    // a body-shape-2 shape keeps its height, and its head meets the neck where it did: drawn the same
-    const { pivot_x: _x, pivot_y: _y, ...head } = s.head;
-    const two = { ...s, schema: 'body-shape-2' as const, head };
-    const up2 = upgrade(two, 99);
-    expect(up2.size.height).toBe(s.size.height);
-    expect(JSON.stringify(build(up2, ctx('labrador')).parts)).toBe(JSON.stringify(build(s, ctx('labrador')).parts));
-    // a body-shape-3 shape keeps its own pivot, moved to where the neck now meets it
-    const three = upgrade({ ...s, schema: 'body-shape-3' as const, head: { ...s.head, pivot_x: 0.3, pivot_y: -0.1 } }, 99);
-    expect(three.schema).toBe('body-shape-4');
-    expect(three.head.pivot_x).toBeCloseTo(0.41, 9);
-    expect(three.head.pivot_y).toBeCloseTo(-0.37, 9);
+    expect(validate({ ...s, schema: 'body-shape-3' })).toEqual(['schema is not body-shape-4']);
   });
   it('moves the brisket and the loin to a height, the feet staying on the ground', () => {
     for (const id of ['labrador', 'dachshund', 'great_dane', 'pug', 'greyhound']) {

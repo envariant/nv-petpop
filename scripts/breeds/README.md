@@ -84,8 +84,7 @@ The shape is a few parameters, schema `body-shape-4`, drawn by [packages/body-sh
 only geometry, which the app imports and the server runs through node (`node packages/body-shape/src/cli.js < breeds.json`). In units of the height at the
 withers:
 
-- size: the height at the withers in cm, which scales the whole dog (body-shape-1 had none; such a shape takes its
-  breed's standard height, as `upgrade` makes it).
+- size: the height at the withers in cm, which scales the whole dog.
 - trunk: length, depth, wedge to oblong (how full the rear is), tuck-up, lean (the trunk turned about the withers;
   above 0 the rump drops), roundness, forechest. The trunk and neck are one shape.
 - neck: its angle and length from the withers to the nape, and its thickness there. The neck does not turn with the
@@ -94,9 +93,12 @@ withers:
   that sits on the neck's pivot point (a quarter of the neck's thickness in from the middle of its flat end, the side
   from the nape to the throat, so it follows from the neck's shape) and that the head tilts about: from the back of
   the skull (0) to the nose (1), and below or above the eye in head depths. It starts at 0.33 and -0.39, the point
-  of the head that sat there in every breed's starting shape before the pivot could move (the median). `upgrade`
-  gives body-shape-1 and -2 shapes that, so their heads sit about where they did, and moves a body-shape-3 shape's
-  pivot (then on the neck's top corner) by the difference.
+  of the head that sat there in every breed's starting shape before the pivot could move (the median).
+
+Only shapes of the current schema are read, by the app and the server alike: when the schema changes, the stored
+versions and drafts are converted once (with a backup in `var/body-editor/backups/`) rather than on every read.
+body-shape-4's conversion gave the 24 versions from before the pivot the starting pivot, and moved the few made with
+the first pivot by the difference between its point on the neck and the current one.
 - each leg: a pivot fixed in the trunk, (u, v) from the rump to the brisket and the underline to the topline, so it
   moves with the trunk; three sections (fore: upper arm, forearm, pastern; hind: thigh, second thigh, hock) and a
   foot, each with a length and a width (the foot's back sits at the pastern's back, so a longer foot reaches only

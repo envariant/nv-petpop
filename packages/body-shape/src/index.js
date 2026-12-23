@@ -3,9 +3,8 @@
 // dependencies, browser or node; its types are in index.d.ts.
 //
 // Units: the height at the withers is 1 (H); x points to the nose, y up, the ground at y = 0, the rump at x = 0.
-// size.height is that height in cm (body-shape-2; a body-shape-1 shape had none and took its breed's standard): it
-// scales the whole dog, head and all, and nothing else depends on it. body-shape-3 added the head's pivot (below), and
-// body-shape-4 moved the point of the neck it sits on to where it is now.
+// size.height is that height in cm: it scales the whole dog, head and all, and nothing else depends on it. Only
+// shapes of this schema are read: when it changes, the stored versions are converted once, not on every read.
 //
 // The trunk is one primitive, trunk and neck together: a rounded polygon from the rump over the withers up the neck
 // to the nape, down the throat and the chest to the brisket, back along the underline and up the rear.
@@ -25,15 +24,11 @@
 // back of the skull (0) to the nose (1), pivot_y below (-) or above the eye's centre in head depths; moving it
 // slides the head over the apex, the neck unchanged.
 const SCHEMA = 'body-shape-4';
-const OLD_SCHEMAS = ['body-shape-1', 'body-shape-2', 'body-shape-3'];
 /** how far the head's pivot sits in from the middle of the neck's flat end, along its normal, in neck thicknesses */
 const NECK_IN = 0.25;
-/** the head's pivot to start from: the point of the head that sat on the middle of the neck's end in the breeds'
- * starting shapes before the pivot could move (the median over every breed; half of them within 0.04 and 0.12) */
+/** the head's pivot to start from: the point of the head that sat on the neck's pivot point in the breeds' starting
+ * shapes before the pivot could move (the median over every breed) */
 const PIVOT = { pivot_x: 0.33, pivot_y: -0.39 };
-/** a body-shape-3 pivot was the point of the head on the neck's top corner, about this far back and up of the one
- * now on the neck */
-const PIVOT_3_TO_4 = { pivot_x: 0.11, pivot_y: -0.27 };
 const TAILS = ['bob', 'curled', 'sickle', 'plume', 'sabre', 'whip', 'otter'];
 
 // Every parameter: group, key, label, min, max, step, unit (H: a fraction of the height, shown in cm too).
@@ -638,19 +633,6 @@ function validate(s) {
 }
 
 // ------------------------------------------------------------------ the height scale
-/** A shape in the current schema: a body-shape-1 shape takes its breed's standard height. A copy; the input stays. */
-function upgrade(s, heightCm) {
-  if (!s || !OLD_SCHEMAS.includes(s.schema)) return s;
-  const size = s.schema === 'body-shape-1' ? { height: +(Math.round(clamp(heightCm, 10, 110) * 2) / 2).toFixed(1) } : s.size;
-  let head = { ...s.head, ...PIVOT };                         // 1 and 2: the head where it always sat, near enough
-  if (s.schema === 'body-shape-3') {                         // 3: its own pivot, moved to the neck's new point
-    const [, , , xlo, xhi] = SPEC['head.pivot_x'], [, , , ylo, yhi] = SPEC['head.pivot_y'];
-    head = { ...s.head, pivot_x: r4(clamp(s.head.pivot_x + PIVOT_3_TO_4.pivot_x, xlo, xhi)),
-      pivot_y: r4(clamp(s.head.pivot_y + PIVOT_3_TO_4.pivot_y, ylo, yhi)) };
-  }
-  return { ...s, schema: SCHEMA, size, head };
-}
-
 /** Where the body meets the legs, in H: the brisket (the chest's floor, where the fore leg leaves the body) and the
  * loin (the underline at the tuck-up, where the hind leg leaves it). */
 function levels(built) {
@@ -696,4 +678,4 @@ function keepGrounded(before, after, ctx) {
   return after;
 }
 
-export { SCHEMA, PARAMS, GROUPS, TAILS, HANDLES, build, defaults, fitLeg, validate, frame, pivotAt, rot, headScale, handles, handleRange, dragHandle, upgrade, levels, setLevel };
+export { SCHEMA, PARAMS, GROUPS, TAILS, HANDLES, build, defaults, fitLeg, validate, frame, pivotAt, rot, headScale, handles, handleRange, dragHandle, levels, setLevel };

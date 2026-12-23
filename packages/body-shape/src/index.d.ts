@@ -101,9 +101,6 @@ export function handleRange(shape: Shape, ctx: Context | null, id: string, n?: n
 };
 /** Solve the handle's parameters so it lands as near the target as their ranges allow; changes the shape in place. */
 export function dragHandle(shape: Shape, ctx: Context | null, id: string, target: Point, iterations?: number): Shape;
-/** A shape in the current schema: a body-shape-1 shape (no size) takes the breed's standard height; a 1 or 2 shape's
- * head takes the pivot that puts it where it sat; a 3 shape's pivot moves to the neck's new point. */
-export function upgrade<T>(shape: T, heightCm: number): T extends { schema: 'body-shape-1' | 'body-shape-2' | 'body-shape-3' } ? Shape : T;
 /** Where the body meets the legs, in H: the brisket and the loin. */
 export function levels(built: Built): { brisket: number; loin: number };
 /** The brisket or loin moved to height y (in H) by the depth or the tuck-up, both legs refitted to the ground. */
