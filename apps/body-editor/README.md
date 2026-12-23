@@ -66,7 +66,10 @@ Give each reviewer their own name and a long password (`make body-editor-user NA
   scaled with the pivot's height (`setLevel` in packages/body-shape). The header gives the height, and the breed
   standard's when they differ.
 - Every value has a handle on the drawing (`HANDLES` in packages/body-shape): the rump, the loin, the brisket and the
-  point of the shoulder; the nape and throat; the nose; each leg's
+  point of the shoulder; the throat; the neck's length (an arrow along the neck); the head's eye (swings the head
+  about the withers: the neck's angle); the head's pivot (a ring with a cross: where in the head the neck's peak
+  reaches, and what the head tilts about; dragging it moves the pivot within the head while the head stays put and
+  the neck reaches to it, and while dragging the area it can go is outlined on the head); the nose; each leg's
   pivot, elbow or stifle, wrist or hock, foot and toe; the tail's tip. Dragging one solves just its own values so the
   point lands where it is dropped (within their ranges). Each width is a two-headed arrow on its section's centre
   line (the line joining its joints), pulled across it: outward (the fore leg's front, the hind leg's back, the

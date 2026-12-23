@@ -1,4 +1,4 @@
-// Types for index.js: a dog's side view from a few parameters (schema body-shape-1).
+// Types for index.js: a dog's side view from a few parameters (schema body-shape-3).
 export type Point = [number, number];
 export type Part = 'far' | 'body' | 'head' | 'ear' | 'dark';
 export type TailKind = 'bob' | 'curled' | 'sickle' | 'plume' | 'sabre' | 'whip' | 'otter';
@@ -13,12 +13,14 @@ export interface Leg {
   pastern: number; pastern_w: number; pastern_angle: number; foot: number; stance: number;
 }
 export interface Shape {
-  schema: 'body-shape-2';
+  schema: 'body-shape-3';
   /** the height at the withers in cm: the whole dog scales with it */
   size: { height: number };
   trunk: { length: number; depth: number; inflate: number; tuck: number; lean: number; round: number; chest: number };
   neck: { angle: number; length: number; thick: number };
-  head: { size: number; tilt: number };
+  /** pivot_x, pivot_y: the point of the head the neck reaches and the head tilts about, from the back of the skull (0)
+   * to the nose (1), and below (-) or above the eye in head depths */
+  head: { size: number; tilt: number; pivot_x: number; pivot_y: number };
   fore: Leg;
   hind: Leg;
   tail: { kind: TailKind; angle: number; length: number; width: number };
@@ -48,6 +50,8 @@ export interface Built {
   /** points the handles sit on: the trunk's corners, the nape and throat, the nose (with a head), the tail's tip, toes */
   anchors: Record<'rump' | 'underRump' | 'loin' | 'brisket' | 'chest' | 'nape' | 'throat' | 'tailTip' | 'foreToe' | 'hindToe', Point> & {
     nose: Point | null;
+    /** the eye's centre (with a head): the handle that swings the head about the withers */
+    eye: Point | null;
   };
   /** where each width (and the roundness, wedge to oblong, and the tail's kind) can be pulled, and the direction */
   grips: Record<string, { point: Point; axis: Point; centre?: Point }>;
@@ -71,9 +75,13 @@ export interface Handle {
   /** drawn as a small picture of its value instead of an arrow */
   glyph?: 'inflate';
   head?: boolean;
+  /** the head's pivot: dragging it moves the pivot within the head and the neck to it, the head held still */
+  pivot?: boolean;
+  /** parameters a drag changes besides its own (the pivot's: the neck's angle and length, so the head stays put) */
+  also?: [Group, string][];
 }
 
-export const SCHEMA: 'body-shape-2';
+export const SCHEMA: 'body-shape-3';
 export const PARAMS: Param[];
 export const GROUPS: Record<Group, string>;
 export const TAILS: TailKind[];
@@ -94,8 +102,9 @@ export function handleRange(shape: Shape, ctx: Context | null, id: string, n?: n
 };
 /** Solve the handle's parameters so it lands as near the target as their ranges allow; changes the shape in place. */
 export function dragHandle(shape: Shape, ctx: Context | null, id: string, target: Point, iterations?: number): Shape;
-/** A shape in the current schema: a body-shape-1 shape (no size) takes the breed's standard height. */
-export function upgrade<T>(shape: T, heightCm: number): T extends { schema: 'body-shape-1' } ? Shape : T;
+/** A shape in the current schema: a body-shape-1 shape (no size) takes the breed's standard height, and an older
+ * shape's head meets its neck where it always did. */
+export function upgrade<T>(shape: T, heightCm: number): T extends { schema: 'body-shape-1' | 'body-shape-2' } ? Shape : T;
 /** Where the body meets the legs, in H: the brisket and the loin. */
 export function levels(built: Built): { brisket: number; loin: number };
 /** The brisket or loin moved to height y (in H) by the depth or the tuck-up, both legs refitted to the ground. */

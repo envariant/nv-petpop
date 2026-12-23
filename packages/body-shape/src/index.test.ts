@@ -10,7 +10,7 @@ const scale = data('dog_head_scale.json').breeds;
 const ctx = (id: string): Context => ({ head: heads[id], headLengthCm: scale[id].head_cm.length,
   headSeen: (fits[id].head_seen as number) ?? 1, heightCm: fits[id].height_cm });
 
-describe('body-shape-2', () => {
+describe('body-shape-3', () => {
   it('starts every breed valid, standing, with every part', () => {
     for (const id of Object.keys(fits)) {
       const s = defaults(fits[id], ctx(id));
@@ -64,7 +64,7 @@ describe('body-shape-2', () => {
           expect(Math.abs(moved - 0.02), `${id} ${h.id}`).toBeLessThan(0.003);
         }
         else expect(miss, `${id} ${h.id}`).toBeLessThan(was);
-        const own = new Set(h.params.map(([g, k]) => `${g}.${k}`));
+        const own = new Set([...h.params, ...(h.also ?? [])].map(([g, k]) => `${g}.${k}`));
         const b = JSON.parse(before);
         for (const [g, k] of PARAMS) if (!own.has(`${g}.${k}`)) expect(s[g][k], `${id} ${h.id} ${g}.${k}`).toBe(b[g][k]);
       }
@@ -80,11 +80,17 @@ describe('body-shape-2', () => {
     const { size: _size, ...rest } = s;
     const old = { ...rest, schema: 'body-shape-1' as const };
     const up = upgrade(old, 57.2);
-    expect(up.schema).toBe('body-shape-2');
+    expect(up.schema).toBe('body-shape-3');
     expect(up.size.height).toBe(57);
     expect(validate(up)).toEqual([]);
     expect(old).not.toHaveProperty('size');
     expect(upgrade(s, 99)).toBe(s);
+    // a body-shape-2 shape keeps its height, and its head meets the neck where it did: drawn the same
+    const { pivot_x: _x, pivot_y: _y, ...head } = s.head;
+    const two = { ...s, schema: 'body-shape-2' as const, head };
+    const up2 = upgrade(two, 99);
+    expect(up2.size.height).toBe(s.size.height);
+    expect(JSON.stringify(build(up2, ctx('labrador')).parts)).toBe(JSON.stringify(build(s, ctx('labrador')).parts));
   });
   it('moves the brisket and the loin to a height, the feet staying on the ground', () => {
     for (const id of ['labrador', 'dachshund', 'great_dane', 'pug', 'greyhound']) {
@@ -129,9 +135,30 @@ describe('body-shape-2', () => {
   });
   it('keeps a handle inside its ranges when dragged far away', () => {
     const c = ctx('labrador');
-    const s = dragHandle(defaults(fits.labrador, c), c, 'nape', [10, 10]);
+    const s = dragHandle(defaults(fits.labrador, c), c, 'neck-length', [10, 10]);
     expect(validate(s)).toEqual([]);
     expect(s.neck.length).toBe(0.9);
+    const p = dragHandle(defaults(fits.labrador, c), c, 'head-pivot', [10, 10]);
+    expect(validate(p)).toEqual([]);
+    expect(p.head.pivot_x).toBe(0.8);
+  });
+  it('moves the head\'s pivot within the head, the head held still and the neck reaching it', () => {
+    for (const id of ['labrador', 'pug', 'great_dane', 'greyhound']) {
+      const c = ctx(id), s = defaults(fits[id], c), b = build(s, c);
+      const headOf = (x: ReturnType<typeof build>) => x.parts.find(([p]) => p === 'head')![1];
+      const before = headOf(b), eye = b.anchors.eye!;
+      // the pivot to a point between where it is and the eye
+      const target: [number, number] = [(b.anchors.nape[0] + eye[0]) / 2, (b.anchors.nape[1] + eye[1]) / 2];
+      dragHandle(s, c, 'head-pivot', target);
+      const a = build(s, c);
+      expect(Math.hypot(a.anchors.nape[0] - target[0], a.anchors.nape[1] - target[1]), id).toBeLessThan(0.003);
+      const moved = Math.max(...headOf(a).map((q, i) => Math.hypot(q[0] - before[i][0], q[1] - before[i][1])));
+      expect(moved, id).toBeLessThan(0.003);
+      // and the head now tilts about the new pivot: the pivot stays put as the nose rises
+      s.head.tilt += 10;
+      const t = build(s, c).anchors.nape;
+      expect(Math.hypot(t[0] - a.anchors.nape[0], t[1] - a.anchors.nape[1]), id).toBeLessThan(1e-9);
+    }
   });
   it('is quick enough to follow the pointer', () => {
     const c = ctx('labrador');

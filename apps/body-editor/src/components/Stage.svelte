@@ -227,7 +227,7 @@
   }
   const reading = $derived(
     grabbed && editor.shape
-      ? grabbed.params.map(([g, k]) => { const sp = specOf([g, k]); return `${sp[2]} ${value(sp, (editor.shape![g] as Record<string, number>)[k])}`; })
+      ? [...grabbed.params, ...(grabbed.also ?? [])].map(([g, k]) => { const sp = specOf([g, k]); return `${sp[2]} ${value(sp, (editor.shape![g] as Record<string, number>)[k])}`; })
       : [],
   );
   const dragged = $derived(dragging ? hs.find((h) => h.id === dragging) ?? null : null);
@@ -529,6 +529,14 @@
     <path d={d} fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width={px * 7} class="pointer-events-none stroke-paper" />
     <path d={d} fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width={px * (on ? 3.2 : 2.4)}
       class="pointer-events-none stroke-pick" />
+  {:else if name === 'head-pivot'}
+    <!-- a pivot: a ring with a cross through it, what the head turns about -->
+    {const r = $derived(px * (on ? 9.5 : 8))}
+    <circle cx={p[0] * k} cy={p[1] * k} r={r} stroke-width={px * 2}
+      class="pointer-events-none stroke-pick {on ? 'fill-pick/25' : 'fill-paper/80'}" />
+    <path d="M{p[0] * k - r * 1.45},{p[1] * k}H{p[0] * k + r * 1.45}M{p[0] * k},{p[1] * k - r * 1.45}V{p[1] * k + r * 1.45}"
+      stroke-width={px * 1.6} class="pointer-events-none stroke-pick" />
+    <circle cx={p[0] * k} cy={p[1] * k} r={px * 2} class="pointer-events-none fill-pick" />
   {:else}
     <circle cx={p[0] * k} cy={p[1] * k} r={px * (on ? 8.5 : 6.5)} stroke-width={px * 2}
       class="pointer-events-none stroke-pick {on ? 'fill-pick' : 'fill-paper'}" />

@@ -61,7 +61,7 @@ def test_a_leg_too_short_says_so_and_fitting_it_brings_the_foot_down():
 
 
 def test_a_shape_is_checked_before_it_is_kept():
-    shape = {"schema": "body-shape-2", **{g: {"a": 1.0} for g in body_editor.GROUP_KEYS}}
+    shape = {"schema": "body-shape-3", **{g: {"a": 1.0} for g in body_editor.GROUP_KEYS}}
     shape["tail"] = {"kind": "otter", "angle": -10}
     assert body_editor.check_shape(shape) is shape
     for bad in ({**shape, "schema": "x"}, {**shape, "tail": {"kind": "fan"}}, {**shape, "neck": {"angle": "steep"}},
@@ -74,8 +74,13 @@ def test_a_shape_is_checked_before_it_is_kept():
     old = {"schema": "body-shape-1", **{g: {"a": 1.0} for g in body_editor.GROUP_KEYS - {"size"}}}
     old["tail"] = {"kind": "otter", "angle": -10}
     up = body_editor.upgrade(old, 57.2)
-    assert up["schema"] == "body-shape-2" and up["size"] == {"height": 57.0} and "size" not in old
+    assert up["schema"] == "body-shape-3" and up["size"] == {"height": 57.0} and "size" not in old
+    assert up["head"] == {"a": 1.0, "pivot_x": 0.22, "pivot_y": -0.12} and "pivot_x" not in old["head"]
     assert body_editor.check_shape(up) is up and body_editor.upgrade(shape, 99) is shape
+    # one from before the head had a pivot keeps its height and gains the pivot it always had
+    two = {**shape, "schema": "body-shape-2", "size": {"height": 61.5}}
+    up2 = body_editor.upgrade(two, 99)
+    assert up2["size"] == {"height": 61.5} and up2["head"]["pivot_x"] == 0.22 and two["schema"] == "body-shape-2"
     # the same shape to 4 places is the same version
     a = json.loads(json.dumps(shape))
     a["neck"]["a"] = 1.00001
@@ -156,7 +161,8 @@ def test_versions_are_signed_in_numbered_and_never_repeat_a_shape(tmp_path):
         assert 0 < pose["legs"]["hind"]["joints"]["foot"][1] < 5             # the foot on the ground, in cm
 
         assert c.call("POST", "/api/versions/pug", {"shape": start, "verdict": "right"})[0] == 409  # the same again
-        older = {k: v for k, v in start.items() if k != "size"} | {"schema": "body-shape-1"}     # from an open old page
+        older = {k: v for k, v in start.items() if k != "size"} | {"schema": "body-shape-1",       # from an open old page
+                 "head": {k: v for k, v in start["head"].items() if not k.startswith("pivot_")}}
         assert c.call("POST", "/api/versions/pug", {"shape": older, "verdict": "right"})[0] == 409  # the same, upgraded
         code, e = c.call("POST", "/api/versions/pug", {"shape": start, "verdict": "fix", "notes": "on second look"})
         assert code == 200 and e["versions"][-1]["version"] == 2                  # the other verdict, no change: kept

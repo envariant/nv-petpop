@@ -5,7 +5,7 @@
     npm run start -w @petpop/body-editor        # the app built, served by this alone on :8766 (make body-editor-start)
     .venv/bin/python apps/body-editor/server/body_editor.py adduser NAME    # a reviewer (asks for a password)
 
-Each breed is drawn in primitives from a few parameters (schema body-shape-2, packages/body-shape, the one geometry
+Each breed is drawn in primitives from a few parameters (schema body-shape-3, packages/body-shape, the one geometry
 the app draws with and this runs through node). A breed starts from its fitted proportions (dog_body_proportions.json)
 and head (dog_head_profiles.json, dog_head_scale.json).
 
@@ -49,8 +49,9 @@ VERSIONS = BREEDS / "dog_body_versions.json"
 STATE = REPO / "var/body-editor"                    # users.json and secret.key: never committed
 # the reference cut-outs of each breed's side-view photographs (scripts/breeds/reference_library.py); not committed
 LIBRARY = REPO / "var/imports/breed-profiles/library"
-SHAPE_SCHEMA = "body-shape-2"
-OLD_SHAPE_SCHEMA = "body-shape-1"         # no size: its height was the breed's standard
+SHAPE_SCHEMA = "body-shape-3"
+OLD_SHAPE_SCHEMAS = ("body-shape-1", "body-shape-2")   # 1: no size (its height was the breed's standard); 2: no head pivot
+HEAD_PIVOT = {"pivot_x": 0.22, "pivot_y": -0.12}       # where a body-shape-2 head met its neck
 TAILS = {"bob", "curled", "sickle", "plume", "sabre", "whip", "otter"}
 GROUP_KEYS = {"size", "trunk", "neck", "head", "fore", "hind", "tail"}
 VERDICTS = {"right", "fix"}
@@ -232,11 +233,16 @@ def same_shape(a: dict, b: dict) -> bool:
 
 
 def upgrade(shape, height_cm: float):
-    """A body-shape-1 shape (from before the height could change) in the current schema, at the breed's standard
-    height, as the package's upgrade() makes it. A copy; anything else is returned as it is."""
-    if not isinstance(shape, dict) or shape.get("schema") != OLD_SHAPE_SCHEMA:
+    """An older shape in the current schema, as the package's upgrade() makes it: a body-shape-1 shape (from before
+    the height could change) at the breed's standard height; a body-shape-1 or -2 shape (from before the head had a
+    pivot) with its head meeting the neck where it always did. A copy; anything else is returned as it is."""
+    if not isinstance(shape, dict) or shape.get("schema") not in OLD_SHAPE_SCHEMAS:
         return shape
-    return {**shape, "schema": SHAPE_SCHEMA, "size": {"height": round(min(110.0, max(10.0, height_cm)) * 2) / 2}}
+    size = shape.get("size")
+    if shape["schema"] == "body-shape-1":
+        size = {"height": round(min(110.0, max(10.0, height_cm)) * 2) / 2}
+    head = {**HEAD_PIVOT, **shape["head"]} if isinstance(shape.get("head"), dict) else shape.get("head")
+    return {**shape, "schema": SHAPE_SCHEMA, "size": size, "head": head}
 
 
 def check_shape(shape) -> dict:

@@ -1,10 +1,10 @@
-// A dog's side view from a few parameters (schema body-shape-2): the one geometry the body editor draws
+// A dog's side view from a few parameters (schema body-shape-3): the one geometry the body editor draws
 // (apps/body-editor) and the scripts read (node packages/body-shape/src/cli.js < input.json). Plain JavaScript, no
 // dependencies, browser or node; its types are in index.d.ts.
 //
 // Units: the height at the withers is 1 (H); x points to the nose, y up, the ground at y = 0, the rump at x = 0.
 // size.height is that height in cm (body-shape-2; a body-shape-1 shape had none and took its breed's standard): it
-// scales the whole dog, head and all, and nothing else depends on it.
+// scales the whole dog, head and all, and nothing else depends on it. body-shape-3 added the head's pivot (below).
 //
 // The trunk is one primitive, trunk and neck together: a rounded polygon from the rump over the withers up the neck
 // to the nape, down the throat and the chest to the brisket, back along the underline and up the rear.
@@ -18,9 +18,14 @@
 // stands on the ground at `stance` from the pivot; the pastern (or hock) rises from it at its angle from the
 // vertical, and the two upper sections bend to meet it, the elbow back, the stifle forward. A leg too short to
 // reach the ground hangs straight, and says by how much.
-// The head is the breed's own mesh outline at its researched length (times size), its nape on the neck's, tilted.
-const SCHEMA = 'body-shape-2';
-const OLD_SCHEMA = 'body-shape-1';
+// The head is the breed's own mesh outline at its researched length (times size), tilted about its pivot: the point
+// of the head the neck's peak (the nape) reaches, (pivot_x, pivot_y): pivot_x from the back of the skull (0) to the
+// nose (1), pivot_y below (-) or above the eye's centre in head depths. It sits on the nape, so moving it within
+// the head moves where the neck ends, and the head with it, unless the neck is set to reach it (dragHandle does).
+const SCHEMA = 'body-shape-3';
+const OLD_SCHEMAS = ['body-shape-1', 'body-shape-2'];
+/** where a body-shape-2 head met its neck: a little ahead of the back of the skull, under the eye */
+const PIVOT = { pivot_x: 0.22, pivot_y: -0.12 };
 const TAILS = ['bob', 'curled', 'sickle', 'plume', 'sabre', 'whip', 'otter'];
 
 // Every parameter: group, key, label, min, max, step, unit (H: a fraction of the height, shown in cm too).
@@ -38,6 +43,8 @@ const PARAMS = [
   ['neck', 'thick', 'Neck thickness', 0.08, 0.7, 0.01, 'H'],
   ['head', 'size', 'Head size', 0.5, 2, 0.01, 'x'],
   ['head', 'tilt', 'Head tilt, nose up', -45, 45, 1, 'deg'],
+  ['head', 'pivot_x', 'Pivot, back of the skull to the nose', 0, 0.8, 0.01, ''],
+  ['head', 'pivot_y', 'Pivot, below or above the eye', -1, 0.6, 0.01, ''],
   ['fore', 'u', 'Pivot, rump to chest', 0.5, 1.05, 0.01, ''],
   ['fore', 'v', 'Pivot, belly to back', 0, 1, 0.01, ''],
   ['fore', 'upper', 'Upper arm length', 0.02, 0.8, 0.005, 'H'],
@@ -317,14 +324,36 @@ function along(points, w0, w1, at) {
 /** The head's mesh units to H, as the head looks (its researched length times how much larger it looks). */
 const headScale = (ctx, size) => (ctx.headLengthCm * ctx.headSeen * size) / ctx.head.length / ctx.heightCm;
 
-/** The point of the mesh outline that sits on the nape: a little ahead of the back of the skull, under the eye. */
-function napeOf(h) {
+/** The head's pivot in the mesh's own units: the point that sits on the nape. */
+function napeOf(h, hs = PIVOT) {
   const [tz] = h.nose_tip;
-  return [h.back + 0.22 * (tz - h.back), h.eye.centre[1] - 0.12 * h.depth];
+  return [h.back + hs.pivot_x * (tz - h.back), h.eye.centre[1] + hs.pivot_y * h.depth];
+}
+
+/** Where the head's pivot would sit with these values, the head held where it is now (in H). */
+function pivotSpot(s, ctx, N, vals) {
+  const h = ctx.head, k = headScale(ctx, s.head.size);
+  const now = napeOf(h, s.head), then = napeOf(h, { pivot_x: vals[0], pivot_y: vals[1] });
+  return add(N, mul(rot(sub(then, now), [0, 0], rad(s.head.tilt)), k));
+}
+
+/** The head's pivot dragged to the target: it moves within the head, the head stays put, and the neck reaches it. */
+function movePivot(s, ctx, target) {
+  const h = ctx.head, k = headScale(ctx, s.head.size), tilt = rad(s.head.tilt);
+  const f = frame(s.trunk), { N, W } = trunk(s, f);
+  const m = add(napeOf(h, s.head), mul(rot(sub(target, N), [0, 0], -tilt), 1 / k));     // the target in the mesh
+  const [tz] = h.nose_tip;
+  const [, , , xlo, xhi] = SPEC['head.pivot_x'], [, , , ylo, yhi] = SPEC['head.pivot_y'];
+  const to = { pivot_x: r4(clamp((m[0] - h.back) / (tz - h.back), xlo, xhi)), pivot_y: r4(clamp((m[1] - h.eye.centre[1]) / h.depth, ylo, yhi)) };
+  const N2 = pivotSpot(s, ctx, N, [to.pivot_x, to.pivot_y]), d = sub(N2, W);
+  Object.assign(s.head, to);
+  s.neck.angle = r4(clamp((Math.atan2(d[1], d[0]) * 180) / Math.PI, SPEC['neck.angle'][3], SPEC['neck.angle'][4]));
+  s.neck.length = r4(clamp(len(d), SPEC['neck.length'][3], SPEC['neck.length'][4]));
+  return s;
 }
 
 function head(s, ctx, N) {
-  const h = ctx.head, k = headScale(ctx, s.head.size), nape = napeOf(h), tilt = rad(s.head.tilt);
+  const h = ctx.head, k = headScale(ctx, s.head.size), nape = napeOf(h, s.head), tilt = rad(s.head.tilt);
   const place = (poly) => poly.map(([z, y]) => rot([N[0] + (z - nape[0]) * k, N[1] + (y - nape[1]) * k], N, tilt));
   const [cz, cy] = h.eye.centre, ec = place([[cz, cy]])[0], er = h.eye.radius * k;
   const eye = [];
@@ -332,6 +361,7 @@ function head(s, ctx, N) {
   return {
     parts: [['head', place(h.outline)], ...h.ears.map((e) => ['ear', place(e)]), ...h.nose.map((n) => ['dark', place(n)]), ['dark', eye]],
     nose: place([h.nose_tip])[0],
+    eye: ec,
   };
 }
 
@@ -376,6 +406,10 @@ function build(s, ctx) {
     });
   }
   grips.tail = tl.grip;
+  {                                                          // the neck's length: an arrow along the neck, in its middle
+    const centre = mul(add(add(tr.W, tr.N), add(tr.T, tr.C)), 0.25);
+    grips.neck = { point: centre, centre, axis: unit(sub(tr.N, tr.W)) };
+  }
   {                                                          // roundness, for every corner: in the trunk's middle,
     const x = 0.5 * f.L, centre = tr.tilt([x, (f.top(x) + f.bottom(x)) / 2]);   // up and forward the rounder
     const axis = [Math.SQRT1_2, Math.SQRT1_2];
@@ -390,7 +424,7 @@ function build(s, ctx) {
     grips.tailKind = { point: [(Math.min(...xs) + Math.max(...xs)) / 2, top + 0.08], axis: [1, 0] };
   }
   const anchors = { rump: tr.R, underRump: tr.Q, loin: tr.U, brisket: tr.B, chest: tr.C, nape: tr.N, throat: tr.T,
-    nose: hd ? hd.nose : null, tailTip: tl.tip, foreToe: toe('fore'), hindToe: toe('hind') };
+    nose: hd ? hd.nose : null, eye: hd ? hd.eye : null, tailTip: tl.tip, foreToe: toe('fore'), hindToe: toe('hind') };
   // which outlines are which, front to back, for finding what was pressed: a leg's near and far sections, the tail
   const regions = { fore: [...near.fore, ...away.fore], hind: [...near.hind, ...away.hind], tail: [tl.poly], trunk: [tr.poly] };
   return { parts, pivots, joints: { fore: legs.fore.joints, hind: legs.hind.joints }, nape: tr.N, withers: tr.W, anchors,
@@ -410,7 +444,9 @@ const HANDLES = [
   { id: 'brisket', group: 'trunk', label: 'Brisket: length and depth', params: [['trunk', 'length'], ['trunk', 'depth']], at: (b) => b.anchors.brisket },
   { id: 'chest', group: 'trunk', label: 'Point of the shoulder: the forechest', params: [['trunk', 'chest']], at: (b) => b.anchors.chest },
   { id: 'round', group: 'trunk', label: 'Roundness of every corner: up and forward the rounder', params: [['trunk', 'round']], at: (b) => b.grips.round.point, shown: (b) => b.grips.round.centre, axis: (b) => b.grips.round.axis },
-  { id: 'nape', group: 'neck', label: 'Nape: neck angle and length', params: [['neck', 'angle'], ['neck', 'length']], at: (b) => b.anchors.nape },
+  { id: 'neck-length', group: 'neck', label: 'Neck length: along the neck', params: [['neck', 'length']], at: (b) => b.grips.neck.point, axis: (b) => b.grips.neck.axis },
+  { id: 'head-swing', group: 'neck', label: 'Head: swing it up or down about the withers (the neck\'s angle)', params: [['neck', 'angle']], at: (b) => b.anchors.eye, head: true },
+  { id: 'head-pivot', group: 'head', label: 'Head pivot: where the neck meets the head, and what it tilts about; the head stays put', params: [['head', 'pivot_x'], ['head', 'pivot_y']], also: [['neck', 'angle'], ['neck', 'length']], at: (b) => (b.anchors.eye ? b.anchors.nape : null), head: true, pivot: true },
   { id: 'throat', group: 'neck', label: 'Throat: neck thickness', params: [['neck', 'thick']], at: (b) => b.anchors.throat },
   { id: 'nose', group: 'head', label: 'Nose: head size and tilt', params: [['head', 'size'], ['head', 'tilt']], at: (b) => b.anchors.nose, head: true },
   ...['fore', 'hind'].flatMap((k) => {
@@ -450,7 +486,9 @@ function handleRange(s, ctx, id, n = 24) {
   const c = h.head ? ctx : null, t = JSON.parse(JSON.stringify(s));
   const specs = h.params.map(([g, k]) => SPEC[`${g}.${k}`]);
   const now = h.params.map(([g, k]) => s[g][k]);
-  const at = (vals) => { h.params.forEach(([g, k], i) => { t[g][k] = vals[i]; }); return h.at(build(t, c)); };
+  const N = h.pivot ? trunk(s, frame(s.trunk)).N : null;    // the pivot: where it can go in the head, held still
+  const at = h.pivot ? (vals) => pivotSpot(s, c, N, vals)
+    : (vals) => { h.params.forEach(([g, k], i) => { t[g][k] = vals[i]; }); return h.at(build(t, c)); };
   const run = (i, from, to, other) => Array.from({ length: n }, (_, j) => {
     const v = from + ((to - from) * j) / (n - 1);
     return at(i === 0 ? [v, ...other] : [other[0], v]);
@@ -470,6 +508,7 @@ function handleRange(s, ctx, id, n = 24) {
 function dragHandle(s, ctx, id, target, iterations = 12) {
   const h = HANDLES.find((x) => x.id === id);
   if (!h) throw new Error(`no handle ${id}`);
+  if (h.pivot) return ctx && ctx.head ? movePivot(s, ctx, target) : s;
   const c = h.head ? ctx : null;
   const specs = h.params.map(([g, k]) => SPEC[`${g}.${k}`]);
   // a grip counts only its travel along its axis (a width can shift its section a little across the drawing)
@@ -555,7 +594,7 @@ function defaults(fit, ctx) {
     trunk: { length: r4(L), depth: r4(D), inflate: INFLATE[torso] ?? 0.35, tuck: r4(clamp(fit.loin - fit.brisket, 0, 0.35)),
       lean: r4((Math.atan2(fit.withers - fit.croup, 0.8 * L) * 180) / Math.PI), round: ROUND[torso] ?? 0.4, chest: r4(chest) },
     neck: { angle: 50, length: 0.3, thick: 0.25 },
-    head: { size: 1, tilt: r4(clamp(fit.head_tilt ?? 0, -45, 45)) },
+    head: { size: 1, tilt: r4(clamp(fit.head_tilt ?? 0, -45, 45)), ...PIVOT },
     fore: { u: 0.88, v: 0.4, upper: 0.2, upper_w: r4(lw * 1.8), lower: 0.3, lower_w: r4(lw * 1.15),
       pastern: r4(clamp(0.22 * fit.brisket * legs, 0.03, 0.16)), pastern_w: r4(lw * 0.95), pastern_angle: 12,
       foot: r4(lw * 1.5), stance: -0.07 },
@@ -574,7 +613,7 @@ function defaults(fit, ctx) {
   s.hind.stance = r4(clamp((fit.hind_foot ?? 0.05) - 0.03 - hip[0], -0.3, 0.15));
   if (ctx && ctx.head) {                                    // the neck from the withers to where the head was carried
     const h = ctx.head, k = headScale(ctx, 1), [tz, ty] = h.nose_tip;
-    const nose = [L + fit.nose[0], fit.nose[1]], nape = napeOf(h);
+    const nose = [L + fit.nose[0], fit.nose[1]], nape = napeOf(h, s.head);
     const back = rot([(nape[0] - tz) * k, (nape[1] - ty) * k], [0, 0], rad(s.head.tilt));
     const N = add(nose, back), W = [0.8 * L, 1], d = sub(N, W);
     s.neck.angle = r4(clamp((Math.atan2(d[1], d[0]) * 180) / Math.PI, 5, 88));
@@ -604,8 +643,9 @@ function validate(s) {
 // ------------------------------------------------------------------ the height scale
 /** A shape in the current schema: a body-shape-1 shape takes its breed's standard height. A copy; the input stays. */
 function upgrade(s, heightCm) {
-  if (!s || s.schema !== OLD_SCHEMA) return s;
-  return { ...s, schema: SCHEMA, size: { height: +(Math.round(clamp(heightCm, 10, 110) * 2) / 2).toFixed(1) } };
+  if (!s || !OLD_SCHEMAS.includes(s.schema)) return s;
+  const size = s.schema === 'body-shape-1' ? { height: +(Math.round(clamp(heightCm, 10, 110) * 2) / 2).toFixed(1) } : s.size;
+  return { ...s, schema: SCHEMA, size, head: { ...PIVOT, ...s.head } };
 }
 
 /** Where the body meets the legs, in H: the brisket (the chest's floor, where the fore leg leaves the body) and the

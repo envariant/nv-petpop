@@ -80,7 +80,7 @@ is already a version can be marked only with the other verdict than its newest v
 it back) as the next version, with no change. Clicking a version shows it; changing it and marking it records the next
 version after the latest. Edits between versions are the breed's draft, kept as they are made.
 
-The shape is a few parameters, schema `body-shape-2`, drawn by [packages/body-shape](../../packages/body-shape): the
+The shape is a few parameters, schema `body-shape-3`, drawn by [packages/body-shape](../../packages/body-shape): the
 only geometry, which the app imports and the server runs through node (`node packages/body-shape/src/cli.js < breeds.json`). In units of the height at the
 withers:
 
@@ -90,7 +90,10 @@ withers:
   above 0 the rump drops), roundness, forechest. The trunk and neck are one shape.
 - neck: its angle and length from the withers to the nape, and its thickness there. The neck does not turn with the
   lean, so the lean sets how high the back sits against the nape.
-- head: the breed's mesh outline at its researched size, times a size; its tilt.
+- head: the breed's mesh outline at its researched size, times a size; its tilt; its pivot, the point of the head
+  the nape sits on and the head tilts about: from the back of the skull (0) to the nose (1), and below or above the
+  eye in head depths (body-shape-1 and -2 had none; `upgrade` gives them the point they always used, 0.22 and
+  -0.12, so they draw the same).
 - each leg: a pivot fixed in the trunk, (u, v) from the rump to the brisket and the underline to the topline, so it
   moves with the trunk; three sections (fore: upper arm, forearm, pastern; hind: thigh, second thigh, hock) and a
   foot, each with a length and a width (the foot's back sits at the pastern's back, so a longer foot reaches only
