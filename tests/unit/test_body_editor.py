@@ -176,3 +176,54 @@ def test_without_a_build_the_server_says_how_to_make_one(tmp_path):
         assert e.value.code == 503 and "npm run" in e.value.read().decode()
     finally:
         httpd.shutdown()
+
+
+def test_failed_sign_ins_are_throttled_per_client_and_per_name():
+    now = [1000.0]
+    t = body_editor.Throttle(per_client=3, per_name=5, window=60, clock=lambda: now[0])
+    for _ in range(3):
+        assert t.wait("1.1.1.1", "nishant") == 0
+        t.failed("1.1.1.1", "nishant")
+    assert t.wait("1.1.1.1", "nishant") == 60 and t.wait("1.1.1.1", "someone else") == 60   # this client: wait
+    assert t.wait("2.2.2.2", "nishant") == 0                                               # another may still try
+    t.failed("2.2.2.2", "nishant")
+    t.failed("3.3.3.3", "nishant")
+    assert t.wait("4.4.4.4", "nishant") == 60                                              # the name: 5 failures
+    assert t.wait("4.4.4.4", "other") == 0
+    now[0] += 61                                                                           # the window passes
+    assert t.wait("1.1.1.1", "nishant") == 0
+    t.failed("1.1.1.1", "nishant")
+    t.passed("1.1.1.1", "nishant")                                                         # a success clears both
+    assert not t.fails.get(("client", "1.1.1.1")) and not t.fails.get(("name", "nishant"))
+
+
+def test_sign_in_through_a_tunnel_is_secure_and_throttled(tmp_path):
+    state = tmp_path / "state"
+    body_editor.add_user(state, "nishant", "long password")
+    httpd = body_editor.make_server(tmp_path / "v.json", 0, state=state, dist=tmp_path / "none",
+                                    throttle=body_editor.Throttle(per_client=2, per_name=4, window=600))
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{httpd.server_port}"
+
+    def login(password, **headers):
+        req = urllib.request.Request(base + "/api/login", method="POST", data=json.dumps(
+            {"name": "nishant", "password": password}).encode(), headers={"Content-Type": "application/json", **headers})
+        try:
+            with urllib.request.urlopen(req) as r:
+                return r.status, r.headers
+        except urllib.error.HTTPError as e:
+            return e.code, e.headers
+
+    try:
+        code, h = login("long password")                                     # plain http on this computer
+        assert code == 200 and "Secure" not in h["Set-Cookie"] and h["X-Frame-Options"] == "DENY"
+        code, h = login("long password", **{"X-Forwarded-Proto": "https", "CF-Connecting-IP": "9.9.9.9"})
+        assert code == 200 and "; Secure" in h["Set-Cookie"] and "HttpOnly" in h["Set-Cookie"]
+        a, b = {"CF-Connecting-IP": "1.1.1.1"}, {"CF-Connecting-IP": "2.2.2.2"}
+        assert login("wrong", **a)[0] == 401 and login("wrong", **a)[0] == 401
+        code, h = login("long password", **a)                                # even the right password waits
+        assert code == 429 and 0 < int(h["Retry-After"]) <= 600
+        assert login("wrong", **b)[0] == 401 and login("wrong", **b)[0] == 401
+        assert login("long password", **{"CF-Connecting-IP": "3.3.3.3"})[0] == 429   # the name's limit holds too
+    finally:
+        httpd.shutdown()

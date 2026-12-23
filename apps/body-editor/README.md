@@ -19,6 +19,19 @@ Ctrl-C stops either. Inside this folder the same are `npm start`, `npm run dev`,
 `npm test`. `BODY_EDITOR_PORT` moves the API, `BODY_EDITOR_HOST=0.0.0.0` opens it to your network (then anyone there
 who can sign in can record versions), and `PETPOP_PYTHON` picks the Python (default: the repo's `.venv`).
 
+## Serving it to reviewers elsewhere
+
+Run `make body-editor-start` and point a Cloudflare tunnel's public hostname at `http://127.0.0.1:8766`; the
+server keeps listening on this computer only. It is made to stand on the open internet that way:
+
+- The sign-in cookie is HttpOnly, SameSite=Strict, and Secure whenever the request reached the tunnel over HTTPS.
+- Failed sign-ins are throttled: 5 in 15 minutes from one client (Cloudflare's `CF-Connecting-IP`), and 10 in 15
+  minutes for one name from anywhere. Past either, sign-in answers 429 until the oldest failure is 15 minutes old;
+  a success clears the count. The counts are in memory, so a restart forgets them.
+- Every answer forbids framing and content sniffing.
+
+Give each reviewer their own name and a long password (`make body-editor-user NAME=...`).
+
 ## What is where
 
 - `server/body_editor.py`: the API (standard library only) and the built app's files. Sign-in, the breeds, versions

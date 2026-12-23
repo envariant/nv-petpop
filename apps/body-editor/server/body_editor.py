@@ -35,6 +35,7 @@ import subprocess
 import tempfile
 import threading
 import time
+from collections import deque
 from datetime import UTC, datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -52,6 +53,11 @@ VERDICTS = {"right", "fix"}
 NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9 ._-]{0,39}")
 COOKIE = "body_editor"
 SESSION_S = 30 * 24 * 3600
+# Failed sign-ins allowed in a window, per client and per name: past either, sign-in is refused until the oldest
+# failure leaves the window. The name's limit holds even when the guesses come from many addresses.
+THROTTLE_WINDOW_S = 15 * 60
+THROTTLE_PER_CLIENT = 5
+THROTTLE_PER_NAME = 10
 
 
 def read(name: str) -> dict:
@@ -164,6 +170,46 @@ def read_token(key: bytes, token: str | None) -> str | None:
         return None
 
 
+class Throttle:
+    """Failed sign-ins over a sliding window, counted per client and per name (in memory: a restart forgets them)."""
+
+    def __init__(self, per_client: int = THROTTLE_PER_CLIENT, per_name: int = THROTTLE_PER_NAME,
+                 window: float = THROTTLE_WINDOW_S, clock=time.monotonic):
+        self.limits = {"client": per_client, "name": per_name}
+        self.window, self.clock = window, clock
+        self.fails: dict[tuple[str, str], deque] = {}
+        self.lock = threading.Lock()
+
+    def _recent(self, key: tuple[str, str]) -> deque:
+        q = self.fails.setdefault(key, deque())
+        while q and q[0] <= self.clock() - self.window:
+            q.popleft()
+        return q
+
+    def wait(self, client: str, name: str) -> int:
+        """Seconds until this client may try this name again; 0 when it may now."""
+        with self.lock:
+            out = 0.0
+            for key in (("client", client), ("name", name)):
+                q = self._recent(key)
+                if len(q) >= self.limits[key[0]]:
+                    out = max(out, q[0] + self.window - self.clock())
+            return math.ceil(out)
+
+    def failed(self, client: str, name: str) -> None:
+        with self.lock:
+            for key in (("client", client), ("name", name)):
+                self._recent(key).append(self.clock())
+            if len(self.fails) > 10_000:          # many made-up names: drop every count that has aged out
+                for k in [k for k in self.fails if not self._recent(k)]:
+                    del self.fails[k]
+
+    def passed(self, client: str, name: str) -> None:
+        with self.lock:
+            self.fails.pop(("client", client), None)
+            self.fails.pop(("name", name), None)
+
+
 # ---------------------------------------------------------------- versions
 
 def canon(o):
@@ -244,27 +290,49 @@ def read_versions(path: Path) -> dict:
 # ---------------------------------------------------------------- the server
 
 def make_server(versions: Path, port: int, state: Path = STATE, host: str = "127.0.0.1",
-                dist: Path = DIST) -> ThreadingHTTPServer:
+                dist: Path = DIST, throttle: Throttle | None = None) -> ThreadingHTTPServer:
     """Sign-in at /api/login, /api/logout and /api/me; the breeds at /api/breeds; their versions and drafts at
     /api/versions (GET), /api/versions/<breed> (POST: record a version) and /api/drafts/<breed> (PUT); the built app
-    at every other path."""
+    at every other path.
+
+    Safe behind a tunnel (Cloudflare's, say) to the public internet: the sign-in cookie is marked Secure when the
+    request reached the tunnel over HTTPS, and failed sign-ins are throttled per client (Cloudflare's
+    CF-Connecting-IP, else X-Forwarded-For, else the socket's address) and per name."""
     lock = threading.Lock()
     heights = {b["id"]: b["height_cm"] for b in data()["breeds"]}
     key = secret_key(state)
+    throttle = throttle or Throttle()
+    nobody = hash_password(secrets.token_hex(16))    # checked for an unknown name, so it takes as long as a known one
 
     class Handler(BaseHTTPRequestHandler):
         def send(self, code: int, body: bytes, kind: str = "application/json", headers: dict | None = None) -> None:
             self.send_response(code)
             self.send_header("Content-Type", kind)
             self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("X-Frame-Options", "DENY")
+            self.send_header("Referrer-Policy", "same-origin")
             self.send_header("Content-Length", str(len(body)))
             for k, v in (headers or {}).items():
                 self.send_header(k, v)
             self.end_headers()
             self.wfile.write(body)
 
-        def text(self, code: int, msg: str) -> None:
-            self.send(code, msg.encode(), "text/plain; charset=utf-8")
+        def text(self, code: int, msg: str, headers: dict | None = None) -> None:
+            self.send(code, msg.encode(), "text/plain; charset=utf-8", headers)
+
+        def client(self) -> str:
+            """Who is asking: behind a tunnel every request comes from 127.0.0.1, so the tunnel's header says."""
+            fwd = self.headers.get("CF-Connecting-IP") or (self.headers.get("X-Forwarded-For") or "").split(",")[0]
+            return fwd.strip() or self.client_address[0]
+
+        def cookie(self, value: str, max_age: int) -> dict:
+            """The sign-in cookie; Secure when the browser reached us over HTTPS (through the tunnel), so it is never
+            sent in the clear. Plain http on this computer keeps working."""
+            https = self.headers.get("X-Forwarded-Proto", "").lower() == "https" or \
+                '"scheme":"https"' in (self.headers.get("Cf-Visitor") or "").replace(" ", "")
+            secure = "; Secure" if https else ""
+            return {"Set-Cookie": f"{COOKIE}={value}; HttpOnly; SameSite=Strict; Path=/; Max-Age={max_age}{secure}"}
 
         def user(self) -> str | None:
             for part in (self.headers.get("Cookie") or "").split(";"):
@@ -321,16 +389,25 @@ def make_server(versions: Path, port: int, state: Path = STATE, host: str = "127
                     b = self.body()
                 except (ValueError, json.JSONDecodeError) as exc:
                     return self.text(400, str(exc))
-                name, password = str(b.get("name") or ""), str(b.get("password") or "")
+                name, password = str(b.get("name") or "")[:64], str(b.get("password") or "")[:256]
                 users = read_users(state)
                 if not users:
                     return self.text(401, "No reviewers yet: add one with  make body-editor-user NAME=yourname")
-                if name not in users or not check_password(password, users[name]["password"]):
+                client = self.client()
+                wait = throttle.wait(client, name)
+                if wait:
+                    mins = math.ceil(wait / 60)
+                    return self.text(429, f"Too many failed sign-ins. Try again in {mins} minute{'s' * (mins != 1)}.",
+                                     headers={"Retry-After": str(wait)})
+                ok = check_password(password, users[name]["password"] if name in users else nobody) and name in users
+                if not ok:
+                    throttle.failed(client, name)
                     return self.text(401, "Wrong name or password.")
-                cookie = f"{COOKIE}={make_token(key, name)}; HttpOnly; SameSite=Strict; Path=/; Max-Age={SESSION_S}"
-                return self.send(200, json.dumps({"user": name}).encode(), headers={"Set-Cookie": cookie})
+                throttle.passed(client, name)
+                return self.send(200, json.dumps({"user": name}).encode(),
+                                 headers=self.cookie(make_token(key, name), SESSION_S))
             if p == "/api/logout":
-                return self.send(200, b"{}", headers={"Set-Cookie": f"{COOKIE}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0"})
+                return self.send(200, b"{}", headers=self.cookie("", 0))
             bid = self.breed(r"/api/versions/([a-z0-9_]{1,48})")
             if not bid:
                 return
