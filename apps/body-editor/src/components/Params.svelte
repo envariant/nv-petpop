@@ -23,7 +23,8 @@
   const tailStart = $derived(editor.start(editor.cur!).tail.kind);
 </script>
 
-<div class="flex-1 overflow-y-auto">
+<section class="flex min-h-0 flex-1 flex-col border-b border-line" aria-label="Parameters">
+<div class="min-h-0 flex-1 overflow-y-auto">
   {#each groups as [g, title] (g)}
     <details class="group border-b border-line" open={open.includes(g)} ontoggle={(e) => toggle(g, e)}>
       <summary class="flex cursor-pointer list-none items-center gap-2 px-4 py-2.5 font-bold [&::-webkit-details-marker]:hidden">
@@ -79,3 +80,4 @@
     </details>
   {/each}
 </div>
+</section>

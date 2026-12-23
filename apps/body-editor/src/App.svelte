@@ -4,9 +4,7 @@
   import Login from './components/Login.svelte';
   import Sidebar from './components/Sidebar.svelte';
   import Stage from './components/Stage.svelte';
-  import Params from './components/Params.svelte';
-  import Review from './components/Review.svelte';
-  import Versions from './components/Versions.svelte';
+  import Card from './components/Card.svelte';
 
   onMount(() => void editor.boot());
 
@@ -41,7 +39,7 @@
 {#if editor.signedIn === false}
   <Login />
 {:else if editor.signedIn && b && editor.shape}
-  <div class="grid h-screen grid-cols-[270px_minmax(0,1fr)_380px]">
+  <div class="grid h-screen grid-cols-[270px_minmax(0,1fr)]">
     <Sidebar />
     <main class="flex min-h-0 min-w-0 flex-col">
       <div class="flex items-baseline gap-3.5 px-5 pb-2 pt-3.5">
@@ -54,16 +52,11 @@
         <label class="mr-2.5 inline-flex cursor-pointer items-center gap-1.5"><input type="checkbox" bind:checked={editor.show.joints} /> Handles</label>
         <label class="mr-2.5 inline-flex cursor-pointer items-center gap-1.5"><input type="checkbox" bind:checked={editor.show.start} /> Starting shape</label>
         <label class="mr-2.5 inline-flex cursor-pointer items-center gap-1.5"><input type="checkbox" bind:checked={editor.show.ghosts} /> Smallest and largest breeds</label>
-        <span class="text-xs text-muted">Grid lines every 10 cm. Drag the blue points to reshape; hover one to see what it sets. Press and hold the tail or a leg for more.</span>
+        <span class="min-w-0 flex-1 truncate text-xs text-muted">Grid lines every 10 cm. Drag the blue points to reshape; hover one to see what it sets. Press and hold the tail or a leg for more.</span>
       </div>
-      <Stage />
+      <Stage><Card /></Stage>
       <div class="px-5 pb-2.5 text-xs text-faint">J / K or the arrow keys: next and previous breed.</div>
     </main>
-    <section class="flex min-h-0 flex-col border-l border-line">
-      {#key editor.cur}<Params />{/key}
-      <Review />
-      <Versions />
-    </section>
   </div>
 {:else}
   <div class="grid h-screen place-items-center text-muted">{editor.message || 'Loading…'}</div>

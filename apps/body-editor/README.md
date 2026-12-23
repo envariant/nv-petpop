@@ -41,7 +41,12 @@ Give each reviewer their own name and a long password (`make body-editor-user NA
   - `lib/editor.svelte.ts`: all the state and every edit; a draft is saved 600 ms after the last change.
   - `components/`: `Sidebar` (the breeds and progress), `Stage` (the drawing and its handles), `Params`,
     `ParamRow` (a slider) and `DragRow` (a value set on the drawing), `PressMenu` (what holding a part offers),
-    `Review` (the verdict buttons) and `Versions`.
+    `Card` (what floats on the drawing), holding `Review` (the verdict buttons) and `Versions`.
+  - The screen is the breed list and the drawing, with one card floating at the drawing's bottom right (`Card`): the
+    parameters on top (opened by the card's "Parameters" link, remembered between visits), the notes and the two verdicts
+    in the middle, and the breed's versions below (opened from the box beside its name in the list, or the card's
+    "Versions" link). Closed, the dog is drawn from the left with a little room on the right, so its head sits above
+    the card and its fore paws stay clear; once the card opens, the dog moves left out of its way.
 - Every value with a natural place on the drawing has a handle there (`HANDLES` in packages/body-shape): the rump,
   under the rump, the loin, the brisket and the point of the shoulder; the nape and throat; the nose; each leg's
   pivot, elbow or stifle, wrist or hock, foot and toe; the tail's tip. Dragging one solves just its own values so the

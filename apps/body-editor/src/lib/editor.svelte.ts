@@ -3,13 +3,14 @@
 import * as BS from '@petpop/body-shape';
 import type { Built, Group, Shape } from '@petpop/body-shape';
 import { api, SignedOut } from './api';
-import { shapeKey } from './canon';
+import { canon, shapeKey } from './canon';
 import type { Breed, BreedData, Entry, Filter, Verdict, Version } from './types';
 
 type Leg = 'fore' | 'hind';
 /** How much each leg's upper joint bends when "Fit to the ground" stretches it. */
 const FIT_BEND: Record<Leg, number> = { fore: 0.97, hind: 0.88 };
 const SLIDERS = 'body-editor-sliders';
+const PARAMS_OPEN = 'body-editor-params-open';
 /** which handle sets each parameter, "group.key" to handle id */
 export const HANDLE_OF: Record<string, string> = Object.fromEntries(
   BS.HANDLES.flatMap((h) => h.params.map(([g, k]) => [`${g}.${k}`, h.id])),
@@ -35,6 +36,11 @@ export class Editor {
   hot = $state<string | null>(null);
   /** the sections whose drag-set parameters show their sliders too (by default only the drawing sets them) */
   sliders = $state<Record<string, boolean>>(JSON.parse(localStorage.getItem(SLIDERS) ?? '{}'));
+  /** the overlays on the drawing: the parameters on its right (remembered), a breed's versions on its left */
+  showParams = $state(localStorage.getItem(PARAMS_OPEN) === '1');
+  showVersions = $state(false);
+  /** the card's width on screen: once it opens, the drawing keeps clear of it */
+  cardW = $state(320);
   /** bumped when the view should be framed afresh: another breed, a version shown, the starting shape */
   reframe = $state(0);
 
@@ -44,6 +50,21 @@ export class Editor {
   built = $derived<Built | null>(this.shape && this.breed ? BS.build(this.shape, this.breed.ctx) : null);
   /** the version whose shape is on the stage, if any: the review buttons wait until the shape is new */
   here = $derived(this.cur && this.shape ? this.versionOf(this.cur, this.shape) : null);
+  /** how many values differ from the latest version, or from the starting shape before there is one */
+  changes = $derived.by(() => {
+    if (!this.cur || !this.shape) return 0;
+    const a = canon(this.shape) as Record<string, unknown>;
+    const b = canon(this.latest(this.cur)?.shape ?? this.start(this.cur)) as Record<string, unknown>;
+    let n = 0;
+    for (const g of new Set([...Object.keys(a), ...Object.keys(b)])) {
+      const x = a[g], y = b[g];
+      if (x && y && typeof x === 'object' && typeof y === 'object') {
+        const xs = x as Record<string, unknown>, ys = y as Record<string, unknown>;
+        for (const k of new Set([...Object.keys(xs), ...Object.keys(ys)])) if (JSON.stringify(xs[k]) !== JSON.stringify(ys[k])) n++;
+      } else if (JSON.stringify(x) !== JSON.stringify(y)) n++;
+    }
+    return n;
+  });
   atStart = $derived(!!(this.cur && this.shape && shapeKey(this.shape) === shapeKey(this.start(this.cur))));
 
   #starts: Record<string, Shape> = {};
@@ -235,6 +256,16 @@ export class Editor {
       else this.#fail(err);
     }
     this.busy = false;
+  }
+
+  toggleParams(): void {
+    this.showParams = !this.showParams;
+    localStorage.setItem(PARAMS_OPEN, this.showParams ? '1' : '0');
+  }
+  /** a breed's versions, at the bottom of the card */
+  openVersions(id: string): void {
+    if (id !== this.cur) this.open(id);
+    this.showVersions = true;
   }
 
   toggleSliders(g: Group): void {

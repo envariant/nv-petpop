@@ -4,6 +4,17 @@
   import type { Param, Part, Point, Shape } from '@petpop/body-shape';
   import { editor } from '../lib/editor.svelte';
   import PressMenu from './PressMenu.svelte';
+  import type { Snippet } from 'svelte';
+
+  /** what floats on the drawing: the card */
+  let { children }: { children?: Snippet } = $props();
+  // the card floats at the bottom right. Closed, the dog is drawn from the left with a little room on the right, so the
+  // head, which reaches past the fore paws, sits above it and the paws stay clear; open, the dog moves out of its way
+  const PAD = 40;
+  const open = $derived(editor.showParams || editor.showVersions);
+  const insetRight = $derived(open ? editor.cardW + 16 : PAD);
+  let svgW = $state(800);
+  let svgH = $state(600);
 
   const FILL: Record<Part, string> = {
     far: 'fill-dog-far', body: 'fill-dog-body', head: 'fill-dog-head', ear: 'fill-dog-ear', dark: 'fill-dog-dark',
@@ -71,7 +82,8 @@
     }
     return box;
   });
-  const px = $derived(view ? view.w / Math.max(width, 1) : 1);
+  // one screen pixel in the drawing's units: the drawing is scaled to fit, so the tighter of width and height decides
+  const px = $derived(view ? Math.max(view.w / Math.max(svgW, 1), (view.top - view.bottom) / Math.max(svgH, 1)) : 1);
   const rows = $derived(view ? Array.from({ length: Math.max(0, Math.ceil(view.top / 10) - 1) }, (_, i) => (i + 1) * 10) : []);
   const cols = $derived.by(() => {
     if (!view) return [];
@@ -248,6 +260,8 @@
 {/snippet}
 
 <div class="relative min-h-0 flex-1 border-y border-line" bind:clientWidth={width} bind:clientHeight={height} bind:this={stage}>
+  <div class="absolute inset-y-0 left-0 transition-[right] duration-200" style:right="{insetRight}px"
+    bind:clientWidth={svgW} bind:clientHeight={svgH}>
   {#if view && editor.breed && editor.built}
     {const k = $derived(editor.breed.height_cm)}
     {const built = $derived(editor.built)}
@@ -255,7 +269,7 @@
       bind:this={svg}
       class="block h-full w-full touch-none select-none"
       viewBox="{view.x} {-view.top} {view.w} {view.top - view.bottom}"
-      preserveAspectRatio="xMidYMid meet"
+      preserveAspectRatio="xMinYMid meet"
       onpointerdown={holdStart}
       onpointermove={move}
       oncontextmenu={(e) => e.preventDefault()}
@@ -303,11 +317,13 @@
       </g>
     </svg>
   {/if}
+  </div>
   {#if pressing}
     <!-- a ring that fills while the press is held -->
     <div class="pointer-events-none absolute h-9 w-9 -translate-x-1/2 -translate-y-1/2 animate-hold rounded-full border-2 border-pick"
       style:left="{pressing.x}px" style:top="{pressing.y}px"></div>
   {/if}
+  {@render children?.()}
   {#if menu}
     <PressMenu what={menu.what} x={menu.x} y={menu.y} bounds={{ w: width, h: height }} onclose={() => (menu = null)} />
   {/if}

@@ -7,22 +7,11 @@
   const why = $derived(editor.here ? `Already version ${editor.here.version}: change a parameter first` : undefined);
 </script>
 
-<div class="border-t border-line px-4 py-3">
-  <div class="mb-2 text-xs text-muted" data-testid="review-state">
-    {#if editor.here}
-      This shape is <b class="text-ink">version {editor.here.version}</b>{editor.here.version === latest?.version ? ', the latest' : ''}.
-      Change something to record a new version.
-    {:else if latest}
-      <b class="text-ink">Changed</b> since version {latest.version}. Mark it to record version {latest.version + 1}.
-    {:else if editor.atStart}
-      The <b class="text-ink">starting shape</b>, no versions yet. Mark it to record version 1.
-    {:else}
-      <b class="text-ink">Changed</b> from the starting shape. Mark it to record version 1.
-    {/if}
-  </div>
+<div class="shrink-0 px-3.5 pb-3 pt-2.5" aria-label="Review">
   <textarea
-    class="field min-h-[70px] resize-y"
-    placeholder="Notes for this version: what looks wrong, what you changed"
+    rows="2"
+    class="field min-h-[52px] resize-y"
+    placeholder="Notes: what looks wrong, what you changed"
     aria-label="Notes"
     value={editor.notes}
     oninput={(e) => editor.setNotes(e.currentTarget.value)}
@@ -34,9 +23,13 @@
       onclick={() => editor.record('fix')}>Needs work</button>
   </div>
   {#if editor.message}<div class="mt-2 text-xs text-dog-ear" role="alert">{editor.message}</div>{/if}
-  <div class="mt-2 flex gap-3.5 text-xs">
-    <button class="link" disabled={!latest || editor.here?.version === latest.version} onclick={() => editor.toLatest()}>
-      Back to the latest version</button>
-    <button class="link" disabled={editor.atStart} onclick={() => editor.toStart()}>Back to the starting shape</button>
+  <div class="mt-2 flex flex-wrap gap-x-2 gap-y-1 whitespace-nowrap text-xs">
+    <span class="text-muted">Back to</span>
+    <button class="link" disabled={!latest || editor.here?.version === latest.version} title="Back to the latest version"
+      onclick={() => editor.toLatest()}>latest</button>
+    <button class="link" disabled={editor.atStart} title="Back to the starting shape" onclick={() => editor.toStart()}>start</button>
+    {#if !editor.showVersions}
+      <button class="link ml-auto" onclick={() => (editor.showVersions = true)}>Versions ({editor.versions(editor.cur ?? '').length})</button>
+    {/if}
   </div>
 </div>
