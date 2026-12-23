@@ -13,6 +13,7 @@ Tools for judging each breed's head size against its body, to real proportions. 
 | `profile_sheets.py` | the three data files and the head scale | contact sheets, `var/imports/breed-profiles/sheets/` |
 | `body_primitives.py fit` | the silhouettes and the breed presets | `data/breeds/dog_body_proportions.json` |
 | `body_primitives.py sheets` / `check` | the proportions, head outlines and head scale | `primitives-N.png`, `check-N.png` in the sheets folder |
+| `body_editor.py` (`make body-editor`) | the proportions, head outlines and head scale; the reviews | a page at http://127.0.0.1:8766 to reshape and review each breed; `data/breeds/dog_body_reviews.json` |
 | `body_primitives.py pdf` | the same | `review.pdf` in the sheets folder: A4, 15 breeds a page, a notes line under each, to print for a reviewer |
 
 `head_profiles.py` sees each head mesh from the side (z toward the nose, y up) and traces its outline, ears and nose
@@ -59,3 +60,27 @@ under the back of the head) for the deep-chested, standard and compact, a rounde
 long-and-low; the hind leg another rounded triangle (the thigh from buttock to stifle, pointing down to the foot, its
 back bowed through the hock), the fore leg an oblong, each leg stretched to stand on the ground, the head mesh at the researched length times how much bigger the head looks than its skull (its photographed head box over the drawn head, where the detector was sure, blended with the median of its coat length's; never below the skull), and a tail of the breed's kind (bob, curled, sickle,
 plume, sabre, whip, otter). `primitive_sheets.py` draws them to one scale; `check` draws each fit over its silhouette.
+
+## The body editor
+
+`body_editor.py` serves a page for reviewing every breed's body and reshaping it, one breed at a time, like
+`scripts/part_prompts.py`: a small server on this computer only, which saves each change as it is made into one
+committable file, `data/breeds/dog_body_reviews.json` (each breed's shape, verdict, notes, reviewer and time).
+
+The shape is a few parameters, schema `body-shape-1`, drawn by `body_shape.js`: the only geometry, which the page runs
+and the scripts run through node (`node scripts/breeds/body_shape.js < breeds.json`). In units of the height at the
+withers:
+
+- trunk: length, depth, wedge to oblong (how full the rear is), tuck-up, lean (the trunk turned about the withers;
+  above 0 the rump drops), roundness, forechest. The trunk and neck are one shape.
+- neck: its angle and length from the withers to the nape, and its thickness there. The neck does not turn with the
+  lean, so the lean sets how high the back sits against the nape.
+- head: the breed's mesh outline at its researched size, times a size; its tilt.
+- each leg: a pivot fixed in the trunk, (u, v) from the rump to the brisket and the underline to the topline, so it
+  moves with the trunk; three sections (fore: upper arm, forearm, pastern; hind: thigh, second thigh, hock) and a
+  foot, each with a length and a width; the pastern's or hock's slope; where the foot stands from the pivot. The two
+  upper sections bend to meet the pastern (the elbow back, the stifle forward); a leg that cannot reach the ground
+  hangs straight and the page says by how much. "Fit to the ground" scales the two upper sections to reach.
+- tail: kind, angle, length, width.
+
+A breed with no review starts from its fitted proportions (`dog_body_proportions.json`) and head.
