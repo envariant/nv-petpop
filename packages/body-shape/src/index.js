@@ -156,7 +156,7 @@ function catmull(points, n = 10) {
   return out;
 }
 
-/** A band along a smooth curve through the points, w0 wide at the first and w1 at the last, its tip rounded. */
+/** A band along a smooth curve through the points, w0 wide at the first and w1 at the last, both ends rounded. */
 function sweep(points, w0, w1) {
   const c = catmull(points);
   const left = [], right = [];
@@ -166,10 +166,13 @@ function sweep(points, w0, w1) {
     left.push([p[0] - d[1] * w, p[1] + d[0] * w]);
     right.push([p[0] + d[1] * w, p[1] - d[0] * w]);
   });
-  const tip = c[c.length - 1], d = unit(sub(tip, c[c.length - 2])), ang = Math.atan2(d[1], d[0]);
-  const cap = [];
-  for (let i = 1; i < 8; i++) { const t = ang + Math.PI / 2 - (Math.PI * i) / 8; cap.push([tip[0] + (w1 / 2) * Math.cos(t), tip[1] + (w1 / 2) * Math.sin(t)]); }
-  return [...left, ...cap, ...right.reverse()];
+  const cap = (p, d, w) => {                                // a half circle round p, w across, bulging along d
+    const ang = Math.atan2(d[1], d[0]), out = [];
+    for (let i = 1; i < 8; i++) { const t = ang + Math.PI / 2 - (Math.PI * i) / 8; out.push([p[0] + (w / 2) * Math.cos(t), p[1] + (w / 2) * Math.sin(t)]); }
+    return out;
+  };
+  const tip = c[c.length - 1], root = c[0];
+  return [...left, ...cap(tip, unit(sub(tip, c[c.length - 2])), w1), ...right.reverse(), ...cap(root, unit(sub(root, c[1])), w0)];
 }
 
 // ------------------------------------------------------------------ the trunk
@@ -256,13 +259,26 @@ function tail(t, root) {
     const r = L * 0.4, c = [root[0] + r * 0.4, root[1] + r * 1.05];
     const pts = [root];
     for (let k = 0; k < 8; k++) { const a = Math.PI * 1.25 - (Math.PI * 1.4 * k) / 7; pts.push([c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)]); }
-    return { poly: sweep(pts, w, w * 0.45), tip: pts[pts.length - 1] };
+    return { poly: sweep(pts, w, w * 0.45), tip: pts[pts.length - 1], grip: along(pts, w, w * 0.45, 0.3) };
   }
   const tip = [root[0] - L * Math.cos(ang), root[1] + L * Math.sin(ang)];
-  if (t.kind === 'bob') return { poly: capsule(root, tip, w, w * 0.8), tip };
+  if (t.kind === 'bob') return { poly: capsule(root, tip, w, w * 0.8), tip, grip: along([root, tip], w, w * 0.8, 0.4) };
   const bend = t.kind === 'sickle' || t.kind === 'plume' ? 0.25 : -0.12;
   const mid = [(root[0] + tip[0]) / 2 - bend * L * Math.sin(ang) * 0.5, (root[1] + tip[1]) / 2 + bend * L * 0.5];
-  return { poly: sweep([root, mid, tip], w, w * ({ plume: 0.8, otter: 0.3 }[t.kind] ?? 0.35)), tip };
+  const w1 = w * ({ plume: 0.8, otter: 0.3 }[t.kind] ?? 0.35);
+  return { poly: sweep([root, mid, tip], w, w1), tip, grip: along([root, mid, tip], w, w1, 0.3) };
+}
+
+/** A width grip: the point on the upper edge of a band through the points (w0 to w1 wide) at a share of its length,
+ * and the direction across the band there. */
+function along(points, w0, w1, at) {
+  const c = points.length > 2 ? catmull(points) : [points[0], points[1]];
+  const i = Math.min(c.length - 2, Math.round(at * (c.length - 1)));
+  const d = unit(sub(c[i + 1], c[i]));
+  let n = [-d[1], d[0]];
+  if (n[1] < 0) n = mul(n, -1);                             // the upper side
+  const w = w0 + ((w1 - w0) * i) / (c.length - 1);
+  return { point: add(c[i], mul(n, w / 2)), centre: c[i], axis: n };
 }
 
 // ------------------------------------------------------------------ the head
@@ -300,32 +316,58 @@ function build(s, ctx) {
   const root = tr.tilt([0.03, 1 - 0.04]);
   const tl = tail(s.tail, root);
   parts.push(['body', tl.poly]);
-  legParts(s.fore, legs.fore).map(far(-0.08 * f.L)).forEach((p) => parts.push(['far', p]));
-  legParts(s.hind, legs.hind).map(far(0.07 * f.L)).forEach((p) => parts.push(['far', p]));
+  const near = { fore: legParts(s.fore, legs.fore), hind: legParts(s.hind, legs.hind) };
+  const away = { fore: near.fore.map(far(-0.08 * f.L)), hind: near.hind.map(far(0.07 * f.L)) };
+  away.fore.forEach((p) => parts.push(['far', p]));
+  away.hind.forEach((p) => parts.push(['far', p]));
   parts.push(['body', tr.poly]);
-  legParts(s.hind, legs.hind).forEach((p) => parts.push(['body', p]));
-  legParts(s.fore, legs.fore).forEach((p) => parts.push(['body', p]));
+  near.hind.forEach((p) => parts.push(['body', p]));
+  near.fore.forEach((p) => parts.push(['body', p]));
   const hd = ctx && ctx.head ? head(s, ctx, tr.N) : null;
   if (hd) parts.push(...hd.parts);
   const problems = [];
   for (const k of ['fore', 'hind'])
     if (legs[k].short > 1e-4) problems.push({ leg: k, short: legs[k].short, text: `${GROUPS[k]} is ${legs[k].short.toFixed(3)} H too short to reach the ground` });
   const toe = (k) => add(legs[k].joints[3], [s[k].foot * 0.55, 0]);
+  // width grips: on each leg section's edge a third of the way down, the fore leg's front, the hind leg's back
+  const grips = {};
+  for (const k of ['fore', 'hind']) {
+    const j = legs[k].joints, side = k === 'fore' ? 1 : -1, leg = s[k], footH = leg.pastern_w * 0.9;
+    const sections = [['upper_w', j[0], j[1], leg.upper_w, leg.lower_w * 1.05], ['lower_w', j[1], j[2], leg.lower_w, leg.pastern_w * 1.05],
+      ['pastern_w', j[2], j[3], leg.pastern_w, footH]];
+    for (const [key, a, b, w0, w1] of sections) {
+      const d = unit(sub(b, a));
+      let n = [-d[1], d[0]];
+      if (n[0] * side < 0) n = mul(n, -1);
+      const t = key === 'pastern_w' ? 0.4 : 0.35, w = w0 + (w1 - w0) * t;
+      grips[`${k}-${key}`] = { point: add(lerp(a, b, t), mul(n, w / 2)), centre: lerp(a, b, t), axis: n };
+    }
+  }
+  grips.tail = tl.grip;
+  {                                                          // roundness: into the rump's corner, further the rounder
+    const R = tr.R, bis = unit(add(unit(sub(tr.W, R)), unit(sub(tr.Q, R))));
+    grips.round = { point: add(R, mul(bis, 0.06 + 1.6 * (0.03 + 0.12 * s.trunk.round))), axis: bis };
+  }
   const anchors = { rump: tr.R, underRump: tr.Q, loin: tr.U, brisket: tr.B, chest: tr.C, nape: tr.N, throat: tr.T,
     nose: hd ? hd.nose : null, tailTip: tl.tip, foreToe: toe('fore'), hindToe: toe('hind') };
+  // which outlines are which, front to back, for finding what was pressed: a leg's near and far sections, the tail
+  const regions = { fore: [...near.fore, ...away.fore], hind: [...near.hind, ...away.hind], tail: [tl.poly] };
   return { parts, pivots, joints: { fore: legs.fore.joints, hind: legs.hind.joints }, nape: tr.N, withers: tr.W, anchors,
-    problems, frame: f };
+    grips, regions, problems, frame: f };
 }
 
 // ------------------------------------------------------------------ handles: parameters set by dragging a point
 /** Every point of the drawing that can be dragged, and the parameters it sets. A parameter named here is set on the
- * drawing; the rest (roundness, the widths, the tail's kind and width) only by number. */
+ * drawing; only the tail's kind is not. A handle with an axis (a grip) moves along it: the widths, across their
+ * section from its centre line, and the roundness, into the rump's corner. `at` is the point the drag moves, `shown`
+ * where the handle is drawn when that differs. */
 const HANDLES = [
   { id: 'rump', group: 'trunk', label: 'Rump: the lean', params: [['trunk', 'lean']], at: (b) => b.anchors.rump },
   { id: 'under-rump', group: 'trunk', label: 'Under the rump: wedge to oblong', params: [['trunk', 'inflate']], at: (b) => b.anchors.underRump },
   { id: 'loin', group: 'trunk', label: 'Loin: the tuck-up', params: [['trunk', 'tuck']], at: (b) => b.anchors.loin },
   { id: 'brisket', group: 'trunk', label: 'Brisket: length and depth', params: [['trunk', 'length'], ['trunk', 'depth']], at: (b) => b.anchors.brisket },
   { id: 'chest', group: 'trunk', label: 'Point of the shoulder: the forechest', params: [['trunk', 'chest']], at: (b) => b.anchors.chest },
+  { id: 'round', group: 'trunk', label: 'Roundness: drag into the corner to round every corner', params: [['trunk', 'round']], at: (b) => b.grips.round.point, axis: (b) => b.grips.round.axis },
   { id: 'nape', group: 'neck', label: 'Nape: neck angle and length', params: [['neck', 'angle'], ['neck', 'length']], at: (b) => b.anchors.nape },
   { id: 'throat', group: 'neck', label: 'Throat: neck thickness', params: [['neck', 'thick']], at: (b) => b.anchors.throat },
   { id: 'nose', group: 'head', label: 'Nose: head size and tilt', params: [['head', 'size'], ['head', 'tilt']], at: (b) => b.anchors.nose, head: true },
@@ -337,15 +379,47 @@ const HANDLES = [
       { id: `${k}-low`, group: k, label: `${low}: ${k === 'fore' ? 'pastern' : 'hock'} length and slope`, params: [[k, 'pastern'], [k, 'pastern_angle']], at: (b) => b.joints[k][2] },
       { id: `${k}-foot`, group: k, label: 'Foot: where it stands', params: [[k, 'stance']], at: (b) => b.joints[k][3] },
       { id: `${k}-toe`, group: k, label: 'Toe: the foot\'s length', params: [[k, 'foot']], at: (b) => b.anchors[`${k}Toe`] },
+      ...[['upper_w', k === 'fore' ? 'Upper arm' : 'Thigh'], ['lower_w', k === 'fore' ? 'Forearm' : 'Second thigh'],
+        ['pastern_w', k === 'fore' ? 'Pastern' : 'Hock']].map(([key, name]) => ({
+        id: `${k}-${key}`, group: k, label: `${name} width`, params: [[k, key]],
+        at: (b) => b.grips[`${k}-${key}`].point, shown: (b) => b.grips[`${k}-${key}`].centre, axis: (b) => b.grips[`${k}-${key}`].axis })),
     ];
   }),
   { id: 'tail', group: 'tail', label: 'Tail tip: angle and length', params: [['tail', 'angle'], ['tail', 'length']], at: (b) => b.anchors.tailTip },
+  { id: 'tail-width', group: 'tail', label: 'Tail width', params: [['tail', 'width']], at: (b) => b.grips.tail.point, shown: (b) => b.grips.tail.centre, axis: (b) => b.grips.tail.axis },
 ];
 const SPEC = Object.fromEntries(PARAMS.map((p) => [`${p[0]}.${p[1]}`, p]));
 
 /** The handles of a built shape, each with its point; the nose only when the head was drawn. */
+/** A width grip is drawn on its section's centre line (`point`) but follows the section's edge (`anchor`), which is
+ * what dragging moves: drag from where it was grabbed, and the edge goes as far. */
 function handles(built) {
-  return HANDLES.filter((h) => h.at(built)).map(({ at, ...h }) => ({ ...h, point: at(built) }));
+  return HANDLES.filter((h) => h.at(built)).map(({ at, axis, shown, ...h }) => ({
+    ...h, point: shown ? shown(built) : at(built), anchor: at(built), ...(axis ? { axis: axis(built) } : {}),
+  }));
+}
+
+/** Where a handle can go within its parameters' ranges, with every other value as it is. One parameter: the path its
+ * point takes from the parameter's least to its greatest, and those two ends. Two: the outline of the region it can
+ * reach, and the two paths through where it is now (one parameter changing, the other held). */
+function handleRange(s, ctx, id, n = 24) {
+  const h = HANDLES.find((x) => x.id === id);
+  if (!h) throw new Error(`no handle ${id}`);
+  const c = h.head ? ctx : null, t = JSON.parse(JSON.stringify(s));
+  const specs = h.params.map(([g, k]) => SPEC[`${g}.${k}`]);
+  const now = h.params.map(([g, k]) => s[g][k]);
+  const at = (vals) => { h.params.forEach(([g, k], i) => { t[g][k] = vals[i]; }); return h.at(build(t, c)); };
+  const run = (i, from, to, other) => Array.from({ length: n }, (_, j) => {
+    const v = from + ((to - from) * j) / (n - 1);
+    return at(i === 0 ? [v, ...other] : [other[0], v]);
+  });
+  const [a, b] = specs;
+  if (!b) {
+    const path = run(0, a[3], a[4], []);
+    return { outline: null, paths: [path], ends: [path[0], path[path.length - 1]] };
+  }
+  const outline = [...run(0, a[3], a[4], [b[3]]), ...run(1, b[3], b[4], [a[4]]), ...run(0, a[4], a[3], [b[4]]), ...run(1, b[4], b[3], [a[3]])];
+  return { outline, paths: [run(0, a[3], a[4], [now[1]]), run(1, b[3], b[4], [now[0]])], ends: null };
 }
 
 /** Drag a handle to a target point: the shape's parameters for that handle are solved so the handle lands as near the
@@ -356,12 +430,16 @@ function dragHandle(s, ctx, id, target, iterations = 12) {
   if (!h) throw new Error(`no handle ${id}`);
   const c = h.head ? ctx : null;
   const specs = h.params.map(([g, k]) => SPEC[`${g}.${k}`]);
+  // a grip counts only its travel along its axis (a width can shift its section a little across the drawing)
+  const ax = h.axis ? h.axis(build(s, c)) : null;
+  const miss = (q) => (ax ? [((target[0] - q[0]) * ax[0] + (target[1] - q[1]) * ax[1]) * ax[0],
+    ((target[0] - q[0]) * ax[0] + (target[1] - q[1]) * ax[1]) * ax[1]] : sub(target, q));
   const get = () => h.params.map(([g, k]) => s[g][k]);
   const set = (x) => h.params.forEach(([g, k], i) => { s[g][k] = clamp(x[i], specs[i][3], specs[i][4]); });
   const at = () => h.at(build(s, c));
   let x = get(), p = at();
   for (let it = 0; it < iterations; it++) {
-    const r = sub(target, p);
+    const r = miss(p);
     if (len(r) < 1e-5) break;
     const J = specs.map((sp, i) => {                         // each parameter's pull on the point, by a small step
       const d = (sp[4] - sp[3]) * 1e-4, y = x.slice();
@@ -369,7 +447,8 @@ function dragHandle(s, ctx, id, target, iterations = 12) {
       set(y);
       const q = at();
       set(x);
-      return mul(sub(q, p), 1 / (y[i] - x[i]));
+      const dq = mul(sub(q, p), 1 / (y[i] - x[i]));
+      return ax ? mul(ax, dq[0] * ax[0] + dq[1] * ax[1]) : dq;
     });
     let step;
     if (J.length === 1) {
@@ -387,7 +466,7 @@ function dragHandle(s, ctx, id, target, iterations = 12) {
     for (; tried < 6; tried++, t /= 2) {                     // a shorter step when the full one overshoots
       set(x.map((v, i) => v + t * step[i]));
       const q = at();
-      if (len(sub(target, q)) < before) { p = q; break; }
+      if (len(miss(q)) < before) { p = q; break; }
     }
     if (tried === 6) { set(x); break; }
     x = get();
@@ -479,4 +558,4 @@ function validate(s) {
   return bad;
 }
 
-export { SCHEMA, PARAMS, GROUPS, TAILS, HANDLES, build, defaults, fitLeg, validate, frame, pivotAt, rot, headScale, handles, dragHandle };
+export { SCHEMA, PARAMS, GROUPS, TAILS, HANDLES, build, defaults, fitLeg, validate, frame, pivotAt, rot, headScale, handles, handleRange, dragHandle };

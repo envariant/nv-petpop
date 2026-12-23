@@ -40,12 +40,19 @@ Give each reviewer their own name and a long password (`make body-editor-user NA
 - `src/`: the app, Svelte 5 with runes and Tailwind.
   - `lib/editor.svelte.ts`: all the state and every edit; a draft is saved 600 ms after the last change.
   - `components/`: `Sidebar` (the breeds and progress), `Stage` (the drawing and its handles), `Params`,
-    `ParamRow` (a slider) and `DragRow` (a value set on the drawing), `Review` (the verdict buttons) and `Versions`.
+    `ParamRow` (a slider) and `DragRow` (a value set on the drawing), `PressMenu` (what holding a part offers),
+    `Review` (the verdict buttons) and `Versions`.
 - Every value with a natural place on the drawing has a handle there (`HANDLES` in packages/body-shape): the rump,
   under the rump, the loin, the brisket and the point of the shoulder; the nape and throat; the nose; each leg's
   pivot, elbow or stifle, wrist or hock, foot and toe; the tail's tip. Dragging one solves just its own values so the
-  point lands where it is dropped (within their ranges). Those values show without sliders unless a section's
-  "Show sliders" is on; roundness, the widths and the tail's kind and width keep their sliders.
+  point lands where it is dropped (within their ranges). Each width is a two-headed arrow on its section's centre
+  line (the line joining its joints), pulled across it: outward (the fore leg's front, the hind leg's back, the
+  tail's top) widens; roundness is an arrow into the rump's corner. A drag moves a handle by as much as the pointer
+  moves from where it caught it, so nothing jumps. Those values show without sliders unless a section's "Show sliders" is on; only the tail's kind is
+  chosen from a list. Each handle takes the pointer a little beyond what is drawn. While one is dragged, the drawing
+  shows where it can go (`handleRange`: the path from its least to its greatest value, or for a two-value handle the
+  region it can reach) and its values as they change. Pressing and holding the tail opens its shapes, drawn on the
+  dog, to choose from; holding a leg offers "Fit to the ground" (`PressMenu`).
   - `app.css`: the theme. Every colour is a CSS variable there, used through Tailwind names (`text-muted`,
     `fill-dog-head`, …) set up in `tailwind.config.js`.
 - `scripts/`: `dev.mjs`, `start.mjs` and `python.mjs`, which finds the Python.

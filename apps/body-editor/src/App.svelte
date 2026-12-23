@@ -54,7 +54,7 @@
         <label class="mr-2.5 inline-flex cursor-pointer items-center gap-1.5"><input type="checkbox" bind:checked={editor.show.joints} /> Handles</label>
         <label class="mr-2.5 inline-flex cursor-pointer items-center gap-1.5"><input type="checkbox" bind:checked={editor.show.start} /> Starting shape</label>
         <label class="mr-2.5 inline-flex cursor-pointer items-center gap-1.5"><input type="checkbox" bind:checked={editor.show.ghosts} /> Smallest and largest breeds</label>
-        <span class="text-xs text-muted">Grid lines every 10 cm. Drag the blue points to reshape; hover one to see what it sets.</span>
+        <span class="text-xs text-muted">Grid lines every 10 cm. Drag the blue points to reshape; hover one to see what it sets. Press and hold the tail or a leg for more.</span>
       </div>
       <Stage />
       <div class="px-5 pb-2.5 text-xs text-faint">J / K or the arrow keys: next and previous breed.</div>

@@ -47,6 +47,10 @@ export interface Built {
   anchors: Record<'rump' | 'underRump' | 'loin' | 'brisket' | 'chest' | 'nape' | 'throat' | 'tailTip' | 'foreToe' | 'hindToe', Point> & {
     nose: Point | null;
   };
+  /** where each width (and the roundness) can be pulled, and the direction it moves */
+  grips: Record<string, { point: Point; axis: Point; centre?: Point }>;
+  /** each leg's sections (near and far) and the tail, for finding what a point is on */
+  regions: { fore: Point[][]; hind: Point[][]; tail: Point[][] };
   problems: Problem[];
   frame: Frame;
 }
@@ -56,7 +60,12 @@ export interface Handle {
   group: Group;
   label: string;
   params: [Group, string][];
+  /** where the handle is drawn */
   point: Point;
+  /** the point a drag moves: the same as `point`, but a width's edge for a width grip drawn on the centre line */
+  anchor: Point;
+  /** a grip moves along this unit vector only, drawn as a two-headed arrow */
+  axis?: Point;
   head?: boolean;
 }
 
@@ -64,7 +73,7 @@ export const SCHEMA: 'body-shape-1';
 export const PARAMS: Param[];
 export const GROUPS: Record<Group, string>;
 export const TAILS: TailKind[];
-export const HANDLES: Omit<Handle, 'point'>[];
+export const HANDLES: Omit<Handle, 'point' | 'anchor'>[];
 export function build(shape: Shape, ctx?: Context | null): Built;
 export function defaults(fit: Fit, ctx?: Context | null): Shape;
 export function fitLeg(shape: Shape, which: 'fore' | 'hind', bend: number): Shape;
@@ -74,5 +83,10 @@ export function pivotAt(frame: Frame, u: number, v: number): Point;
 export function rot(p: Point, c: Point, angle: number): Point;
 export function headScale(ctx: Context, size: number): number;
 export function handles(built: Built): Handle[];
+/** Where a handle can go within its parameters' ranges: one parameter, the path from its least to its greatest and
+ * those ends; two, the outline of the reachable region and the two paths through the handle now. */
+export function handleRange(shape: Shape, ctx: Context | null, id: string, n?: number): {
+  outline: Point[] | null; paths: Point[][]; ends: [Point, Point] | null;
+};
 /** Solve the handle's parameters so it lands as near the target as their ranges allow; changes the shape in place. */
 export function dragHandle(shape: Shape, ctx: Context | null, id: string, target: Point, iterations?: number): Shape;
