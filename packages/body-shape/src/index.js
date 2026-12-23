@@ -252,7 +252,7 @@ function trunk(s, f) {
     [0.03 + 0.12 * r, 0.12 + 0.1 * r, s.neck.thick * 0.3, s.neck.thick * 0.3, 0.05 + 0.14 * r, 0.03 + 0.15 * r * (0.4 + f.i)]);
   // the apex, where the head pivots: in from the middle of the neck's flat end (nape to throat) along its normal
   const apex = sub(lerp(N, T, 0.5), mul(dir, NECK_IN * s.neck.thick));
-  return { poly, R, W, N, T, B, Q, C, U, tilt, apex };
+  return { poly, R, W, N, T, B, Q, C, U, tilt, apex, crest, back };
 }
 
 // ------------------------------------------------------------------ the legs
@@ -396,14 +396,34 @@ function build(s, ctx) {
     });
   }
   grips.tail = tl.grip;
-  {                                                          // the neck's length: an arrow along the neck, in its middle
-    const centre = mul(add(add(tr.W, tr.N), add(tr.T, tr.C)), 0.25);
-    grips.neck = { point: centre, centre, axis: unit(sub(tr.N, tr.W)) };
+  {                                                          // the neck's length: an arrow along the neck's top line,
+    // always upright, a slider: up the longer, one for one with the pointer's height (the point it moves is the
+    // withers raised by the neck's length), whatever the neck's angle. Drawn at the furthest point of the neck's top
+    // line up to its middle, or failing it of the back just behind the withers, that the head leaves clear (a level
+    // neck can lie wholly under a big head), so it reads as the neck's and never as the head's
+    const along = (t) => add(add(mul(tr.W, (1 - t) ** 2), mul(tr.crest, 2 * t * (1 - t))), mul(tr.N, t * t));
+    const behind = (u) => add(add(mul(tr.R, (1 - u) ** 2), mul(tr.back, 2 * u * (1 - u))), mul(tr.W, u * u));
+    const axis = [0, 1], half = 0.035;
+    const headLine = hd ? hd.parts[0][1] : null;
+    const covered = (q) => {                                   // inside the head's outline (even-odd)
+      if (!headLine) return false;
+      let c = false;
+      for (let i = 0, j = headLine.length - 1; i < headLine.length; j = i++) {
+        const [xi, yi] = headLine[i], [xj, yj] = headLine[j];
+        if ((yi > q[1]) !== (yj > q[1]) && q[0] < ((xj - xi) * (q[1] - yi)) / (yj - yi) + xi) c = !c;
+      }
+      return c;
+    };
+    const clear = (q) => !covered(q) && !covered(add(q, mul(axis, half))) && !covered(sub(q, mul(axis, half)));
+    const spots = [...[0.5, 0.42, 0.34, 0.26, 0.18, 0.1].map(along), ...[0.97, 0.92, 0.86, 0.8, 0.74, 0.68, 0.6, 0.5].map(behind)];
+    grips.neck = { point: [tr.W[0], tr.W[1] + s.neck.length], centre: spots.find(clear) ?? along(0.5), axis };
   }
-  {                                                          // roundness, for every corner: in the trunk's middle,
-    const x = 0.5 * f.L, centre = tr.tilt([x, (f.top(x) + f.bottom(x)) / 2]);   // up and forward the rounder
-    const axis = [Math.SQRT1_2, Math.SQRT1_2];
-    grips.round = { point: add(centre, mul(axis, 0.3 * s.trunk.round)), centre, axis };
+  {                                                          // roundness, for every corner: a shape handle in the
+    // trunk's middle, a corner that rounds with the value, slid sideways along a level track centred there:
+    // to the right the rounder
+    const x = 0.5 * f.L, centre = tr.tilt([x, (f.top(x) + f.bottom(x)) / 2]);
+    const axis = [1, 0];
+    grips.round = { point: add(centre, mul(axis, 0.3 * (s.trunk.round - 0.5))), centre, axis };
     // wedge to oblong: a shape handle just above the back at the trunk's middle; a slider, to the right the fuller
     const over = tr.tilt([x, f.top(x) + 0.08]), across = [1, 0];
     grips.inflate = { point: add(over, mul(across, 0.3 * s.trunk.inflate)), centre: over, axis: across };
@@ -433,8 +453,8 @@ const HANDLES = [
   { id: 'loin', group: 'trunk', label: 'Loin: the tuck-up', params: [['trunk', 'tuck']], at: (b) => b.anchors.loin },
   { id: 'brisket', group: 'trunk', label: 'Brisket: length and depth', params: [['trunk', 'length'], ['trunk', 'depth']], at: (b) => b.anchors.brisket },
   { id: 'chest', group: 'trunk', label: 'Point of the shoulder: the forechest', params: [['trunk', 'chest']], at: (b) => b.anchors.chest },
-  { id: 'round', group: 'trunk', label: 'Roundness of every corner: up and forward the rounder', params: [['trunk', 'round']], at: (b) => b.grips.round.point, shown: (b) => b.grips.round.centre, axis: (b) => b.grips.round.axis },
-  { id: 'neck-length', group: 'neck', label: 'Neck length: along the neck', params: [['neck', 'length']], at: (b) => b.grips.neck.point, axis: (b) => b.grips.neck.axis },
+  { id: 'round', group: 'trunk', label: 'Roundness of every corner: slide right for rounder', params: [['trunk', 'round']], at: (b) => b.grips.round.point, axis: (b) => b.grips.round.axis, glyph: 'round' },
+  { id: 'neck-length', group: 'neck', label: 'Neck length: up the longer', params: [['neck', 'length']], at: (b) => b.grips.neck.point, shown: (b) => b.grips.neck.centre, axis: (b) => b.grips.neck.axis },
   { id: 'head-swing', group: 'neck', label: 'Head: swing it up or down about the withers (the neck\'s angle)', params: [['neck', 'angle']], at: (b) => b.anchors.eye, head: true },
   { id: 'head-pivot', group: 'head', label: 'Head pivot: slide the head over the neck\'s apex, choosing the point it turns about', params: [['head', 'pivot_x'], ['head', 'pivot_y']], at: (b) => b.anchors.eye, shown: (b) => b.anchors.nape, head: true, pivot: true },
   { id: 'throat', group: 'neck', label: 'Throat: neck thickness', params: [['neck', 'thick']], at: (b) => b.anchors.throat },

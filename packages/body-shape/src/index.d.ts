@@ -73,7 +73,7 @@ export interface Handle {
   /** a grip moves along this unit vector only, drawn as a two-headed arrow */
   axis?: Point;
   /** drawn as a small picture of its value instead of an arrow */
-  glyph?: 'inflate';
+  glyph?: 'inflate' | 'round';
   head?: boolean;
   /** the head's pivot, drawn on the neck's apex: dragging it slides the head over the apex (the neck unchanged), so
    * the head follows the pointer and the point of the head on the apex is the new pivot */

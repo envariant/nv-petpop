@@ -66,7 +66,8 @@ Give each reviewer their own name and a long password (`make body-editor-user NA
   scaled with the pivot's height (`setLevel` in packages/body-shape). The header gives the height, and the breed
   standard's when they differ.
 - Every value has a handle on the drawing (`HANDLES` in packages/body-shape): the rump, the loin, the brisket and the
-  point of the shoulder; the throat; the neck's length (an arrow along the neck); the head's eye (swings the head
+  point of the shoulder; the throat; the neck's length (an upright arrow on the neck's top line, wherever that is clear of the head and its pivot,
+  else on the back behind the withers: drag it up for a longer neck); the head's eye (swings the head
   about the withers: the neck's angle); the head's pivot (a ring with a cross on the neck's pivot point, a quarter
   of the neck's thickness in from the middle of its flat end, which the head turns about; that point comes from the
   neck's shape alone, so dragging the pivot slides the head over it, the neck unchanged, and whichever point of the
@@ -74,8 +75,8 @@ Give each reviewer their own name and a long password (`make body-editor-user NA
   pivot, elbow or stifle, wrist or hock, foot and toe; the tail's tip. Dragging one solves just its own values so the
   point lands where it is dropped (within their ranges). Each width is a two-headed arrow on its section's centre
   line (the line joining its joints), pulled across it: outward (the fore leg's front, the hind leg's back, the
-  tail's top) widens; roundness, which rounds every corner, is a diagonal arrow in the trunk's middle, up and forward
-  the rounder. Two are shape handles, a small picture of their value between chevrons, each just above what it
+  tail's top) widens. Roundness, which rounds every corner, is a small corner in the trunk's middle, square at 0 and a
+  quarter circle at 1, that slides along a level track centred there: to the right the rounder. Two are shape handles, a small picture of their value between chevrons, each just above what it
   shapes: wedge to oblong over the back at the trunk's middle, a little trunk whose rear deepens with the value; and
   the tail's kind over the tail, the tail as it is. Pressing one opens a card above it on its own background: for the
   tail, all seven kinds drawn on this dog (`KindStrip`); for the trunk, this dog's trunk as a wedge and as an oblong

@@ -446,6 +446,11 @@
   });
   /** wedge to oblong as a small trunk, the rump on the left: the rear's depth follows the value (y down) */
   const inflateGlyph = (i: number) => `M-9,-6L9,-6L9,6L-9,${(-3 + 9 * i).toFixed(2)}Z`;
+  /** roundness as a corner, the sign of a corner radius: square at 0, a quarter circle at 1 (y down) */
+  const roundGlyph = (v: number) => {
+    const r = 0.5 + 11.5 * v;
+    return `M-6,7V${(-5 + r).toFixed(2)}A${r.toFixed(2)},${r.toFixed(2)} 0 0 1 ${(-6 + r).toFixed(2)},-6H7V7Z`;
+  };
 
   function grab(e: PointerEvent, name: string) {
     e.stopPropagation();
@@ -640,7 +645,7 @@
           {/each}
           {@render reach(k)}
           {#each hs as h (h.id)}
-            {@render handle(h.point, h.id, h.label, k, h.axis, h.glyph === 'inflate' && editor.shape ? inflateGlyph(editor.shape.trunk.inflate) : undefined)}
+            {@render handle(h.point, h.id, h.label, k, h.axis, !editor.shape ? undefined : h.glyph === 'inflate' ? inflateGlyph(editor.shape.trunk.inflate) : h.glyph === 'round' ? roundGlyph(editor.shape.trunk.round) : undefined)}
           {/each}
           {#if kindAt && tailGlyph}
             {@render handle(kindAt, 'tail-kind', 'Tail shape: press to see the kinds, drag along them', k, [1, 0], tailGlyph)}
@@ -657,7 +662,7 @@
             {#if on}{@render tag([xs / k, sh.y], sh.text, k, onRight ? 'start' : 'end', onRight ? 14 : -14, sh.id === 'scale-height' ? 8 : -4, on)}{/if}
           {/each}
           {#if hotLabel}{@render tag(hotLabel.p, [hotLabel.text], k)}{/if}
-          {#if dragged && reading.length && !dragged.glyph}
+          {#if dragged && reading.length && dragged.glyph !== 'inflate'}
             <!-- the values as they change, on whichever side of the handle has room -->
             {const left = $derived(dragged.point[0] * k > vb!.x + vb!.w * 0.55)}
             {@render tag(dragged.point, reading, k, left ? 'end' : 'start', left ? -18 : 18, 24 + 15 * (reading.length - 1), true)}
