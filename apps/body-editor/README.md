@@ -47,7 +47,8 @@ Give each reviewer their own name and a long password (`make body-editor-user NA
   pivot, elbow or stifle, wrist or hock, foot and toe; the tail's tip. Dragging one solves just its own values so the
   point lands where it is dropped (within their ranges). Each width is a two-headed arrow on its section's centre
   line (the line joining its joints), pulled across it: outward (the fore leg's front, the hind leg's back, the
-  tail's top) widens; roundness is an arrow into the rump's corner. A drag moves a handle by as much as the pointer
+  tail's top) widens; roundness, which rounds every corner, is a diagonal arrow in the trunk's middle, up and forward
+  the rounder. A drag moves a handle by as much as the pointer
   moves from where it caught it, so nothing jumps. Those values show without sliders unless a section's "Show sliders" is on; only the tail's kind is
   chosen from a list. Each handle takes the pointer a little beyond what is drawn. While one is dragged, the drawing
   shows where it can go (`handleRange`: the path from its least to its greatest value, or for a two-value handle the

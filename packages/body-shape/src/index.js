@@ -344,9 +344,10 @@ function build(s, ctx) {
     }
   }
   grips.tail = tl.grip;
-  {                                                          // roundness: into the rump's corner, further the rounder
-    const R = tr.R, bis = unit(add(unit(sub(tr.W, R)), unit(sub(tr.Q, R))));
-    grips.round = { point: add(R, mul(bis, 0.06 + 1.6 * (0.03 + 0.12 * s.trunk.round))), axis: bis };
+  {                                                          // roundness, for every corner: in the trunk's middle,
+    const x = 0.5 * f.L, centre = tr.tilt([x, (f.top(x) + f.bottom(x)) / 2]);   // up and forward the rounder
+    const axis = [Math.SQRT1_2, Math.SQRT1_2];
+    grips.round = { point: add(centre, mul(axis, 0.3 * s.trunk.round)), centre, axis };
   }
   const anchors = { rump: tr.R, underRump: tr.Q, loin: tr.U, brisket: tr.B, chest: tr.C, nape: tr.N, throat: tr.T,
     nose: hd ? hd.nose : null, tailTip: tl.tip, foreToe: toe('fore'), hindToe: toe('hind') };
@@ -359,7 +360,7 @@ function build(s, ctx) {
 // ------------------------------------------------------------------ handles: parameters set by dragging a point
 /** Every point of the drawing that can be dragged, and the parameters it sets. A parameter named here is set on the
  * drawing; only the tail's kind is not. A handle with an axis (a grip) moves along it: the widths, across their
- * section from its centre line, and the roundness, into the rump's corner. `at` is the point the drag moves, `shown`
+ * section from its centre line, and the roundness, diagonally from the trunk's middle. `at` is the point the drag moves, `shown`
  * where the handle is drawn when that differs. */
 const HANDLES = [
   { id: 'rump', group: 'trunk', label: 'Rump: the lean', params: [['trunk', 'lean']], at: (b) => b.anchors.rump },
@@ -367,7 +368,7 @@ const HANDLES = [
   { id: 'loin', group: 'trunk', label: 'Loin: the tuck-up', params: [['trunk', 'tuck']], at: (b) => b.anchors.loin },
   { id: 'brisket', group: 'trunk', label: 'Brisket: length and depth', params: [['trunk', 'length'], ['trunk', 'depth']], at: (b) => b.anchors.brisket },
   { id: 'chest', group: 'trunk', label: 'Point of the shoulder: the forechest', params: [['trunk', 'chest']], at: (b) => b.anchors.chest },
-  { id: 'round', group: 'trunk', label: 'Roundness: drag into the corner to round every corner', params: [['trunk', 'round']], at: (b) => b.grips.round.point, axis: (b) => b.grips.round.axis },
+  { id: 'round', group: 'trunk', label: 'Roundness of every corner: up and forward the rounder', params: [['trunk', 'round']], at: (b) => b.grips.round.point, shown: (b) => b.grips.round.centre, axis: (b) => b.grips.round.axis },
   { id: 'nape', group: 'neck', label: 'Nape: neck angle and length', params: [['neck', 'angle'], ['neck', 'length']], at: (b) => b.anchors.nape },
   { id: 'throat', group: 'neck', label: 'Throat: neck thickness', params: [['neck', 'thick']], at: (b) => b.anchors.throat },
   { id: 'nose', group: 'head', label: 'Nose: head size and tilt', params: [['head', 'size'], ['head', 'tilt']], at: (b) => b.anchors.nose, head: true },
