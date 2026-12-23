@@ -60,39 +60,116 @@ def test_a_leg_too_short_says_so_and_fitting_it_brings_the_foot_down():
     assert o2["joints"]["fore"][0][1] > o1["joints"]["fore"][0][1]      # the chest rises
 
 
-def test_a_review_is_checked_before_it_is_kept():
+def test_a_shape_is_checked_before_it_is_kept():
     shape = {"schema": "body-shape-1", **{g: {"a": 1.0} for g in body_editor.GROUP_KEYS}}
     shape["tail"] = {"kind": "otter", "angle": -10}
-    ok = body_editor.check_review({"shape": shape, "verdict": "fix", "notes": "neck", "reviewer": "N"})
-    assert ok["verdict"] == "fix" and ok["shape"]["tail"]["kind"] == "otter"
-    for bad in ({"verdict": "maybe"}, {"shape": {**shape, "schema": "x"}}, {"shape": {**shape, "tail": {"kind": "fan"}}},
-                {"shape": {**shape, "neck": {"angle": "steep"}}}, {"shape": {k: v for k, v in shape.items() if k != "head"}},
-                {"notes": "x" * 5000}):
+    assert body_editor.check_shape(shape) is shape
+    for bad in ({**shape, "schema": "x"}, {**shape, "tail": {"kind": "fan"}}, {**shape, "neck": {"angle": "steep"}},
+                {k: v for k, v in shape.items() if k != "head"}, {**shape, "neck": {"angle": float("nan")}}, None):
         with pytest.raises(ValueError):
-            body_editor.check_review(bad)
+            body_editor.check_shape(bad)
+    with pytest.raises(ValueError):
+        body_editor.check_notes("x" * 5000)
+    # the same shape to 4 places is the same version
+    a = json.loads(json.dumps(shape))
+    a["neck"]["a"] = 1.00001
+    assert body_editor.same_shape(shape, a)
+    a["neck"]["a"] = 1.001
+    assert not body_editor.same_shape(shape, a)
 
 
-def test_the_server_keeps_reviews_in_its_file(tmp_path):
-    path = tmp_path / "reviews.json"
-    httpd = body_editor.make_server(path, 0)
+def test_sign_in_tokens_are_signed_and_expire(tmp_path):
+    key = body_editor.secret_key(tmp_path)
+    assert body_editor.secret_key(tmp_path) == key and oct((tmp_path / "secret.key").stat().st_mode)[-3:] == "600"
+    t = body_editor.make_token(key, "Nishant V")
+    assert body_editor.read_token(key, t) == "Nishant V"
+    assert body_editor.read_token(key, t[:-1] + ("0" if t[-1] != "0" else "1")) is None
+    assert body_editor.read_token(b"other" * 8, t) is None
+    assert body_editor.read_token(key, body_editor.make_token(key, "N", ttl=-1)) is None
+    body_editor.add_user(tmp_path, "Nishant V", "correct horse")
+    stored = body_editor.read_users(tmp_path)["Nishant V"]["password"]
+    assert "correct" not in stored and body_editor.check_password("correct horse", stored)
+    assert not body_editor.check_password("wrong horse", stored)
+    for name, pw in (("", "long enough"), ("x/y", "long enough"), ("ok", "short")):
+        with pytest.raises(ValueError):
+            body_editor.add_user(tmp_path, name, pw)
+
+
+class Client:
+    """A signed-in browser: it keeps the cookie."""
+
+    def __init__(self, base: str):
+        import http.cookiejar
+        self.base = base
+        self.open = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())).open
+
+    def call(self, method: str, path: str, body=None):
+        req = urllib.request.Request(self.base + path, method=method, data=None if body is None else json.dumps(body).encode(),
+                                     headers={"Content-Type": "application/json"})
+        try:
+            with self.open(req) as r:
+                return r.status, json.loads(r.read() or b"null")
+        except urllib.error.HTTPError as e:
+            return e.code, e.read().decode()
+
+
+@needs_node
+def test_versions_are_signed_in_numbered_and_never_repeat_a_shape(tmp_path):
+    versions, state = tmp_path / "dog_body_versions.json", tmp_path / "state"
+    body_editor.add_user(state, "nishant", "long password")
+    b = next(x for x in body_editor.data()["breeds"] if x["id"] == "pug")
+    start = run_shapes([{"id": "x", "fit": b["fit"], "ctx": b["ctx"]}])["x"]["shape"]
+    httpd = body_editor.make_server(versions, 0, state=state)
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
-    base = f"http://127.0.0.1:{httpd.server_port}"
-    post = lambda bid, body: urllib.request.urlopen(urllib.request.Request(
-        f"{base}/reviews/{bid}", data=json.dumps(body).encode(), headers={"Content-Type": "application/json"}))
+    c = Client(f"http://127.0.0.1:{httpd.server_port}")
     try:
-        page = urllib.request.urlopen(base + "/").read().decode()
-        assert "Breed bodies" in page and "BodyShape" in page and '"labrador"' in page
-        assert json.loads(post("pug", {"verdict": "right", "notes": "fine", "reviewer": "N"}).read())["verdict"] == "right"
-        doc = json.loads(path.read_text())
-        assert doc["breeds"]["pug"]["notes"] == "fine" and doc["breeds"]["pug"]["saved_at"]
-        assert json.loads(urllib.request.urlopen(base + "/reviews").read())["breeds"]["pug"]["reviewer"] == "N"
-        post("pug", {"verdict": "", "notes": ""})                     # nothing left: the breed's entry goes
-        assert "pug" not in json.loads(path.read_text())["breeds"]
-        with pytest.raises(urllib.error.HTTPError) as e:
-            post("not_a_breed", {"verdict": "right"})
-        assert e.value.code == 404
-        with pytest.raises(urllib.error.HTTPError) as e:
-            post("pug", {"verdict": "maybe"})
-        assert e.value.code == 400
+        assert "Breed bodies" in urllib.request.urlopen(c.base + "/").read().decode()
+        assert c.call("GET", "/api/versions")[0] == 401                     # signed out: nothing
+        assert c.call("POST", "/api/versions/pug", {"shape": start, "verdict": "right"})[0] == 401
+        assert c.call("POST", "/api/login", {"name": "nishant", "password": "wrong"})[0] == 401
+        assert c.call("POST", "/api/login", {"name": "nishant", "password": "long password"}) == (200, {"user": "nishant"})
+        assert c.call("GET", "/api/me") == (200, {"user": "nishant"})
+
+        code, e = c.call("POST", "/api/versions/pug", {"shape": start, "verdict": "right", "notes": "as it starts"})
+        assert code == 200 and [v["version"] for v in e["versions"]] == [1]
+        v1 = e["versions"][0]
+        assert v1["user"] == "nishant" and v1["verdict"] == "right" and v1["notes"] == "as it starts"
+        pose = v1["pose"]
+        assert set(pose["legs"]["fore"]["joints"]) == {"shoulder", "elbow", "wrist", "foot"}
+        assert set(pose["legs"]["hind"]["angles"]) == {"stifle", "hock"} and pose["short_cm"] == {}
+        assert abs(pose["withers"][1] - b["height_cm"]) < 0.5               # the withers at the breed's height
+        assert 0 < pose["legs"]["hind"]["joints"]["foot"][1] < 5             # the foot on the ground, in cm
+
+        assert c.call("POST", "/api/versions/pug", {"shape": start, "verdict": "fix"})[0] == 409   # the same shape
+        changed = json.loads(json.dumps(start))
+        changed["neck"]["angle"] += 5
+        assert c.call("PUT", "/api/drafts/pug", {"shape": changed, "notes": "neck up"})[1]["draft"]["user"] == "nishant"
+        code, e = c.call("POST", "/api/versions/pug", {"shape": changed, "verdict": "fix", "notes": "neck up"})
+        assert code == 200 and [v["version"] for v in e["versions"]] == [1, 2] and "draft" not in e
+        assert c.call("POST", "/api/versions/pug", {"shape": start, "verdict": "fix"})[0] == 409    # back to v1: no
+        assert c.call("POST", "/api/versions/pug", {"shape": changed, "verdict": "maybe"})[0] == 400
+        assert c.call("POST", "/api/versions/no_such_breed", {"shape": changed, "verdict": "fix"})[0] == 404
+
+        kept = json.loads(versions.read_text())["breeds"]["pug"]
+        assert [v["verdict"] for v in kept["versions"]] == ["right", "fix"]
+        assert c.call("POST", "/api/logout")[0] == 200
+        assert c.call("GET", "/api/versions")[0] == 401
     finally:
         httpd.shutdown()
+
+
+@needs_node
+def test_reviews_from_before_versions_are_folded_in(tmp_path):
+    b = next(x for x in body_editor.data()["breeds"] if x["id"] == "beagle")
+    shape = run_shapes([{"id": "x", "fit": b["fit"], "ctx": b["ctx"]}])["x"]["shape"]
+    legacy = tmp_path / "dog_body_reviews.json"
+    legacy.write_text(json.dumps({"breeds": {
+        "beagle": {"shape": shape, "verdict": "fix", "notes": "legs", "reviewer": "N", "saved_at": "2026-12-23T01:00:00+00:00"},
+        "pug": {"shape": shape, "verdict": "", "notes": "", "reviewer": "", "saved_at": "2026-12-23T01:00:00+00:00"}}}))
+    versions = tmp_path / "dog_body_versions.json"
+    heights = {x["id"]: x["height_cm"] for x in body_editor.data()["breeds"]}
+    assert body_editor.fold_legacy(versions, legacy, heights) == 2
+    doc = json.loads(versions.read_text())["breeds"]
+    assert doc["beagle"]["versions"][0]["version"] == 1 and doc["beagle"]["versions"][0]["user"] == "N"
+    assert doc["pug"]["versions"] == [] and doc["pug"]["draft"]["shape"]["schema"] == "body-shape-1"
+    assert not legacy.exists()

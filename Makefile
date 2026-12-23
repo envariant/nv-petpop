@@ -8,7 +8,7 @@ STUDIO := apps/studio
 export PYTHONPATH := $(CURDIR):$(CURDIR)/mock-server:$(CURDIR)/packages/core/python:$(CURDIR)/packages/library/python
 
 .PHONY: help setup dev stop mock api worker kiosk studio test test-py test-web openapi client proxies fixtures tiles \
-        regress up down smoke-stack workflows models compose-parts draft-parts part-sizes breed-parts part-prompts part-prompts-serve body-editor heads heads-status gate-0 gate-1 gate-2 gate-3 gate-4 gate-5 gate-6 gate-7 gate-8 gate-9 clean
+        regress up down smoke-stack workflows models compose-parts draft-parts part-sizes breed-parts part-prompts part-prompts-serve body-editor body-editor-user heads heads-status gate-0 gate-1 gate-2 gate-3 gate-4 gate-5 gate-6 gate-7 gate-8 gate-9 clean
 
 help:
 	@grep -E '^[a-z0-9-]+:.*?## ' $(MAKEFILE_LIST) | sed 's/:.*## /\t/'
@@ -99,8 +99,11 @@ part-sizes: ## regenerate the guessed part sizes from the breed database (data/b
 part-prompts: ## a page of every breed's part prompts in both styles (anatomical, pebbles), to copy into Tripo Studio and check off -> var/part-prompts.html [PART=head]
 	$(PY) scripts/part_prompts.py --part $(or $(PART),head)
 
-body-editor: ## review and reshape every breed's body at http://127.0.0.1:8766, reviews saved to data/breeds/dog_body_reviews.json [PORT=...]
+body-editor: ## review and reshape every breed's body at http://127.0.0.1:8766, versions kept in data/breeds/dog_body_versions.json [PORT=...]
 	$(PY) scripts/breeds/body_editor.py $(if $(PORT),--port $(PORT))
+
+body-editor-user: ## add a body editor reviewer, or change their password (asks for it) NAME=...
+	$(PY) scripts/breeds/body_editor.py adduser "$(NAME)"
 
 part-prompts-serve: ## the same page at http://127.0.0.1:8765, ticks and notes saved to data/breeds/dog_part_prompts.progress.json [PORT=...]
 	$(PY) scripts/part_prompts.py --serve --part $(or $(PART),head) $(if $(PORT),--port $(PORT))

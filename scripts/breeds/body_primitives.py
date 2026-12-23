@@ -95,8 +95,15 @@ def measure(outline: list, H: float) -> dict | None:
     croup = u(topl[at(0.1)])
     withers = u(topl[at(0.75)])
 
-    feet = [b - a + 1 for a, b in runs(m[int(0.12 * H * PPC)])]
+    foot_runs = runs(m[int(0.12 * H * PPC)])
+    feet = [b - a + 1 for a, b in foot_runs]
     leg_w = u(statistics.median(feet)) if feet else 0.1
+    # The feet: the front-most and the rear-most at a foot's height, against the forechest and the rump; the forechest
+    # against the front of the forearm, at 0.3 H.
+    fore_foot = u((foot_runs[-1][0] + foot_runs[-1][1]) / 2 - chest_c) if len(foot_runs) >= 2 else None
+    hind_foot = u((foot_runs[0][0] + foot_runs[0][1]) / 2 - rump_c) if len(foot_runs) >= 2 else None
+    arm = runs(m[int(0.3 * H * PPC)])
+    forechest = u(chest_c - arm[-1][1]) if len(arm) >= 2 else None
     ground = np.nonzero(m[: int(0.3 * H * PPC)].any(0))[0]
     hind_back = u(rump_c - ground.min()) if len(ground) else 0.0
 
@@ -128,7 +135,43 @@ def measure(outline: list, H: float) -> dict | None:
     r3 = lambda v: round(float(v), 3)
     return {"body_length": r3(L), "croup": r3(croup), "withers": r3(withers), "brisket": r3(brisket),
             "loin": r3(loin), "leg_width": r3(leg_w), "hind_angulation": r3(hind_back),
-            "nose": [r3(nose[0] - u(chest_c)), r3(nose[1])], "tail": tail}
+            "nose": [r3(nose[0] - u(chest_c)), r3(nose[1])], "nose_cm": [nose[0] * H, nose[1] * H], "tail": tail,
+            "fore_foot": None if fore_foot is None else r3(fore_foot),
+            "hind_foot": None if hind_foot is None else r3(hind_foot),
+            "forechest": None if forechest is None else r3(forechest)}
+
+
+def head_tilt(outline: list, nose: tuple, head: dict, cm_per_unit: float) -> float | None:
+    """How far the head is carried nose up (degrees), from the photograph: the head mesh's outline, its nose tip on
+    the silhouette's, turned until it covers the silhouette best (the overlap over the union, in a window round the
+    head)."""
+    from PIL import Image, ImageDraw
+    sil = raster(outline)
+    tz, ty = head["nose_tip"]
+    pts = np.array(head["outline"] + [q for e in head["ears"] for q in e], float)
+    rel = (pts - [tz, ty]) * cm_per_unit
+    cand = {}
+    for t in range(-40, 41, 2):
+        a = math.radians(t)
+        rot = rel @ np.array([[math.cos(a), math.sin(a)], [-math.sin(a), math.cos(a)]])
+        cand[t] = (rot + nose) * PPC
+    allp = np.vstack(list(cand.values()))
+    x0, y0 = np.floor(allp.min(0)).astype(int) - 2
+    x1, y1 = np.ceil(allp.max(0)).astype(int) + 2
+    x0, y0 = max(x0, 0), max(y0, 0)
+    x1, y1 = min(x1, sil.shape[1]), min(y1, sil.shape[0])
+    if x1 - x0 < 4 or y1 - y0 < 4:
+        return None
+    win = sil[y0:y1, x0:x1]
+    best, score = None, -1.0
+    for t, poly in cand.items():
+        im = Image.new("1", (x1 - x0, y1 - y0), 0)
+        ImageDraw.Draw(im).polygon([(x - x0, y - y0) for x, y in poly], fill=1)
+        hm = np.array(im, bool)
+        iou = (hm & win).sum() / max((hm | win).sum(), 1)
+        if iou > score:
+            best, score = t, iou
+    return float(best)
 
 
 # ---------------------------------------------------------------- the proportions of every breed
@@ -136,7 +179,8 @@ def measure(outline: list, H: float) -> dict | None:
 # What a measurement may be, in units of H; outside it, the photograph is not trusted for it.
 PLAUSIBLE = {"body_length": (0.85, 2.4), "brisket": (0.1, 0.62), "loin": (0.15, 0.7), "leg_width": (0.05, 0.22),
              "hind_angulation": (-0.05, 0.3), "nose_dx": (0.0, 0.65), "nose_y": (0.85, 1.5),
-             "tail_angle": (-110.0, 110.0), "tail_length": (0.12, 0.75)}
+             "tail_angle": (-110.0, 110.0), "tail_length": (0.12, 0.75),
+             "fore_foot": (-0.5, 0.12), "hind_foot": (-0.45, 0.3), "forechest": (-0.05, 0.35), "head_tilt": (-24.0, 24.0)}
 # The structure the presets give, where nothing better is known (H units).
 BRISKET = {"short": 0.2, "medium": 0.45, "long": 0.52}
 TUCK = {"deep_lean": 0.17, "standard": 0.08, "compact": 0.06, "broad_heavy": 0.04, "fluffy_round": 0.04,
@@ -191,8 +235,11 @@ def fit() -> dict:
         mm = measure(p["outline"], p["height_cm"])
         if not mm:
             continue
-        flat = {k: mm[k] for k in ("body_length", "brisket", "loin", "leg_width", "hind_angulation")}
+        flat = {k: mm[k] for k in ("body_length", "brisket", "loin", "leg_width", "hind_angulation", "fore_foot",
+                                    "hind_foot", "forechest")}
         flat["nose_dx"], flat["nose_y"] = mm["nose"]
+        h = data("dog_head_profiles.json")["breeds"][bid]
+        flat["head_tilt"] = head_tilt(p["outline"], mm["nose_cm"], h, scale[bid]["head_cm"]["length"] * 1.1 / h["length"])
         if mm["tail"]:
             flat["tail_angle"], flat["tail_length"] = mm["tail"]["angle"], mm["tail"]["length"]
         raw[bid] = {k: v for k, v in flat.items() if v is not None and PLAUSIBLE[k][0] <= v <= PLAUSIBLE[k][1]}
@@ -271,6 +318,8 @@ def fit() -> dict:
             "nose": [r3(blend("nose_dx")), r3(blend("nose_y"))],
             "tail": {"kind": kind, "angle": r3(ta), "length": r3(tl), "thickness": tt},
             "ears": preset["ears"],
+            "fore_foot": r3(blend("fore_foot")), "hind_foot": r3(blend("hind_foot")), "forechest": r3(blend("forechest")),
+            "head_tilt": round(blend("head_tilt"), 1),
             "head_seen": r3(head_seen), "head_seen_from": "photograph" if bid in seen else "group"}
     return out
 

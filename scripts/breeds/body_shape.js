@@ -327,36 +327,52 @@
   const ROUND = { deep_lean: 0.25, standard: 0.4, compact: 0.6, long_low: 0.45, broad_heavy: 0.55, fluffy_round: 0.95 };
   const r4 = (v) => +v.toFixed(4);
 
-  /** The shape a breed starts from, from its fitted proportions (data/breeds/dog_body_proportions.json) and head. */
+  /** The shape a breed starts from, from its fitted proportions (data/breeds/dog_body_proportions.json) and head.
+   * From the photographs (blended with similar breeds): the body's depth, tuck-up and lean, where each foot stands
+   * (the fore against the chest, which places the fore leg's pivot above it; the hind against the rump), the
+   * forechest, the head's carriage and tilt (which set the neck), the tail. From the angulation: the hind leg's bend at
+   * the stifle and the hock's slope. From the leg's length (the brisket's height): the pastern and the hock. */
   function defaults(fit, ctx) {
     const L = fit.body_length, D = fit.withers - fit.brisket, torso = fit.torso;
     const stocky = { stocky: 1.25, standard: 1.0, slim: 0.85 }[fit.build] ?? 1;
     const lw = fit.leg_width * stocky;
+    const legs = { short: 0.9, medium: 1.0, long: 1.05 }[fit.legs] ?? 1;
+    const ang = clamp(fit.hind_angulation, -0.1, 0.3);
+    const chest = clamp(0.05 + ((fit.forechest ?? 0.093) - 0.093) * 0.5, -0.05, 0.25);
+    const foreFoot = L + chest + (fit.fore_foot ?? -0.18);           // the fore foot's x, behind the chest's front
     const s = {
       schema: SCHEMA,
       trunk: { length: r4(L), depth: r4(D), inflate: INFLATE[torso] ?? 0.35, tuck: r4(clamp(fit.loin - fit.brisket, 0, 0.35)),
-        lean: r4((Math.atan2(fit.withers - fit.croup, 0.8 * L) * 180) / Math.PI), round: ROUND[torso] ?? 0.4, chest: 0.05 },
+        lean: r4((Math.atan2(fit.withers - fit.croup, 0.8 * L) * 180) / Math.PI), round: ROUND[torso] ?? 0.4, chest: r4(chest) },
       neck: { angle: 50, length: 0.3, thick: 0.25 },
-      head: { size: 1, tilt: 0 },
-      fore: { u: 0.88, v: 0.4, upper: 0.2, upper_w: r4(lw * 1.8), lower: 0.3, lower_w: r4(lw * 1.15), pastern: r4(clamp(0.11 * (1 - D) / 0.5, 0.04, 0.14)),
-        pastern_w: r4(lw * 0.95), pastern_angle: 12, foot: r4(lw * 1.5), stance: -0.07 },
+      head: { size: 1, tilt: r4(clamp(fit.head_tilt ?? 0, -45, 45)) },
+      fore: { u: 0.88, v: 0.4, upper: 0.2, upper_w: r4(lw * 1.8), lower: 0.3, lower_w: r4(lw * 1.15),
+        pastern: r4(clamp(0.22 * fit.brisket * legs, 0.03, 0.16)), pastern_w: r4(lw * 0.95), pastern_angle: 12,
+        foot: r4(lw * 1.5), stance: -0.07 },
       hind: { u: 0.1, v: 0.6, upper: 0.3, upper_w: r4(lw * 2.7), lower: 0.3, lower_w: r4(lw * 1.45),
-        pastern: r4(Math.max(Math.min(0.32, Math.max(0.08, (0.3 * fit.brisket) / 0.45)), lw * 0.6)), pastern_w: r4(lw * 0.95),
-        pastern_angle: 4, foot: r4(lw * 1.5), stance: r4(-0.06 - clamp(fit.hind_angulation, 0, 0.25) * 0.6) },
+        pastern: r4(Math.max(clamp(0.58 * fit.brisket * legs, 0.06, 0.34), lw * 0.6)), pastern_w: r4(lw * 0.95),
+        pastern_angle: r4(clamp(2 + 40 * ang, -5, 16)), foot: r4(lw * 1.5), stance: 0 },
       tail: { kind: fit.tail.kind, angle: r4(fit.tail.angle), length: r4(fit.tail.length), width: r4(fit.tail.thickness) },
     };
+    // the fore leg's pivot above and a little ahead of its foot, kept well inside the chest; each foot where the
+    // photograph puts it (the hind no further back than a show stance)
+    const f = frame(s.trunk), tilt = (p) => rot(p, f.W, rad(s.trunk.lean));
+    s.fore.u = r4(clamp((foreFoot + 0.07) / L, 0.6, 0.9));
+    const shoulder = tilt(pivotAt(f, s.fore.u, s.fore.v));
+    s.fore.stance = r4(clamp(foreFoot - shoulder[0], -0.25, 0.1));
+    const hip = tilt(pivotAt(f, s.hind.u, s.hind.v));
+    s.hind.stance = r4(clamp((fit.hind_foot ?? 0.05) - 0.03 - hip[0], -0.3, 0.15));
     if (ctx && ctx.head) {                                    // the neck from the withers to where the head was carried
       const h = ctx.head, k = headScale(ctx, 1), [tz, ty] = h.nose_tip;
       const nose = [L + fit.nose[0], fit.nose[1]], nape = napeOf(h);
-      const N = [nose[0] + (nape[0] - tz) * k, nose[1] + (nape[1] - ty) * k];
-      const W = [0.8 * L, 1], d = sub(N, W);
-      s.neck.angle = r4(clamp((Math.atan2(d[1], d[0]) * 180) / Math.PI, 10, 85));
+      const back = rot([(nape[0] - tz) * k, (nape[1] - ty) * k], [0, 0], rad(s.head.tilt));
+      const N = add(nose, back), W = [0.8 * L, 1], d = sub(N, W);
+      s.neck.angle = r4(clamp((Math.atan2(d[1], d[0]) * 180) / Math.PI, 5, 88));
       s.neck.length = r4(clamp(len(d), 0.12, 0.8));
       s.neck.thick = r4(clamp(h.depth * k * 0.55, 0.1, 0.6));
     }
     fitLeg(s, 'fore', 0.97);
-    fitLeg(s, 'hind', 0.88);
-    s.fore.upper = r4(s.fore.upper); s.fore.lower = r4(s.fore.lower);
+    fitLeg(s, 'hind', clamp(0.94 - 1.2 * ang, 0.75, 0.95));    // the more angulated, the deeper the stifle bends
     return s;
   }
 

@@ -13,7 +13,7 @@ Tools for judging each breed's head size against its body, to real proportions. 
 | `profile_sheets.py` | the three data files and the head scale | contact sheets, `var/imports/breed-profiles/sheets/` |
 | `body_primitives.py fit` | the silhouettes and the breed presets | `data/breeds/dog_body_proportions.json` |
 | `body_primitives.py sheets` / `check` | the proportions, head outlines and head scale | `primitives-N.png`, `check-N.png` in the sheets folder |
-| `body_editor.py` (`make body-editor`) | the proportions, head outlines and head scale; the reviews | a page at http://127.0.0.1:8766 to reshape and review each breed; `data/breeds/dog_body_reviews.json` |
+| `body_editor.py` (`make body-editor`) | the proportions, head outlines and head scale; the versions | a page at http://127.0.0.1:8766 to reshape and review each breed; `data/breeds/dog_body_versions.json` |
 | `body_primitives.py pdf` | the same | `review.pdf` in the sheets folder: A4, 15 breeds a page, a notes line under each, to print for a reviewer |
 
 `head_profiles.py` sees each head mesh from the side (z toward the nose, y up) and traces its outline, ears and nose
@@ -64,8 +64,17 @@ plume, sabre, whip, otter). `primitive_sheets.py` draws them to one scale; `chec
 ## The body editor
 
 `body_editor.py` serves a page for reviewing every breed's body and reshaping it, one breed at a time, like
-`scripts/part_prompts.py`: a small server on this computer only, which saves each change as it is made into one
-committable file, `data/breeds/dog_body_reviews.json` (each breed's shape, verdict, notes, reviewer and time).
+`scripts/part_prompts.py`: a small server on this computer only. Reviewers sign in (`make body-editor-user NAME=...`
+adds one, or changes their password; the names, password hashes and signing key stay in `var/body-editor/`, never
+committed).
+
+Each breed has a line of versions, numbered from 1, no branches, in one committable file,
+`data/breeds/dog_body_versions.json`. Clicking "Looks right" or "Needs work" records the next version: the shape, the
+verdict, the notes, the reviewer and the time, and the pose the shape resolves to (each joint in cm: shoulder, elbow,
+wrist and foot; hip, stifle, hock and foot; the nape and the withers; the angle at each joint and each section's
+slope), so the pose can be read without running the geometry. The buttons work only on a shape that is in none of the
+breed's versions: change a parameter first. Clicking a version shows it; changing it and marking it records the next
+version after the latest. Edits between versions are the breed's draft, kept as they are made.
 
 The shape is a few parameters, schema `body-shape-1`, drawn by `body_shape.js`: the only geometry, which the page runs
 and the scripts run through node (`node scripts/breeds/body_shape.js < breeds.json`). In units of the height at the
@@ -83,4 +92,9 @@ withers:
   hangs straight and the page says by how much. "Fit to the ground" scales the two upper sections to reach.
 - tail: kind, angle, length, width.
 
-A breed with no review starts from its fitted proportions (`dog_body_proportions.json`) and head.
+A breed with no version starts from its fitted proportions (`dog_body_proportions.json`) and head. From its photograph
+(blended half and half with similar breeds; the group's median where there is no photograph): the body's depth,
+tuck-up and lean; where each foot stands, the fore against the chest (the fore leg's pivot sits above it, inside the
+chest) and the hind against the rump; the forechest; the head's carriage and tilt (the head outline turned about its
+nose until it covers the photographed head best), which set the neck. From the hind angulation: the stifle's bend and
+the hock's slope. From the leg's length (the brisket's height and the leg-length class): the pastern and the hock.
