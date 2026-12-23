@@ -40,7 +40,7 @@
     "colour": {
      "base": {
       "name": "red",
-      "hex": "#C8763A"
+      "hex": "#B85716"
      },
      "pattern": "saddle_with_white_chest",
      "markings": [
@@ -50,7 +50,7 @@
      ],
      "secondary": {
       "name": "white",
-      "hex": "#F4EFE6"
+      "hex": "#EFE6D9"
      }
     },
     "eyes": {
@@ -168,7 +168,7 @@
     "colour": {
      "base": {
       "name": "tan",
-      "hex": "#B88A5A"
+      "hex": "#B97433"
      },
      "pattern": "saddle_with_white_chest",
      "markings": [
@@ -176,7 +176,7 @@
      ],
      "secondary": {
       "name": "black",
-      "hex": "#1E1B1A"
+      "hex": "#292826"
      }
     },
     "eyes": {
@@ -234,7 +234,7 @@
     "colour": {
      "base": {
       "name": "fawn",
-      "hex": "#D2B48C"
+      "hex": "#CA9560"
      },
      "pattern": "solid",
      "markings": [
@@ -296,7 +296,7 @@
     "colour": {
      "base": {
       "name": "fawn",
-      "hex": "#D2B48C"
+      "hex": "#CA9560"
      },
      "pattern": "solid",
      "markings": [
@@ -304,7 +304,7 @@
      ],
      "secondary": {
       "name": "black",
-      "hex": "#1E1B1A"
+      "hex": "#292826"
      }
     },
     "eyes": {
@@ -362,7 +362,7 @@
     "colour": {
      "base": {
       "name": "white",
-      "hex": "#F4EFE6"
+      "hex": "#EFE6D9"
      },
      "pattern": "solid",
      "markings": []
@@ -422,7 +422,7 @@
     "colour": {
      "base": {
       "name": "red",
-      "hex": "#C8763A"
+      "hex": "#B85716"
      },
      "pattern": "solid",
      "markings": []
@@ -491,7 +491,7 @@
      ],
      "secondary": {
       "name": "white",
-      "hex": "#F4EFE6"
+      "hex": "#EFE6D9"
      }
     },
     "eyes": {
@@ -549,7 +549,7 @@
     "colour": {
      "base": {
       "name": "red",
-      "hex": "#C8763A"
+      "hex": "#B85716"
      },
      "pattern": "bicolour",
      "markings": [
@@ -557,7 +557,7 @@
      ],
      "secondary": {
       "name": "cream",
-      "hex": "#EAD9B8"
+      "hex": "#F0E2C7"
      }
     },
     "eyes": {
@@ -615,7 +615,7 @@
     "colour": {
      "base": {
       "name": "black",
-      "hex": "#1E1B1A"
+      "hex": "#292826"
      },
      "pattern": "bicolour",
      "markings": [
@@ -625,7 +625,7 @@
      ],
      "secondary": {
       "name": "white",
-      "hex": "#F4EFE6"
+      "hex": "#EFE6D9"
      }
     },
     "eyes": {
@@ -683,7 +683,7 @@
     "colour": {
      "base": {
       "name": "fawn",
-      "hex": "#D2B48C"
+      "hex": "#CA9560"
      },
      "pattern": "bicolour",
      "markings": [
@@ -692,7 +692,7 @@
      ],
      "secondary": {
       "name": "white",
-      "hex": "#F4EFE6"
+      "hex": "#EFE6D9"
      }
     },
     "eyes": {
@@ -750,13 +750,13 @@
     "colour": {
      "base": {
       "name": "white",
-      "hex": "#F4EFE6"
+      "hex": "#EFE6D9"
      },
      "pattern": "spotted",
      "markings": [],
      "secondary": {
       "name": "black",
-      "hex": "#1E1B1A"
+      "hex": "#292826"
      }
     },
     "eyes": {
@@ -938,13 +938,13 @@
     "colour": {
      "base": {
       "name": "white",
-      "hex": "#F4EFE6"
+      "hex": "#EFE6D9"
      },
      "pattern": "bicolour",
      "markings": [],
      "secondary": {
       "name": "fawn",
-      "hex": "#D2B48C"
+      "hex": "#CA9560"
      }
     },
     "eyes": {
@@ -1011,7 +1011,7 @@
      ],
      "secondary": {
       "name": "white",
-      "hex": "#F4EFE6"
+      "hex": "#EFE6D9"
      }
     },
     "eyes": {
@@ -1070,7 +1070,7 @@
     "colour": {
      "base": {
       "name": "white",
-      "hex": "#F4EFE6"
+      "hex": "#EFE6D9"
      },
      "pattern": "solid",
      "markings": []
@@ -1131,7 +1131,7 @@
     "colour": {
      "base": {
       "name": "tan",
-      "hex": "#B88A5A"
+      "hex": "#B97433"
      },
      "pattern": "tabby",
      "markings": [
@@ -1139,7 +1139,7 @@
      ],
      "secondary": {
       "name": "black",
-      "hex": "#1E1B1A"
+      "hex": "#292826"
      }
     },
     "eyes": {
@@ -1198,7 +1198,7 @@
     "colour": {
      "base": {
       "name": "cream",
-      "hex": "#EAD9B8"
+      "hex": "#F0E2C7"
      },
      "pattern": "colourpoint",
      "markings": [
@@ -1206,7 +1206,7 @@
      ],
      "secondary": {
       "name": "chocolate",
-      "hex": "#5C3A21"
+      "hex": "#442D1E"
      }
     },
     "eyes": {
@@ -1336,7 +1336,7 @@
      "markings": [],
      "secondary": {
       "name": "black",
-      "hex": "#1E1B1A"
+      "hex": "#292826"
      }
     },
     "eyes": {
@@ -1395,7 +1395,7 @@
     "colour": {
      "base": {
       "name": "cream",
-      "hex": "#EAD9B8"
+      "hex": "#F0E2C7"
      },
      "pattern": "solid",
      "markings": []
@@ -1456,7 +1456,7 @@
     "colour": {
      "base": {
       "name": "cream",
-      "hex": "#EAD9B8"
+      "hex": "#F0E2C7"
      },
      "pattern": "colourpoint",
      "markings": [
@@ -1585,7 +1585,7 @@
     "colour": {
      "base": {
       "name": "black",
-      "hex": "#1E1B1A"
+      "hex": "#292826"
      },
      "pattern": "tuxedo",
      "markings": [
@@ -1594,7 +1594,7 @@
      ],
      "secondary": {
       "name": "white",
-      "hex": "#F4EFE6"
+      "hex": "#EFE6D9"
      }
     },
     "eyes": {
@@ -1653,13 +1653,13 @@
     "colour": {
      "base": {
       "name": "white",
-      "hex": "#F4EFE6"
+      "hex": "#EFE6D9"
      },
      "pattern": "calico",
      "markings": [],
      "secondary": {
       "name": "ginger",
-      "hex": "#E08A3C"
+      "hex": "#E79A4C"
      }
     },
     "eyes": {
@@ -1718,7 +1718,7 @@
     "colour": {
      "base": {
       "name": "black",
-      "hex": "#1E1B1A"
+      "hex": "#292826"
      },
      "pattern": "solid",
      "markings": []
@@ -1840,13 +1840,13 @@
     "colour": {
      "base": {
       "name": "ginger",
-      "hex": "#E08A3C"
+      "hex": "#E79A4C"
      },
      "pattern": "tabby",
      "markings": [],
      "secondary": {
       "name": "cream",
-      "hex": "#EAD9B8"
+      "hex": "#F0E2C7"
      }
     },
     "eyes": {
@@ -1913,7 +1913,7 @@
      ],
      "secondary": {
       "name": "white",
-      "hex": "#F4EFE6"
+      "hex": "#EFE6D9"
      }
     },
     "eyes": {

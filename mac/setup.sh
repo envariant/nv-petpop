@@ -18,7 +18,13 @@
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 PETPOP_GENAI="${PETPOP_GENAI:-$HOME/petpop-genai}"
+# Model root: the environment, else PETPOP_MODELS in genai.env (edit it there to move the weights), else ~/petpop-models.
+if [ -z "${PETPOP_MODELS:-}" ] && [ -f "$PETPOP_GENAI/genai.env" ]; then
+  PETPOP_MODELS="$(sed -n 's/^PETPOP_MODELS=//p' "$PETPOP_GENAI/genai.env" | tail -n 1)"
+fi
 PETPOP_MODELS="${PETPOP_MODELS:-$HOME/petpop-models}"
+PETPOP_MODELS="${PETPOP_MODELS/#\~/$HOME}"
+case "$PETPOP_MODELS" in *" "*) echo "setup: PETPOP_MODELS must not contain spaces: $PETPOP_MODELS" >&2; exit 1 ;; esac
 PINS="$REPO/pipelines/comfy/requirements.txt"
 TOOLS="$REPO/mac/tools.lock"
 OPT="$PETPOP_GENAI/opt"
@@ -105,9 +111,13 @@ clone_at() {  # clone_at name dir
 say "ComfyUI (MPS)"
 clone_at ComfyUI "$PETPOP_GENAI/ComfyUI"
 clone_at ComfyUI_IPAdapter_plus "$PETPOP_GENAI/ComfyUI/custom_nodes/ComfyUI_IPAdapter_plus"
+clone_at ComfyUI-MVAdapter "$PETPOP_GENAI/ComfyUI/custom_nodes/ComfyUI-MVAdapter"   # its packages are in the comfyui lock
 venv_sync comfyui
 sed "s#__MODELS__#$PETPOP_MODELS#g" "$REPO/mac/comfy_extra_model_paths.yaml.in" > "$PETPOP_GENAI/ComfyUI/extra_model_paths.yaml"
-mkdir -p "$PETPOP_MODELS"/{checkpoints,vae,controlnet,ipadapter,clip_vision,loras,diffusion_models,hf}
+mkdir -p "$PETPOP_MODELS"/{checkpoints,vae,controlnet,ipadapter,clip_vision,loras,diffusion_models,hf,diffusers,background_removal}
+# MV-Adapter loads diffusers-format folders by path, relative to ComfyUI's working directory, so the profile names
+# them as petpop-models/<dest> and never an absolute host path.
+ln -sfn "$PETPOP_MODELS" "$PETPOP_GENAI/ComfyUI/petpop-models"
 
 say "Hunyuan3D-2.1 shape (MPS fork + upstream code; the fork's install.sh is not run)"
 clone_at hunyuan3d-2.1-mac "$PETPOP_GENAI/hunyuan3d-2.1-mac"
@@ -149,7 +159,11 @@ PETPOP_PROXY_PORT=8787
 ENV
   )
 fi
-echo "GENAI_TOKEN is in $PETPOP_GENAI/genai.env (chmod 600)"
+if ! grep -qx "PETPOP_MODELS=$PETPOP_MODELS" "$PETPOP_GENAI/genai.env"; then   # keep the file in step with this run
+  { grep -v '^PETPOP_MODELS=' "$PETPOP_GENAI/genai.env"; echo "PETPOP_MODELS=$PETPOP_MODELS"; } > "$PETPOP_GENAI/genai.env.tmp"
+  chmod 600 "$PETPOP_GENAI/genai.env.tmp" && mv "$PETPOP_GENAI/genai.env.tmp" "$PETPOP_GENAI/genai.env"
+fi
+echo "GENAI_TOKEN is in $PETPOP_GENAI/genai.env (chmod 600); weights in $PETPOP_MODELS"
 
 say "launchd units"
 mkdir -p "$HOME/Library/LaunchAgents"
@@ -159,8 +173,15 @@ for unit in comfyui shape ollama; do
   sed -e "s#__REPO__#$REPO#g" -e "s#__GENAI__#$PETPOP_GENAI#g" -e "s#__MODELS__#$PETPOP_MODELS#g" \
       -e "s#__OLLAMA__#$OLLAMA_BIN#g" "$src" > "$dst"
   plutil -lint -s "$dst"
+  # bootout returns before a running service has exited; bootstrap then fails with "5: Input/output error". Wait for
+  # the old instance to go, and retry the load a few times.
   launchctl bootout "gui/$(id -u)/com.petpop.$unit" 2>/dev/null || true
-  launchctl bootstrap "gui/$(id -u)" "$dst"
+  for _ in $(seq 1 30); do launchctl print "gui/$(id -u)/com.petpop.$unit" >/dev/null 2>&1 || break; sleep 1; done
+  for try in 1 2 3 4 5; do
+    launchctl bootstrap "gui/$(id -u)" "$dst" && break
+    [ "$try" = 5 ] && die "could not load com.petpop.$unit (see: launchctl print gui/$(id -u)/com.petpop.$unit)"
+    sleep 2
+  done
   echo "loaded com.petpop.$unit"
 done
 

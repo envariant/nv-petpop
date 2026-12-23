@@ -1,0 +1,216 @@
+{
+ "about": "Where scripts/breeds/side_profiles.py looks for each breed's side-view photograph, where its own search does not do: article (the English Wikipedia article), commons (a Commons category, for a breed without a fitting article), photo (the candidate to trace, NN, chosen by hand), skip (candidates that are not the breed or not a side view), and why.",
+ "breeds": {
+  "affenpinscher": {
+   "skip": [
+    "19"
+   ],
+   "why": "skipped: in a harness, held by its handler"
+  },
+  "belgian_malinois": {
+   "skip": [
+    "04",
+    "08"
+   ],
+   "why": "skipped: 08 stands on a truck facing the camera; 04 is a Tervuren"
+  },
+  "bernedoodle": {
+   "commons": "Category:Bernedoodle",
+   "why": "no article of its own"
+  },
+  "bichon_frise": {
+   "skip": [
+    "14"
+   ],
+   "why": "skipped: a Shetland sheepdog"
+  },
+  "bolognese": {
+   "skip": [
+    "07"
+   ],
+   "why": "skipped: another breed, in a monochrome print"
+  },
+  "brussels_griffon": {
+   "skip": [
+    "16",
+    "27"
+   ],
+   "why": "skipped: 27 is in costume; 16 has its handler in the cut-out"
+  },
+  "corgi_cardigan": {
+   "skip": [
+    "05"
+   ],
+   "why": "skipped: the cut-out takes in a doghouse"
+  },
+  "corgi_pembroke": {
+   "skip": [
+    "37"
+   ],
+   "why": "skipped: a person walks beside it, and it faces the camera"
+  },
+  "dachshund": {
+   "photo": "16",
+   "why": "a clean standing side view; 29 is small and facing the camera"
+  },
+  "dachshund_wirehaired": {
+   "skip": [
+    "13",
+    "16"
+   ],
+   "why": "skipped: smooth and longhaired dachshunds, not wirehaired"
+  },
+  "dalmatian": {
+   "photo": "00",
+   "why": "standing side-on; 31 has its head down behind plants"
+  },
+  "english_pointer": {
+   "skip": [
+    "03",
+    "05",
+    "08",
+    "10",
+    "20"
+   ],
+   "why": "skipped: heads down, walking or sniffing; skipped: head down"
+  },
+  "giant_schnauzer": {
+   "skip": [
+    "03"
+   ],
+   "why": "skipped: the cut-out takes in its handler"
+  },
+  "golden_retriever": {
+   "photo": "01",
+   "why": "standing, head up; 41 is crouching in grass"
+  },
+  "greyhound": {
+   "photo": "02",
+   "why": "a photograph; 11 is a cigarette card"
+  },
+  "griffon_belge": {
+   "skip": [
+    "13"
+   ],
+   "why": "skipped: faces the camera beside its handler"
+  },
+  "hairless_dog": {
+   "article": "Peruvian Hairless Dog",
+   "why": "the breed researched for the head scale"
+  },
+  "irish_setter": {
+   "photo": "04",
+   "why": "a photograph; 07 is a lithograph"
+  },
+  "lhasa_apso": {
+   "skip": [
+    "05",
+    "28"
+   ],
+   "why": "skipped: 05 lies by a box; 28 walks with its head down"
+  },
+  "lowchen": {
+   "skip": [
+    "13",
+    "17"
+   ],
+   "why": "skipped: 17 is in a play bow; 13 has its handlers in the cut-out"
+  },
+  "maltipoo": {
+   "commons": "Category:Maltipoo",
+   "why": "no article of its own; the search found the Maltese"
+  },
+  "mastiff": {
+   "article": "English Mastiff",
+   "why": "the article Mastiff is about the whole type: its photographs are of a Dogue de Bordeaux, a Tibetan mastiff, Dogos, a Neapolitan, a boxer and others; skipped: 15 is a card, 47 a cane corso, 04 a drawing",
+   "skip": [
+    "04",
+    "15",
+    "47"
+   ]
+  },
+  "miniature_pinscher": {
+   "skip": [
+    "31"
+   ],
+   "why": "skipped: wears a sweater"
+  },
+  "newfoundland": {
+   "photo": "15",
+   "why": "a photograph; 21 is a print of a Landseer-type dog"
+  },
+  "norfolk_terrier": {
+   "photo": "03",
+   "why": "02 wears a coat"
+  },
+  "old_english_sheepdog": {
+   "skip": [
+    "28"
+   ],
+   "why": "skipped: faces the camera beside its handler"
+  },
+  "phalene": {
+   "skip": [
+    "00"
+   ],
+   "why": "skipped: the papillon photograph, with erect ears"
+  },
+  "poodle_miniature": {
+   "skip": [
+    "55"
+   ],
+   "why": "skipped: too small to trace"
+  },
+  "portuguese_water_dog": {
+   "skip": [
+    "02",
+    "03",
+    "33",
+    "35",
+    "41"
+   ],
+   "why": "skipped: 03 has its handler in the cut-out; 02 is an Old English sheepdog; skipped: sniffing, or too small to trace"
+  },
+  "pug": {
+   "photo": "16",
+   "why": "a photograph side-on; 06 is a painting"
+  },
+  "rhodesian_ridgeback": {
+   "skip": [
+    "54"
+   ],
+   "why": "skipped: head down, sniffing",
+   "photo": "36"
+  },
+  "rough_collie": {
+   "photo": "04",
+   "why": "a rough collie; 03 is a long-coated dog of another type"
+  },
+  "sheltie": {
+   "photo": "17",
+   "why": "side-on; 05 faces the camera"
+  },
+  "shih_tzu": {
+   "skip": [
+    "38",
+    "39",
+    "65"
+   ],
+   "why": "skipped: lying down"
+  },
+  "shihpoo": {
+   "commons": "Category:Shih-poo",
+   "why": "no article of its own"
+  },
+  "tibetan_spaniel": {
+   "photo": "03",
+   "why": "02 shows the dog from behind"
+  },
+  "whippet": {
+   "skip": [
+    "46"
+   ],
+   "why": "skipped: a painting"
+  }
+ }
+}

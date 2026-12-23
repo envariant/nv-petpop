@@ -1,0 +1,46 @@
+# Body editor
+
+Reshape and review every breed's body, one breed at a time, drawn the way the contact sheets draw it: to scale on a
+10 cm grid, the dog in charcoal, its head in orange. Each breed keeps a line of versions in
+`data/breeds/dog_body_versions.json`; what the shape is and how its starting values are set is in
+[scripts/breeds/README.md](../../scripts/breeds/README.md#the-body-editor).
+
+## Running it
+
+From the repo root, after `npm install` and `make setup` (for `.venv`):
+
+| Command | What it does |
+|---|---|
+| `make body-editor-user NAME=Nishant` | adds a reviewer, or changes their password; it asks for the password |
+| `make body-editor-start` | builds the app if it changed and serves it with its API: http://127.0.0.1:8766/ (`PORT=...` moves it) |
+| `make body-editor` | development: the app with hot reload at http://127.0.0.1:5176/, its API on :8766 |
+
+Ctrl-C stops either. Inside this folder the same are `npm start`, `npm run dev`, `npm run build`, `npm run check` and
+`npm test`. `BODY_EDITOR_PORT` moves the API, `BODY_EDITOR_HOST=0.0.0.0` opens it to your network (then anyone there
+who can sign in can record versions), and `PETPOP_PYTHON` picks the Python (default: the repo's `.venv`).
+
+## What is where
+
+- `server/body_editor.py`: the API (standard library only) and the built app's files. Sign-in, the breeds, versions
+  and drafts; each version's pose is resolved by `node packages/body-shape/src/cli.js`. Reviewers and the signing key
+  live in `var/body-editor/`, never committed.
+- `src/`: the app, Svelte 5 with runes and Tailwind.
+  - `lib/editor.svelte.ts`: all the state and every edit; a draft is saved 600 ms after the last change.
+  - `components/`: `Sidebar` (the breeds and progress), `Stage` (the drawing and its handles), `Params` and
+    `ParamRow`, `Review` (the verdict buttons) and `Versions`.
+  - `app.css`: the theme. Every colour is a CSS variable there, used through Tailwind names (`text-muted`,
+    `fill-dog-head`, …) set up in `tailwind.config.js`.
+- `scripts/`: `dev.mjs`, `start.mjs` and `python.mjs`, which finds the Python.
+- The geometry is its own package, [packages/body-shape](../../packages/body-shape), shared with the server.
+
+## API
+
+All under `/api/`, all but `login` signed in (an HttpOnly cookie, 30 days):
+
+| Method and path | |
+|---|---|
+| `POST /api/login` `{name, password}`, `POST /api/logout`, `GET /api/me` | signing in |
+| `GET /api/breeds` | every breed: facts, fitted proportions, head outline; the smallest and largest |
+| `GET /api/versions` | every breed's versions and draft |
+| `POST /api/versions/<breed>` `{shape, verdict: right\|fix, notes}` | records the next version; 409 if the shape is already one |
+| `PUT /api/drafts/<breed>` `{shape \| null, notes}` | keeps the edits between versions |

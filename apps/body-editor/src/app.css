@@ -1,0 +1,41 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* The theme: every colour the app and the drawing use, as "r g b". */
+:root {
+  --ink: 29 31 35;
+  --muted: 107 113 123;
+  --faint: 154 160 168;
+  --line: 217 220 225;
+  --grid: 238 240 243;
+  --paper: 255 255 255;
+  --wash: 246 247 249;
+  --pick: 42 125 225;
+  --dog-body: 59 64 73;
+  --dog-far: 122 128 138;
+  --dog-head: 255 138 61;
+  --dog-ear: 196 98 31;
+  --dog-dark: 29 31 35;
+  --dog-ghost: 228 230 234;
+  --dog-start: 255 211 176;
+  --verdict-right: 59 64 73;
+  --verdict-fix: 255 138 61;
+}
+
+@layer base {
+  html, body, #app { height: 100%; }
+  body { @apply bg-paper text-ink font-sans text-sm antialiased; }
+  input[type='range'] { accent-color: rgb(var(--dog-body)); }
+}
+
+@layer components {
+  .field { @apply w-full rounded border border-line bg-paper px-2 py-1.5 outline-none focus:border-faint; }
+  .btn { @apply rounded border border-line bg-paper px-2.5 py-1.5 enabled:hover:border-faint disabled:cursor-default disabled:bg-wash disabled:text-faint; }
+  .btn-on { @apply border-ink bg-ink text-paper; }
+  .link { @apply underline text-muted enabled:hover:text-ink disabled:text-line disabled:no-underline; }
+  .mark { @apply inline-block h-2.5 w-2.5 shrink-0 border-[1.5px] border-faint; }
+  .mark-right { @apply border-verdict-right bg-verdict-right; }
+  .mark-fix { @apply border-verdict-fix bg-verdict-fix; }
+  .mark-draft { @apply border-verdict-fix; }
+}

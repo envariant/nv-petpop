@@ -1,0 +1,434 @@
+#!/usr/bin/env python3
+"""The body editor's server: sign-in, each breed's versions and draft, the breeds' data, and the built app.
+
+    npm run dev -w @petpop/body-editor          # this on :8766 and the app with hot reload on :5176 (make body-editor)
+    npm run start -w @petpop/body-editor        # the app built, served by this alone on :8766 (make body-editor-start)
+    .venv/bin/python apps/body-editor/server/body_editor.py adduser NAME    # a reviewer (asks for a password)
+
+Each breed is drawn in primitives from a few parameters (schema body-shape-1, packages/body-shape, the one geometry
+the app draws with and this runs through node). A breed starts from its fitted proportions (dog_body_proportions.json)
+and head (dog_head_profiles.json, dog_head_scale.json).
+
+Reviewers sign in. Marking a breed "looks right" or "needs work" records a new version of it: the shape, the verdict,
+the notes, who and when, and the pose that shape resolves to (each joint in cm, and the angles at the elbow, wrist,
+stifle and hock), so the pose can be read without running the geometry. A breed's versions are one line, numbered
+from 1, no branches. A shape already in a breed's versions cannot be recorded again: change a parameter first. Edits
+between versions are kept as the breed's draft (one per breed, whoever made it), so a refresh loses nothing.
+
+Everything is kept in one committable file, data/breeds/dog_body_versions.json (--versions to put it elsewhere). The
+reviewers and their password hashes, and the key that signs sign-ins, stay out of the repo, in var/body-editor/. The
+server listens on this computer only (127.0.0.1) unless --host says otherwise.
+"""
+from __future__ import annotations
+
+import argparse
+import base64
+import getpass
+import hashlib
+import hmac
+import json
+import math
+import os
+import re
+import secrets
+import subprocess
+import tempfile
+import threading
+import time
+from datetime import UTC, datetime
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[3]
+BREEDS = REPO / "data/breeds"
+SHAPE_CLI = REPO / "packages/body-shape/src/cli.js"
+DIST = Path(__file__).resolve().parents[1] / "dist"     # the built app (npm run build -w @petpop/body-editor)
+VERSIONS = BREEDS / "dog_body_versions.json"
+STATE = REPO / "var/body-editor"                    # users.json and secret.key: never committed
+SHAPE_SCHEMA = "body-shape-1"
+TAILS = {"bob", "curled", "sickle", "plume", "sabre", "whip", "otter"}
+GROUP_KEYS = {"trunk", "neck", "head", "fore", "hind", "tail"}
+VERDICTS = {"right", "fix"}
+NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9 ._-]{0,39}")
+COOKIE = "body_editor"
+SESSION_S = 30 * 24 * 3600
+
+
+def read(name: str) -> dict:
+    return json.loads((BREEDS / name).read_text())
+
+
+def data() -> dict:
+    """Every breed the app shows: its facts, its fitted proportions and what its head is drawn from."""
+    fit = read("dog_body_proportions.json")["breeds"]
+    heads = read("dog_head_profiles.json")["breeds"]
+    scale = read("dog_head_scale.json")["breeds"]
+    names = {b["id"]: b.get("short_label") or b["label"] for b in read("dog.json")["breeds"]}
+    ids = sorted(fit)
+    breeds = []
+    for n, bid in enumerate(ids, 1):
+        f, sc = fit[bid], scale[bid]
+        breeds.append({
+            "id": bid, "n": n, "label": names.get(bid, bid.replace("_", " ").title()),
+            "height_cm": f["height_cm"], "weight_kg": sc["inputs"]["weight_kg"], "head_scale": sc["scale"],
+            "measured": bool(f.get("measured")), "fit": f,
+            "ctx": {"head": heads[bid], "headLengthCm": sc["head_cm"]["length"], "headSeen": f.get("head_seen", 1.0),
+                    "heightCm": f["height_cm"]},
+        })
+    height = {b: fit[b]["height_cm"] for b in ids}
+    return {"species": "dog", "breeds": breeds, "smallest": min(height, key=height.get),
+            "largest": max(height, key=height.get)}
+
+
+TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml",
+         ".json": "application/json", ".png": "image/png", ".woff2": "font/woff2", ".ico": "image/x-icon"}
+
+
+def static(dist: Path, path: str) -> tuple[bytes, str] | None:
+    """A file of the built app, or its index.html for any other page path; None when the app is not built."""
+    index = dist / "index.html"
+    if not index.exists():
+        return None
+    f = (dist / path.lstrip("/")).resolve()
+    if not f.is_file() or not f.is_relative_to(dist.resolve()):
+        f = index
+    return f.read_bytes(), TYPES.get(f.suffix, "application/octet-stream")
+
+
+def write_json(path: Path, doc: dict, mode: int = 0o644) -> None:
+    """All of it to a temporary file beside the target, then moved over it: a crash never leaves half a file."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=f".{path.stem}-", suffix=".json")
+    with os.fdopen(fd, "w") as fh:
+        fh.write(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
+    os.chmod(tmp, mode)
+    os.replace(tmp, path)
+
+
+# ---------------------------------------------------------------- reviewers and sign-in
+
+def read_users(state: Path) -> dict:
+    p = state / "users.json"
+    return json.loads(p.read_text())["users"] if p.exists() else {}
+
+
+def hash_password(password: str, salt: bytes | None = None) -> str:
+    salt = salt or secrets.token_bytes(16)
+    dk = hashlib.pbkdf2_hmac("sha256", password.encode(), salt, 240_000)
+    return f"pbkdf2_sha256$240000${salt.hex()}${dk.hex()}"
+
+
+def check_password(password: str, stored: str) -> bool:
+    try:
+        _, rounds, salt, want = stored.split("$")
+        got = hashlib.pbkdf2_hmac("sha256", password.encode(), bytes.fromhex(salt), int(rounds)).hex()
+    except ValueError:
+        return False
+    return hmac.compare_digest(got, want)
+
+
+def add_user(state: Path, name: str, password: str) -> None:
+    if not NAME.fullmatch(name):
+        raise ValueError("a name is 1 to 40 letters, digits, spaces, dots, dashes or underscores")
+    if len(password) < 8:
+        raise ValueError("a password has at least 8 characters")
+    users = read_users(state)
+    users[name] = {"password": hash_password(password), "created_at": datetime.now(UTC).isoformat(timespec="seconds")}
+    write_json(state / "users.json", {"users": users}, 0o600)
+
+
+def secret_key(state: Path) -> bytes:
+    p = state / "secret.key"
+    if not p.exists():
+        state.mkdir(parents=True, exist_ok=True)
+        fd = os.open(p, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(fd, "w") as fh:
+            fh.write(secrets.token_hex(32))
+    return bytes.fromhex(p.read_text().strip())
+
+
+def make_token(key: bytes, name: str, ttl: int = SESSION_S) -> str:
+    body = f"{base64.urlsafe_b64encode(name.encode()).decode().rstrip('=')}.{int(time.time()) + ttl}"
+    return f"{body}.{hmac.new(key, body.encode(), hashlib.sha256).hexdigest()}"
+
+
+def read_token(key: bytes, token: str | None) -> str | None:
+    try:
+        b64, exp, sig = (token or "").split(".")
+        if not hmac.compare_digest(sig, hmac.new(key, f"{b64}.{exp}".encode(), hashlib.sha256).hexdigest()):
+            return None
+        if int(exp) < time.time():
+            return None
+        return base64.urlsafe_b64decode(b64 + "=" * (-len(b64) % 4)).decode()
+    except (ValueError, UnicodeDecodeError):
+        return None
+
+
+# ---------------------------------------------------------------- versions
+
+def canon(o):
+    """A shape as compared and kept: every number to 4 places, keys sorted."""
+    if isinstance(o, bool) or o is None or isinstance(o, str):
+        return o
+    if isinstance(o, (int, float)):
+        return round(float(o), 4) + 0.0
+    if isinstance(o, list):
+        return [canon(x) for x in o]
+    return {k: canon(o[k]) for k in sorted(o)}
+
+
+def same_shape(a: dict, b: dict) -> bool:
+    return json.dumps(canon(a), sort_keys=True) == json.dumps(canon(b), sort_keys=True)
+
+
+def check_shape(shape) -> dict:
+    """A shape of the right structure (the page holds the ranges), or ValueError."""
+    if not isinstance(shape, dict) or shape.get("schema") != SHAPE_SCHEMA:
+        raise ValueError(f"shape: not a {SHAPE_SCHEMA} shape")
+    if set(shape) - {"schema"} != GROUP_KEYS:
+        raise ValueError(f"shape: groups must be {sorted(GROUP_KEYS)}")
+    for g in GROUP_KEYS:
+        if not isinstance(shape[g], dict):
+            raise ValueError(f"shape.{g}: not an object")
+        for k, v in shape[g].items():
+            if g == "tail" and k == "kind":
+                if v not in TAILS:
+                    raise ValueError(f"shape.tail.kind: {v!r} is not one of {sorted(TAILS)}")
+            elif not isinstance(v, (int, float)) or isinstance(v, bool) or not math.isfinite(v):
+                raise ValueError(f"shape.{g}.{k}: not a number")
+    return shape
+
+
+def check_notes(notes) -> str:
+    notes = str(notes or "")
+    if len(notes) > 4000:
+        raise ValueError("notes: at most 4000 characters")
+    return notes
+
+
+def pose(shape: dict, height_cm: float) -> dict:
+    """The pose the shape resolves to, in cm (the ground at y = 0, the rump at x = 0): each leg's joints, the nape and
+    the withers; the angle at each joint (180 is straight) and each section's slope from the vertical (above 0, its
+    lower end further forward); and how far any leg falls short of the ground. Run through body_shape.js, the
+    geometry the app draws with."""
+    out = subprocess.run(["node", str(SHAPE_CLI)], input=json.dumps({"breeds": [{"id": "x", "shape": shape, "ctx": None}]}),
+                         capture_output=True, text=True, check=True, timeout=30)
+    b = json.loads(out.stdout)["x"]
+    cm = lambda p: [round(p[0] * height_cm, 2), round(p[1] * height_cm, 2)]
+
+    def angle(a, m, c) -> float:
+        v1, v2 = (a[0] - m[0], a[1] - m[1]), (c[0] - m[0], c[1] - m[1])
+        cos = (v1[0] * v2[0] + v1[1] * v2[1]) / max(math.hypot(*v1) * math.hypot(*v2), 1e-9)
+        return round(math.degrees(math.acos(max(-1.0, min(1.0, cos)))), 1)
+
+    legs = {}
+    names = {"fore": ("shoulder", "elbow", "wrist", "foot"), "hind": ("hip", "stifle", "hock", "foot")}
+    for leg, n in names.items():
+        p = b["joints"][leg]
+        legs[leg] = {
+            "joints": {n[i]: cm(p[i]) for i in range(4)},
+            "angles": {n[1]: angle(p[0], p[1], p[2]), n[2]: angle(p[1], p[2], p[3])},
+            "slopes": {f"{n[i]}_{n[i + 1]}": round(math.degrees(math.atan2(p[i + 1][0] - p[i][0], p[i][1] - p[i + 1][1])), 1)
+                       for i in range(3)},
+        }
+    return {"units": "cm", "legs": legs, "nape": cm(b["nape"]), "withers": cm(b["withers"]),
+            "short_cm": {p["leg"]: round(p["short"] * height_cm, 1) for p in b["problems"]}}
+
+
+def read_versions(path: Path) -> dict:
+    if path.exists():
+        return json.loads(path.read_text())
+    return {"schema": "body-versions-1", "shape_schema": SHAPE_SCHEMA, "breeds": {}}
+
+
+# ---------------------------------------------------------------- the server
+
+def make_server(versions: Path, port: int, state: Path = STATE, host: str = "127.0.0.1",
+                dist: Path = DIST) -> ThreadingHTTPServer:
+    """Sign-in at /api/login, /api/logout and /api/me; the breeds at /api/breeds; their versions and drafts at
+    /api/versions (GET), /api/versions/<breed> (POST: record a version) and /api/drafts/<breed> (PUT); the built app
+    at every other path."""
+    lock = threading.Lock()
+    heights = {b["id"]: b["height_cm"] for b in data()["breeds"]}
+    key = secret_key(state)
+
+    class Handler(BaseHTTPRequestHandler):
+        def send(self, code: int, body: bytes, kind: str = "application/json", headers: dict | None = None) -> None:
+            self.send_response(code)
+            self.send_header("Content-Type", kind)
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", str(len(body)))
+            for k, v in (headers or {}).items():
+                self.send_header(k, v)
+            self.end_headers()
+            self.wfile.write(body)
+
+        def text(self, code: int, msg: str) -> None:
+            self.send(code, msg.encode(), "text/plain; charset=utf-8")
+
+        def user(self) -> str | None:
+            for part in (self.headers.get("Cookie") or "").split(";"):
+                k, _, v = part.strip().partition("=")
+                if k == COOKIE:
+                    name = read_token(key, v)
+                    return name if name and name in read_users(state) else None
+            return None
+
+        def body(self) -> dict:
+            got = json.loads(self.rfile.read(min(int(self.headers.get("Content-Length") or 0), 1 << 20)) or b"{}")
+            if not isinstance(got, dict):
+                raise ValueError("expected an object")
+            return got
+
+        def breed(self, pattern: str) -> str | None:
+            """The breed the path names, for a signed-in reviewer; else the answer is sent and None returned."""
+            m = re.fullmatch(pattern, self.path.split("?")[0])
+            if not m:
+                self.text(404, "not found")
+                return None
+            if not self.user():
+                self.text(401, "sign in")
+                return None
+            if m.group(1) not in heights:
+                self.text(404, f"no breed {m.group(1)}")
+                return None
+            return m.group(1)
+
+        def do_GET(self) -> None:  # noqa: N802
+            p = self.path.split("?")[0]
+            if not p.startswith("/api/"):
+                got = static(dist, p)
+                if got is None:
+                    return self.text(503, "The app is not built: npm run build -w @petpop/body-editor, or run it with "
+                                          "npm run dev -w @petpop/body-editor and open http://127.0.0.1:5176/")
+                return self.send(200, *got)
+            if p == "/api/breeds":
+                return self.send(200, json.dumps(data()).encode()) if self.user() else self.text(401, "sign in")
+            if p == "/api/me":
+                u = self.user()
+                return self.send(200, json.dumps({"user": u}).encode()) if u else self.text(401, "sign in")
+            if p == "/api/versions":
+                if not self.user():
+                    return self.text(401, "sign in")
+                with lock:
+                    return self.send(200, json.dumps(read_versions(versions)).encode())
+            self.text(404, "not found")
+
+        def do_POST(self) -> None:  # noqa: N802
+            p = self.path.split("?")[0]
+            if p == "/api/login":
+                try:
+                    b = self.body()
+                except (ValueError, json.JSONDecodeError) as exc:
+                    return self.text(400, str(exc))
+                name, password = str(b.get("name") or ""), str(b.get("password") or "")
+                users = read_users(state)
+                if not users:
+                    return self.text(401, "No reviewers yet: add one with  make body-editor-user NAME=yourname")
+                if name not in users or not check_password(password, users[name]["password"]):
+                    return self.text(401, "Wrong name or password.")
+                cookie = f"{COOKIE}={make_token(key, name)}; HttpOnly; SameSite=Strict; Path=/; Max-Age={SESSION_S}"
+                return self.send(200, json.dumps({"user": name}).encode(), headers={"Set-Cookie": cookie})
+            if p == "/api/logout":
+                return self.send(200, b"{}", headers={"Set-Cookie": f"{COOKIE}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0"})
+            bid = self.breed(r"/api/versions/([a-z0-9_]{1,48})")
+            if not bid:
+                return
+            try:
+                b = self.body()
+                shape, notes = check_shape(b.get("shape")), check_notes(b.get("notes"))
+                if b.get("verdict") not in VERDICTS:
+                    raise ValueError("verdict: right or fix")
+                with lock:
+                    doc = read_versions(versions)
+                    e = doc["breeds"].setdefault(bid, {"versions": []})
+                    dup = next((v for v in e["versions"] if same_shape(v["shape"], shape)), None)
+                    if dup:
+                        return self.text(409, f"This shape is already version {dup['version']}: change a parameter first.")
+                    e["versions"].append({"version": len(e["versions"]) + 1, "verdict": b["verdict"], "notes": notes,
+                                          "user": self.user(), "created_at": datetime.now(UTC).isoformat(timespec="seconds"),
+                                          "shape": canon(shape), "pose": pose(shape, heights[bid])})
+                    e.pop("draft", None)
+                    doc["breeds"] = dict(sorted(doc["breeds"].items()))
+                    write_json(versions, doc)
+                return self.send(200, json.dumps(e).encode())
+            except (ValueError, json.JSONDecodeError) as exc:
+                return self.text(400, str(exc))
+            except (subprocess.SubprocessError, OSError) as exc:
+                return self.text(500, f"could not resolve the pose: {exc}")
+
+        def do_PUT(self) -> None:  # noqa: N802
+            bid = self.breed(r"/api/drafts/([a-z0-9_]{1,48})")
+            if not bid:
+                return
+            try:
+                b = self.body()
+                shape = None if b.get("shape") is None else check_shape(b["shape"])
+                notes = check_notes(b.get("notes"))
+            except (ValueError, json.JSONDecodeError) as exc:
+                return self.text(400, str(exc))
+            with lock:
+                doc = read_versions(versions)
+                e = doc["breeds"].setdefault(bid, {"versions": []})
+                if shape is None and not notes:
+                    e.pop("draft", None)
+                else:
+                    e["draft"] = {"shape": shape, "notes": notes, "user": self.user(),
+                                  "saved_at": datetime.now(UTC).isoformat(timespec="seconds")}
+                if not e["versions"] and "draft" not in e:
+                    doc["breeds"].pop(bid)
+                doc["breeds"] = dict(sorted(doc["breeds"].items()))
+                write_json(versions, doc)
+            self.send(200, json.dumps(e).encode())
+
+        def log_message(self, fmt: str, *args) -> None:  # quiet: one line per draft is noise
+            pass
+
+    return ThreadingHTTPServer((host, port), Handler)
+
+
+def serve(versions: Path, port: int, host: str, state: Path = STATE) -> None:
+    httpd = make_server(versions, port, state=state, host=host)
+    shown = versions.relative_to(REPO) if versions.is_relative_to(REPO) else versions
+    if not read_users(state):
+        print("No reviewers yet: add one with  make body-editor-user NAME=yourname", flush=True)
+    print(f"body editor API: http://{host}:{httpd.server_port}/api/  (versions in {shown}; Ctrl-C to stop)", flush=True)
+    try:
+        httpd.serve_forever()
+    except KeyboardInterrupt:
+        pass
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("command", nargs="?", choices=["serve", "adduser", "users"], default="serve")
+    ap.add_argument("name", nargs="?", help="adduser: the reviewer's name")
+    ap.add_argument("--port", type=int, default=8766)
+    ap.add_argument("--host", default="127.0.0.1", help="the address to listen on (default: this computer only)")
+    ap.add_argument("--versions", type=Path, default=VERSIONS,
+                    help="the versions file (default: data/breeds/dog_body_versions.json)")
+    ap.add_argument("--state", type=Path, default=STATE, help="where the reviewers and the signing key are kept "
+                    "(default: var/body-editor)")
+    a = ap.parse_args()
+    state = a.state.resolve()
+    if a.command == "users":
+        for name, u in sorted(read_users(state).items()):
+            print(name, u["created_at"])
+        return
+    if a.command == "adduser":
+        if not a.name:
+            raise SystemExit("adduser NAME")
+        pw = getpass.getpass(f"Password for {a.name}: ")
+        if pw != getpass.getpass("Again: "):
+            raise SystemExit("the passwords differ")
+        try:
+            add_user(state, a.name, pw)
+        except ValueError as exc:
+            raise SystemExit(str(exc)) from None
+        print(f"{a.name} can sign in (kept in {state}/users.json)")
+        return
+    serve(a.versions.resolve(), a.port, a.host, state)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,119 @@
+{
+  "version": "dog-head-import-1",
+  "frame": {
+    "up": "+Y",
+    "front": "+Z",
+    "left": "+X"
+  },
+  "overrides": {
+    "australian_cattle_dog": {
+      "yaw_degrees": -3.0,
+      "roll_degrees": -0.5,
+      "reason": "The source head is yawed and rolled; this source rotation (yaw about +Y, then roll about +Z) puts its bilateral symmetry on the library's YZ plane, measured by mirror symmetry (2026-12-04)."
+    },
+    "doberman": {
+      "yaw_degrees": -12.75,
+      "roll_degrees": -2.75,
+      "reason": "The source head is yawed and rolled; this source rotation (yaw about +Y, then roll about +Z) puts its bilateral symmetry on the library's YZ plane, measured by mirror symmetry (2026-12-04)."
+    },
+    "english_toy_terrier": {
+      "yaw_degrees": 13.25,
+      "roll_degrees": 2.5,
+      "reason": "The source head is yawed and rolled; this source rotation (yaw about +Y, then roll about +Z) puts its bilateral symmetry on the library's YZ plane, measured by mirror symmetry (2026-12-04; yaw 9.0 -> 13.25 from a surface-distance search, which halves the mirror error)."
+    },
+    "toy_fox_terrier": {
+      "yaw_degrees": -90.5,
+      "roll_degrees": -2.0,
+      "reason": "This source head faces +X and is rolled; yaw about source +Y turns its face to the library's +Z front, then a roll about +Z levels it (measured by mirror symmetry, 2026-12-04)."
+    }
+  },
+  "conditioning": {
+    "fu_quan": {
+      "accept": "POSITIVE:6",
+      "reason": "The head is asymmetric at the jaw and throat (its best symmetry plane is X = 0; the lower half mirrors 1.3 to 2.5 mm off), so its seam fails the crease check, but the positive side with Blend Rings 6 looks right (Nishant, 2026-12-04)."
+    }
+  },
+  "face_regions": {
+    "affenpinscher": {
+      "crest": false
+    },
+    "australian_terrier": {
+      "crest": false
+    },
+    "bichon_frise": {
+      "crest": false
+    },
+    "cavalier": {
+      "ear_coat": "covered"
+    },
+    "cavapoo": {
+      "crest": false
+    },
+    "chinese_crested": {
+      "head_coat": "ruff"
+    },
+    "cocker_spaniel": {
+      "ear_coat": "covered",
+      "ear_rule": "lobe",
+      "ear_lead": 0.02
+    },
+    "cocker_spaniel_american": {
+      "ear_coat": "covered"
+    },
+    "coton_de_tulear": {
+      "votes": false
+    },
+    "dachshund_longhaired": {
+      "ear_rule": "lobe"
+    },
+    "english_toy_spaniel": {
+      "ear_coat": "covered"
+    },
+    "irish_setter": {
+      "ear_rule": "lobe"
+    },
+    "havanese": {
+      "ear_rule": "lobe",
+      "ear_lead": 0.02
+    },
+    "labradoodle": {
+      "ear_rule": "lobe"
+    },
+    "papillon": {
+      "ear_coat": "fringed"
+    },
+    "pekingese": {
+      "crest": false
+    },
+    "phalene": {
+      "ear_rule": "lobe"
+    },
+    "pomeranian": {
+      "crest": false
+    },
+    "poodle_miniature": {
+      "ear_rule": "lobe"
+    },
+    "poodle_standard": {
+      "ear_rule": "lobe"
+    },
+    "poodle_toy": {
+      "ear_rule": "lobe"
+    },
+    "portuguese_water_dog": {
+      "crest": false
+    },
+    "scottish_terrier": {
+      "ear_carriage": "drop"
+    },
+    "springer_spaniel": {
+      "ear_coat": "covered"
+    },
+    "tibetan_spaniel": {
+      "ear_coat": "covered"
+    },
+    "west_highland": {
+      "crest": false
+    }
+  }
+}

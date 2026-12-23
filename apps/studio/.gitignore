@@ -1,0 +1,11 @@
+dist/
+playwright-report/
+public/assets/
+public/draco/
+public/fixtures/
+public/library/
+public/mockServiceWorker.js
+storybook-static
+storybook-static/
+test-results/
+public/parts/

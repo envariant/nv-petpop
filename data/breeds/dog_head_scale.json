@@ -1,0 +1,2785 @@
+{
+ "version": "head-scale-1",
+ "species": "dog",
+ "derived_from": "dog_head_research.json (scripts/make_head_scale.py)",
+ "reference": "labrador",
+ "about": "scale: the breed's real head size (the mean of its length and width, nose to occiput and across the cheekbones) over the Labrador's. head_to_body: the same over body size (weight^(1/3)), relative to the Labrador's, i.e. the proportion alone. Inputs are researched (dog_head_research.json); length and width are estimated in cm from them as the script's docstring says, and every entry names the source of each input.",
+ "model": {
+  "cranium": {
+   "a_cm": 4.6218,
+   "b": 0.2811,
+   "r2": 0.954,
+   "n": 15,
+   "breeds": [
+    "belgian_malinois",
+    "bloodhound",
+    "bolognese",
+    "cane_corso",
+    "cesky_terrier",
+    "chesapeake_bay_retriever",
+    "dalmatian",
+    "german_shepherd",
+    "italian_greyhound",
+    "maltese",
+    "nova_scotia_toller",
+    "saint_bernard",
+    "sealyham_terrier",
+    "smooth_fox_terrier",
+    "wire_fox_terrier"
+   ]
+  },
+  "words": {
+   "small": 0.8432,
+   "moderate": 1.0,
+   "large": 1.186,
+   "very_large": 1.2915
+  },
+  "cephalic_index_line": {
+   "slope": -99.254,
+   "intercept": 102.791,
+   "r2": 0.767,
+   "n": 48
+  },
+  "muzzle_by_skull_type": {
+   "brachycephalic": 0.333,
+   "dolichocephalic": 0.5,
+   "mesocephalic": 0.487
+  }
+ },
+ "check": {
+  "against": "Mason MJ, Lewis MA. Structure and scaling of the middle ear in domestic dog breeds. J Anat 245(2): 324-338 (2024), Table 3",
+  "rows": [
+   {
+    "breed_id": "chihuahua",
+    "measured_ratio": 0.37,
+    "scale_ratio": 0.366
+   },
+   {
+    "breed_id": "poodle_miniature",
+    "measured_ratio": 0.59,
+    "scale_ratio": 0.503
+   },
+   {
+    "breed_id": "dachshund",
+    "measured_ratio": 0.605,
+    "scale_ratio": 0.607
+   },
+   {
+    "breed_id": "english_pointer",
+    "measured_ratio": 0.797,
+    "scale_ratio": 0.793
+   }
+  ]
+ },
+ "breeds": {
+  "corgi_pembroke": {
+   "breed_id": "corgi_pembroke",
+   "label": "Pembroke Welsh Corgi",
+   "scale": 0.641,
+   "head_to_body": 0.916,
+   "head_cm": {
+    "length": 14.3,
+    "width": 9.4
+   },
+   "inputs": {
+    "weight_kg": 10.5,
+    "height_cm": 27.5,
+    "muzzle_share": 0.375,
+    "muzzle_from": "standard",
+    "cephalic_index": 65.6,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 39"
+   }
+  },
+  "corgi_cardigan": {
+   "breed_id": "corgi_cardigan",
+   "label": "Cardigan Welsh Corgi",
+   "scale": 0.7,
+   "head_to_body": 0.901,
+   "head_cm": {
+    "length": 15.6,
+    "width": 10.3
+   },
+   "inputs": {
+    "weight_kg": 14.4,
+    "height_cm": 30.0,
+    "muzzle_share": 0.375,
+    "muzzle_from": "standard",
+    "cephalic_index": 65.6,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 38"
+   }
+  },
+  "labrador": {
+   "breed_id": "labrador",
+   "label": "Labrador Retriever",
+   "scale": 1.0,
+   "head_to_body": 1.0,
+   "head_cm": {
+    "length": 24.2,
+    "width": 13.5
+   },
+   "inputs": {
+    "weight_kg": 30.6,
+    "height_cm": 55.8,
+    "muzzle_share": 0.5,
+    "muzzle_from": "standard",
+    "cephalic_index": 56.0,
+    "cephalic_index_from": "McGreevy et al. 2013, PLoS ONE 8(12): e80529, Table 1",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 122"
+   }
+  },
+  "golden_retriever": {
+   "breed_id": "golden_retriever",
+   "label": "Golden Retriever",
+   "scale": 0.99,
+   "head_to_body": 1.003,
+   "head_cm": {
+    "length": 23.9,
+    "width": 13.4
+   },
+   "inputs": {
+    "weight_kg": 29.5,
+    "height_cm": 56.0,
+    "muzzle_share": 0.5,
+    "muzzle_from": "standard",
+    "cephalic_index": 56.0,
+    "cephalic_index_from": "McGreevy et al. 2013, PLoS ONE 8(12): e80529, Table 1",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 111"
+   }
+  },
+  "german_shepherd": {
+   "breed_id": "german_shepherd",
+   "label": "German Shepherd",
+   "scale": 0.942,
+   "head_to_body": 0.938,
+   "head_cm": {
+    "length": 24.0,
+    "width": 12.1
+   },
+   "inputs": {
+    "weight_kg": 31.0,
+    "height_cm": 60.0,
+    "muzzle_share": 0.5,
+    "muzzle_from": "standard",
+    "cephalic_index": 50.4,
+    "cephalic_index_from": "McGreevy et al. 2013, PLoS ONE 8(12): e80529, Table 1",
+    "length_from": "standard: its share of the height at withers",
+    "words": "moderate",
+    "standard": "FCI 166"
+   }
+  },
+  "french_bulldog": {
+   "breed_id": "french_bulldog",
+   "label": "French Bulldog",
+   "scale": 0.658,
+   "head_to_body": 0.926,
+   "head_cm": {
+    "length": 12.7,
+    "width": 11.1
+   },
+   "inputs": {
+    "weight_kg": 11.0,
+    "height_cm": 29.5,
+    "muzzle_share": 0.156,
+    "muzzle_from": "measured (Packer 2015)",
+    "cephalic_index": 87.3,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "large",
+    "standard": "FCI 101"
+   }
+  },
+  "bulldog": {
+   "breed_id": "bulldog",
+   "label": "English Bulldog",
+   "scale": 0.926,
+   "head_to_body": 1.005,
+   "head_cm": {
+    "length": 18.0,
+    "width": 15.6
+   },
+   "inputs": {
+    "weight_kg": 24.0,
+    "height_cm": 36.9,
+    "muzzle_share": 0.19,
+    "muzzle_from": "measured (Packer 2015)",
+    "cephalic_index": 86.6,
+    "cephalic_index_from": "McGreevy et al. 2013, PLoS ONE 8(12): e80529, Table 1",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "very_large",
+    "standard": "FCI 149"
+   }
+  },
+  "poodle_standard": {
+   "breed_id": "poodle_standard",
+   "label": "Standard Poodle",
+   "scale": 0.896,
+   "head_to_body": 0.959,
+   "head_cm": {
+    "length": 21.7,
+    "width": 12.1
+   },
+   "inputs": {
+    "weight_kg": 24.9,
+    "height_cm": 53.5,
+    "muzzle_share": 0.474,
+    "muzzle_from": "standard",
+    "cephalic_index": 55.7,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 172"
+   }
+  },
+  "poodle_toy": {
+   "breed_id": "poodle_toy",
+   "label": "Toy Poodle",
+   "scale": 0.455,
+   "head_to_body": 1.087,
+   "head_cm": {
+    "length": 11.0,
+    "width": 6.2
+   },
+   "inputs": {
+    "weight_kg": 2.2,
+    "height_cm": 25.5,
+    "muzzle_share": 0.474,
+    "muzzle_from": "standard",
+    "cephalic_index": 55.7,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 172"
+   }
+  },
+  "beagle": {
+   "breed_id": "beagle",
+   "label": "Beagle",
+   "scale": 0.782,
+   "head_to_body": 1.088,
+   "head_cm": {
+    "length": 18.3,
+    "width": 10.9
+   },
+   "inputs": {
+    "weight_kg": 11.3,
+    "height_cm": 36.5,
+    "muzzle_share": 0.5,
+    "muzzle_from": "standard",
+    "cephalic_index": 59.8,
+    "cephalic_index_from": "McGreevy et al. 2013, PLoS ONE 8(12): e80529, Table 1",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 161"
+   }
+  },
+  "dachshund": {
+   "breed_id": "dachshund",
+   "label": "Dachshund",
+   "scale": 0.712,
+   "head_to_body": 1.004,
+   "head_cm": {
+    "length": 18.1,
+    "width": 9.2
+   },
+   "inputs": {
+    "weight_kg": 10.9,
+    "height_cm": 21.6,
+    "muzzle_share": 0.5,
+    "muzzle_from": "median of the dolichocephalic standards",
+    "cephalic_index": 50.7,
+    "cephalic_index_from": "McGreevy et al. 2013, PLoS ONE 8(12): e80529, Table 1 (value for Miniature Dachshund; no standard-size value published there)",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 148"
+   }
+  },
+  "pug": {
+   "breed_id": "pug",
+   "label": "Pug",
+   "scale": 0.627,
+   "head_to_body": 1.017,
+   "head_cm": {
+    "length": 11.4,
+    "width": 11.3
+   },
+   "inputs": {
+    "weight_kg": 7.2,
+    "height_cm": 29.2,
+    "muzzle_share": 0.091,
+    "muzzle_from": "measured (Packer 2015)",
+    "cephalic_index": 98.5,
+    "cephalic_index_from": "McGreevy et al. 2013, PLoS ONE 8(12): e80529, Table 1",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "very_large",
+    "standard": "FCI 253"
+   }
+  },
+  "shih_tzu": {
+   "breed_id": "shih_tzu",
+   "label": "Shih Tzu",
+   "scale": 0.461,
+   "head_to_body": 0.783,
+   "head_cm": {
+    "length": 9.4,
+    "width": 7.4
+   },
+   "inputs": {
+    "weight_kg": 6.2,
+    "height_cm": 24.8,
+    "muzzle_share": 0.174,
+    "muzzle_from": "measured (Packer 2015)",
+    "cephalic_index": 79.5,
+    "cephalic_index_from": "McGreevy et al. 2013, PLoS ONE 8(12): e80529, Table 1",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 208"
+   }
+  },
+  "yorkshire_terrier": {
+   "breed_id": "yorkshire_terrier",
+   "label": "Yorkshire Terrier",
+   "scale": 0.43,
+   "head_to_body": 0.912,
+   "head_cm": {
+    "length": 10.5,
+    "width": 5.7
+   },
+   "inputs": {
+    "weight_kg": 3.2,
+    "height_cm": 19.1,
+    "muzzle_share": 0.487,
+    "muzzle_from": "median of the mesocephalic standards",
+    "cephalic_index": 54.5,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "small",
+    "standard": "FCI 86"
+   }
+  },
+  "chihuahua": {
+   "breed_id": "chihuahua",
+   "label": "Chihuahua",
+   "scale": 0.429,
+   "head_to_body": 1.066,
+   "head_cm": {
+    "length": 9.2,
+    "width": 6.6
+   },
+   "inputs": {
+    "weight_kg": 2.0,
+    "height_cm": 16.5,
+    "muzzle_share": 0.273,
+    "muzzle_from": "measured (Packer 2015)",
+    "cephalic_index": 71.9,
+    "cephalic_index_from": "McGreevy et al. 2013, PLoS ONE 8(12): e80529, Table 1",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "large",
+    "standard": "FCI 218"
+   }
+  },
+  "pomeranian": {
+   "breed_id": "pomeranian",
+   "label": "Pomeranian",
+   "scale": 0.422,
+   "head_to_body": 0.999,
+   "head_cm": {
+    "length": 8.8,
+    "width": 6.6
+   },
+   "inputs": {
+    "weight_kg": 2.3,
+    "height_cm": 21.0,
+    "muzzle_share": 0.333,
+    "muzzle_from": "standard",
+    "cephalic_index": 75.9,
+    "cephalic_index_from": "McGreevy et al. 2013, PLoS ONE 8(12): e80529, Table 1",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 97 (German Spitz: Toy Spitz/Pomeranian)"
+   }
+  },
+  "husky": {
+   "breed_id": "husky",
+   "label": "Siberian Husky",
+   "scale": 0.899,
+   "head_to_body": 1.008,
+   "head_cm": {
+    "length": 22.0,
+    "width": 12.1
+   },
+   "inputs": {
+    "weight_kg": 21.8,
+    "height_cm": 55.0,
+    "muzzle_share": 0.5,
+    "muzzle_from": "standard",
+    "cephalic_index": 54.9,
+    "cephalic_index_from": "McGreevy et al. 2013, PLoS ONE 8(12): e80529, Table 1",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 270"
+   }
+  },
+  "malamute": {
+   "breed_id": "malamute",
+   "label": "Alaskan Malamute",
+   "scale": 1.039,
+   "head_to_body": 0.985,
+   "head_cm": {
+    "length": 24.7,
+    "width": 14.3
+   },
+   "inputs": {
+    "weight_kg": 36.0,
+    "height_cm": 61.0,
+    "muzzle_share": 0.487,
+    "muzzle_from": "median of the mesocephalic standards",
+    "cephalic_index": 58.1,
+    "cephalic_index_from": "McGreevy et al. 2013, PLoS ONE 8(12): e80529, Table 1",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 243"
+   }
+  },
+  "samoyed": {
+   "breed_id": "samoyed",
+   "label": "Samoyed",
+   "scale": 0.89,
+   "head_to_body": 0.991,
+   "head_cm": {
+    "length": 22.1,
+    "width": 11.7
+   },
+   "inputs": {
+    "weight_kg": 22.1,
+    "height_cm": 55.0,
+    "muzzle_share": 0.5,
+    "muzzle_from": "standard",
+    "cephalic_index": 53.2,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 212"
+   }
+  },
+  "shiba_inu": {
+   "breed_id": "shiba_inu",
+   "label": "Shiba Inu",
+   "scale": 0.628,
+   "head_to_body": 0.943,
+   "head_cm": {
+    "length": 14.3,
+    "width": 9.0
+   },
+   "inputs": {
+    "weight_kg": 9.1,
+    "height_cm": 38.0,
+    "muzzle_share": 0.4,
+    "muzzle_from": "standard",
+    "cephalic_index": 63.1,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 257"
+   }
+  },
+  "akita": {
+   "breed_id": "akita",
+   "label": "Akita",
+   "scale": 1.117,
+   "head_to_body": 0.98,
+   "head_cm": {
+    "length": 26.7,
+    "width": 15.3
+   },
+   "inputs": {
+    "weight_kg": 45.4,
+    "height_cm": 66.0,
+    "muzzle_share": 0.4,
+    "muzzle_from": "standard",
+    "cephalic_index": 57.3,
+    "cephalic_index_from": "McGreevy et al. 2013, PLoS ONE 8(12): e80529, Table 1 (breed listed as 'Akita'; type not stated)",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "large",
+    "standard": "AKC (Akita, the American type; FCI 344 American Akita)"
+   }
+  },
+  "border_collie": {
+   "breed_id": "border_collie",
+   "label": "Border Collie",
+   "scale": 0.883,
+   "head_to_body": 1.031,
+   "head_cm": {
+    "length": 21.2,
+    "width": 12.0
+   },
+   "inputs": {
+    "weight_kg": 19.2,
+    "height_cm": 51.2,
+    "muzzle_share": 0.5,
+    "muzzle_from": "standard",
+    "cephalic_index": 56.7,
+    "cephalic_index_from": "McGreevy et al. 2013, PLoS ONE 8(12): e80529, Table 1",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 297"
+   }
+  },
+  "australian_shepherd": {
+   "breed_id": "australian_shepherd",
+   "label": "Australian Shepherd",
+   "scale": 0.91,
+   "head_to_body": 0.99,
+   "head_cm": {
+    "length": 22.5,
+    "width": 12.0
+   },
+   "inputs": {
+    "weight_kg": 23.8,
+    "height_cm": 52.0,
+    "muzzle_share": 0.5,
+    "muzzle_from": "standard",
+    "cephalic_index": 53.4,
+    "cephalic_index_from": "McGreevy et al. 2013, PLoS ONE 8(12): e80529, Table 1",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 342"
+   }
+  },
+  "sheltie": {
+   "breed_id": "sheltie",
+   "label": "Shetland Sheepdog",
+   "scale": 0.568,
+   "head_to_body": 0.853,
+   "head_cm": {
+    "length": 14.5,
+    "width": 7.3
+   },
+   "inputs": {
+    "weight_kg": 9.1,
+    "height_cm": 36.2,
+    "muzzle_share": 0.5,
+    "muzzle_from": "standard",
+    "cephalic_index": 50.5,
+    "cephalic_index_from": "McGreevy et al. 2013, PLoS ONE 8(12): e80529, Table 1",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "small",
+    "standard": "FCI 88"
+   }
+  },
+  "rough_collie": {
+   "breed_id": "rough_collie",
+   "label": "Rough Collie",
+   "scale": 0.753,
+   "head_to_body": 0.773,
+   "head_cm": {
+    "length": 20.0,
+    "width": 9.3
+   },
+   "inputs": {
+    "weight_kg": 28.4,
+    "height_cm": 56.0,
+    "muzzle_share": 0.5,
+    "muzzle_from": "standard",
+    "cephalic_index": 46.6,
+    "cephalic_index_from": "McGreevy et al. 2013, PLoS ONE 8(12): e80529, Table 1",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "small",
+    "standard": "FCI 156"
+   }
+  },
+  "boxer": {
+   "breed_id": "boxer",
+   "label": "Boxer",
+   "scale": 0.794,
+   "head_to_body": 0.823,
+   "head_cm": {
+    "length": 17.6,
+    "width": 11.7
+   },
+   "inputs": {
+    "weight_kg": 27.5,
+    "height_cm": 58.0,
+    "muzzle_share": 0.333,
+    "muzzle_from": "standard",
+    "cephalic_index": 66.7,
+    "cephalic_index_from": "McGreevy et al. 2013, PLoS ONE 8(12): e80529, Table 1",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 144"
+   }
+  },
+  "rottweiler": {
+   "breed_id": "rottweiler",
+   "label": "Rottweiler",
+   "scale": 1.181,
+   "head_to_body": 1.031,
+   "head_cm": {
+    "length": 26.8,
+    "width": 17.0
+   },
+   "inputs": {
+    "weight_kg": 46.0,
+    "height_cm": 62.0,
+    "muzzle_share": 0.4,
+    "muzzle_from": "standard",
+    "cephalic_index": 63.6,
+    "cephalic_index_from": "McGreevy et al. 2013, PLoS ONE 8(12): e80529, Table 1",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "large",
+    "standard": "FCI 147"
+   }
+  },
+  "doberman": {
+   "breed_id": "doberman",
+   "label": "Dobermann",
+   "scale": 0.966,
+   "head_to_body": 0.899,
+   "head_cm": {
+    "length": 25.7,
+    "width": 11.9
+   },
+   "inputs": {
+    "weight_kg": 38.0,
+    "height_cm": 67.8,
+    "muzzle_share": 0.5,
+    "muzzle_from": "median of the dolichocephalic standards",
+    "cephalic_index": 46.3,
+    "cephalic_index_from": "McGreevy et al. 2013, PLoS ONE 8(12): e80529, Table 1",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 143"
+   }
+  },
+  "great_dane": {
+   "breed_id": "great_dane",
+   "label": "Great Dane",
+   "scale": 1.238,
+   "head_to_body": 0.968,
+   "head_cm": {
+    "length": 29.8,
+    "width": 16.8
+   },
+   "inputs": {
+    "weight_kg": 64.1,
+    "height_cm": 81.5,
+    "muzzle_share": 0.5,
+    "muzzle_from": "standard",
+    "cephalic_index": 56.6,
+    "cephalic_index_from": "McGreevy et al. 2013, PLoS ONE 8(12): e80529, Table 1",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 235"
+   }
+  },
+  "dalmatian": {
+   "breed_id": "dalmatian",
+   "label": "Dalmatian",
+   "scale": 0.921,
+   "head_to_body": 0.971,
+   "head_cm": {
+    "length": 23.2,
+    "width": 12.0
+   },
+   "inputs": {
+    "weight_kg": 26.1,
+    "height_cm": 58.0,
+    "muzzle_share": 0.5,
+    "muzzle_from": "standard",
+    "cephalic_index": 51.6,
+    "cephalic_index_from": "McGreevy et al. 2013, PLoS ONE 8(12): e80529, Table 1",
+    "length_from": "standard: its share of the height at withers",
+    "words": "moderate",
+    "standard": "FCI 153"
+   }
+  },
+  "cocker_spaniel": {
+   "breed_id": "cocker_spaniel",
+   "label": "English Cocker Spaniel",
+   "scale": 0.746,
+   "head_to_body": 0.975,
+   "head_cm": {
+    "length": 19.3,
+    "width": 9.4
+   },
+   "inputs": {
+    "weight_kg": 13.8,
+    "height_cm": 39.2,
+    "muzzle_share": 0.5,
+    "muzzle_from": "standard",
+    "cephalic_index": 48.9,
+    "cephalic_index_from": "McGreevy et al. 2013, PLoS ONE 8(12): e80529, Table 1",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 5"
+   }
+  },
+  "cavalier": {
+   "breed_id": "cavalier",
+   "label": "Cavalier King Charles Spaniel",
+   "scale": 0.493,
+   "head_to_body": 0.818,
+   "head_cm": {
+    "length": 10.8,
+    "width": 7.3
+   },
+   "inputs": {
+    "weight_kg": 6.7,
+    "height_cm": 31.8,
+    "muzzle_share": 0.273,
+    "muzzle_from": "measured (Packer 2015)",
+    "cephalic_index": 67.6,
+    "cephalic_index_from": "Bognar et al. 2021, Sci Rep, doi:10.1038/s41598-021-88702-w, Supplementary Table S1 (one dog, n=1)",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 136"
+   }
+  },
+  "springer_spaniel": {
+   "breed_id": "springer_spaniel",
+   "label": "English Springer Spaniel",
+   "scale": 0.849,
+   "head_to_body": 0.972,
+   "head_cm": {
+    "length": 21.6,
+    "width": 10.9
+   },
+   "inputs": {
+    "weight_kg": 20.4,
+    "height_cm": 51.0,
+    "muzzle_share": 0.5,
+    "muzzle_from": "standard",
+    "cephalic_index": 50.7,
+    "cephalic_index_from": "McGreevy et al. 2013, PLoS ONE 8(12): e80529, Table 1",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 125"
+   }
+  },
+  "bichon_frise": {
+   "breed_id": "bichon_frise",
+   "label": "Bichon Frise",
+   "scale": 0.534,
+   "head_to_body": 0.976,
+   "head_cm": {
+    "length": 12.1,
+    "width": 7.7
+   },
+   "inputs": {
+    "weight_kg": 5.0,
+    "height_cm": 27.0,
+    "muzzle_share": 0.4,
+    "muzzle_from": "standard",
+    "cephalic_index": 63.5,
+    "cephalic_index_from": "McGreevy et al. 2013, PLoS ONE 8(12): e80529, Table 1",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 215"
+   }
+  },
+  "maltese": {
+   "breed_id": "maltese",
+   "label": "Maltese",
+   "scale": 0.549,
+   "head_to_body": 1.131,
+   "head_cm": {
+    "length": 12.1,
+    "width": 8.1
+   },
+   "inputs": {
+    "weight_kg": 3.5,
+    "height_cm": 22.2,
+    "muzzle_share": 0.364,
+    "muzzle_from": "standard",
+    "cephalic_index": 67.1,
+    "cephalic_index_from": "McGreevy et al. 2013, PLoS ONE 8(12): e80529, Table 1",
+    "length_from": "standard: its share of the height at withers",
+    "words": "large",
+    "standard": "FCI 65"
+   }
+  },
+  "havanese": {
+   "breed_id": "havanese",
+   "label": "Havanese",
+   "scale": 0.57,
+   "head_to_body": 1.077,
+   "head_cm": {
+    "length": 14.2,
+    "width": 7.5
+   },
+   "inputs": {
+    "weight_kg": 4.6,
+    "height_cm": 25.0,
+    "muzzle_share": 0.5,
+    "muzzle_from": "standard",
+    "cephalic_index": 53.2,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 250"
+   }
+  },
+  "schnauzer_mini": {
+   "breed_id": "schnauzer_mini",
+   "label": "Miniature Schnauzer",
+   "scale": 0.602,
+   "head_to_body": 1.037,
+   "head_cm": {
+    "length": 14.9,
+    "width": 8.0
+   },
+   "inputs": {
+    "weight_kg": 6.0,
+    "height_cm": 32.5,
+    "muzzle_share": 0.487,
+    "muzzle_from": "median of the mesocephalic standards",
+    "cephalic_index": 53.4,
+    "cephalic_index_from": "McGreevy et al. 2013, PLoS ONE 8(12): e80529, Table 1",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 183"
+   }
+  },
+  "west_highland": {
+   "breed_id": "west_highland",
+   "label": "West Highland White Terrier",
+   "scale": 0.716,
+   "head_to_body": 1.122,
+   "head_cm": {
+    "length": 16.1,
+    "width": 10.4
+   },
+   "inputs": {
+    "weight_kg": 7.9,
+    "height_cm": 28.0,
+    "muzzle_share": 0.487,
+    "muzzle_from": "median of the mesocephalic standards",
+    "cephalic_index": 64.5,
+    "cephalic_index_from": "McGreevy et al. 2013, PLoS ONE 8(12): e80529, Table 1",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 85"
+   }
+  },
+  "scottish_terrier": {
+   "breed_id": "scottish_terrier",
+   "label": "Scottish Terrier",
+   "scale": 0.832,
+   "head_to_body": 1.229,
+   "head_cm": {
+    "length": 20.6,
+    "width": 11.0
+   },
+   "inputs": {
+    "weight_kg": 9.5,
+    "height_cm": 26.5,
+    "muzzle_share": 0.5,
+    "muzzle_from": "standard",
+    "cephalic_index": 53.2,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "large",
+    "standard": "FCI 73"
+   }
+  },
+  "jack_russell": {
+   "breed_id": "jack_russell",
+   "label": "Jack Russell Terrier",
+   "scale": 0.63,
+   "head_to_body": 1.117,
+   "head_cm": {
+    "length": 14.5,
+    "width": 8.9
+   },
+   "inputs": {
+    "weight_kg": 5.5,
+    "height_cm": 27.5,
+    "muzzle_share": 0.487,
+    "muzzle_from": "median of the mesocephalic standards",
+    "cephalic_index": 61.4,
+    "cephalic_index_from": "McGreevy et al. 2013, PLoS ONE 8(12): e80529, Table 1",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 345"
+   }
+  },
+  "staffy": {
+   "breed_id": "staffy",
+   "label": "Staffordshire Bull Terrier",
+   "scale": 0.833,
+   "head_to_body": 1.08,
+   "head_cm": {
+    "length": 17.3,
+    "width": 13.1
+   },
+   "inputs": {
+    "weight_kg": 14.0,
+    "height_cm": 38.0,
+    "muzzle_share": 0.333,
+    "muzzle_from": "standard",
+    "cephalic_index": 76.1,
+    "cephalic_index_from": "McGreevy et al. 2013, PLoS ONE 8(12): e80529, Table 1",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "large",
+    "standard": "FCI 76"
+   }
+  },
+  "pitbull": {
+   "breed_id": "pitbull",
+   "label": "American Pit Bull Terrier",
+   "scale": 0.929,
+   "head_to_body": 1.073,
+   "head_cm": {
+    "length": 21.2,
+    "width": 13.4
+   },
+   "inputs": {
+    "weight_kg": 19.9,
+    "height_cm": 48.2,
+    "muzzle_share": 0.4,
+    "muzzle_from": "standard",
+    "cephalic_index": 63.1,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "large",
+    "standard": "UKC"
+   }
+  },
+  "bull_terrier": {
+   "breed_id": "bull_terrier",
+   "label": "Bull Terrier",
+   "scale": 1.119,
+   "head_to_body": 1.163,
+   "head_cm": {
+    "length": 27.8,
+    "width": 14.8
+   },
+   "inputs": {
+    "weight_kg": 27.2,
+    "height_cm": 54.6,
+    "muzzle_share": 0.5,
+    "muzzle_from": "median of the dolichocephalic standards",
+    "cephalic_index": 53.2,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "large",
+    "standard": "FCI 11"
+   }
+  },
+  "basset_hound": {
+   "breed_id": "basset_hound",
+   "label": "Basset Hound",
+   "scale": 1.018,
+   "head_to_body": 1.108,
+   "head_cm": {
+    "length": 26.0,
+    "width": 13.0
+   },
+   "inputs": {
+    "weight_kg": 23.8,
+    "height_cm": 35.5,
+    "muzzle_share": 0.487,
+    "muzzle_from": "median of the mesocephalic standards",
+    "cephalic_index": 50.1,
+    "cephalic_index_from": "McGreevy et al. 2013, PLoS ONE 8(12): e80529, Table 1",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "large",
+    "standard": "FCI 163"
+   }
+  },
+  "bloodhound": {
+   "breed_id": "bloodhound",
+   "label": "Bloodhound",
+   "scale": 1.247,
+   "head_to_body": 1.081,
+   "head_cm": {
+    "length": 30.9,
+    "width": 16.4
+   },
+   "inputs": {
+    "weight_kg": 47.0,
+    "height_cm": 65.0,
+    "muzzle_share": 0.5,
+    "muzzle_from": "standard",
+    "cephalic_index": 53.2,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "standard: its share of the height at withers",
+    "words": "large",
+    "standard": "FCI 84"
+   }
+  },
+  "greyhound": {
+   "breed_id": "greyhound",
+   "label": "Greyhound",
+   "scale": 0.759,
+   "head_to_body": 0.769,
+   "head_cm": {
+    "length": 20.2,
+    "width": 9.4
+   },
+   "inputs": {
+    "weight_kg": 29.5,
+    "height_cm": 71.5,
+    "muzzle_share": 0.5,
+    "muzzle_from": "median of the dolichocephalic standards",
+    "cephalic_index": 46.3,
+    "cephalic_index_from": "McGreevy et al. 2013, PLoS ONE 8(12): e80529, Table 1",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "small",
+    "standard": "FCI 158"
+   }
+  },
+  "whippet": {
+   "breed_id": "whippet",
+   "label": "Whippet",
+   "scale": 0.669,
+   "head_to_body": 0.854,
+   "head_cm": {
+    "length": 16.6,
+    "width": 8.8
+   },
+   "inputs": {
+    "weight_kg": 14.7,
+    "height_cm": 47.2,
+    "muzzle_share": 0.5,
+    "muzzle_from": "median of the dolichocephalic standards",
+    "cephalic_index": 53.2,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "small",
+    "standard": "FCI 162"
+   }
+  },
+  "italian_greyhound": {
+   "breed_id": "italian_greyhound",
+   "label": "Italian Greyhound",
+   "scale": 0.57,
+   "head_to_body": 1.058,
+   "head_cm": {
+    "length": 14.0,
+    "width": 7.6
+   },
+   "inputs": {
+    "weight_kg": 4.8,
+    "height_cm": 35.0,
+    "muzzle_share": 0.5,
+    "muzzle_from": "standard",
+    "cephalic_index": 54.3,
+    "cephalic_index_from": "McGreevy et al. 2013, PLoS ONE 8(12): e80529, Table 1",
+    "length_from": "standard: its share of the height at withers",
+    "words": "moderate",
+    "standard": "FCI 200"
+   }
+  },
+  "bernese": {
+   "breed_id": "bernese",
+   "label": "Bernese Mountain Dog",
+   "scale": 1.103,
+   "head_to_body": 1.002,
+   "head_cm": {
+    "length": 25.6,
+    "width": 15.6
+   },
+   "inputs": {
+    "weight_kg": 40.9,
+    "height_cm": 64.5,
+    "muzzle_share": 0.487,
+    "muzzle_from": "median of the mesocephalic standards",
+    "cephalic_index": 61.0,
+    "cephalic_index_from": "McGreevy et al. 2013, PLoS ONE 8(12): e80529, Table 1",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 45"
+   }
+  },
+  "saint_bernard": {
+   "breed_id": "saint_bernard",
+   "label": "Saint Bernard",
+   "scale": 1.172,
+   "head_to_body": 0.908,
+   "head_cm": {
+    "length": 25.4,
+    "width": 17.7
+   },
+   "inputs": {
+    "weight_kg": 65.8,
+    "height_cm": 76.2,
+    "muzzle_share": 0.333,
+    "muzzle_from": "standard",
+    "cephalic_index": 69.7,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "standard: its share of the height at withers",
+    "words": "large",
+    "standard": "FCI 61"
+   }
+  },
+  "newfoundland": {
+   "breed_id": "newfoundland",
+   "label": "Newfoundland",
+   "scale": 1.384,
+   "head_to_body": 1.1,
+   "head_cm": {
+    "length": 33.9,
+    "width": 18.5
+   },
+   "inputs": {
+    "weight_kg": 61.0,
+    "height_cm": 68.5,
+    "muzzle_share": 0.487,
+    "muzzle_from": "median of the mesocephalic standards",
+    "cephalic_index": 54.5,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "large",
+    "standard": "FCI 50"
+   }
+  },
+  "cane_corso": {
+   "breed_id": "cane_corso",
+   "label": "Cane Corso",
+   "scale": 1.063,
+   "head_to_body": 0.935,
+   "head_cm": {
+    "length": 23.0,
+    "width": 16.1
+   },
+   "inputs": {
+    "weight_kg": 45.0,
+    "height_cm": 64.0,
+    "muzzle_share": 0.333,
+    "muzzle_from": "standard",
+    "cephalic_index": 69.7,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "standard: its share of the height at withers",
+    "words": "large",
+    "standard": "FCI 343"
+   }
+  },
+  "boston_terrier": {
+   "breed_id": "boston_terrier",
+   "label": "Boston Terrier",
+   "scale": 0.584,
+   "head_to_body": 0.9,
+   "head_cm": {
+    "length": 11.2,
+    "width": 10.0
+   },
+   "inputs": {
+    "weight_kg": 8.4,
+    "height_cm": 40.7,
+    "muzzle_share": 0.25,
+    "muzzle_from": "standard",
+    "cephalic_index": 89.1,
+    "cephalic_index_from": "McGreevy et al. 2013, PLoS ONE 8(12): e80529, Table 1",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 140"
+   }
+  },
+  "pekingese": {
+   "breed_id": "pekingese",
+   "label": "Pekingese",
+   "scale": 0.563,
+   "head_to_body": 1.016,
+   "head_cm": {
+    "length": 10.6,
+    "width": 9.8
+   },
+   "inputs": {
+    "weight_kg": 5.2,
+    "height_cm": 19.0,
+    "muzzle_share": 0.103,
+    "muzzle_from": "measured (Packer 2015)",
+    "cephalic_index": 92.6,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "very_large",
+    "standard": "FCI 207"
+   }
+  },
+  "lhasa_apso": {
+   "breed_id": "lhasa_apso",
+   "label": "Lhasa Apso",
+   "scale": 0.548,
+   "head_to_body": 0.905,
+   "head_cm": {
+    "length": 11.9,
+    "width": 8.3
+   },
+   "inputs": {
+    "weight_kg": 6.8,
+    "height_cm": 25.0,
+    "muzzle_share": 0.333,
+    "muzzle_from": "standard",
+    "cephalic_index": 69.7,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 227"
+   }
+  },
+  "papillon": {
+   "breed_id": "papillon",
+   "label": "Papillon",
+   "scale": 0.486,
+   "head_to_body": 1.04,
+   "head_cm": {
+    "length": 10.5,
+    "width": 7.4
+   },
+   "inputs": {
+    "weight_kg": 3.1,
+    "height_cm": 28.0,
+    "muzzle_share": 0.487,
+    "muzzle_from": "median of the mesocephalic standards",
+    "cephalic_index": 70.6,
+    "cephalic_index_from": "McGreevy et al. 2013, PLoS ONE 8(12): e80529, Table 1",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "small",
+    "standard": "FCI 77"
+   }
+  },
+  "weimaraner": {
+   "breed_id": "weimaraner",
+   "label": "Weimaraner",
+   "scale": 0.936,
+   "head_to_body": 0.918,
+   "head_cm": {
+    "length": 24.0,
+    "width": 12.0
+   },
+   "inputs": {
+    "weight_kg": 32.5,
+    "height_cm": 62.8,
+    "muzzle_share": 0.487,
+    "muzzle_from": "median of the mesocephalic standards",
+    "cephalic_index": 50.0,
+    "cephalic_index_from": "McGreevy et al. 2013, PLoS ONE 8(12): e80529, Table 1",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 99"
+   }
+  },
+  "vizsla": {
+   "breed_id": "vizsla",
+   "label": "Vizsla",
+   "scale": 0.861,
+   "head_to_body": 0.931,
+   "head_cm": {
+    "length": 22.1,
+    "width": 11.0
+   },
+   "inputs": {
+    "weight_kg": 24.2,
+    "height_cm": 59.0,
+    "muzzle_share": 0.487,
+    "muzzle_from": "median of the mesocephalic standards",
+    "cephalic_index": 49.8,
+    "cephalic_index_from": "McGreevy et al. 2013, PLoS ONE 8(12): e80529, Table 1",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 57"
+   }
+  },
+  "bernedoodle": {
+   "breed_id": "bernedoodle",
+   "label": "Bernedoodle",
+   "scale": 0.971,
+   "head_to_body": 0.96,
+   "head_cm": {
+    "length": 23.8,
+    "width": 13.0
+   },
+   "inputs": {
+    "weight_kg": 31.8,
+    "height_cm": 66.0,
+    "muzzle_share": 0.487,
+    "muzzle_from": "median of the mesocephalic standards",
+    "cephalic_index": 54.5,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "none (crossbreed); parents FCI 45 Bernese + FCI 172 Poodle"
+   }
+  },
+  "labradoodle": {
+   "breed_id": "labradoodle",
+   "label": "Labradoodle",
+   "scale": 0.93,
+   "head_to_body": 0.967,
+   "head_cm": {
+    "length": 22.8,
+    "width": 12.4
+   },
+   "inputs": {
+    "weight_kg": 27.2,
+    "height_cm": 57.1,
+    "muzzle_share": 0.487,
+    "muzzle_from": "median of the mesocephalic standards",
+    "cephalic_index": 54.5,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "none (crossbreed); parents FCI 122 Labrador + FCI 172 Poodle; ALAA standard for Australian Labradoodle"
+   }
+  },
+  "cockapoo": {
+   "breed_id": "cockapoo",
+   "label": "Cockapoo",
+   "scale": 0.636,
+   "head_to_body": 1.038,
+   "head_cm": {
+    "length": 15.6,
+    "width": 8.5
+   },
+   "inputs": {
+    "weight_kg": 7.0,
+    "height_cm": 31.8,
+    "muzzle_share": 0.487,
+    "muzzle_from": "median of the mesocephalic standards",
+    "cephalic_index": 54.5,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "none (crossbreed); parents FCI 167 American Cocker / FCI 5 English Cocker + FCI 172 Miniature Poodle"
+   }
+  },
+  "german_shorthaired_pointer": {
+   "breed_id": "german_shorthaired_pointer",
+   "label": "German Shorthaired Pointer",
+   "scale": 0.876,
+   "head_to_body": 0.924,
+   "head_cm": {
+    "length": 22.5,
+    "width": 11.2
+   },
+   "inputs": {
+    "weight_kg": 26.1,
+    "height_cm": 62.2,
+    "muzzle_share": 0.487,
+    "muzzle_from": "median of the mesocephalic standards",
+    "cephalic_index": 49.5,
+    "cephalic_index_from": "McGreevy et al. 2013, PLoS ONE 8(12): e80529, Table 1",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 119"
+   }
+  },
+  "english_pointer": {
+   "breed_id": "english_pointer",
+   "label": "English Pointer",
+   "scale": 0.929,
+   "head_to_body": 0.968,
+   "head_cm": {
+    "length": 22.8,
+    "width": 12.4
+   },
+   "inputs": {
+    "weight_kg": 27.1,
+    "height_cm": 64.8,
+    "muzzle_share": 0.487,
+    "muzzle_from": "median of the mesocephalic standards",
+    "cephalic_index": 54.5,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 1"
+   }
+  },
+  "miniature_american_shepherd": {
+   "breed_id": "miniature_american_shepherd",
+   "label": "Miniature American Shepherd",
+   "scale": 0.776,
+   "head_to_body": 1.017,
+   "head_cm": {
+    "length": 19.3,
+    "width": 10.2
+   },
+   "inputs": {
+    "weight_kg": 13.6,
+    "height_cm": 39.4,
+    "muzzle_share": 0.5,
+    "muzzle_from": "standard",
+    "cephalic_index": 53.2,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "AKC"
+   }
+  },
+  "brittany": {
+   "breed_id": "brittany",
+   "label": "Brittany",
+   "scale": 0.735,
+   "head_to_body": 0.916,
+   "head_cm": {
+    "length": 16.7,
+    "width": 10.6
+   },
+   "inputs": {
+    "weight_kg": 15.9,
+    "height_cm": 49.0,
+    "muzzle_share": 0.4,
+    "muzzle_from": "standard",
+    "cephalic_index": 63.1,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 95"
+   }
+  },
+  "belgian_malinois": {
+   "breed_id": "belgian_malinois",
+   "label": "Belgian Malinois",
+   "scale": 0.981,
+   "head_to_body": 1.05,
+   "head_cm": {
+    "length": 24.6,
+    "width": 12.8
+   },
+   "inputs": {
+    "weight_kg": 25.0,
+    "height_cm": 61.0,
+    "muzzle_share": 0.51,
+    "muzzle_from": "standard",
+    "cephalic_index": 52.2,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "standard: its share of the height at withers",
+    "words": "moderate",
+    "standard": "FCI 15"
+   }
+  },
+  "cocker_spaniel_american": {
+   "breed_id": "cocker_spaniel_american",
+   "label": "American Cocker Spaniel",
+   "scale": 0.584,
+   "head_to_body": 0.814,
+   "head_cm": {
+    "length": 13.7,
+    "width": 8.2
+   },
+   "inputs": {
+    "weight_kg": 11.3,
+    "height_cm": 36.8,
+    "muzzle_share": 0.333,
+    "muzzle_from": "standard",
+    "cephalic_index": 59.4,
+    "cephalic_index_from": "McGreevy et al. 2013, PLoS ONE 8(12): e80529, Table 1",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 167"
+   }
+  },
+  "mastiff": {
+   "breed_id": "mastiff",
+   "label": "Mastiff",
+   "scale": 1.412,
+   "head_to_body": 1.028,
+   "head_cm": {
+    "length": 30.6,
+    "width": 21.3
+   },
+   "inputs": {
+    "weight_kg": 79.3,
+    "height_cm": 73.0,
+    "muzzle_share": 0.333,
+    "muzzle_from": "standard",
+    "cephalic_index": 69.7,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "very_large",
+    "standard": "FCI 264 (size from AKC)"
+   }
+  },
+  "rhodesian_ridgeback": {
+   "breed_id": "rhodesian_ridgeback",
+   "label": "Rhodesian Ridgeback",
+   "scale": 0.98,
+   "head_to_body": 0.944,
+   "head_cm": {
+    "length": 25.0,
+    "width": 12.6
+   },
+   "inputs": {
+    "weight_kg": 34.2,
+    "height_cm": 64.8,
+    "muzzle_share": 0.5,
+    "muzzle_from": "standard",
+    "cephalic_index": 50.4,
+    "cephalic_index_from": "McGreevy et al. 2013, PLoS ONE 8(12): e80529, Table 1",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 146"
+   }
+  },
+  "portuguese_water_dog": {
+   "breed_id": "portuguese_water_dog",
+   "label": "Portuguese Water Dog",
+   "scale": 0.962,
+   "head_to_body": 1.1,
+   "head_cm": {
+    "length": 22.4,
+    "width": 13.5
+   },
+   "inputs": {
+    "weight_kg": 20.5,
+    "height_cm": 50.5,
+    "muzzle_share": 0.429,
+    "muzzle_from": "standard",
+    "cephalic_index": 60.2,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "large",
+    "standard": "FCI 37"
+   }
+  },
+  "australian_cattle_dog": {
+   "breed_id": "australian_cattle_dog",
+   "label": "Australian Cattle Dog",
+   "scale": 0.898,
+   "head_to_body": 1.048,
+   "head_cm": {
+    "length": 20.7,
+    "width": 12.8
+   },
+   "inputs": {
+    "weight_kg": 19.3,
+    "height_cm": 47.0,
+    "muzzle_share": 0.487,
+    "muzzle_from": "median of the mesocephalic standards",
+    "cephalic_index": 61.6,
+    "cephalic_index_from": "McGreevy et al. 2013, PLoS ONE 8(12): e80529, Table 1",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 287"
+   }
+  },
+  "giant_schnauzer": {
+   "breed_id": "giant_schnauzer",
+   "label": "Giant Schnauzer",
+   "scale": 1.044,
+   "head_to_body": 0.947,
+   "head_cm": {
+    "length": 25.6,
+    "width": 13.9
+   },
+   "inputs": {
+    "weight_kg": 41.0,
+    "height_cm": 65.0,
+    "muzzle_share": 0.487,
+    "muzzle_from": "median of the mesocephalic standards",
+    "cephalic_index": 54.5,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 181"
+   }
+  },
+  "miniature_pinscher": {
+   "breed_id": "miniature_pinscher",
+   "label": "Miniature Pinscher",
+   "scale": 0.578,
+   "head_to_body": 1.057,
+   "head_cm": {
+    "length": 14.2,
+    "width": 7.7
+   },
+   "inputs": {
+    "weight_kg": 5.0,
+    "height_cm": 27.5,
+    "muzzle_share": 0.487,
+    "muzzle_from": "median of the mesocephalic standards",
+    "cephalic_index": 54.5,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 185"
+   }
+  },
+  "cairn_terrier": {
+   "breed_id": "cairn_terrier",
+   "label": "Cairn Terrier",
+   "scale": 0.572,
+   "head_to_body": 0.947,
+   "head_cm": {
+    "length": 13.0,
+    "width": 8.2
+   },
+   "inputs": {
+    "weight_kg": 6.8,
+    "height_cm": 29.5,
+    "muzzle_share": 0.487,
+    "muzzle_from": "median of the mesocephalic standards",
+    "cephalic_index": 63.4,
+    "cephalic_index_from": "McGreevy et al. 2013, PLoS ONE 8(12): e80529, Table 1",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "small",
+    "standard": "FCI 4"
+   }
+  },
+  "chinese_crested": {
+   "breed_id": "chinese_crested",
+   "label": "Chinese Crested",
+   "scale": 0.569,
+   "head_to_body": 1.077,
+   "head_cm": {
+    "length": 14.1,
+    "width": 7.5
+   },
+   "inputs": {
+    "weight_kg": 4.5,
+    "height_cm": 28.5,
+    "muzzle_share": 0.5,
+    "muzzle_from": "standard",
+    "cephalic_index": 53.2,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 288"
+   }
+  },
+  "shar_pei": {
+   "breed_id": "shar_pei",
+   "label": "Chinese Shar-Pei",
+   "scale": 1.077,
+   "head_to_body": 1.171,
+   "head_cm": {
+    "length": 26.7,
+    "width": 14.2
+   },
+   "inputs": {
+    "weight_kg": 23.8,
+    "height_cm": 47.5,
+    "muzzle_share": 0.5,
+    "muzzle_from": "standard",
+    "cephalic_index": 53.2,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "large",
+    "standard": "FCI 309"
+   }
+  },
+  "chow_chow": {
+   "breed_id": "chow_chow",
+   "label": "Chow Chow",
+   "scale": 0.949,
+   "head_to_body": 1.001,
+   "head_cm": {
+    "length": 20.6,
+    "width": 14.3
+   },
+   "inputs": {
+    "weight_kg": 26.1,
+    "height_cm": 50.2,
+    "muzzle_share": 0.333,
+    "muzzle_from": "median of the brachycephalic standards",
+    "cephalic_index": 69.7,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "large",
+    "standard": "FCI 205"
+   }
+  },
+  "coton_de_tulear": {
+   "breed_id": "coton_de_tulear",
+   "label": "Coton de Tulear",
+   "scale": 0.501,
+   "head_to_body": 0.942,
+   "head_cm": {
+    "length": 11.1,
+    "width": 7.4
+   },
+   "inputs": {
+    "weight_kg": 4.6,
+    "height_cm": 25.5,
+    "muzzle_share": 0.357,
+    "muzzle_from": "standard",
+    "cephalic_index": 67.4,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 283"
+   }
+  },
+  "brussels_griffon": {
+   "breed_id": "brussels_griffon",
+   "label": "Brussels Griffon",
+   "scale": 0.555,
+   "head_to_body": 1.032,
+   "head_cm": {
+    "length": 10.5,
+    "width": 9.6
+   },
+   "inputs": {
+    "weight_kg": 4.8,
+    "height_cm": 21.6,
+    "muzzle_share": 0.123,
+    "muzzle_from": "measured (Packer 2015)",
+    "cephalic_index": 90.6,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "very_large",
+    "standard": "FCI 80"
+   }
+  },
+  "keeshond": {
+   "breed_id": "keeshond",
+   "label": "Keeshond",
+   "scale": 0.764,
+   "head_to_body": 0.909,
+   "head_cm": {
+    "length": 17.4,
+    "width": 11.0
+   },
+   "inputs": {
+    "weight_kg": 18.1,
+    "height_cm": 49.0,
+    "muzzle_share": 0.4,
+    "muzzle_from": "standard",
+    "cephalic_index": 63.1,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 97 (German Wolfsspitz/Keeshond)"
+   }
+  },
+  "old_english_sheepdog": {
+   "breed_id": "old_english_sheepdog",
+   "label": "Old English Sheepdog",
+   "scale": 1.022,
+   "head_to_body": 0.966,
+   "head_cm": {
+    "length": 25.4,
+    "width": 13.5
+   },
+   "inputs": {
+    "weight_kg": 36.3,
+    "height_cm": 58.5,
+    "muzzle_share": 0.5,
+    "muzzle_from": "standard",
+    "cephalic_index": 53.2,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 16"
+   }
+  },
+  "border_terrier": {
+   "breed_id": "border_terrier",
+   "label": "Border Terrier",
+   "scale": 0.612,
+   "head_to_body": 1.046,
+   "head_cm": {
+    "length": 15.0,
+    "width": 8.2
+   },
+   "inputs": {
+    "weight_kg": 6.1,
+    "height_cm": 34.3,
+    "muzzle_share": 0.487,
+    "muzzle_from": "median of the mesocephalic standards",
+    "cephalic_index": 54.5,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 10"
+   }
+  },
+  "soft_coated_wheaten": {
+   "breed_id": "soft_coated_wheaten",
+   "label": "Soft Coated Wheaten Terrier",
+   "scale": 0.826,
+   "head_to_body": 1.005,
+   "head_cm": {
+    "length": 20.5,
+    "width": 10.9
+   },
+   "inputs": {
+    "weight_kg": 17.0,
+    "height_cm": 45.7,
+    "muzzle_share": 0.5,
+    "muzzle_from": "standard",
+    "cephalic_index": 53.2,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 40 (Irish Soft Coated Wheaten Terrier)"
+   }
+  },
+  "airedale": {
+   "breed_id": "airedale",
+   "label": "Airedale Terrier",
+   "scale": 0.943,
+   "head_to_body": 0.981,
+   "head_cm": {
+    "length": 23.4,
+    "width": 12.4
+   },
+   "inputs": {
+    "weight_kg": 27.2,
+    "height_cm": 58.5,
+    "muzzle_share": 0.5,
+    "muzzle_from": "standard",
+    "cephalic_index": 53.2,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 7"
+   }
+  },
+  "great_pyrenees": {
+   "breed_id": "great_pyrenees",
+   "label": "Great Pyrenees",
+   "scale": 0.886,
+   "head_to_body": 0.797,
+   "head_cm": {
+    "length": 21.7,
+    "width": 11.8
+   },
+   "inputs": {
+    "weight_kg": 42.0,
+    "height_cm": 72.5,
+    "muzzle_share": 0.487,
+    "muzzle_from": "median of the mesocephalic standards",
+    "cephalic_index": 54.5,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "small",
+    "standard": "FCI 137 (Pyrenean Mountain Dog)"
+   }
+  },
+  "basenji": {
+   "breed_id": "basenji",
+   "label": "Basenji",
+   "scale": 0.707,
+   "head_to_body": 1.018,
+   "head_cm": {
+    "length": 17.3,
+    "width": 9.4
+   },
+   "inputs": {
+    "weight_kg": 10.2,
+    "height_cm": 41.5,
+    "muzzle_share": 0.487,
+    "muzzle_from": "median of the mesocephalic standards",
+    "cephalic_index": 54.5,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 43"
+   }
+  },
+  "japanese_spitz": {
+   "breed_id": "japanese_spitz",
+   "label": "Japanese Spitz",
+   "scale": 0.608,
+   "head_to_body": 1.047,
+   "head_cm": {
+    "length": 14.9,
+    "width": 8.1
+   },
+   "inputs": {
+    "weight_kg": 6.0,
+    "height_cm": 33.0,
+    "muzzle_share": 0.487,
+    "muzzle_from": "median of the mesocephalic standards",
+    "cephalic_index": 54.5,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 262"
+   }
+  },
+  "poodle_miniature": {
+   "breed_id": "poodle_miniature",
+   "label": "Miniature Poodle",
+   "scale": 0.59,
+   "head_to_body": 1.036,
+   "head_cm": {
+    "length": 14.3,
+    "width": 8.0
+   },
+   "inputs": {
+    "weight_kg": 5.7,
+    "height_cm": 31.5,
+    "muzzle_share": 0.474,
+    "muzzle_from": "standard",
+    "cephalic_index": 55.7,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 172"
+   }
+  },
+  "silky_terrier": {
+   "breed_id": "silky_terrier",
+   "label": "Silky Terrier",
+   "scale": 0.561,
+   "head_to_body": 1.063,
+   "head_cm": {
+    "length": 13.8,
+    "width": 7.5
+   },
+   "inputs": {
+    "weight_kg": 4.5,
+    "height_cm": 24.3,
+    "muzzle_share": 0.487,
+    "muzzle_from": "median of the mesocephalic standards",
+    "cephalic_index": 54.5,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 236 (Australian Silky Terrier)"
+   }
+  },
+  "wire_fox_terrier": {
+   "breed_id": "wire_fox_terrier",
+   "label": "Wire Fox Terrier",
+   "scale": 0.672,
+   "head_to_body": 1.062,
+   "head_cm": {
+    "length": 16.7,
+    "width": 8.9
+   },
+   "inputs": {
+    "weight_kg": 7.8,
+    "height_cm": 36.2,
+    "muzzle_share": 0.5,
+    "muzzle_from": "standard",
+    "cephalic_index": 53.2,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "standard: its share of the height at withers",
+    "words": "moderate",
+    "standard": "FCI 169"
+   }
+  },
+  "japanese_chin": {
+   "breed_id": "japanese_chin",
+   "label": "Japanese Chin",
+   "scale": 0.466,
+   "head_to_body": 0.911,
+   "head_cm": {
+    "length": 8.5,
+    "width": 8.4
+   },
+   "inputs": {
+    "weight_kg": 4.1,
+    "height_cm": 24.6,
+    "muzzle_share": 0.038,
+    "muzzle_from": "measured (Packer 2015)",
+    "cephalic_index": 99.0,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "large",
+    "standard": "FCI 206"
+   }
+  },
+  "tibetan_spaniel": {
+   "breed_id": "tibetan_spaniel",
+   "label": "Tibetan Spaniel",
+   "scale": 0.434,
+   "head_to_body": 0.772,
+   "head_cm": {
+    "length": 9.4,
+    "width": 6.6
+   },
+   "inputs": {
+    "weight_kg": 5.4,
+    "height_cm": 25.4,
+    "muzzle_share": 0.333,
+    "muzzle_from": "median of the brachycephalic standards",
+    "cephalic_index": 69.7,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "small",
+    "standard": "FCI 231"
+   }
+  },
+  "norfolk_terrier": {
+   "breed_id": "norfolk_terrier",
+   "label": "Norfolk Terrier",
+   "scale": 0.538,
+   "head_to_body": 0.971,
+   "head_cm": {
+    "length": 12.2,
+    "width": 7.7
+   },
+   "inputs": {
+    "weight_kg": 5.2,
+    "height_cm": 25.0,
+    "muzzle_share": 0.4,
+    "muzzle_from": "standard",
+    "cephalic_index": 63.1,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 272"
+   }
+  },
+  "schipperke": {
+   "breed_id": "schipperke",
+   "label": "Schipperke",
+   "scale": 0.56,
+   "head_to_body": 0.963,
+   "head_cm": {
+    "length": 12.7,
+    "width": 8.0
+   },
+   "inputs": {
+    "weight_kg": 6.0,
+    "height_cm": 29.2,
+    "muzzle_share": 0.4,
+    "muzzle_from": "standard",
+    "cephalic_index": 63.1,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 83"
+   }
+  },
+  "singapore_special": {
+   "breed_id": "singapore_special",
+   "label": "Singapore Special",
+   "scale": 0.802,
+   "head_to_body": 0.994,
+   "head_cm": {
+    "length": 19.7,
+    "width": 10.7
+   },
+   "inputs": {
+    "weight_kg": 16.1,
+    "height_cm": 43.8,
+    "muzzle_share": 0.487,
+    "muzzle_from": "median of the mesocephalic standards",
+    "cephalic_index": 54.5,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "none (landrace / village dog)"
+   }
+  },
+  "goldendoodle": {
+   "breed_id": "goldendoodle",
+   "label": "Goldendoodle",
+   "scale": 0.943,
+   "head_to_body": 0.965,
+   "head_cm": {
+    "length": 23.1,
+    "width": 12.6
+   },
+   "inputs": {
+    "weight_kg": 28.6,
+    "height_cm": 57.0,
+    "muzzle_share": 0.487,
+    "muzzle_from": "median of the mesocephalic standards",
+    "cephalic_index": 54.5,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "none (crossbreed: Golden Retriever FCI 111 x Standard Poodle FCI 172)"
+   }
+  },
+  "cavapoo": {
+   "breed_id": "cavapoo",
+   "label": "Cavapoo",
+   "scale": 0.683,
+   "head_to_body": 1.025,
+   "head_cm": {
+    "length": 16.7,
+    "width": 9.1
+   },
+   "inputs": {
+    "weight_kg": 9.1,
+    "height_cm": 33.0,
+    "muzzle_share": 0.487,
+    "muzzle_from": "median of the mesocephalic standards",
+    "cephalic_index": 54.5,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "none (crossbreed: Cavalier King Charles Spaniel FCI 136 x Miniature Poodle FCI 172)"
+   }
+  },
+  "maltipoo": {
+   "breed_id": "maltipoo",
+   "label": "Maltipoo",
+   "scale": 0.599,
+   "head_to_body": 1.05,
+   "head_cm": {
+    "length": 14.7,
+    "width": 8.0
+   },
+   "inputs": {
+    "weight_kg": 5.7,
+    "height_cm": 28.0,
+    "muzzle_share": 0.487,
+    "muzzle_from": "median of the mesocephalic standards",
+    "cephalic_index": 54.5,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "none (crossbreed: Maltese FCI 65 x Toy Poodle FCI 172)"
+   }
+  },
+  "shihpoo": {
+   "breed_id": "shihpoo",
+   "label": "Shih-poo",
+   "scale": 0.612,
+   "head_to_body": 1.046,
+   "head_cm": {
+    "length": 15.0,
+    "width": 8.2
+   },
+   "inputs": {
+    "weight_kg": 6.2,
+    "height_cm": 29.2,
+    "muzzle_share": 0.487,
+    "muzzle_from": "median of the mesocephalic standards",
+    "cephalic_index": 54.5,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "none (crossbreed: Shih Tzu FCI 208 x Toy Poodle FCI 172)"
+   }
+  },
+  "dachshund_longhaired": {
+   "breed_id": "dachshund_longhaired",
+   "label": "Dachshund (Longhaired)",
+   "scale": 0.721,
+   "head_to_body": 1.031,
+   "head_cm": {
+    "length": 17.9,
+    "width": 9.5
+   },
+   "inputs": {
+    "weight_kg": 10.5,
+    "height_cm": 21.5,
+    "muzzle_share": 0.5,
+    "muzzle_from": "standard",
+    "cephalic_index": 53.2,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 148"
+   }
+  },
+  "dachshund_wirehaired": {
+   "breed_id": "dachshund_wirehaired",
+   "label": "Dachshund (Wirehaired)",
+   "scale": 0.721,
+   "head_to_body": 1.031,
+   "head_cm": {
+    "length": 17.9,
+    "width": 9.5
+   },
+   "inputs": {
+    "weight_kg": 10.5,
+    "height_cm": 21.5,
+    "muzzle_share": 0.5,
+    "muzzle_from": "standard",
+    "cephalic_index": 53.2,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 148"
+   }
+  },
+  "chihuahua_longcoat": {
+   "breed_id": "chihuahua_longcoat",
+   "label": "Chihuahua (Long Coat)",
+   "scale": 0.429,
+   "head_to_body": 1.066,
+   "head_cm": {
+    "length": 9.2,
+    "width": 6.6
+   },
+   "inputs": {
+    "weight_kg": 2.0,
+    "height_cm": 19.0,
+    "muzzle_share": 0.273,
+    "muzzle_from": "measured (Packer 2015)",
+    "cephalic_index": 71.9,
+    "cephalic_index_from": "McGreevy et al. 2013, PLoS ONE 8(12): e80529, Table 1",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "large",
+    "standard": "FCI 218"
+   }
+  },
+  "chesapeake_bay_retriever": {
+   "breed_id": "chesapeake_bay_retriever",
+   "label": "Chesapeake Bay Retriever",
+   "scale": 0.959,
+   "head_to_body": 0.958,
+   "head_cm": {
+    "length": 23.8,
+    "width": 12.7
+   },
+   "inputs": {
+    "weight_kg": 30.8,
+    "height_cm": 59.5,
+    "muzzle_share": 0.5,
+    "muzzle_from": "standard",
+    "cephalic_index": 53.2,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "standard: its share of the height at withers",
+    "words": "moderate",
+    "standard": "FCI 263"
+   }
+  },
+  "german_wirehaired_pointer": {
+   "breed_id": "german_wirehaired_pointer",
+   "label": "German Wirehaired Pointer",
+   "scale": 0.871,
+   "head_to_body": 0.919,
+   "head_cm": {
+    "length": 22.5,
+    "width": 11.0
+   },
+   "inputs": {
+    "weight_kg": 26.1,
+    "height_cm": 62.5,
+    "muzzle_share": 0.487,
+    "muzzle_from": "median of the mesocephalic standards",
+    "cephalic_index": 48.9,
+    "cephalic_index_from": "Bognár et al. 2021, Sci Rep 11: 9325, Supplementary Table S1 (one German Wirehaired Pointer, measured from photographs; n=1)",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 98"
+   }
+  },
+  "nova_scotia_toller": {
+   "breed_id": "nova_scotia_toller",
+   "label": "Nova Scotia Duck Tolling Retriever",
+   "scale": 0.901,
+   "head_to_body": 1.038,
+   "head_cm": {
+    "length": 22.1,
+    "width": 12.0
+   },
+   "inputs": {
+    "weight_kg": 20.0,
+    "height_cm": 48.0,
+    "muzzle_share": 0.487,
+    "muzzle_from": "median of the mesocephalic standards",
+    "cephalic_index": 54.5,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "standard: its share of the height at withers",
+    "words": "moderate",
+    "standard": "FCI 312"
+   }
+  },
+  "irish_setter": {
+   "breed_id": "irish_setter",
+   "label": "Irish Setter",
+   "scale": 0.736,
+   "head_to_body": 0.745,
+   "head_cm": {
+    "length": 20.2,
+    "width": 8.8
+   },
+   "inputs": {
+    "weight_kg": 29.5,
+    "height_cm": 60.5,
+    "muzzle_share": 0.5,
+    "muzzle_from": "standard",
+    "cephalic_index": 43.6,
+    "cephalic_index_from": "McGreevy et al. 2013, PLoS ONE 8(12): e80529, Table 1 (Irish Setter)",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "small",
+    "standard": "FCI 120"
+   }
+  },
+  "bullmastiff": {
+   "breed_id": "bullmastiff",
+   "label": "Bullmastiff",
+   "scale": 1.238,
+   "head_to_body": 1.051,
+   "head_cm": {
+    "length": 26.8,
+    "width": 18.7
+   },
+   "inputs": {
+    "weight_kg": 50.0,
+    "height_cm": 65.0,
+    "muzzle_share": 0.33,
+    "muzzle_from": "standard",
+    "cephalic_index": 70.0,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "very_large",
+    "standard": "FCI 157"
+   }
+  },
+  "affenpinscher": {
+   "breed_id": "affenpinscher",
+   "label": "Affenpinscher",
+   "scale": 0.45,
+   "head_to_body": 0.824,
+   "head_cm": {
+    "length": 8.8,
+    "width": 7.5
+   },
+   "inputs": {
+    "weight_kg": 5.0,
+    "height_cm": 27.5,
+    "muzzle_share": 0.177,
+    "muzzle_from": "measured (Packer 2015)",
+    "cephalic_index": 85.2,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 186"
+   }
+  },
+  "australian_terrier": {
+   "breed_id": "australian_terrier",
+   "label": "Australian Terrier",
+   "scale": 0.63,
+   "head_to_body": 1.057,
+   "head_cm": {
+    "length": 15.6,
+    "width": 8.3
+   },
+   "inputs": {
+    "weight_kg": 6.5,
+    "height_cm": 26.5,
+    "muzzle_share": 0.5,
+    "muzzle_from": "standard",
+    "cephalic_index": 53.2,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 8"
+   }
+  },
+  "bolognese": {
+   "breed_id": "bolognese",
+   "label": "Bolognese",
+   "scale": 0.398,
+   "head_to_body": 0.841,
+   "head_cm": {
+    "length": 9.1,
+    "width": 5.7
+   },
+   "inputs": {
+    "weight_kg": 3.2,
+    "height_cm": 27.5,
+    "muzzle_share": 0.4,
+    "muzzle_from": "standard",
+    "cephalic_index": 63.1,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "standard: its share of the height at withers",
+    "words": "moderate",
+    "standard": "FCI 196"
+   }
+  },
+  "cesky_terrier": {
+   "breed_id": "cesky_terrier",
+   "label": "Cesky Terrier",
+   "scale": 0.827,
+   "head_to_body": 1.294,
+   "head_cm": {
+    "length": 20.5,
+    "width": 10.9
+   },
+   "inputs": {
+    "weight_kg": 8.0,
+    "height_cm": 28.5,
+    "muzzle_share": 0.5,
+    "muzzle_from": "median of the dolichocephalic standards",
+    "cephalic_index": 53.2,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "standard: its share of the height at withers",
+    "words": "large",
+    "standard": "FCI 246"
+   }
+  },
+  "fu_quan": {
+   "breed_id": "fu_quan",
+   "label": "Fu Quan",
+   "scale": 0.903,
+   "head_to_body": 0.973,
+   "head_cm": {
+    "length": 22.1,
+    "width": 12.1
+   },
+   "inputs": {
+    "weight_kg": 24.5,
+    "height_cm": 41.5,
+    "muzzle_share": 0.487,
+    "muzzle_from": "median of the mesocephalic standards",
+    "cephalic_index": 54.5,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "none (no kennel-club standard found)"
+   }
+  },
+  "dandie_dinmont": {
+   "breed_id": "dandie_dinmont",
+   "label": "Dandie Dinmont Terrier",
+   "scale": 0.739,
+   "head_to_body": 1.092,
+   "head_cm": {
+    "length": 16.5,
+    "width": 10.8
+   },
+   "inputs": {
+    "weight_kg": 9.5,
+    "height_cm": 24.0,
+    "muzzle_share": 0.375,
+    "muzzle_from": "standard",
+    "cephalic_index": 65.6,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "large",
+    "standard": "FCI 168"
+   }
+  },
+  "german_hunting_terrier": {
+   "breed_id": "german_hunting_terrier",
+   "label": "German Hunting Terrier",
+   "scale": 0.676,
+   "head_to_body": 1.026,
+   "head_cm": {
+    "length": 16.6,
+    "width": 9.0
+   },
+   "inputs": {
+    "weight_kg": 8.8,
+    "height_cm": 36.5,
+    "muzzle_share": 0.487,
+    "muzzle_from": "median of the mesocephalic standards",
+    "cephalic_index": 54.5,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 103"
+   }
+  },
+  "lakeland_terrier": {
+   "breed_id": "lakeland_terrier",
+   "label": "Lakeland Terrier",
+   "scale": 0.65,
+   "head_to_body": 1.051,
+   "head_cm": {
+    "length": 16.1,
+    "width": 8.6
+   },
+   "inputs": {
+    "weight_kg": 7.2,
+    "height_cm": 35.9,
+    "muzzle_share": 0.5,
+    "muzzle_from": "standard",
+    "cephalic_index": 53.2,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 70"
+   }
+  },
+  "lowchen": {
+   "breed_id": "lowchen",
+   "label": "Löwchen",
+   "scale": 0.56,
+   "head_to_body": 0.963,
+   "head_cm": {
+    "length": 12.7,
+    "width": 8.0
+   },
+   "inputs": {
+    "weight_kg": 6.0,
+    "height_cm": 29.0,
+    "muzzle_share": 0.4,
+    "muzzle_from": "standard",
+    "cephalic_index": 63.1,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 233"
+   }
+  },
+  "manchester_terrier": {
+   "breed_id": "manchester_terrier",
+   "label": "Manchester Terrier",
+   "scale": 0.661,
+   "head_to_body": 1.048,
+   "head_cm": {
+    "length": 16.4,
+    "width": 8.7
+   },
+   "inputs": {
+    "weight_kg": 7.7,
+    "height_cm": 39.5,
+    "muzzle_share": 0.5,
+    "muzzle_from": "standard",
+    "cephalic_index": 53.2,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 71"
+   }
+  },
+  "norwegian_lundehund": {
+   "breed_id": "norwegian_lundehund",
+   "label": "Norwegian Lundehund",
+   "scale": 0.622,
+   "head_to_body": 1.043,
+   "head_cm": {
+    "length": 15.2,
+    "width": 8.3
+   },
+   "inputs": {
+    "weight_kg": 6.5,
+    "height_cm": 35.0,
+    "muzzle_share": 0.487,
+    "muzzle_from": "median of the mesocephalic standards",
+    "cephalic_index": 54.5,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 265"
+   }
+  },
+  "sealyham_terrier": {
+   "breed_id": "sealyham_terrier",
+   "label": "Sealyham Terrier",
+   "scale": 0.882,
+   "head_to_body": 1.348,
+   "head_cm": {
+    "length": 21.6,
+    "width": 11.8
+   },
+   "inputs": {
+    "weight_kg": 8.6,
+    "height_cm": 28.9,
+    "muzzle_share": 0.487,
+    "muzzle_from": "median of the mesocephalic standards",
+    "cephalic_index": 54.5,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "standard: its share of the height at withers",
+    "words": "large",
+    "standard": "FCI 74"
+   }
+  },
+  "english_toy_terrier": {
+   "breed_id": "english_toy_terrier",
+   "label": "English Toy Terrier",
+   "scale": 0.514,
+   "head_to_body": 1.098,
+   "head_cm": {
+    "length": 12.8,
+    "width": 6.8
+   },
+   "inputs": {
+    "weight_kg": 3.2,
+    "height_cm": 27.5,
+    "muzzle_share": 0.5,
+    "muzzle_from": "median of the dolichocephalic standards",
+    "cephalic_index": 53.2,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 13"
+   }
+  },
+  "russian_toy": {
+   "breed_id": "russian_toy",
+   "label": "Russian Toy",
+   "scale": 0.365,
+   "head_to_body": 0.826,
+   "head_cm": {
+    "length": 8.1,
+    "width": 5.4
+   },
+   "inputs": {
+    "weight_kg": 2.6,
+    "height_cm": 24.5,
+    "muzzle_share": 0.37,
+    "muzzle_from": "standard",
+    "cephalic_index": 66.1,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "small",
+    "standard": "FCI 352"
+   }
+  },
+  "phalene": {
+   "breed_id": "phalene",
+   "label": "Phalène",
+   "scale": 0.372,
+   "head_to_body": 0.796,
+   "head_cm": {
+    "length": 8.0,
+    "width": 5.7
+   },
+   "inputs": {
+    "weight_kg": 3.1,
+    "height_cm": 24.0,
+    "muzzle_share": 0.33,
+    "muzzle_from": "standard",
+    "cephalic_index": 70.6,
+    "cephalic_index_from": "McGreevy et al. 2013, PLoS ONE 8(12): e80529, Table 1 (Papillon; Phalène is the drop-eared variety of the same breed)",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "small",
+    "standard": "FCI 77"
+   }
+  },
+  "griffon_belge": {
+   "breed_id": "griffon_belge",
+   "label": "Griffon Belge",
+   "scale": 0.555,
+   "head_to_body": 1.032,
+   "head_cm": {
+    "length": 10.5,
+    "width": 9.6
+   },
+   "inputs": {
+    "weight_kg": 4.8,
+    "height_cm": 25.5,
+    "muzzle_share": 0.123,
+    "muzzle_from": "measured (Packer 2015)",
+    "cephalic_index": 90.6,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "very_large",
+    "standard": "FCI 81"
+   }
+  },
+  "petit_brabancon": {
+   "breed_id": "petit_brabancon",
+   "label": "Petit Brabançon",
+   "scale": 0.555,
+   "head_to_body": 1.032,
+   "head_cm": {
+    "length": 10.5,
+    "width": 9.6
+   },
+   "inputs": {
+    "weight_kg": 4.8,
+    "height_cm": 25.5,
+    "muzzle_share": 0.123,
+    "muzzle_from": "measured (Packer 2015)",
+    "cephalic_index": 90.6,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "very_large",
+    "standard": "FCI 82"
+   }
+  },
+  "smooth_fox_terrier": {
+   "breed_id": "smooth_fox_terrier",
+   "label": "Smooth Fox Terrier",
+   "scale": 0.723,
+   "head_to_body": 1.156,
+   "head_cm": {
+    "length": 17.9,
+    "width": 9.5
+   },
+   "inputs": {
+    "weight_kg": 7.5,
+    "height_cm": 39.0,
+    "muzzle_share": 0.5,
+    "muzzle_from": "standard",
+    "cephalic_index": 53.2,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "standard: its share of the height at withers",
+    "words": "moderate",
+    "standard": "FCI 12"
+   }
+  },
+  "norwich_terrier": {
+   "breed_id": "norwich_terrier",
+   "label": "Norwich Terrier",
+   "scale": 0.543,
+   "head_to_body": 0.969,
+   "head_cm": {
+    "length": 12.4,
+    "width": 7.8
+   },
+   "inputs": {
+    "weight_kg": 5.4,
+    "height_cm": 25.0,
+    "muzzle_share": 0.4,
+    "muzzle_from": "standard",
+    "cephalic_index": 63.1,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 72"
+   }
+  },
+  "english_toy_spaniel": {
+   "breed_id": "english_toy_spaniel",
+   "label": "English Toy Spaniel",
+   "scale": 0.648,
+   "head_to_body": 1.189,
+   "head_cm": {
+    "length": 14.0,
+    "width": 9.8
+   },
+   "inputs": {
+    "weight_kg": 5.0,
+    "height_cm": 25.5,
+    "muzzle_share": 0.333,
+    "muzzle_from": "median of the brachycephalic standards",
+    "cephalic_index": 69.7,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "very_large",
+    "standard": "FCI 128"
+   }
+  },
+  "toy_fox_terrier": {
+   "breed_id": "toy_fox_terrier",
+   "label": "Toy Fox Terrier",
+   "scale": 0.492,
+   "head_to_body": 1.107,
+   "head_cm": {
+    "length": 12.2,
+    "width": 6.5
+   },
+   "inputs": {
+    "weight_kg": 2.7,
+    "height_cm": 25.4,
+    "muzzle_share": 0.5,
+    "muzzle_from": "standard",
+    "cephalic_index": 53.2,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "AKC"
+   }
+  },
+  "hairless_dog": {
+   "breed_id": "hairless_dog",
+   "label": "Hairless Dog",
+   "scale": 0.702,
+   "head_to_body": 1.019,
+   "head_cm": {
+    "length": 17.2,
+    "width": 9.4
+   },
+   "inputs": {
+    "weight_kg": 10.0,
+    "height_cm": 45.5,
+    "muzzle_share": 0.487,
+    "muzzle_from": "median of the mesocephalic standards",
+    "cephalic_index": 54.5,
+    "cephalic_index_from": "predicted from the muzzle share",
+    "length_from": "cranium fit over (1 - muzzle share)",
+    "words": "moderate",
+    "standard": "FCI 310"
+   }
+  }
+ }
+}

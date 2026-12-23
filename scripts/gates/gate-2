@@ -5,7 +5,7 @@ echo "gate-2: real backend, parametric path"
 export PETPOP_MOCK_SPEED=0
 step "unit tests" "$PY" -m pytest tests/unit
 step "identical contract test: mock server AND real backend" "$PY" -m pytest tests/contract
-step "pipeline: fallbacks by fault injection, resume, determinism, one topology" "$PY" -m pytest tests/pipeline
+step "pipeline: fallbacks by fault injection, resume, determinism, own meshes on one schema" "$PY" -m pytest tests/pipeline
 step "base meshes and accessory library" bash -c '"$0" scripts/check_base_mesh.py && test -f assets/accessories/accessories.blend' "$PY"
 step "fixture pack comes from the real pipeline" "$PY" -c '
 import json, pathlib
@@ -14,8 +14,8 @@ for d in sorted(pathlib.Path("fixtures/pets").iterdir()):
         m = json.loads((d / "manifest.json").read_text())
         assert m["fidelity"] == "high" and m["metrics"]["print_watertight"], d.name
         assert any(s["stage"] == "control" for s in m["stages"]), d.name'
-step "SPA build served by the API" bash -c 'cd apps/kiosk && npm run -s build'
-step "backend process: one origin, QR page, fulfil folder, staff, metrics" "$PY" -m pytest tests/server
+step "SPA builds served by the API (customer app at /, studio at /studio/)" bash -c 'for a in customer studio; do (cd apps/$a && npm run -s build) || exit 1; done'
+step "backend process: one origin, QR page, fulfil folder, studio queue, kiosk ops, metrics" "$PY" -m pytest tests/server
 step "regression set (30 pets) meets the gate-2 thresholds" "$PY" scripts/regress.py --gate 2 --quality test
-step "Playwright walkthrough against the real backend" bash -c 'cd apps/kiosk && PP_BACKEND=real npx playwright test tests/e2e/walkthrough.spec.ts'
+step "Playwright walkthroughs against the real backend (customer in kiosk and desktop mode, studio)" bash -c '(cd apps/customer && PP_BACKEND=real npx playwright test --project=kiosk --project=desktop tests/e2e/walkthrough.spec.ts) && cd apps/studio && PP_BACKEND=real npx playwright test tests/e2e/walkthrough.spec.ts'
 echo "GATE 2 PASSED"

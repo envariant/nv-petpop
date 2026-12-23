@@ -1,0 +1,393 @@
+// A dog's side view from a few parameters (schema body-shape-1): the one geometry the body editor draws
+// (apps/body-editor) and the scripts read (node packages/body-shape/src/cli.js < input.json). Plain JavaScript, no
+// dependencies, browser or node; its types are in index.d.ts.
+//
+// Units: the height at the withers is 1 (H); x points to the nose, y up, the ground at y = 0, the rump at x = 0.
+//
+// The trunk is one primitive, trunk and neck together: a rounded polygon from the rump over the withers up the neck
+// to the nape, down the throat and the chest to the brisket, back along the underline and up the rear.
+//   inflate   0 is a wedge (a small rump, the underline rising to it), 1 an oblong (the rear as deep as the chest)
+//   lean      the trunk tilted about the withers, in degrees: above 0 the rump drops below the withers
+//   neck      its angle above the horizontal and its length from the withers to the nape, and its thickness there;
+//             the neck does not tilt with the trunk, so the lean sets how high the back sits under the nape
+// Each leg hangs from a pivot fixed in the trunk, (u, v): u from the rump (0) to the brisket (1), v from the
+// underline (0) to the topline (1), so it moves as the trunk is reshaped or leans. A leg is three sections (fore:
+// upper arm, forearm, pastern; hind: thigh, second thigh, hock) and a foot, each with a length and a width. The foot
+// stands on the ground at `stance` from the pivot; the pastern (or hock) rises from it at its angle from the
+// vertical, and the two upper sections bend to meet it, the elbow back, the stifle forward. A leg too short to
+// reach the ground hangs straight, and says by how much.
+// The head is the breed's own mesh outline at its researched length (times size), its nape on the neck's, tilted.
+const SCHEMA = 'body-shape-1';
+const TAILS = ['bob', 'curled', 'sickle', 'plume', 'sabre', 'whip', 'otter'];
+
+// Every parameter: group, key, label, min, max, step, unit (H: a fraction of the height, shown in cm too).
+const PARAMS = [
+  ['trunk', 'length', 'Length, rump to chest', 0.7, 2.4, 0.01, 'H'],
+  ['trunk', 'depth', 'Depth, withers to brisket', 0.2, 0.8, 0.01, 'H'],
+  ['trunk', 'inflate', 'Wedge to oblong', 0, 1, 0.01, ''],
+  ['trunk', 'tuck', 'Tuck-up at the loin', 0, 0.4, 0.01, 'H'],
+  ['trunk', 'lean', 'Lean: rump below the withers', -15, 25, 0.5, 'deg'],
+  ['trunk', 'round', 'Roundness', 0, 1, 0.01, ''],
+  ['trunk', 'chest', 'Forechest', -0.05, 0.25, 0.01, 'H'],
+  ['neck', 'angle', 'Neck angle', 0, 90, 1, 'deg'],
+  ['neck', 'length', 'Neck length', 0.1, 0.9, 0.01, 'H'],
+  ['neck', 'thick', 'Neck thickness', 0.08, 0.7, 0.01, 'H'],
+  ['head', 'size', 'Head size', 0.5, 2, 0.01, 'x'],
+  ['head', 'tilt', 'Head tilt, nose up', -45, 45, 1, 'deg'],
+  ['fore', 'u', 'Pivot, rump to chest', 0.5, 1.05, 0.01, ''],
+  ['fore', 'v', 'Pivot, belly to back', 0, 1, 0.01, ''],
+  ['fore', 'upper', 'Upper arm length', 0.02, 0.8, 0.005, 'H'],
+  ['fore', 'upper_w', 'Upper arm width', 0.03, 0.5, 0.005, 'H'],
+  ['fore', 'lower', 'Forearm length', 0.02, 0.9, 0.005, 'H'],
+  ['fore', 'lower_w', 'Forearm width', 0.02, 0.4, 0.005, 'H'],
+  ['fore', 'pastern', 'Pastern length', 0.02, 0.4, 0.005, 'H'],
+  ['fore', 'pastern_w', 'Pastern width', 0.02, 0.3, 0.005, 'H'],
+  ['fore', 'pastern_angle', 'Pastern slope', -10, 45, 1, 'deg'],
+  ['fore', 'foot', 'Foot length', 0.04, 0.35, 0.005, 'H'],
+  ['fore', 'stance', 'Foot, ahead of the pivot', -0.4, 0.4, 0.005, 'H'],
+  ['hind', 'u', 'Pivot, rump to chest', -0.05, 0.5, 0.01, ''],
+  ['hind', 'v', 'Pivot, belly to back', 0, 1, 0.01, ''],
+  ['hind', 'upper', 'Thigh length', 0.02, 0.8, 0.005, 'H'],
+  ['hind', 'upper_w', 'Thigh width', 0.03, 0.8, 0.005, 'H'],
+  ['hind', 'lower', 'Second thigh length', 0.02, 0.8, 0.005, 'H'],
+  ['hind', 'lower_w', 'Second thigh width', 0.02, 0.4, 0.005, 'H'],
+  ['hind', 'pastern', 'Hock length', 0.02, 0.45, 0.005, 'H'],
+  ['hind', 'pastern_w', 'Hock width', 0.02, 0.3, 0.005, 'H'],
+  ['hind', 'pastern_angle', 'Hock slope', -20, 40, 1, 'deg'],
+  ['hind', 'foot', 'Foot length', 0.04, 0.35, 0.005, 'H'],
+  ['hind', 'stance', 'Foot, ahead of the pivot', -0.6, 0.3, 0.005, 'H'],
+  ['tail', 'angle', 'Tail angle, up from level', -110, 110, 1, 'deg'],
+  ['tail', 'length', 'Tail length', 0.03, 0.9, 0.005, 'H'],
+  ['tail', 'width', 'Tail width', 0.02, 0.3, 0.005, 'H'],
+];
+const GROUPS = { trunk: 'Trunk', neck: 'Neck', head: 'Head', fore: 'Fore leg', hind: 'Hind leg', tail: 'Tail' };
+
+// ------------------------------------------------------------------ vectors and curves
+const add = (a, b) => [a[0] + b[0], a[1] + b[1]];
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
+const mul = (a, k) => [a[0] * k, a[1] * k];
+const len = (a) => Math.hypot(a[0], a[1]);
+const unit = (a) => { const l = len(a) || 1; return [a[0] / l, a[1] / l]; };
+const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+const rot = (p, c, ang) => {
+  const s = Math.sin(ang), co = Math.cos(ang), dx = p[0] - c[0], dy = p[1] - c[1];
+  return [c[0] + dx * co - dy * s, c[1] + dx * s + dy * co];
+};
+const rad = (d) => (d * Math.PI) / 180;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+/** A quadratic Bezier from p0 to p2 that passes through p1 at its middle, as n points. */
+function bezier(p0, p1, p2, n) {
+  const c = [2 * p1[0] - (p0[0] + p2[0]) / 2, 2 * p1[1] - (p0[1] + p2[1]) / 2];
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const t = i / (n - 1), a = (1 - t) * (1 - t), b = 2 * (1 - t) * t, d = t * t;
+    out.push([a * p0[0] + b * c[0] + d * p2[0], a * p0[1] + b * c[1] + d * p2[1]]);
+  }
+  return out;
+}
+
+/** A polygon with bowed sides and rounded corners: side i runs from corner i to corner i + 1 through through[i];
+ * corner i is rounded off as an arc of about radius[i], tangent to both sides. */
+function roundedPolygon(corners, through, radius, n = 10) {
+  const m = corners.length;
+  const sides = corners.map((c, i) => bezier(c, through[i], corners[(i + 1) % m], 48));
+  const arcs = sides.map((sd) => { const a = [0]; for (let k = 1; k < sd.length; k++) a.push(a[k - 1] + len(sub(sd[k], sd[k - 1]))); return a; });
+  const total = arcs.map((a) => a[a.length - 1]);
+  const cut = corners.map((_, j) => {
+    const sin = sides[(j - 1 + m) % m], sout = sides[j];
+    const u = unit(sub(sin[sin.length - 4], sin[sin.length - 1])), v = unit(sub(sout[3], sout[0]));
+    const theta = Math.acos(clamp(u[0] * v[0] + u[1] * v[1], -1, 1));
+    return Math.min(radius[j] / Math.tan(Math.max(theta, 1e-3) / 2), 0.45 * total[(j - 1 + m) % m], 0.45 * total[j]);
+  });
+  const at = (i, s) => {
+    const a = arcs[i];
+    let k = 1;
+    while (k < a.length - 1 && a[k] < s) k++;
+    const d = sub(sides[i][k], sides[i][k - 1]);
+    const t = (s - a[k - 1]) / Math.max(a[k] - a[k - 1], 1e-9);
+    return [add(sides[i][k - 1], mul(d, t)), unit(d)];
+  };
+  const pts = [];
+  for (let i = 0; i < m; i++) {
+    const j = (i + 1) % m;
+    sides[i].forEach((p, k) => { if (arcs[i][k] > cut[i] && arcs[i][k] < total[i] - cut[j]) pts.push(p); });
+    const [p0, d0] = at(i, total[i] - cut[j]);
+    const [p3, d3] = at(j, cut[j]);
+    const turn = Math.acos(clamp(d0[0] * d3[0] + d0[1] * d3[1], -1, 1));
+    const h = (4 / 3) * Math.tan(turn / 4) * len(sub(p3, p0)) / (2 * Math.max(Math.sin(turn / 2), 1e-6));
+    const p1 = add(p0, mul(d0, h)), p2 = sub(p3, mul(d3, h));
+    for (let k = 0; k < n; k++) {
+      const t = k / (n - 1), a = (1 - t) ** 3, b = 3 * (1 - t) ** 2 * t, c = 3 * (1 - t) * t * t, d = t ** 3;
+      pts.push([a * p0[0] + b * p1[0] + c * p2[0] + d * p3[0], a * p0[1] + b * p1[1] + c * p2[1] + d * p3[1]]);
+    }
+  }
+  return pts;
+}
+
+/** A tapered section from a (w0 wide) to b (w1 wide), both ends rounded. */
+function capsule(a, b, w0, w1) {
+  const ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+  const pts = [];
+  for (let i = 0; i <= 10; i++) { const t = ang + Math.PI / 2 - (Math.PI * i) / 10; pts.push([b[0] + (w1 / 2) * Math.cos(t), b[1] + (w1 / 2) * Math.sin(t)]); }
+  for (let i = 0; i <= 10; i++) { const t = ang - Math.PI / 2 - (Math.PI * i) / 10; pts.push([a[0] + (w0 / 2) * Math.cos(t), a[1] + (w0 / 2) * Math.sin(t)]); }
+  return pts;
+}
+
+/** A smooth open curve through the points (centripetal Catmull-Rom). */
+function catmull(points, n = 10) {
+  const P = [sub(mul(points[0], 2), points[1]), ...points, sub(mul(points[points.length - 1], 2), points[points.length - 2])];
+  const out = [];
+  for (let i = 1; i < P.length - 2; i++) {
+    const [p0, p1, p2, p3] = [P[i - 1], P[i], P[i + 1], P[i + 2]];
+    const t0 = 0, t1 = t0 + Math.sqrt(Math.max(len(sub(p1, p0)), 1e-6)), t2 = t1 + Math.sqrt(Math.max(len(sub(p2, p1)), 1e-6)),
+      t3 = t2 + Math.sqrt(Math.max(len(sub(p3, p2)), 1e-6));
+    for (let k = 0; k < n; k++) {
+      const t = t1 + ((t2 - t1) * k) / n;
+      const a1 = add(mul(p0, (t1 - t) / (t1 - t0)), mul(p1, (t - t0) / (t1 - t0)));
+      const a2 = add(mul(p1, (t2 - t) / (t2 - t1)), mul(p2, (t - t1) / (t2 - t1)));
+      const a3 = add(mul(p2, (t3 - t) / (t3 - t2)), mul(p3, (t - t2) / (t3 - t2)));
+      const b1 = add(mul(a1, (t2 - t) / (t2 - t0)), mul(a2, (t - t0) / (t2 - t0)));
+      const b2 = add(mul(a2, (t3 - t) / (t3 - t1)), mul(a3, (t - t1) / (t3 - t1)));
+      out.push(add(mul(b1, (t2 - t) / (t2 - t1)), mul(b2, (t - t1) / (t2 - t1))));
+    }
+  }
+  out.push(points[points.length - 1]);
+  return out;
+}
+
+/** A band along a smooth curve through the points, w0 wide at the first and w1 at the last, its tip rounded. */
+function sweep(points, w0, w1) {
+  const c = catmull(points);
+  const left = [], right = [];
+  c.forEach((p, i) => {
+    const d = unit(sub(c[Math.min(c.length - 1, i + 1)], c[Math.max(0, i - 1)]));
+    const w = (w0 + ((w1 - w0) * i) / (c.length - 1)) / 2;
+    left.push([p[0] - d[1] * w, p[1] + d[0] * w]);
+    right.push([p[0] + d[1] * w, p[1] - d[0] * w]);
+  });
+  const tip = c[c.length - 1], d = unit(sub(tip, c[c.length - 2])), ang = Math.atan2(d[1], d[0]);
+  const cap = [];
+  for (let i = 1; i < 8; i++) { const t = ang + Math.PI / 2 - (Math.PI * i) / 8; cap.push([tip[0] + (w1 / 2) * Math.cos(t), tip[1] + (w1 / 2) * Math.sin(t)]); }
+  return [...left, ...cap, ...right.reverse()];
+}
+
+// ------------------------------------------------------------------ the trunk
+/** The trunk's corners and side points before the lean, and the frame its pivots are placed in. */
+function frame(t) {
+  const L = t.length, D = t.depth, i = t.inflate, r = t.round;
+  const W = [0.8 * L, 1];                                   // the withers
+  const R = [0, 1];                                         // the rump, on the topline
+  const B = [0.97 * L, 1 - D];                              // the brisket
+  const rear = D * (0.38 + 0.62 * i);                       // the rear's depth: a wedge's small rump to an oblong's
+  const Q = [0.03 + 0.04 * (1 - i), 1 - rear];              // under the rump
+  const bottom = (x) => {                                   // the underline at x, tucked up between
+    const s = clamp((x - Q[0]) / (B[0] - Q[0]), 0, 1);
+    return Q[1] + (B[1] - Q[1]) * s + t.tuck * 4 * s * (1 - s) * (1 - 0.6 * i);
+  };
+  const top = (x) => (x <= W[0] ? R[1] + (W[1] - R[1]) * clamp(x / W[0], 0, 1) : 1);
+  return { L, D, i, r, W, R, B, Q, bottom, top };
+}
+
+/** A pivot's place in the trunk, (u, v), before the lean. */
+const pivotAt = (f, u, v) => { const x = u * f.L; return [x, f.bottom(x) + v * (f.top(x) - f.bottom(x))]; };
+
+function trunk(s, f) {
+  const lean = rad(s.trunk.lean);                           // above 0, the rump drops: turn anticlockwise about the withers
+  const tilt = (p) => rot(p, f.W, lean);
+  const R = tilt(f.R), Q = tilt(f.Q), B = tilt(f.B), W = f.W;
+  const na = rad(s.neck.angle);
+  const dir = [Math.cos(na), Math.sin(na)], across = [Math.sin(na), -Math.cos(na)];
+  const N = add(W, mul(dir, s.neck.length));                // the nape
+  const T = add(N, mul(across, s.neck.thick));              // the throat, under the nape
+  const C = tilt([f.L + s.trunk.chest, 1 - f.D * 0.45]);    // the point of the shoulder, the chest's front
+  const U = tilt([0.45 * f.L, f.bottom(0.45 * f.L)]);       // the underline at the loin
+  const P = tilt([-0.03 - 0.05 * f.i, (f.R[1] + f.Q[1]) / 2]);  // the rear, rounding out as it fills
+  const back = tilt([0.4 * f.L, 1 - 0.01]);
+  const crest = add(lerp(W, N, 0.5), mul(across, -0.04 * s.neck.length));
+  const front = lerp(T, C, 0.5);
+  const r = f.r;
+  const poly = roundedPolygon(
+    [R, W, N, T, B, Q],
+    [back, crest, lerp(N, T, 0.5), lerp(front, C, 0.3), U, P],
+    [0.03 + 0.12 * r, 0.12 + 0.1 * r, s.neck.thick * 0.3, s.neck.thick * 0.3, 0.05 + 0.14 * r, 0.03 + 0.15 * r * (0.4 + f.i)]);
+  return { poly, R, W, N, T, B, Q, tilt };
+}
+
+// ------------------------------------------------------------------ the legs
+/** The joints of a leg from its pivot: [pivot, elbow or stifle, wrist or hock, foot], and how far short it is. */
+function legJoints(leg, pivot, kind) {
+  const footH = leg.pastern_w * 0.9;
+  const foot = [pivot[0] + leg.stance, footH / 2];
+  const pa = rad(leg.pastern_angle);
+  const wrist = add(foot, mul([-Math.sin(pa), Math.cos(pa)], leg.pastern));
+  const a = leg.upper, b = leg.lower;
+  const d = sub(wrist, pivot), dist = len(d), dir = unit(d);
+  if (dist >= a + b - 1e-6) {                               // too short: hangs straight, the foot in the air
+    const mid = add(pivot, mul(dir, a)), end = add(pivot, mul(dir, a + b));
+    const lift = foot[1] + (end[1] - wrist[1]);
+    return { joints: [pivot, mid, end, add(end, sub(foot, wrist))], short: dist - (a + b), lift };
+  }
+  const cosA = clamp((a * a + dist * dist - b * b) / (2 * a * dist), -1, 1);
+  const A = Math.acos(cosA);
+  // the elbow bends back (clockwise of the line down, facing right); the stifle forward
+  const sign = kind === 'fore' ? -1 : 1;
+  const mid = add(pivot, mul(rot(dir, [0, 0], sign * A), a));
+  return { joints: [pivot, mid, wrist, foot], short: 0, lift: 0 };
+}
+
+function legParts(leg, j) {
+  const [p, m, w, f] = j.joints;
+  const footH = leg.pastern_w * 0.9;
+  const toe = add(f, [leg.foot * 0.55, 0]), heel = add(f, [-leg.foot * 0.45 + footH / 2, 0]);
+  return [
+    capsule(p, m, leg.upper_w, leg.lower_w * 1.05),
+    capsule(m, w, leg.lower_w, leg.pastern_w * 1.05),
+    capsule(w, f, leg.pastern_w, footH),
+    capsule(heel, toe, footH, footH * 0.95),
+  ];
+}
+
+// ------------------------------------------------------------------ the tail
+function tail(t, root) {
+  const ang = rad(t.angle), L = t.length, w = t.width;
+  if (t.kind === 'curled') {                                // a ring over the back
+    const r = L * 0.4, c = [root[0] + r * 0.4, root[1] + r * 1.05];
+    const pts = [root];
+    for (let k = 0; k < 8; k++) { const a = Math.PI * 1.25 - (Math.PI * 1.4 * k) / 7; pts.push([c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)]); }
+    return sweep(pts, w, w * 0.45);
+  }
+  const tip = [root[0] - L * Math.cos(ang), root[1] + L * Math.sin(ang)];
+  if (t.kind === 'bob') return capsule(root, tip, w, w * 0.8);
+  const bend = t.kind === 'sickle' || t.kind === 'plume' ? 0.25 : -0.12;
+  const mid = [(root[0] + tip[0]) / 2 - bend * L * Math.sin(ang) * 0.5, (root[1] + tip[1]) / 2 + bend * L * 0.5];
+  return sweep([root, mid, tip], w, w * ({ plume: 0.8, otter: 0.3 }[t.kind] ?? 0.35));
+}
+
+// ------------------------------------------------------------------ the head
+/** The head's mesh units to H, as the head looks (its researched length times how much larger it looks). */
+const headScale = (ctx, size) => (ctx.headLengthCm * ctx.headSeen * size) / ctx.head.length / ctx.heightCm;
+
+/** The point of the mesh outline that sits on the nape: a little ahead of the back of the skull, under the eye. */
+function napeOf(h) {
+  const [tz] = h.nose_tip;
+  return [h.back + 0.22 * (tz - h.back), h.eye.centre[1] - 0.12 * h.depth];
+}
+
+function head(s, ctx, N) {
+  const h = ctx.head, k = headScale(ctx, s.head.size), nape = napeOf(h), tilt = rad(s.head.tilt);
+  const place = (poly) => poly.map(([z, y]) => rot([N[0] + (z - nape[0]) * k, N[1] + (y - nape[1]) * k], N, tilt));
+  const [cz, cy] = h.eye.centre, ec = place([[cz, cy]])[0], er = h.eye.radius * k;
+  const eye = [];
+  for (let a = 0; a < 20; a++) eye.push([ec[0] + er * Math.cos((a * Math.PI) / 10), ec[1] + er * Math.sin((a * Math.PI) / 10)]);
+  return [['head', place(h.outline)], ...h.ears.map((e) => ['ear', place(e)]), ...h.nose.map((n) => ['dark', place(n)]), ['dark', eye]];
+}
+
+// ------------------------------------------------------------------ the dog
+/** The side view: parts back to front as [part, polygon] (far, body, head, ear, dark), in H; the joints; and
+ * any problems (a leg that does not reach the ground). */
+function build(s, ctx) {
+  const f = frame(s.trunk);
+  const tr = trunk(s, f);
+  const pivots = { fore: tr.tilt(pivotAt(f, s.fore.u, s.fore.v)), hind: tr.tilt(pivotAt(f, s.hind.u, s.hind.v)) };
+  const legs = { fore: legJoints(s.fore, pivots.fore, 'fore'), hind: legJoints(s.hind, pivots.hind, 'hind') };
+  const far = (dx) => (poly) => poly.map(([x, y]) => [x + dx, y]);
+  const parts = [];
+  const root = tr.tilt([0.03, 1 - 0.04]);
+  parts.push(['body', tail(s.tail, root)]);
+  legParts(s.fore, legs.fore).map(far(-0.08 * f.L)).forEach((p) => parts.push(['far', p]));
+  legParts(s.hind, legs.hind).map(far(0.07 * f.L)).forEach((p) => parts.push(['far', p]));
+  parts.push(['body', tr.poly]);
+  legParts(s.hind, legs.hind).forEach((p) => parts.push(['body', p]));
+  legParts(s.fore, legs.fore).forEach((p) => parts.push(['body', p]));
+  if (ctx && ctx.head) parts.push(...head(s, ctx, tr.N));
+  const problems = [];
+  for (const k of ['fore', 'hind'])
+    if (legs[k].short > 1e-4) problems.push({ leg: k, short: legs[k].short, text: `${GROUPS[k]} is ${legs[k].short.toFixed(3)} H too short to reach the ground` });
+  return { parts, pivots, joints: { fore: legs.fore.joints, hind: legs.hind.joints }, nape: tr.N, withers: tr.W, problems, frame: f };
+}
+
+/** The leg's upper sections stretched or shrunk together, keeping their ratio, so the foot just reaches the ground
+ * with the given bend (the straight-line reach as a share of the two sections' length). */
+function fitLeg(s, which, bend) {
+  const f = frame(s.trunk), tr = trunk(s, f);
+  const leg = s[which], pivot = tr.tilt(pivotAt(f, leg.u, leg.v));
+  const pa = rad(leg.pastern_angle);
+  const foot = [pivot[0] + leg.stance, (leg.pastern_w * 0.9) / 2];
+  const wrist = add(foot, mul([-Math.sin(pa), Math.cos(pa)], leg.pastern));
+  const need = len(sub(wrist, pivot)) / bend, sum = leg.upper + leg.lower;
+  leg.upper = +((leg.upper * need) / sum).toFixed(4);
+  leg.lower = +((leg.lower * need) / sum).toFixed(4);
+  return s;
+}
+
+// ------------------------------------------------------------------ a breed's starting shape
+const INFLATE = { deep_lean: 0.1, standard: 0.35, compact: 0.5, long_low: 0.8, broad_heavy: 0.85, fluffy_round: 0.95 };
+const ROUND = { deep_lean: 0.25, standard: 0.4, compact: 0.6, long_low: 0.45, broad_heavy: 0.55, fluffy_round: 0.95 };
+const r4 = (v) => +v.toFixed(4);
+
+/** The shape a breed starts from, from its fitted proportions (data/breeds/dog_body_proportions.json) and head.
+ * From the photographs (blended with similar breeds): the body's depth, tuck-up and lean, where each foot stands
+ * (the fore against the chest, which places the fore leg's pivot above it; the hind against the rump), the
+ * forechest, the head's carriage and tilt (which set the neck), the tail. From the angulation: the hind leg's bend at
+ * the stifle and the hock's slope. From the leg's length (the brisket's height): the pastern and the hock. */
+function defaults(fit, ctx) {
+  const L = fit.body_length, D = fit.withers - fit.brisket, torso = fit.torso;
+  const stocky = { stocky: 1.25, standard: 1.0, slim: 0.85 }[fit.build] ?? 1;
+  const lw = fit.leg_width * stocky;
+  const legs = { short: 0.9, medium: 1.0, long: 1.05 }[fit.legs] ?? 1;
+  const ang = clamp(fit.hind_angulation, -0.1, 0.3);
+  const chest = clamp(0.05 + ((fit.forechest ?? 0.093) - 0.093) * 0.5, -0.05, 0.25);
+  const foreFoot = L + chest + (fit.fore_foot ?? -0.18);           // the fore foot's x, behind the chest's front
+  const s = {
+    schema: SCHEMA,
+    trunk: { length: r4(L), depth: r4(D), inflate: INFLATE[torso] ?? 0.35, tuck: r4(clamp(fit.loin - fit.brisket, 0, 0.35)),
+      lean: r4((Math.atan2(fit.withers - fit.croup, 0.8 * L) * 180) / Math.PI), round: ROUND[torso] ?? 0.4, chest: r4(chest) },
+    neck: { angle: 50, length: 0.3, thick: 0.25 },
+    head: { size: 1, tilt: r4(clamp(fit.head_tilt ?? 0, -45, 45)) },
+    fore: { u: 0.88, v: 0.4, upper: 0.2, upper_w: r4(lw * 1.8), lower: 0.3, lower_w: r4(lw * 1.15),
+      pastern: r4(clamp(0.22 * fit.brisket * legs, 0.03, 0.16)), pastern_w: r4(lw * 0.95), pastern_angle: 12,
+      foot: r4(lw * 1.5), stance: -0.07 },
+    hind: { u: 0.1, v: 0.6, upper: 0.3, upper_w: r4(lw * 2.7), lower: 0.3, lower_w: r4(lw * 1.45),
+      pastern: r4(Math.max(clamp(0.58 * fit.brisket * legs, 0.06, 0.34), lw * 0.6)), pastern_w: r4(lw * 0.95),
+      pastern_angle: r4(clamp(2 + 40 * ang, -5, 16)), foot: r4(lw * 1.5), stance: 0 },
+    tail: { kind: fit.tail.kind, angle: r4(fit.tail.angle), length: r4(fit.tail.length), width: r4(fit.tail.thickness) },
+  };
+  // the fore leg's pivot above and a little ahead of its foot, kept well inside the chest; each foot where the
+  // photograph puts it (the hind no further back than a show stance)
+  const f = frame(s.trunk), tilt = (p) => rot(p, f.W, rad(s.trunk.lean));
+  s.fore.u = r4(clamp((foreFoot + 0.07) / L, 0.6, 0.9));
+  const shoulder = tilt(pivotAt(f, s.fore.u, s.fore.v));
+  s.fore.stance = r4(clamp(foreFoot - shoulder[0], -0.25, 0.1));
+  const hip = tilt(pivotAt(f, s.hind.u, s.hind.v));
+  s.hind.stance = r4(clamp((fit.hind_foot ?? 0.05) - 0.03 - hip[0], -0.3, 0.15));
+  if (ctx && ctx.head) {                                    // the neck from the withers to where the head was carried
+    const h = ctx.head, k = headScale(ctx, 1), [tz, ty] = h.nose_tip;
+    const nose = [L + fit.nose[0], fit.nose[1]], nape = napeOf(h);
+    const back = rot([(nape[0] - tz) * k, (nape[1] - ty) * k], [0, 0], rad(s.head.tilt));
+    const N = add(nose, back), W = [0.8 * L, 1], d = sub(N, W);
+    s.neck.angle = r4(clamp((Math.atan2(d[1], d[0]) * 180) / Math.PI, 5, 88));
+    s.neck.length = r4(clamp(len(d), 0.12, 0.8));
+    s.neck.thick = r4(clamp(h.depth * k * 0.55, 0.1, 0.6));
+  }
+  fitLeg(s, 'fore', 0.97);
+  fitLeg(s, 'hind', clamp(0.94 - 1.2 * ang, 0.75, 0.95));    // the more angulated, the deeper the stifle bends
+  return s;
+}
+
+// ------------------------------------------------------------------ checking a shape someone sends
+/** The problems with a shape: unknown or missing parameters, values out of range. Empty when it is good. */
+function validate(s) {
+  const bad = [];
+  if (!s || typeof s !== 'object') return ['not an object'];
+  if (s.schema !== SCHEMA) bad.push(`schema is not ${SCHEMA}`);
+  for (const [g, k, , lo, hi] of PARAMS) {
+    const v = s[g] && s[g][k];
+    if (typeof v !== 'number' || !Number.isFinite(v)) bad.push(`${g}.${k} missing`);
+    else if (v < lo - 1e-9 || v > hi + 1e-9) bad.push(`${g}.${k} ${v} outside ${lo} to ${hi}`);
+  }
+  if (!s.tail || !TAILS.includes(s.tail.kind)) bad.push('tail.kind unknown');
+  return bad;
+}
+
+export { SCHEMA, PARAMS, GROUPS, TAILS, build, defaults, fitLeg, validate, frame, pivotAt, rot, headScale };

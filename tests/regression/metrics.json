@@ -5,7 +5,7 @@
   "pets": 30,
   "completed": 1.0,
   "watertight": 1.0,
-  "wrap_valid": 1.0,
+  "segmentation_valid": 1.0,
   "min_wall": 1.0,
   "fallbacks": {
    "none": 30,
@@ -13,19 +13,19 @@
    "parametric": 0,
    "unwrapped": 0
   },
-  "one_topology": true,
+  "one_schema": true,
   "iou": 0.9516,
-  "p50_s": 71.3,
-  "max_s": 73.5,
-  "paint_mask_pct_mean": 3.77,
+  "p50_s": 64.8,
+  "max_s": 66.4,
+  "paint_mask_pct_mean": 4.05,
   "stage_ms_mean": {
-   "A": 1001,
-   "control": 4234,
+   "A": 1000,
+   "control": 3099,
    "B": 6002,
-   "C": 9003,
-   "D": 19824,
-   "E": 9111,
-   "F": 21781
+   "C": 9002,
+   "D": 19544,
+   "E": 9121,
+   "F": 17016
   }
  },
  "rows": [
@@ -37,22 +37,22 @@
    "fidelity": "high",
    "stage_ms": {
     "A": 1001,
-    "control": 4574,
+    "control": 4395,
     "B": 6002,
     "C": 9003,
-    "D": 19953,
-    "E": 9110,
-    "F": 20929
+    "D": 19313,
+    "E": 9121,
+    "F": 16428
    },
    "iou": 0.9478,
-   "wrap_valid": true,
+   "segmentation_valid": true,
    "watertight": true,
-   "min_wall_mm": 3.999,
+   "min_wall_mm": 3.992,
    "min_wall_ok": true,
-   "paint_mask_pct": 4.2,
-   "topology": "837de5361ae6d863",
-   "uv": "a925f74e10d7acea",
-   "total_s": 71.2
+   "paint_mask_pct": 4.33,
+   "schema": "seg-1",
+   "uv": "f669e7761967bd62",
+   "total_s": 65.9
   },
   {
    "id": "dog_labrador",
@@ -61,23 +61,23 @@
    "fallback": "none",
    "fidelity": "high",
    "stage_ms": {
-    "A": 1000,
-    "control": 3789,
+    "A": 1001,
+    "control": 2657,
     "B": 6002,
-    "C": 9003,
-    "D": 20144,
-    "E": 9099,
-    "F": 21599
+    "C": 9004,
+    "D": 19872,
+    "E": 9112,
+    "F": 17055
    },
    "iou": 0.9557,
-   "wrap_valid": true,
+   "segmentation_valid": true,
    "watertight": true,
-   "min_wall_mm": 3.974,
+   "min_wall_mm": 3.976,
    "min_wall_ok": true,
-   "paint_mask_pct": 4.74,
-   "topology": "837de5361ae6d863",
-   "uv": "a925f74e10d7acea",
-   "total_s": 70.7
+   "paint_mask_pct": 5.14,
+   "schema": "seg-1",
+   "uv": "41ab208546de546b",
+   "total_s": 64.7
   },
   {
    "id": "dog_german_shepherd",
@@ -86,23 +86,23 @@
    "fallback": "none",
    "fidelity": "high",
    "stage_ms": {
-    "A": 1001,
-    "control": 5159,
+    "A": 1000,
+    "control": 2731,
     "B": 6002,
     "C": 9003,
-    "D": 20699,
-    "E": 9083,
-    "F": 22305
+    "D": 19340,
+    "E": 9120,
+    "F": 17801
    },
    "iou": 0.9527,
-   "wrap_valid": true,
+   "segmentation_valid": true,
    "watertight": true,
-   "min_wall_mm": 3.986,
+   "min_wall_mm": 3.987,
    "min_wall_ok": true,
-   "paint_mask_pct": 3.13,
-   "topology": "837de5361ae6d863",
-   "uv": "a925f74e10d7acea",
-   "total_s": 73.3
+   "paint_mask_pct": 3.14,
+   "schema": "seg-1",
+   "uv": "e1882695cc61821f",
+   "total_s": 65.0
   },
   {
    "id": "dog_french_bulldog",
@@ -112,22 +112,22 @@
    "fidelity": "high",
    "stage_ms": {
     "A": 1001,
-    "control": 4236,
-    "B": 6002,
-    "C": 9003,
-    "D": 20064,
-    "E": 9150,
-    "F": 24024
+    "control": 3298,
+    "B": 6003,
+    "C": 9002,
+    "D": 20104,
+    "E": 9113,
+    "F": 16964
    },
    "iou": 0.9492,
-   "wrap_valid": true,
+   "segmentation_valid": true,
    "watertight": true,
-   "min_wall_mm": 3.984,
+   "min_wall_mm": 3.995,
    "min_wall_ok": true,
-   "paint_mask_pct": 4.13,
-   "topology": "837de5361ae6d863",
-   "uv": "a925f74e10d7acea",
-   "total_s": 73.5
+   "paint_mask_pct": 3.84,
+   "schema": "seg-1",
+   "uv": "3eb2cd0226854ef8",
+   "total_s": 65.5
   },
   {
    "id": "dog_pug",
@@ -137,22 +137,22 @@
    "fidelity": "high",
    "stage_ms": {
     "A": 1001,
-    "control": 4800,
+    "control": 3076,
     "B": 6002,
     "C": 9003,
-    "D": 19691,
-    "E": 9134,
-    "F": 21355
+    "D": 19176,
+    "E": 9116,
+    "F": 16817
    },
    "iou": 0.9694,
-   "wrap_valid": true,
+   "segmentation_valid": true,
    "watertight": true,
-   "min_wall_mm": 3.995,
+   "min_wall_mm": 3.996,
    "min_wall_ok": true,
-   "paint_mask_pct": 5.53,
-   "topology": "837de5361ae6d863",
-   "uv": "a925f74e10d7acea",
-   "total_s": 71.0
+   "paint_mask_pct": 5.67,
+   "schema": "seg-1",
+   "uv": "75570ffe4beb36be",
+   "total_s": 64.2
   },
   {
    "id": "dog_poodle_standard",
@@ -161,23 +161,23 @@
    "fallback": "none",
    "fidelity": "high",
    "stage_ms": {
-    "A": 1000,
-    "control": 3769,
+    "A": 1001,
+    "control": 2718,
     "B": 6002,
     "C": 9003,
-    "D": 19607,
-    "E": 9089,
-    "F": 21024
+    "D": 18962,
+    "E": 9125,
+    "F": 17049
    },
    "iou": 0.9623,
-   "wrap_valid": true,
+   "segmentation_valid": true,
    "watertight": true,
-   "min_wall_mm": 3.13,
+   "min_wall_mm": 3.977,
    "min_wall_ok": true,
-   "paint_mask_pct": 5.47,
-   "topology": "837de5361ae6d863",
-   "uv": "a925f74e10d7acea",
-   "total_s": 69.5
+   "paint_mask_pct": 5.82,
+   "schema": "seg-1",
+   "uv": "f30a88502a900358",
+   "total_s": 63.9
   },
   {
    "id": "dog_dachshund",
@@ -187,22 +187,22 @@
    "fidelity": "high",
    "stage_ms": {
     "A": 1001,
-    "control": 3773,
+    "control": 3053,
     "B": 6002,
     "C": 9003,
-    "D": 19636,
-    "E": 9109,
-    "F": 20161
+    "D": 19160,
+    "E": 9116,
+    "F": 16918
    },
    "iou": 0.9563,
-   "wrap_valid": true,
+   "segmentation_valid": true,
    "watertight": true,
-   "min_wall_mm": 3.99,
+   "min_wall_mm": 3.97,
    "min_wall_ok": true,
-   "paint_mask_pct": 4.15,
-   "topology": "837de5361ae6d863",
-   "uv": "a925f74e10d7acea",
-   "total_s": 68.7
+   "paint_mask_pct": 4.34,
+   "schema": "seg-1",
+   "uv": "1620e5faad5c0de0",
+   "total_s": 64.3
   },
   {
    "id": "dog_husky",
@@ -212,22 +212,22 @@
    "fidelity": "high",
    "stage_ms": {
     "A": 1001,
-    "control": 4547,
+    "control": 2724,
     "B": 6002,
-    "C": 9004,
-    "D": 20131,
-    "E": 9120,
-    "F": 21816
+    "C": 9002,
+    "D": 19634,
+    "E": 9114,
+    "F": 16350
    },
    "iou": 0.9567,
-   "wrap_valid": true,
+   "segmentation_valid": true,
    "watertight": true,
-   "min_wall_mm": 3.986,
+   "min_wall_mm": 3.978,
    "min_wall_ok": true,
-   "paint_mask_pct": 3.59,
-   "topology": "837de5361ae6d863",
-   "uv": "a925f74e10d7acea",
-   "total_s": 71.7
+   "paint_mask_pct": 3.94,
+   "schema": "seg-1",
+   "uv": "1c7a03223a30f397",
+   "total_s": 63.9
   },
   {
    "id": "dog_shiba_inu",
@@ -236,23 +236,23 @@
    "fallback": "none",
    "fidelity": "high",
    "stage_ms": {
-    "A": 1003,
-    "control": 3877,
-    "B": 6002,
+    "A": 1001,
+    "control": 2791,
+    "B": 6003,
     "C": 9003,
-    "D": 19923,
-    "E": 9087,
-    "F": 22407
+    "D": 19126,
+    "E": 9111,
+    "F": 16739
    },
    "iou": 0.9669,
-   "wrap_valid": true,
+   "segmentation_valid": true,
    "watertight": true,
-   "min_wall_mm": 3.832,
+   "min_wall_mm": 3.022,
    "min_wall_ok": true,
-   "paint_mask_pct": 2.97,
-   "topology": "837de5361ae6d863",
-   "uv": "a925f74e10d7acea",
-   "total_s": 71.3
+   "paint_mask_pct": 4.31,
+   "schema": "seg-1",
+   "uv": "0992b90297e6680d",
+   "total_s": 63.8
   },
   {
    "id": "dog_border_collie",
@@ -262,22 +262,22 @@
    "fidelity": "high",
    "stage_ms": {
     "A": 1001,
-    "control": 4609,
+    "control": 2935,
     "B": 6002,
     "C": 9003,
-    "D": 19731,
-    "E": 9088,
-    "F": 22691
+    "D": 19135,
+    "E": 9131,
+    "F": 16742
    },
    "iou": 0.9649,
-   "wrap_valid": true,
+   "segmentation_valid": true,
    "watertight": true,
-   "min_wall_mm": 3.979,
+   "min_wall_mm": 3.975,
    "min_wall_ok": true,
-   "paint_mask_pct": 3.36,
-   "topology": "837de5361ae6d863",
-   "uv": "a925f74e10d7acea",
-   "total_s": 72.2
+   "paint_mask_pct": 3.49,
+   "schema": "seg-1",
+   "uv": "69a320b810997c12",
+   "total_s": 64.0
   },
   {
    "id": "dog_boxer",
@@ -286,23 +286,23 @@
    "fallback": "none",
    "fidelity": "high",
    "stage_ms": {
-    "A": 1001,
-    "control": 4570,
+    "A": 1000,
+    "control": 2823,
     "B": 6002,
-    "C": 9003,
-    "D": 19955,
-    "E": 9139,
-    "F": 22060
+    "C": 9002,
+    "D": 19875,
+    "E": 9127,
+    "F": 16392
    },
    "iou": 0.9478,
-   "wrap_valid": true,
+   "segmentation_valid": true,
    "watertight": true,
-   "min_wall_mm": 3.367,
+   "min_wall_mm": 2.612,
    "min_wall_ok": true,
-   "paint_mask_pct": 5.85,
-   "topology": "837de5361ae6d863",
-   "uv": "a925f74e10d7acea",
-   "total_s": 71.8
+   "paint_mask_pct": 6.56,
+   "schema": "seg-1",
+   "uv": "222e80f8df9dcf29",
+   "total_s": 64.2
   },
   {
    "id": "dog_dalmatian",
@@ -312,22 +312,22 @@
    "fidelity": "high",
    "stage_ms": {
     "A": 1001,
-    "control": 4156,
+    "control": 2677,
     "B": 6002,
     "C": 9003,
-    "D": 19954,
-    "E": 9146,
-    "F": 22594
+    "D": 20373,
+    "E": 9125,
+    "F": 16737
    },
    "iou": 0.9239,
-   "wrap_valid": true,
+   "segmentation_valid": true,
    "watertight": true,
-   "min_wall_mm": 3.93,
+   "min_wall_mm": 3.915,
    "min_wall_ok": true,
-   "paint_mask_pct": 5.15,
-   "topology": "837de5361ae6d863",
-   "uv": "a925f74e10d7acea",
-   "total_s": 71.9
+   "paint_mask_pct": 4.98,
+   "schema": "seg-1",
+   "uv": "00a6e6626ae6819d",
+   "total_s": 64.9
   },
   {
    "id": "dog_schnauzer_mini",
@@ -337,22 +337,22 @@
    "fidelity": "high",
    "stage_ms": {
     "A": 1001,
-    "control": 4562,
+    "control": 3049,
     "B": 6002,
-    "C": 9003,
-    "D": 19750,
-    "E": 9089,
-    "F": 23650
+    "C": 9004,
+    "D": 19914,
+    "E": 9114,
+    "F": 17493
    },
    "iou": 0.9628,
-   "wrap_valid": true,
+   "segmentation_valid": true,
    "watertight": true,
-   "min_wall_mm": 3.982,
+   "min_wall_mm": 3.995,
    "min_wall_ok": true,
-   "paint_mask_pct": 4.18,
-   "topology": "837de5361ae6d863",
-   "uv": "a925f74e10d7acea",
-   "total_s": 73.1
+   "paint_mask_pct": 4.81,
+   "schema": "seg-1",
+   "uv": "e24187cb9ffbacb4",
+   "total_s": 65.6
   },
   {
    "id": "dog_greyhound",
@@ -362,22 +362,22 @@
    "fidelity": "high",
    "stage_ms": {
     "A": 1001,
-    "control": 4476,
+    "control": 3765,
     "B": 6002,
     "C": 9003,
-    "D": 19954,
-    "E": 9148,
-    "F": 22354
+    "D": 19068,
+    "E": 9114,
+    "F": 16485
    },
    "iou": 0.9585,
-   "wrap_valid": true,
+   "segmentation_valid": true,
    "watertight": true,
-   "min_wall_mm": 3.97,
+   "min_wall_mm": 3.923,
    "min_wall_ok": true,
-   "paint_mask_pct": 5.28,
-   "topology": "837de5361ae6d863",
-   "uv": "a925f74e10d7acea",
-   "total_s": 72.0
+   "paint_mask_pct": 5.24,
+   "schema": "seg-1",
+   "uv": "6a412c96231fe020",
+   "total_s": 64.5
   },
   {
    "id": "dog_bulldog",
@@ -387,22 +387,22 @@
    "fidelity": "high",
    "stage_ms": {
     "A": 1001,
-    "control": 3990,
+    "control": 2695,
     "B": 6002,
     "C": 9003,
-    "D": 19447,
-    "E": 9155,
-    "F": 20265
+    "D": 19895,
+    "E": 9113,
+    "F": 16134
    },
    "iou": 0.9711,
-   "wrap_valid": true,
+   "segmentation_valid": true,
    "watertight": true,
-   "min_wall_mm": 3.969,
+   "min_wall_mm": 3.967,
    "min_wall_ok": true,
-   "paint_mask_pct": 5.29,
-   "topology": "837de5361ae6d863",
-   "uv": "a925f74e10d7acea",
-   "total_s": 68.9
+   "paint_mask_pct": 5.57,
+   "schema": "seg-1",
+   "uv": "2f4765a27b78c9c9",
+   "total_s": 63.9
   },
   {
    "id": "cat_domestic_shorthair",
@@ -411,23 +411,23 @@
    "fallback": "none",
    "fidelity": "high",
    "stage_ms": {
-    "A": 1002,
-    "control": 3989,
-    "B": 6003,
-    "C": 9003,
-    "D": 20012,
-    "E": 9091,
-    "F": 20613
+    "A": 1001,
+    "control": 3291,
+    "B": 6002,
+    "C": 9004,
+    "D": 19606,
+    "E": 9121,
+    "F": 17161
    },
    "iou": 0.9535,
-   "wrap_valid": true,
+   "segmentation_valid": true,
    "watertight": true,
-   "min_wall_mm": 3.558,
+   "min_wall_mm": 3.759,
    "min_wall_ok": true,
-   "paint_mask_pct": 3.05,
-   "topology": "9ad6ca9a22865e07",
-   "uv": "277c6a886ac7c151",
-   "total_s": 69.7
+   "paint_mask_pct": 3.44,
+   "schema": "seg-1",
+   "uv": "2d8da800492c2035",
+   "total_s": 65.2
   },
   {
    "id": "cat_persian",
@@ -437,22 +437,22 @@
    "fidelity": "high",
    "stage_ms": {
     "A": 1001,
-    "control": 3833,
+    "control": 2827,
     "B": 6002,
-    "C": 9003,
-    "D": 19218,
-    "E": 9136,
-    "F": 22354
+    "C": 9004,
+    "D": 19586,
+    "E": 9137,
+    "F": 17063
    },
    "iou": 0.9397,
-   "wrap_valid": true,
+   "segmentation_valid": true,
    "watertight": true,
    "min_wall_mm": 3.999,
    "min_wall_ok": true,
-   "paint_mask_pct": 3.08,
-   "topology": "9ad6ca9a22865e07",
-   "uv": "277c6a886ac7c151",
-   "total_s": 70.6
+   "paint_mask_pct": 4.2,
+   "schema": "seg-1",
+   "uv": "fa9664362cbaff48",
+   "total_s": 64.6
   },
   {
    "id": "cat_maine_coon",
@@ -461,23 +461,23 @@
    "fallback": "none",
    "fidelity": "high",
    "stage_ms": {
-    "A": 1002,
-    "control": 3792,
+    "A": 1001,
+    "control": 3174,
     "B": 6002,
-    "C": 9005,
-    "D": 19731,
-    "E": 9079,
-    "F": 22773
+    "C": 9002,
+    "D": 20173,
+    "E": 9131,
+    "F": 17865
    },
    "iou": 0.9419,
-   "wrap_valid": true,
+   "segmentation_valid": true,
    "watertight": true,
-   "min_wall_mm": 3.999,
+   "min_wall_mm": 4.013,
    "min_wall_ok": true,
-   "paint_mask_pct": 2.53,
-   "topology": "9ad6ca9a22865e07",
-   "uv": "277c6a886ac7c151",
-   "total_s": 71.4
+   "paint_mask_pct": 2.9,
+   "schema": "seg-1",
+   "uv": "ce2d918ff746ac79",
+   "total_s": 66.4
   },
   {
    "id": "cat_siamese",
@@ -487,22 +487,22 @@
    "fidelity": "high",
    "stage_ms": {
     "A": 1001,
-    "control": 3876,
+    "control": 3458,
     "B": 6002,
     "C": 9003,
-    "D": 19682,
-    "E": 9143,
-    "F": 23834
+    "D": 19236,
+    "E": 9114,
+    "F": 17646
    },
    "iou": 0.9418,
-   "wrap_valid": true,
+   "segmentation_valid": true,
    "watertight": true,
-   "min_wall_mm": 3.03,
+   "min_wall_mm": 3.218,
    "min_wall_ok": true,
-   "paint_mask_pct": 3.02,
-   "topology": "9ad6ca9a22865e07",
-   "uv": "277c6a886ac7c151",
-   "total_s": 72.6
+   "paint_mask_pct": 3.28,
+   "schema": "seg-1",
+   "uv": "5362203d22e239ec",
+   "total_s": 65.5
   },
   {
    "id": "cat_scottish_fold",
@@ -512,22 +512,22 @@
    "fidelity": "high",
    "stage_ms": {
     "A": 1001,
-    "control": 4367,
+    "control": 3304,
     "B": 6002,
-    "C": 9004,
-    "D": 19586,
-    "E": 9127,
-    "F": 22440
+    "C": 9003,
+    "D": 20430,
+    "E": 9125,
+    "F": 16847
    },
    "iou": 0.9576,
-   "wrap_valid": true,
+   "segmentation_valid": true,
    "watertight": true,
-   "min_wall_mm": 3.967,
+   "min_wall_mm": 3.981,
    "min_wall_ok": true,
-   "paint_mask_pct": 4.03,
-   "topology": "9ad6ca9a22865e07",
-   "uv": "277c6a886ac7c151",
-   "total_s": 71.6
+   "paint_mask_pct": 4.2,
+   "schema": "seg-1",
+   "uv": "6b777779c7d1a765",
+   "total_s": 65.7
   },
   {
    "id": "cat_bengal",
@@ -537,22 +537,22 @@
    "fidelity": "high",
    "stage_ms": {
     "A": 1001,
-    "control": 4887,
+    "control": 3327,
     "B": 6002,
     "C": 9003,
-    "D": 20034,
-    "E": 9091,
-    "F": 22155
+    "D": 19840,
+    "E": 9118,
+    "F": 17250
    },
    "iou": 0.9403,
-   "wrap_valid": true,
+   "segmentation_valid": true,
    "watertight": true,
-   "min_wall_mm": 2.901,
+   "min_wall_mm": 3.47,
    "min_wall_ok": true,
-   "paint_mask_pct": 3.31,
-   "topology": "9ad6ca9a22865e07",
-   "uv": "277c6a886ac7c151",
-   "total_s": 72.2
+   "paint_mask_pct": 3.59,
+   "schema": "seg-1",
+   "uv": "a6b7da9f576fdd09",
+   "total_s": 65.6
   },
   {
    "id": "cat_sphynx",
@@ -562,22 +562,22 @@
    "fidelity": "high",
    "stage_ms": {
     "A": 1001,
-    "control": 3939,
+    "control": 3220,
     "B": 6002,
-    "C": 9004,
-    "D": 20482,
-    "E": 9131,
-    "F": 21929
+    "C": 9003,
+    "D": 19562,
+    "E": 9128,
+    "F": 17921
    },
    "iou": 0.9301,
-   "wrap_valid": true,
+   "segmentation_valid": true,
    "watertight": true,
-   "min_wall_mm": 3.488,
+   "min_wall_mm": 3.171,
    "min_wall_ok": true,
-   "paint_mask_pct": 2.8,
-   "topology": "9ad6ca9a22865e07",
-   "uv": "277c6a886ac7c151",
-   "total_s": 71.5
+   "paint_mask_pct": 2.83,
+   "schema": "seg-1",
+   "uv": "53a369877a08d0f2",
+   "total_s": 65.9
   },
   {
    "id": "cat_ragdoll",
@@ -587,22 +587,22 @@
    "fidelity": "high",
    "stage_ms": {
     "A": 1001,
-    "control": 4389,
-    "B": 6003,
-    "C": 9004,
-    "D": 20445,
-    "E": 9096,
-    "F": 22481
+    "control": 3446,
+    "B": 6002,
+    "C": 9003,
+    "D": 19207,
+    "E": 9119,
+    "F": 18411
    },
    "iou": 0.9549,
-   "wrap_valid": true,
+   "segmentation_valid": true,
    "watertight": true,
-   "min_wall_mm": 3.999,
+   "min_wall_mm": 3.993,
    "min_wall_ok": true,
-   "paint_mask_pct": 3.07,
-   "topology": "9ad6ca9a22865e07",
-   "uv": "277c6a886ac7c151",
-   "total_s": 72.4
+   "paint_mask_pct": 3.27,
+   "schema": "seg-1",
+   "uv": "c3ad2dcc3b248d30",
+   "total_s": 66.2
   },
   {
    "id": "cat_british_shorthair",
@@ -612,22 +612,22 @@
    "fidelity": "high",
    "stage_ms": {
     "A": 1000,
-    "control": 4168,
+    "control": 3000,
     "B": 6002,
-    "C": 9004,
-    "D": 19523,
-    "E": 9146,
-    "F": 20351
+    "C": 9002,
+    "D": 19374,
+    "E": 9141,
+    "F": 16673
    },
    "iou": 0.9642,
-   "wrap_valid": true,
+   "segmentation_valid": true,
    "watertight": true,
-   "min_wall_mm": 3.986,
+   "min_wall_mm": 3.672,
    "min_wall_ok": true,
-   "paint_mask_pct": 2.87,
-   "topology": "9ad6ca9a22865e07",
-   "uv": "277c6a886ac7c151",
-   "total_s": 69.2
+   "paint_mask_pct": 3.15,
+   "schema": "seg-1",
+   "uv": "56b877e297a52af2",
+   "total_s": 64.2
   },
   {
    "id": "cat_tuxedo",
@@ -637,22 +637,22 @@
    "fidelity": "high",
    "stage_ms": {
     "A": 1001,
-    "control": 3594,
-    "B": 6002,
+    "control": 3080,
+    "B": 6003,
     "C": 9003,
-    "D": 19222,
-    "E": 9082,
-    "F": 21269
+    "D": 19173,
+    "E": 9119,
+    "F": 16506
    },
    "iou": 0.9403,
-   "wrap_valid": true,
+   "segmentation_valid": true,
    "watertight": true,
-   "min_wall_mm": 3.553,
+   "min_wall_mm": 2.773,
    "min_wall_ok": true,
-   "paint_mask_pct": 2.92,
-   "topology": "9ad6ca9a22865e07",
-   "uv": "277c6a886ac7c151",
-   "total_s": 69.2
+   "paint_mask_pct": 3.24,
+   "schema": "seg-1",
+   "uv": "39bbe4173fd8475e",
+   "total_s": 63.9
   },
   {
    "id": "cat_calico",
@@ -661,23 +661,23 @@
    "fallback": "none",
    "fidelity": "high",
    "stage_ms": {
-    "A": 1001,
-    "control": 4688,
+    "A": 1000,
+    "control": 2969,
     "B": 6002,
     "C": 9003,
-    "D": 19613,
-    "E": 9086,
-    "F": 21382
+    "D": 19926,
+    "E": 9115,
+    "F": 16772
    },
    "iou": 0.9507,
-   "wrap_valid": true,
+   "segmentation_valid": true,
    "watertight": true,
-   "min_wall_mm": 3.326,
+   "min_wall_mm": 3.346,
    "min_wall_ok": true,
-   "paint_mask_pct": 3.17,
-   "topology": "9ad6ca9a22865e07",
-   "uv": "277c6a886ac7c151",
-   "total_s": 70.8
+   "paint_mask_pct": 3.29,
+   "schema": "seg-1",
+   "uv": "ac276522e751744e",
+   "total_s": 64.8
   },
   {
    "id": "cat_manx",
@@ -687,22 +687,22 @@
    "fidelity": "high",
    "stage_ms": {
     "A": 1001,
-    "control": 4599,
-    "B": 6002,
+    "control": 3137,
+    "B": 6004,
     "C": 9003,
-    "D": 20104,
-    "E": 9111,
-    "F": 21449
+    "D": 19414,
+    "E": 9125,
+    "F": 17007
    },
    "iou": 0.9321,
-   "wrap_valid": true,
+   "segmentation_valid": true,
    "watertight": true,
-   "min_wall_mm": 3.013,
+   "min_wall_mm": 3.411,
    "min_wall_ok": true,
-   "paint_mask_pct": 2.97,
-   "topology": "9ad6ca9a22865e07",
-   "uv": "277c6a886ac7c151",
-   "total_s": 71.3
+   "paint_mask_pct": 3.18,
+   "schema": "seg-1",
+   "uv": "97da658395684e3d",
+   "total_s": 64.7
   },
   {
    "id": "cat_devon_rex",
@@ -711,23 +711,23 @@
    "fallback": "none",
    "fidelity": "high",
    "stage_ms": {
-    "A": 1003,
-    "control": 3816,
+    "A": 1000,
+    "control": 3217,
     "B": 6002,
-    "C": 9004,
-    "D": 19424,
-    "E": 9101,
-    "F": 20570
+    "C": 9003,
+    "D": 19697,
+    "E": 9115,
+    "F": 17341
    },
    "iou": 0.9449,
-   "wrap_valid": true,
+   "segmentation_valid": true,
    "watertight": true,
-   "min_wall_mm": 3.976,
+   "min_wall_mm": 3.971,
    "min_wall_ok": true,
-   "paint_mask_pct": 2.82,
-   "topology": "9ad6ca9a22865e07",
-   "uv": "277c6a886ac7c151",
-   "total_s": 68.9
+   "paint_mask_pct": 2.87,
+   "schema": "seg-1",
+   "uv": "d4faa82ab66b7ac0",
+   "total_s": 65.4
   },
   {
    "id": "cat_tabby_orange",
@@ -737,22 +737,22 @@
    "fidelity": "high",
    "stage_ms": {
     "A": 1001,
-    "control": 3878,
-    "B": 6003,
-    "C": 9002,
-    "D": 19392,
-    "E": 9081,
-    "F": 20384
+    "control": 3105,
+    "B": 6002,
+    "C": 9004,
+    "D": 19366,
+    "E": 9123,
+    "F": 17140
    },
    "iou": 0.9598,
-   "wrap_valid": true,
+   "segmentation_valid": true,
    "watertight": true,
-   "min_wall_mm": 3.738,
+   "min_wall_mm": 3.86,
    "min_wall_ok": true,
-   "paint_mask_pct": 3.2,
-   "topology": "9ad6ca9a22865e07",
-   "uv": "277c6a886ac7c151",
-   "total_s": 68.8
+   "paint_mask_pct": 3.35,
+   "schema": "seg-1",
+   "uv": "a9f7dc8f62f8790b",
+   "total_s": 64.8
   },
   {
    "id": "cat_norwegian_forest",
@@ -761,23 +761,23 @@
    "fallback": "none",
    "fidelity": "high",
    "stage_ms": {
-    "A": 1001,
-    "control": 4346,
-    "B": 6003,
-    "C": 9003,
-    "D": 19614,
-    "E": 9084,
-    "F": 20214
+    "A": 1000,
+    "control": 3051,
+    "B": 6002,
+    "C": 9002,
+    "D": 18786,
+    "E": 9136,
+    "F": 16801
    },
    "iou": 0.9504,
-   "wrap_valid": true,
+   "segmentation_valid": true,
    "watertight": true,
-   "min_wall_mm": 3.995,
+   "min_wall_mm": 3.994,
    "min_wall_ok": true,
-   "paint_mask_pct": 3.22,
-   "topology": "9ad6ca9a22865e07",
-   "uv": "277c6a886ac7c151",
-   "total_s": 69.3
+   "paint_mask_pct": 3.5,
+   "schema": "seg-1",
+   "uv": "a4e46e33d1d9573c",
+   "total_s": 63.8
   }
  ]
 }

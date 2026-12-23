@@ -17,15 +17,16 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+import backend  # noqa: E402,F401  (puts packages/*/python on sys.path)
 
 from backend.core import lowfi  # noqa: E402
-from backend.core.colouring import vertex_colours  # noqa: E402
-from backend.core.manifest import ManifestBuilder  # noqa: E402
-from backend.core.meshkit import load_base, to_trimesh, write_obj  # noqa: E402
+from petpop_library.colouring import vertex_colours  # noqa: E402
+from petpop_core.manifest import ManifestBuilder  # noqa: E402
+from petpop_library.meshkit import load_base, to_trimesh, write_obj  # noqa: E402
 from backend.core.paths import FIXTURES  # noqa: E402
-from backend.core.schemas import spec_errors  # noqa: E402
-from backend.core.spec import apply_patch, default_spec, fill_colour_names  # noqa: E402
-from backend.core.vocab import morph_weights  # noqa: E402
+from petpop_core.schemas import spec_errors  # noqa: E402
+from petpop_core.spec import apply_patch, default_spec, fill_colour_names  # noqa: E402
+from petpop_core.vocab import morph_weights  # noqa: E402
 
 PETS = [
     ("biscuit", "dog", "corgi_pembroke", "Biscuit", 918273,
@@ -121,8 +122,8 @@ def build_lowfi(pet: tuple) -> None:
     thumb = lowfi.flat_render(base, wrapped, colours, 25, 256, False)
     write(out, mb, job_id, "thumbnail.png", "thumbnail", "F", lowfi.png_bytes(thumb))
     tick("F", "lowfi-bake")
-    mb.metric(iou_mean=round(float(np.mean(ious)), 4), iou_views=ious, wrap_valid=True,
-              wrap_notes="nearest-point stand-in", print_watertight=bool(pm.is_watertight),
+    mb.metric(iou_mean=round(float(np.mean(ious)), 4), iou_views=ious, segmentation_valid=True,
+              segmentation_notes="template stand-in", print_watertight=bool(pm.is_watertight),
               print_tris=int(len(pm.faces)), print_height_mm=round(float(pm.extents[2]), 2),
               min_wall_ok=True, min_wall_mm=None, paint_mask_pct=round(pct, 2),
               uv_layout_hash=base.uv_hash(), topology_hash=base.topology_hash())
@@ -135,7 +136,7 @@ def build_lowfi(pet: tuple) -> None:
           f"watertight {pm.is_watertight}")
 
 
-PRUNE = ("control/", "wrapped_coords.npy", "figure_wrapped.obj")  # intermediates the kiosk never shows
+PRUNE = ("control/", "template_fit.npy")  # intermediates the kiosk never shows; figure_mesh.npz stays (Studio curates it)
 
 
 def build_real(pet: tuple) -> None:

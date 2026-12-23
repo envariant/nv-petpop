@@ -1,0 +1,10 @@
+{
+  "name": "@petpop/body-shape",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "A dog's side view from a few parameters (schema body-shape-1): the geometry the body editor draws and the Python tools run through node (src/cli.js).",
+  "main": "src/index.js",
+  "types": "src/index.d.ts",
+  "exports": { ".": { "types": "./src/index.d.ts", "default": "./src/index.js" } }
+}

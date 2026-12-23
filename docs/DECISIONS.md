@@ -1,51 +1,75 @@
 # Decisions
 
-Choices made where BRIEF.md is silent or ambiguous. Newest at the bottom.
+Standing constraints that the code, the brief and the commit history do not make obvious, and that a future change
+must not quietly undo. How things work belongs in the code and its docs (docs/PARTS.md, scripts/heads/README.md, the
+READMEs); why a change was made belongs in its commit message. Add an entry here only when a choice overrides the
+brief, is Nishant's call, or must not be undone. Never cite an entry by number.
 
-1. **Branch.** The cloud session is pinned to branch `claude/serene-darwin-imby77`; it plays the role CLAUDE.md gives `poc`. Each milestone is also pushed as a snapshot branch `milestone/mN` with a PR against `main`, so every milestone gets its own PR while work continues.
-2. **Proxy base meshes moved into S0.** The fixture pack (S0) and the Build-screen preview (S1) both need the base meshes, so `scripts/make_proxy_base.py` and `scripts/check_base_mesh.py` are built first.
-3. **Python layout.** One project venv (`.venv`, Python 3.12) for API, worker, mock server and tests. Blender scripts run as subprocesses under the bpy interpreter (`PETPOP_BPY_PYTHON`, default `/opt/bpy/bin/python`, Python 3.11 + `bpy` 5.0), mirroring the production "Blender via subprocess" design. Shared contract models and the rule-based parser live in `backend/core/` and are imported by the mock server.
-4. **Rendering engine.** Workbench and EEVEE need EGL/GPU and crash headless; all mock renders use Cycles on CPU at low samples.
-5. **PetSpec enumerations.** Closed sets chosen where Section 3 lists none: body.size tiny/small/medium/large, build slim/standard/stocky, a 12-name coat palette (custom hex maps to the nearest name), 12 patterns (the Build screen shows the 8 that fit the species), markings white_blaze/white_socks/white_chest/dark_mask/points, 6 eye colours, 5 nose colours. `overrides` only allows `ears.asymmetry`. `ears.tufted` (cat) drives the `ear_tuft` morph.
-6. **Cat morph list (spec gap).** Section 10 says "cat: 12, no brachy split, add ear_tuft", which does not add up from 15. Chosen: drop `brachy`, `ear_drop`, `tail_curl`, `leg_len`, add `ear_tuft` (12). `vocab.species_substitutes` maps the dropped dog targets onto cat ones. To confirm with whoever builds the hand-made cat mesh.
-7. **Morph weights** range -1..1 with 0 = the base mesh; slot contributions are summed and clamped. `ears.asymmetry` is prompt-only in the PoC (no per-side morph exists in Section 10).
-8. **Units.** Base meshes, wraps and print meshes are in millimetres (1 Blender unit = 1 mm), 90 mm tall; GLBs keep those units and the viewers fit the camera to the bounds.
-9. **Region masks.** Pattern and marking regions are baked once per base mesh into two UV-space RGBA masks (`mask_a.png`, `mask_b.png`). The preview shader, the mock renders and the albedo bake read the same masks, so swatches, preview and output agree.
-10. **One contract router.** `backend/core/contract.py` defines every `/api/v1` route once against an implementation protocol; the mock server and the backend mount it, so their OpenAPI is identical by construction and `data/schema/openapi.json` is generated from it (`make openapi`), with a drift check in gate-0.
-11. **Mock script selection.** The mock server picks a script by pet name (`Slowpoke`, `Oops`, `Plan B`), otherwise `MOCK_SCRIPT` (default `normal`), so every kiosk state is reachable from the touchscreen with no headers.
-12. **Fixture pack v1** is produced by the numpy/trimesh stand-in (`make_fixtures.py --lowfi`, `fidelity: low`); S2 regenerates it from the real mock-mode pipeline. About 32 MB.
-13. **GPU gates.** Gates 3 to 5 exit 0 after printing `gate-N: SKIPPED (needs GPU)` in mock mode and never print PASSED; gate-6 likewise skips (needs the kiosk screen and GPU).
-14. **MSW parser.** Standalone mode (`VITE_MOCK=1`) uses a small TypeScript synonym matcher over `vocab.json` instead of the Python rule parser; it is only for demos without a backend.
-15. **Visual directions.** Three Storybook themes over the same components, selected with the toolbar (kiosk: `?theme=`): `candy` (default: warm paper, orange dog / violet cat accents, 36 px radius), `studio` (neutral greys, tight radius, product-shop feel) and `toybox` (dark indigo, saturated yellow/teal, chunky shadows). The kiosk ships `candy` until the touch review picks one.
-16. **Build layout.** Portrait 1080x1920: selectors scroll in a left column, the live preview is a fixed 400 px column on the right, labelled "Preview". The preview albedo is painted on a 256 px canvas from the UV region masks (same rules as the bake) and the morph weights come from a TypeScript port of `morph_weights`; both update in well under 100 ms.
-17. **Kiosk frame.** The SPA renders a fixed 1080x1920 canvas scaled to the window; R3F canvases measure with `offsetSize` so the CSS scale does not shrink the drawing buffer. Tests run at 540x960 with touch enabled.
-18. **Idle policy overrides.** `?idle=&countdown=` (seconds) override the session's idle policy for tests and demos; production uses the API's 90 s + 15 s.
-19. **Attract loop content** comes from the bundled fixture pack (the first six pets), so the attract screen works with no API call; S5 can swap in real demo figurines.
-20. **Fixture GLBs are Y-up** (glTF convention, front +Z), matching the Blender exporter; print meshes stay Z-up in millimetres.
-21. **make dev queue and events.** The brief pairs "two Python processes" with "in-process asyncio queue + fakeredis", which cannot span processes. `LocalBus` uses the SQLite `jobs` table as the queue (atomic claim of the oldest queued row, one running job at a time) and a `job_events` table that the API tails for WebSockets. `RedisBus` (arq + Redis lists) implements the same interface for the GPU host. `PETPOP_EMBED_WORKER=1` runs the worker thread inside the API process (tests, smoke runs).
-22. **Stage signature.** Stages are `run(job_id, spec, manifest, *, ctx)`: the brief's `(job_id, spec, manifest)` plus a keyword-only context carrying the store, adapters, progress callback and settings. Stages read inputs only through `ctx.get()` (the artefact store) and write through `ctx.put()`.
-23. **Quality profiles.** `PETPOP_PROFILE` = `full` (brief values: 1024/768 px, 2048 albedo, 0.15 mm voxels, 250 k tris), `dev` (default in mock mode, ~45 s per job on 4 CPU cores), `fixture` (fixture pack, ~3 MB per pet) and `test` (contract, pipeline and regression tests). Mock-mode stage timeouts are the brief's times 6 because Blender runs on CPU.
-24. **Mock texture source.** In mock mode the views are renders of the same flat colours, so the mock texture backend paints the PetSpec colours over the region masks in the fixed UV layout instead of projecting the views. Per-region colour correction toward the PetSpec hex values runs on generated textures (real mode).
-25. **Wrap details.** Coarse fit = ICP (similarity) + landmark pull propagated with an RBF (the Surface Deform role); fine fit = shrinkwrap by projection along normals (both directions, 3 mm limit) on the body shell only, three passes of rising strength. Ears and tail keep their morph shape with a rigid fit (Section 14 mitigation). Validation is relative to the morphed template (the wrap must not add self-intersections). Multires is not used on the ~6 k-quad proxies.
-26. **Blender container.** The worker image bundles the `bpy` wheel (Python 3.11) and runs the Blender stages as subprocesses with Cycles on CUDA, instead of a separate `blender` service; the compose file therefore has api, worker, comfyui, ollama, postgres, redis, minio.
-27. **Print mesh.** Shells, accessories and the base disc are joined, voxel-remeshed, the socket is cut with exact booleans, decimated, then cleaned (merge, fill pin-holes, drop loose fragments < 0.5 %); a trimesh repair pass removes boolean slivers before STL/3MF. Accessories are thickened in the library so nothing prints under 1.5 mm, and the collar sinks slightly into the neck.
-28. **Proxy morph fixes.** `leg_len` stretches everything below the leg tops continuously (no fold), `fluff` pushes along smoothed normals by 1.8 mm, and tail roots sit inside the body so the print is one solid. These are proxy-only; the hand-built meshes define their own shape keys.
-29. **Fixture pack v2** is regenerated by the real mock-mode pipeline with the `fixture` profile; intermediates (control renders, wrapped mesh) are pruned to keep it near 30 MB.
-30. **Accessory UVs.** Accessories carry their own small UV islands but are flat-coloured materials in the GLB; `figure_uv.obj` (the painter layout) contains the pet only.
-31. **M2.5 GenAI profiles.** `GENAI_PROFILE` replaces `PETPOP_MODE`; the mode, quality presets (`PETPOP_QUALITY` replaces `PETPOP_PROFILE`), stage timeouts, pacing references, expected timings, residency rules, endpoints, model ids and adapter backends all come from `config/genai/<profile>.yaml`, validated against `data/schema/genai-profile.schema.json`. `tests/unit/test_host_agnostic.py` scans the worker's string literals for URLs, hosts, ports, model files, model names and workflow file names.
-32. **Manifest 1.1** adds a required `genai` block: profile name, version and file hash, host and accelerator, adapters, every model id the job may use with its pins from `models.yaml`, and the quality preset. Workflow versions are recorded as `<version>-unvalidated` until a workflow is validated.
-33. **Workflow bindings.** API-format graphs contain no PrimitiveNodes (they are UI-only), so each generated workflow carries `meta.inputs` (named value -> [node id, input]), `meta.outputs` (name -> SaveImage/SaveGLB node), `meta.optional_nodes` (bypass rules, e.g. the LoRA until it exists) and `meta.required`. Model file names are bound from the profile at run time; node ids are generated by `scripts/make_comfy_workflows.py`. Node classes and inputs were read from each pack's source at the pinned commit.
-34. **Background matting** of generated images is done by the worker (`white_key`: largest non-white component, holes filled, re-centred), not by a BiRefNet node, to keep custom-node dependencies minimal; the workflows render on a plain white background.
-35. **Texture by projection** is the default on every profile, including mock: the four views are registered to the wrapped mesh by silhouette bounding box, occlusion-tested (pet and accessories) against a z-buffer, blended by max(0, n.v)^2, texels no view sees fall back to the PetSpec flat colours, then per-region colour correction and seam padding. Hunyuan3D-Paint (`hy_paint`) is allowed only on `nvidia-24gb`.
-36. **Mac shape service.** Hunyuan3D-2.1 runs outside ComfyUI on the Mac (`mac/shape_server`, the VladimirTalyzin/hunyuan3d-2.1-mac MPS fork) behind `SHAPE_URL`; it is single-view, so `mac-m4pro` sends the front view only. The hy3dmlx MLX port could not be located and is not used.
-37. **Tunnel.** Each Mac service listens on localhost only; Caddy (`mac/Caddyfile`, written-order `route`, bearer token) fronts them on one port and a Cloudflare tunnel exposes that port. The adapters send `Authorization: Bearer $GENAI_TOKEN` on every call.
-38. **Model pins.** `models.yaml` pins repo, file, Hugging Face revision and size (checked against the Hugging Face API). Superseded in part by 42: the SHA256 values are now written up front from Hugging Face's metadata rather than on the host. ComfyUI, its node packs and the MPS fork are pinned to their commits as of 2026-10-28.
-39. **MinIO image.** MinIO stopped publishing community images in October 2025; the stack uses Chainguard's free MinIO build pinned by digest (`minio` RELEASE.2026-10-23T20-06-51Z).
-40. **Compose split.** `infra/docker-compose.yml` runs api, worker (arq), postgres, redis and minio for every profile; `infra/docker-compose.nvidia.yml` adds ComfyUI, Ollama and the worker's GPU reservation for `nvidia-24gb`. The app image takes an optional `build_ca` BuildKit secret for builds behind a TLS-inspecting proxy (empty by default).
-41. **Deterministic Mac setup.** Everything `mac/setup.sh` installs is pinned in the repo and checked before use: tools (uv, Ollama, Caddy, cloudflared) as exact releases with SHA256/512 in `mac/tools.lock`, CPython 3.11.17 through the pinned uv, every Python package `==`-pinned with hashes for macOS 15+ arm64 and wheels only (`mac/locks/*.txt`, `uv pip sync --require-hashes`), and four code checkouts at commits. Homebrew is dropped (the Xcode Command Line Tools are the only prerequisite). The fork's `install.sh` is not run because it clones Tencent's Hunyuan3D-2.1 at HEAD, `git pull`s it on re-runs and installs unpinned torch; `setup.sh` does the same steps from pins. `mac/lock.sh` resolves with a fixed `--exclude-newer` date, so re-locking is reproducible; it runs in the VM because it installs nothing.
-42. **Weight pins up front.** `scripts/models.py --pin --from-hub` writes each file's SHA256 (from Hugging Face's LFS metadata at the pinned revision; small non-LFS files are read and hashed) into `pipelines/comfy/models.lock.json` and the entry's SHA256 into `models.yaml`. No weights are downloaded, so the pins are committed before any host exists. A host's `--fetch` hashes each file as it downloads and keeps nothing that differs. Only `repo: local` entries (the S4 LoRA) are pinned on the host with `--pin`.
-43. **Ollama model pin.** Ollama cannot pull by digest, so `models.yaml` pins the tag's manifest digest (`sha256:845dbda0…`, read from registry.ollama.ai) and `setup.sh` compares it with `/api/tags` after the pull; a moved tag fails the setup. Ollama checks each layer against the manifest itself.
-44. **Shape on the Mac reads only the DiT folder.** Hunyuan3D-2.1's `hunyuan3d-dit-v2-1/model.fp16.ckpt` holds the DiT, the VAE and the DINOv2 conditioner (built from the config's inline DINOv2 settings), so the Mac fetches neither `hunyuan3d-vae-v2-1` nor `facebook/dinov2-*` (the fork's paint pipeline needs DINOv2-giant; the Mac textures by projection). The shape server sets `HF_HUB_OFFLINE=1` and fails with 503 rather than downloading when the weights are missing.
-45. **Octree 192 on the Mac.** The MPS fork measured 30 steps at octree 192 in 5.7 min on an M4 Pro (7.6 s per step). Octree 256 has 2.4x the voxels (about +2.5 min) for surface detail that stage E's wrap onto the base topology smooths away. Expected per-pet time is revised from 8-12 to 12-16 min.
-46. **hy3dmlx not used.** `AgenticVibes/hy3dmlx-shape-v2.1` (MLX weights of the same model) exists, but its loader package is neither public on GitHub nor on PyPI, and its published 12.9 s per step on an M3 Ultra is slower than the MPS fork's 7.6 s on an M4 Pro.
-47. **No torchaudio in the ComfyUI venv.** Its newest macOS wheel (2.11) does not match torch 2.13; ComfyUI does not require it and no PetPop workflow uses audio.
+**(Nishant)** marks his calls: change those only with him.
+
+## Overrides of the brief
+
+- **Every figurine keeps its own mesh (Nishant).** Different breeds cannot share one mesh, so the brief's premise (the
+  base mesh wrapped onto the generated shape; Sections 5, 6.5, 10, 16) and its fixed paint atlas are withdrawn. What is
+  shared is the segmentation schema, `data/segmentation/{species}.json`, frozen before M9. The template meshes stay
+  only as the schema's reference, the Build preview and the parametric fallback.
+- **Breeds are part kits (Nishant):** a head per breed; a shared library of torsos, legs and tails that each breed
+  stretches; torso presets as the customer's shapes. Customers choose variants from their own breed only.
+- **The first release is a bust (Nishant):** a breed's head on the base disc, recoloured. Bodies, poses, spots and
+  extras come later. No proxy body is ever substituted; a release needs every non-mixed breed's kit clean and
+  committed.
+- **Commercial GenAI APIs are allowed for providers Nishant chooses** (Tripo3D first). Every other paid service (SES,
+  SNS, payments, hosting) stays his call, and ships off or as `log` until he enables it.
+- **One responsive customer app in Vue, packaged with Capacitor (Nishant),** in place of the React kiosk. Flutter was
+  rejected: pre-1.0, and it would mean rewriting the shader and the byte-exact rasteriser.
+- **The concept prompt is "sharp throughout" (Nishant)**, with bokeh, depth of field and macro in the negative.
+
+## Invariants
+
+- **The kiosk never calls an LLM or GenAI.** A library order is an export job on the kiosk queue, whose worker builds
+  no adapter, so orders work with the GenAI host down.
+- **Screen and print paint the same pixels.** The Python and TypeScript painters and artwork drawers are
+  byte-identical: only + - * / and sqrt, in the same order. Gate 7 and `fixtures/artwork/parity.json` check it. Any
+  change to one side changes the other in the same commit. What the screen and the thumbnails add on top is not
+  printed (Nishant): each eye an iris (its colour, a black pupil) under a clear glossy hemisphere, from the head's eye
+  circle, and the nose glossy. The print paints the eye and nose masks.
+- **A composition JSON is the order record** and the only input to an export.
+- **One contract, one backend.** The hosted backend is this backend deployed (AWS Singapore, EC2 x86, Compose), with
+  `PETPOP_DEPLOY` choosing cloud, studio or all. The shop only calls out to the cloud.
+- **Provider task-creating POSTs are never retried** after an ambiguous failure, so credits are not spent twice.
+- **Dog heads.**
+  - Heads are quad meshes, exactly symmetric about X = 0, genus 0 and closed. "A fault in the mesh is fixed, not worked
+    around" (Nishant).
+  - Hand edits and paintings at step 05 are authoritative (Nishant): they are taken in again on every run, and no
+    rerun, repair or relabelling may overwrite them.
+  - The vector map's node counts are fixed (Nishant). A border that misses its fit is kept as `loose`, never given
+    more nodes.
+  - An artwork colours a region, placed by anchors on the map; there are no free marks. Check artwork in 3D.
+  - Step 06 bakes the colour map as supplied, with the ears attached to one island (Nishant).
+  - Every eye is a circle in one of three sizes.
+  - Coat colours are the 24 master colours (Nishant), snapped by CIEDE2000.
+  - Never delete `var/imports/dog-heads/03-oriented/` or `artefacts/parts`: the step 04 output was once lost and had to
+    be rebuilt from step 05.
+  - Try a new head step on one head under a memory watchdog before a full run: an unbounded walk once crashed the
+    Mac.
+- **Library GLBs keep only the base colour** (Nishant). Supplied maps stay in the `.obj.zip` masters.
+
+## Tried and dropped
+
+- **De-lighting head textures** (Nishant rejected the result). Do not reintroduce it.
+- **Shared UV templates for heads, and a border-collie topology template**: they squeezed or failed heads. Every breed
+  has its own vector map instead.
+- **Cutting the ears out as their own UV islands**: artwork must run continuously across face and ears.
+- **The ComfyUI concept from the proxy's render or depth, or from a white canvas**: procedural look, shrunken subject.
+  IP-Adapter style references overwrote breed identity.
+- **Per-view SDXL views, a three-quarter concept for MV-Adapter, Hunyuan3D-2mv turbo, hy3dmlx, fixed "golden" seeds.**
+- **RMBG-2.0 for matting**: non-commercial licence. BiRefNet (MIT) is used.
+
+## Open
+
+- Whether app orders are delivered or collected, and the prices (`config/pricing.json` holds placeholders).
+- Whether customers choose between the anatomical and pebble part styles.
+- Tripo: private generation is unverified with a live key; which side its multiview calls "left"; whether its part
+  segmentation beats our own labelling.
+- The cat's morph list (12) awaits the hand-made cat mesh.
+- Self-hosted profiles: the Stage D IoU gate (0.85), concepts that show the tail, no whiskers in cat concepts.
