@@ -41,7 +41,7 @@
 {#if editor.signedIn === false}
   <Login />
 {:else if editor.signedIn && b && editor.shape}
-  <div class="grid h-screen grid-cols-[270px_minmax(0,1fr)]">
+  <div class="grid h-dvh grid-cols-[270px_minmax(0,1fr)]">
     <Sidebar />
     <main class="flex min-h-0 min-w-0 flex-col">
       <div class="flex items-baseline gap-3.5 px-5 pb-2 pt-3.5">
@@ -59,5 +59,5 @@
     </main>
   </div>
 {:else}
-  <div class="grid h-screen place-items-center text-muted">{editor.message || 'Loading…'}</div>
+  <div class="grid h-dvh place-items-center text-muted">{editor.message || 'Loading…'}</div>
 {/if}

@@ -24,7 +24,9 @@
 }
 
 @layer base {
-  html, body, #app { height: 100%; }
+  /* the app is exactly the visible screen (100dvh in App.svelte: on a tablet, 100vh would count the browser's toolbars
+     as screen and run past the bottom); only its own panes scroll, never the page */
+  html, body, #app { height: 100%; overflow: hidden; overscroll-behavior: none; }
   body { @apply bg-paper text-ink font-sans text-sm antialiased; }
   input[type='range'] { accent-color: rgb(var(--dog-body)); }
 }
