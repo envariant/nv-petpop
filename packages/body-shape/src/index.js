@@ -380,17 +380,19 @@ function build(s, ctx) {
     const x = 0.5 * f.L, centre = tr.tilt([x, (f.top(x) + f.bottom(x)) / 2]);   // up and forward the rounder
     const axis = [Math.SQRT1_2, Math.SQRT1_2];
     grips.round = { point: add(centre, mul(axis, 0.3 * s.trunk.round)), centre, axis };
-    // wedge to oblong: in the middle too, under the roundness, pulled toward the rump the fuller the rear
-    const low = tr.tilt([x, f.bottom(x) + 0.28 * (f.top(x) - f.bottom(x))]), back = [-1, 0];
-    grips.inflate = { point: add(low, mul(back, 0.3 * s.trunk.inflate)), centre: low, axis: back };
+    // wedge to oblong: a shape handle just above the back at the trunk's middle; a slider, to the right the fuller
+    const over = tr.tilt([x, f.top(x) + 0.08]), across = [1, 0];
+    grips.inflate = { point: add(over, mul(across, 0.3 * s.trunk.inflate)), centre: over, axis: across };
   }
-  // the tail's kind, a slider of steps: beside the tail's root, behind the rump, on the side the tail is not (below a
-  // raised tail, above a hanging one); by the angle alone, so it stays put while the kinds are stepped through
-  grips.tailKind = { point: add(root, s.tail.angle > 0 ? [-0.12, -0.13] : [-0.1, 0.16]), axis: [1, 0] };
+  // the tail's kind, a shape handle just above the tail: over the middle of its reach, clear of its highest point
+  {
+    const xs = tl.poly.map((q) => q[0]), top = Math.max(...tl.poly.map((q) => q[1]));
+    grips.tailKind = { point: [(Math.min(...xs) + Math.max(...xs)) / 2, top + 0.08], axis: [1, 0] };
+  }
   const anchors = { rump: tr.R, underRump: tr.Q, loin: tr.U, brisket: tr.B, chest: tr.C, nape: tr.N, throat: tr.T,
     nose: hd ? hd.nose : null, tailTip: tl.tip, foreToe: toe('fore'), hindToe: toe('hind') };
   // which outlines are which, front to back, for finding what was pressed: a leg's near and far sections, the tail
-  const regions = { fore: [...near.fore, ...away.fore], hind: [...near.hind, ...away.hind], tail: [tl.poly] };
+  const regions = { fore: [...near.fore, ...away.fore], hind: [...near.hind, ...away.hind], tail: [tl.poly], trunk: [tr.poly] };
   return { parts, pivots, joints: { fore: legs.fore.joints, hind: legs.hind.joints }, nape: tr.N, withers: tr.W, anchors,
     grips, regions, problems, frame: f };
 }
@@ -399,11 +401,11 @@ function build(s, ctx) {
 /** Every point of the drawing that can be dragged, and the parameters it sets. A parameter named here is set on the
  * drawing; the tail's kind is too, by its own slider of steps (grips.tailKind), as it is no number. A handle with an
  * axis (a grip) moves along it: the widths, across their section from its centre line, the roundness diagonally and
- * wedge to oblong sideways, both from the trunk's middle; a grip with a glyph is drawn as a small picture of its value. `at` is the point the drag moves, `shown`
+ * wedge to oblong sideways from above the back; a grip with a glyph is drawn as a small picture of its value. `at` is the point the drag moves, `shown`
  * where the handle is drawn when that differs. */
 const HANDLES = [
   { id: 'rump', group: 'trunk', label: 'Rump: the lean', params: [['trunk', 'lean']], at: (b) => b.anchors.rump },
-  { id: 'inflate', group: 'trunk', label: 'Wedge to oblong: toward the rump the fuller the rear', params: [['trunk', 'inflate']], at: (b) => b.grips.inflate.point, shown: (b) => b.grips.inflate.centre, axis: (b) => b.grips.inflate.axis, glyph: 'inflate' },
+  { id: 'inflate', group: 'trunk', label: 'Wedge to oblong: press for the two shapes and a slider between', params: [['trunk', 'inflate']], at: (b) => b.grips.inflate.point, shown: (b) => b.grips.inflate.centre, axis: (b) => b.grips.inflate.axis, glyph: 'inflate' },
   { id: 'loin', group: 'trunk', label: 'Loin: the tuck-up', params: [['trunk', 'tuck']], at: (b) => b.anchors.loin },
   { id: 'brisket', group: 'trunk', label: 'Brisket: length and depth', params: [['trunk', 'length'], ['trunk', 'depth']], at: (b) => b.anchors.brisket },
   { id: 'chest', group: 'trunk', label: 'Point of the shoulder: the forechest', params: [['trunk', 'chest']], at: (b) => b.anchors.chest },

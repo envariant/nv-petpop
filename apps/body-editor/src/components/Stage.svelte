@@ -5,6 +5,7 @@
   import { editor, type ScaleHandle } from '../lib/editor.svelte';
   import PressMenu from './PressMenu.svelte';
   import KindStrip from './KindStrip.svelte';
+  import ShapeSlider from './ShapeSlider.svelte';
   import { smoothPath } from '../lib/smooth';
   import type { Snippet } from 'svelte';
 
@@ -362,6 +363,15 @@
   let kindDrag: { x0: number; moved: boolean } | null = null;
   let strip = $state<{ x: number; y: number; open: boolean } | null>(null);
   let stripEl: HTMLDivElement | undefined = $state();
+  // wedge to oblong the same way: a card above its handle with the trunk at each end and a slider between
+  let slider = $state<{ x: number; y: number; open: boolean } | null>(null);
+  let track: HTMLInputElement | undefined = $state();
+  /** a press on one of the two shape handles: where its card goes, and the drag that follows it */
+  function popAt(e: PointerEvent) {
+    kindDrag = { x0: e.clientX, moved: false };
+    const r = (e.currentTarget as Element).getBoundingClientRect(), sr = stage!.getBoundingClientRect();
+    return { x: r.left + r.width / 2 - sr.left, y: r.top + r.height / 2 - sr.top, open: false };
+  }
   const kindAt = $derived(editor.built?.grips.tailKind?.point ?? null);
   /** the tail as it is, fitted into a small box, in screen pixels about the glyph's middle (y down) */
   const tailGlyph = $derived.by(() => {
@@ -379,10 +389,9 @@
   function grab(e: PointerEvent, name: string) {
     e.stopPropagation();
     dragging = name;
-    if (name === 'tail-kind') {
-      kindDrag = { x0: e.clientX, moved: false };
-      const r = (e.currentTarget as Element).getBoundingClientRect(), sr = stage!.getBoundingClientRect();
-      strip = { x: r.left + r.width / 2 - sr.left, y: r.top + r.height / 2 - sr.top, open: false };
+    if (name === 'tail-kind' || name === 'inflate') {
+      if (name === 'tail-kind') strip = popAt(e);
+      else slider = popAt(e);
       range = null;
       svg?.setPointerCapture(e.pointerId);
       e.preventDefault();
@@ -413,6 +422,12 @@
         const i = cells.reduce((b, c, j) => (Math.abs(mid(c) - e.clientX) < Math.abs(mid(cells[b]) - e.clientX) ? j : b), 0);
         if (BS.TAILS[i] !== editor.shape?.tail.kind) editor.setTail(BS.TAILS[i]);
       }
+    } else if (dragging === 'inflate' && kindDrag) {
+      if (Math.abs(e.clientX - kindDrag.x0) > 6) kindDrag.moved = true;
+      if (kindDrag.moved && track) {
+        const r = track.getBoundingClientRect();
+        editor.set('trunk', 'inflate', Math.round(Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * 100) / 100);
+      }
     } else if (isScale(dragging)) editor.dragScale(dragging, pointerCm(e)[1] + scaleOff);
     else if (dragging) {
       const at = pointer(e);
@@ -423,6 +438,7 @@
     up(e);
     holdEnd();
     if (dragging === 'tail-kind' && strip) strip = kindDrag?.moved ? null : { ...strip, open: true };
+    if (dragging === 'inflate' && slider) slider = kindDrag?.moved ? null : { ...slider, open: true };
     dragging = null;
     kindDrag = null;
     range = null;
@@ -570,7 +586,7 @@
             {@render handle([xs / k, sh.y], sh.id, sh.label, k)}
             {#if on}{@render tag([xs / k, sh.y], sh.text, k, onRight ? 'start' : 'end', onRight ? 14 : -14, sh.id === 'scale-height' ? 8 : -4, on)}{/if}
           {/each}
-          {#if dragged && reading.length}
+          {#if dragged && reading.length && !dragged.glyph}
             <!-- the values as they change, on whichever side of the handle has room -->
             {const left = $derived(dragged.point[0] * k > vb!.x + vb!.w * 0.55)}
             {@render tag(dragged.point, reading, k, left ? 'end' : 'start', left ? -18 : 18, 24 + 15 * (reading.length - 1), true)}
@@ -588,6 +604,9 @@
   {@render children?.()}
   {#if strip}
     <KindStrip x={strip.x} y={strip.y} bounds={{ w: width, h: height }} open={strip.open} bind:el={stripEl} onclose={() => (strip = null)} />
+  {/if}
+  {#if slider}
+    <ShapeSlider x={slider.x} y={slider.y} bounds={{ w: width, h: height }} open={slider.open} bind:track onclose={() => (slider = null)} />
   {/if}
   {#if menu}
     <PressMenu what={menu.what} x={menu.x} y={menu.y} bounds={{ w: width, h: height }} onclose={() => (menu = null)} />

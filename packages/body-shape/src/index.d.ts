@@ -51,8 +51,8 @@ export interface Built {
   };
   /** where each width (and the roundness, wedge to oblong, and the tail's kind) can be pulled, and the direction */
   grips: Record<string, { point: Point; axis: Point; centre?: Point }>;
-  /** each leg's sections (near and far) and the tail, for finding what a point is on */
-  regions: { fore: Point[][]; hind: Point[][]; tail: Point[][] };
+  /** each leg's sections (near and far), the tail and the trunk, for finding what a point is on and for pictures */
+  regions: { fore: Point[][]; hind: Point[][]; tail: Point[][]; trunk: Point[][] };
   problems: Problem[];
   frame: Frame;
 }

@@ -2,6 +2,7 @@
   /** The tail's kinds as a strip of pictures above the tail slider, on its own background: dragging the slider moves
    *  along it (the picture over the finger is the kind), letting go keeps it; a tap leaves it open to tap a kind. */
   import type { Shape, TailKind } from '@petpop/body-shape';
+  import { untrack } from 'svelte';
   import { editor } from '../lib/editor.svelte';
   import { CELL, tailPictures } from '../lib/tails';
   let { x, y, bounds, open, onclose, el = $bindable() }: {
@@ -14,8 +15,8 @@
   const PAD = 6, H = 62;
   const tails = $derived(editor.shape ? tailPictures($state.snapshot(editor.shape) as Shape, CELL - 8, 34) : []);
   const now = $derived(editor.shape?.tail.kind);
-  const i0 = $derived(Math.max(0, tails.findIndex((t) => t.kind === now)));
-  // the current kind over the slider, unless that runs off the stage
+  // the kind as it opens over the slider, unless that runs off the stage; it then stays put under the finger
+  const i0 = untrack(() => Math.max(0, tails.findIndex((t) => t.kind === now)));
   const W = $derived(tails.length * CELL + 2 * PAD);
   const left = $derived(Math.max(8, Math.min(x - PAD - (i0 + 0.5) * CELL, bounds.w - W - 8)));
   const above = $derived(y - 30 - H >= 8);
