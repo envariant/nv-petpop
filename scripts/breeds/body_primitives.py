@@ -506,6 +506,10 @@ def main() -> None:
         from primitive_sheets import check
         check()
         return
+    if step == "pdf":
+        from primitive_sheets import review_pdf
+        review_pdf()
+        return
     profiles = data("dog_side_profiles.json")["breeds"]
     for bid, p in sorted(profiles.items()):
         d = measure(p["outline"], p["height_cm"])

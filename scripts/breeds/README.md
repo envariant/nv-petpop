@@ -13,6 +13,7 @@ Tools for judging each breed's head size against its body, to real proportions. 
 | `profile_sheets.py` | the three data files and the head scale | contact sheets, `var/imports/breed-profiles/sheets/` |
 | `body_primitives.py fit` | the silhouettes and the breed presets | `data/breeds/dog_body_proportions.json` |
 | `body_primitives.py sheets` / `check` | the proportions, head outlines and head scale | `primitives-N.png`, `check-N.png` in the sheets folder |
+| `body_primitives.py pdf` | the same | `review.pdf` in the sheets folder: A4, 15 breeds a page, a notes line under each, to print for a reviewer |
 
 `head_profiles.py` sees each head mesh from the side (z toward the nose, y up) and traces its outline, ears and nose
 as vectors, with the nearer eye's circle and the head's length (nose tip to the back of the skull), so an outline can
