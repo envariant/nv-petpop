@@ -1,8 +1,15 @@
 <script lang="ts">
   import * as BS from '@petpop/body-shape';
   import type { Group, TailKind } from '@petpop/body-shape';
-  import { editor } from '../lib/editor.svelte';
+  import { editor, HANDLE_OF } from '../lib/editor.svelte';
   import ParamRow from './ParamRow.svelte';
+  import DragRow from './DragRow.svelte';
+
+  /** a group's parameters: those set on the drawing, and those set only by number */
+  const split = (g: Group) => {
+    const all = BS.PARAMS.filter((p) => p[0] === g);
+    return { drawn: all.filter((p) => HANDLE_OF[`${g}.${p[1]}`]), typed: all.filter((p) => !HANDLE_OF[`${g}.${p[1]}`]) };
+  };
 
   const STORE = 'body-editor-open';
   const groups = Object.entries(BS.GROUPS) as [Group, string][];
@@ -53,9 +60,22 @@
           </select>
         </div>
       {/if}
-      {#each BS.PARAMS.filter((p) => p[0] === g) as spec (spec[1])}
-        <ParamRow {spec} />
-      {/each}
+      {const { drawn, typed } = $derived(split(g))}
+      {#if drawn.length}
+        {#if editor.sliders[g]}
+          {#each drawn as spec (spec[1])}<ParamRow {spec} />{/each}
+        {:else}
+          <div class="pb-1 pt-0.5">
+            {#each drawn as spec (spec[1])}<DragRow {spec} />{/each}
+          </div>
+        {/if}
+        <div class="flex items-center gap-2 pb-1.5 pl-[34px] pr-4 text-xs">
+          <span class="text-faint">{editor.sliders[g] ? 'Also set by dragging on the drawing' : 'Set by dragging on the drawing'}</span>
+          <button class="link ml-auto" onclick={() => editor.toggleSliders(g)}>{editor.sliders[g] ? 'Hide sliders' : 'Show sliders'}</button>
+        </div>
+      {/if}
+      {#if typed.length && drawn.length}<div class="mx-4 mb-1 border-t border-grid"></div>{/if}
+      {#each typed as spec (spec[1])}<ParamRow {spec} />{/each}
     </details>
   {/each}
 </div>

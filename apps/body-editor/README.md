@@ -39,8 +39,13 @@ Give each reviewer their own name and a long password (`make body-editor-user NA
   live in `var/body-editor/`, never committed.
 - `src/`: the app, Svelte 5 with runes and Tailwind.
   - `lib/editor.svelte.ts`: all the state and every edit; a draft is saved 600 ms after the last change.
-  - `components/`: `Sidebar` (the breeds and progress), `Stage` (the drawing and its handles), `Params` and
-    `ParamRow`, `Review` (the verdict buttons) and `Versions`.
+  - `components/`: `Sidebar` (the breeds and progress), `Stage` (the drawing and its handles), `Params`,
+    `ParamRow` (a slider) and `DragRow` (a value set on the drawing), `Review` (the verdict buttons) and `Versions`.
+- Every value with a natural place on the drawing has a handle there (`HANDLES` in packages/body-shape): the rump,
+  under the rump, the loin, the brisket and the point of the shoulder; the nape and throat; the nose; each leg's
+  pivot, elbow or stifle, wrist or hock, foot and toe; the tail's tip. Dragging one solves just its own values so the
+  point lands where it is dropped (within their ranges). Those values show without sliders unless a section's
+  "Show sliders" is on; roundness, the widths and the tail's kind and width keep their sliders.
   - `app.css`: the theme. Every colour is a CSS variable there, used through Tailwind names (`text-muted`,
     `fill-dog-head`, …) set up in `tailwind.config.js`.
 - `scripts/`: `dev.mjs`, `start.mjs` and `python.mjs`, which finds the Python.

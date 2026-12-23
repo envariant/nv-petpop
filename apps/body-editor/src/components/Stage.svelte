@@ -67,6 +67,7 @@
     for (let x = Math.ceil(view.x / 10) * 10; x < view.x + view.w; x += 10) out.push(x);
     return out;
   });
+  const hs = $derived(editor.built && editor.show.joints ? BS.handles(editor.built) : []);
   const problems = $derived(
     (editor.built?.problems ?? [])
       .map((p) => p.text.replace(/([0-9.]+) H/, (_, v) => `${(+v * (editor.breed?.height_cm ?? 1)).toFixed(1)} cm`))
@@ -87,20 +88,26 @@
     e.preventDefault();
   }
   const move = (e: PointerEvent) => dragging && editor.drag(dragging, pointer(e));
-  const drop = () => (dragging = null);
+  const drop = () => {
+    dragging = null;
+    editor.hot = null;
+  };
 </script>
 
-{#snippet handle(p: Point, name: string, k: number)}
+{#snippet handle(p: Point, name: string, label: string, k: number)}
+  {const on = $derived(dragging === name || editor.hot === name)}
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <circle
     data-handle={name}
     cx={p[0] * k}
     cy={p[1] * k}
-    r={px * 6}
+    r={px * (on ? 7.5 : 5.5)}
     stroke-width={px * 2}
-    class="cursor-grab stroke-pick hover:fill-pick {dragging === name ? 'fill-pick' : 'fill-paper'}"
+    class="cursor-grab stroke-pick {on ? 'fill-pick' : 'fill-paper'}"
     onpointerdown={(e) => grab(e, name)}
-  />
+    onpointerenter={() => (editor.hot = name)}
+    onpointerleave={() => editor.hot === name && !dragging && (editor.hot = null)}
+  ><title>{label}</title></circle>
 {/snippet}
 
 <div class="relative min-h-0 flex-1 border-y border-line" bind:clientWidth={width}>
@@ -144,13 +151,9 @@
         <line x1={view.x} x2={view.x + view.w} y1={0} y2={0} stroke-width={1.5 * px} class="stroke-faint" />
         {#if editor.show.joints}
           {#each ['fore', 'hind'] as const as leg (leg)}
-            {const j = $derived(built.joints[leg])}
-            <path d={line(j, k)} fill="none" stroke-width={px} class="stroke-pick opacity-60" />
-            {#each j.slice(1, 3) as q, i (i)}<circle cx={q[0] * k} cy={q[1] * k} r={px * 3} class="fill-pick" />{/each}
-            {@render handle(j[0], `${leg}-pivot`, k)}
-            {@render handle(j[3], `${leg}-foot`, k)}
+            <path d={line(built.joints[leg], k)} fill="none" stroke-width={px} class="stroke-pick opacity-60" />
           {/each}
-          {@render handle(built.nape, 'nape', k)}
+          {#each hs as h (h.id)}{@render handle(h.point, h.id, h.label, k)}{/each}
         {/if}
       </g>
     </svg>

@@ -211,7 +211,7 @@ function trunk(s, f) {
     [R, W, N, T, B, Q],
     [back, crest, lerp(N, T, 0.5), lerp(front, C, 0.3), U, P],
     [0.03 + 0.12 * r, 0.12 + 0.1 * r, s.neck.thick * 0.3, s.neck.thick * 0.3, 0.05 + 0.14 * r, 0.03 + 0.15 * r * (0.4 + f.i)]);
-  return { poly, R, W, N, T, B, Q, tilt };
+  return { poly, R, W, N, T, B, Q, C, U, tilt };
 }
 
 // ------------------------------------------------------------------ the legs
@@ -249,19 +249,20 @@ function legParts(leg, j) {
 }
 
 // ------------------------------------------------------------------ the tail
+/** The tail's outline and its tip. */
 function tail(t, root) {
   const ang = rad(t.angle), L = t.length, w = t.width;
   if (t.kind === 'curled') {                                // a ring over the back
     const r = L * 0.4, c = [root[0] + r * 0.4, root[1] + r * 1.05];
     const pts = [root];
     for (let k = 0; k < 8; k++) { const a = Math.PI * 1.25 - (Math.PI * 1.4 * k) / 7; pts.push([c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)]); }
-    return sweep(pts, w, w * 0.45);
+    return { poly: sweep(pts, w, w * 0.45), tip: pts[pts.length - 1] };
   }
   const tip = [root[0] - L * Math.cos(ang), root[1] + L * Math.sin(ang)];
-  if (t.kind === 'bob') return capsule(root, tip, w, w * 0.8);
+  if (t.kind === 'bob') return { poly: capsule(root, tip, w, w * 0.8), tip };
   const bend = t.kind === 'sickle' || t.kind === 'plume' ? 0.25 : -0.12;
   const mid = [(root[0] + tip[0]) / 2 - bend * L * Math.sin(ang) * 0.5, (root[1] + tip[1]) / 2 + bend * L * 0.5];
-  return sweep([root, mid, tip], w, w * ({ plume: 0.8, otter: 0.3 }[t.kind] ?? 0.35));
+  return { poly: sweep([root, mid, tip], w, w * ({ plume: 0.8, otter: 0.3 }[t.kind] ?? 0.35)), tip };
 }
 
 // ------------------------------------------------------------------ the head
@@ -280,7 +281,10 @@ function head(s, ctx, N) {
   const [cz, cy] = h.eye.centre, ec = place([[cz, cy]])[0], er = h.eye.radius * k;
   const eye = [];
   for (let a = 0; a < 20; a++) eye.push([ec[0] + er * Math.cos((a * Math.PI) / 10), ec[1] + er * Math.sin((a * Math.PI) / 10)]);
-  return [['head', place(h.outline)], ...h.ears.map((e) => ['ear', place(e)]), ...h.nose.map((n) => ['dark', place(n)]), ['dark', eye]];
+  return {
+    parts: [['head', place(h.outline)], ...h.ears.map((e) => ['ear', place(e)]), ...h.nose.map((n) => ['dark', place(n)]), ['dark', eye]],
+    nose: place([h.nose_tip])[0],
+  };
 }
 
 // ------------------------------------------------------------------ the dog
@@ -294,17 +298,102 @@ function build(s, ctx) {
   const far = (dx) => (poly) => poly.map(([x, y]) => [x + dx, y]);
   const parts = [];
   const root = tr.tilt([0.03, 1 - 0.04]);
-  parts.push(['body', tail(s.tail, root)]);
+  const tl = tail(s.tail, root);
+  parts.push(['body', tl.poly]);
   legParts(s.fore, legs.fore).map(far(-0.08 * f.L)).forEach((p) => parts.push(['far', p]));
   legParts(s.hind, legs.hind).map(far(0.07 * f.L)).forEach((p) => parts.push(['far', p]));
   parts.push(['body', tr.poly]);
   legParts(s.hind, legs.hind).forEach((p) => parts.push(['body', p]));
   legParts(s.fore, legs.fore).forEach((p) => parts.push(['body', p]));
-  if (ctx && ctx.head) parts.push(...head(s, ctx, tr.N));
+  const hd = ctx && ctx.head ? head(s, ctx, tr.N) : null;
+  if (hd) parts.push(...hd.parts);
   const problems = [];
   for (const k of ['fore', 'hind'])
     if (legs[k].short > 1e-4) problems.push({ leg: k, short: legs[k].short, text: `${GROUPS[k]} is ${legs[k].short.toFixed(3)} H too short to reach the ground` });
-  return { parts, pivots, joints: { fore: legs.fore.joints, hind: legs.hind.joints }, nape: tr.N, withers: tr.W, problems, frame: f };
+  const toe = (k) => add(legs[k].joints[3], [s[k].foot * 0.55, 0]);
+  const anchors = { rump: tr.R, underRump: tr.Q, loin: tr.U, brisket: tr.B, chest: tr.C, nape: tr.N, throat: tr.T,
+    nose: hd ? hd.nose : null, tailTip: tl.tip, foreToe: toe('fore'), hindToe: toe('hind') };
+  return { parts, pivots, joints: { fore: legs.fore.joints, hind: legs.hind.joints }, nape: tr.N, withers: tr.W, anchors,
+    problems, frame: f };
+}
+
+// ------------------------------------------------------------------ handles: parameters set by dragging a point
+/** Every point of the drawing that can be dragged, and the parameters it sets. A parameter named here is set on the
+ * drawing; the rest (roundness, the widths, the tail's kind and width) only by number. */
+const HANDLES = [
+  { id: 'rump', group: 'trunk', label: 'Rump: the lean', params: [['trunk', 'lean']], at: (b) => b.anchors.rump },
+  { id: 'under-rump', group: 'trunk', label: 'Under the rump: wedge to oblong', params: [['trunk', 'inflate']], at: (b) => b.anchors.underRump },
+  { id: 'loin', group: 'trunk', label: 'Loin: the tuck-up', params: [['trunk', 'tuck']], at: (b) => b.anchors.loin },
+  { id: 'brisket', group: 'trunk', label: 'Brisket: length and depth', params: [['trunk', 'length'], ['trunk', 'depth']], at: (b) => b.anchors.brisket },
+  { id: 'chest', group: 'trunk', label: 'Point of the shoulder: the forechest', params: [['trunk', 'chest']], at: (b) => b.anchors.chest },
+  { id: 'nape', group: 'neck', label: 'Nape: neck angle and length', params: [['neck', 'angle'], ['neck', 'length']], at: (b) => b.anchors.nape },
+  { id: 'throat', group: 'neck', label: 'Throat: neck thickness', params: [['neck', 'thick']], at: (b) => b.anchors.throat },
+  { id: 'nose', group: 'head', label: 'Nose: head size and tilt', params: [['head', 'size'], ['head', 'tilt']], at: (b) => b.anchors.nose, head: true },
+  ...['fore', 'hind'].flatMap((k) => {
+    const [mid, low] = k === 'fore' ? ['Elbow', 'Wrist'] : ['Stifle', 'Hock'];
+    return [
+      { id: `${k}-pivot`, group: k, label: 'Pivot: where the leg hangs from the trunk', params: [[k, 'u'], [k, 'v']], at: (b) => b.joints[k][0] },
+      { id: `${k}-mid`, group: k, label: `${mid}: the two upper sections' lengths`, params: [[k, 'upper'], [k, 'lower']], at: (b) => b.joints[k][1] },
+      { id: `${k}-low`, group: k, label: `${low}: ${k === 'fore' ? 'pastern' : 'hock'} length and slope`, params: [[k, 'pastern'], [k, 'pastern_angle']], at: (b) => b.joints[k][2] },
+      { id: `${k}-foot`, group: k, label: 'Foot: where it stands', params: [[k, 'stance']], at: (b) => b.joints[k][3] },
+      { id: `${k}-toe`, group: k, label: 'Toe: the foot\'s length', params: [[k, 'foot']], at: (b) => b.anchors[`${k}Toe`] },
+    ];
+  }),
+  { id: 'tail', group: 'tail', label: 'Tail tip: angle and length', params: [['tail', 'angle'], ['tail', 'length']], at: (b) => b.anchors.tailTip },
+];
+const SPEC = Object.fromEntries(PARAMS.map((p) => [`${p[0]}.${p[1]}`, p]));
+
+/** The handles of a built shape, each with its point; the nose only when the head was drawn. */
+function handles(built) {
+  return HANDLES.filter((h) => h.at(built)).map(({ at, ...h }) => ({ ...h, point: at(built) }));
+}
+
+/** Drag a handle to a target point: the shape's parameters for that handle are solved so the handle lands as near the
+ * target as their ranges allow (damped least squares on the drawing itself, so any handle works the same way). The
+ * shape is changed in place and returned. */
+function dragHandle(s, ctx, id, target, iterations = 12) {
+  const h = HANDLES.find((x) => x.id === id);
+  if (!h) throw new Error(`no handle ${id}`);
+  const c = h.head ? ctx : null;
+  const specs = h.params.map(([g, k]) => SPEC[`${g}.${k}`]);
+  const get = () => h.params.map(([g, k]) => s[g][k]);
+  const set = (x) => h.params.forEach(([g, k], i) => { s[g][k] = clamp(x[i], specs[i][3], specs[i][4]); });
+  const at = () => h.at(build(s, c));
+  let x = get(), p = at();
+  for (let it = 0; it < iterations; it++) {
+    const r = sub(target, p);
+    if (len(r) < 1e-5) break;
+    const J = specs.map((sp, i) => {                         // each parameter's pull on the point, by a small step
+      const d = (sp[4] - sp[3]) * 1e-4, y = x.slice();
+      y[i] = x[i] + (x[i] + d <= sp[4] ? d : -d);
+      set(y);
+      const q = at();
+      set(x);
+      return mul(sub(q, p), 1 / (y[i] - x[i]));
+    });
+    let step;
+    if (J.length === 1) {
+      const jj = J[0][0] ** 2 + J[0][1] ** 2;
+      step = [jj > 1e-12 ? (J[0][0] * r[0] + J[0][1] * r[1]) / jj : 0];
+    } else {                                                 // (JtJ + l I) step = Jt r, scaled per parameter
+      const a = J[0][0] ** 2 + J[0][1] ** 2, d = J[1][0] ** 2 + J[1][1] ** 2, b = J[0][0] * J[1][0] + J[0][1] * J[1][1];
+      const l = 1e-6 * (a + d) + 1e-12;
+      const g0 = J[0][0] * r[0] + J[0][1] * r[1], g1 = J[1][0] * r[0] + J[1][1] * r[1];
+      const det = (a + l) * (d + l) - b * b;
+      step = det > 1e-18 ? [((d + l) * g0 - b * g1) / det, ((a + l) * g1 - b * g0) / det] : [0, 0];
+    }
+    const before = len(r);
+    let t = 1, tried = 0;
+    for (; tried < 6; tried++, t /= 2) {                     // a shorter step when the full one overshoots
+      set(x.map((v, i) => v + t * step[i]));
+      const q = at();
+      if (len(sub(target, q)) < before) { p = q; break; }
+    }
+    if (tried === 6) { set(x); break; }
+    x = get();
+  }
+  h.params.forEach(([g, k], i) => { s[g][k] = r4(clamp(s[g][k], specs[i][3], specs[i][4])); });
+  return s;
 }
 
 /** The leg's upper sections stretched or shrunk together, keeping their ratio, so the foot just reaches the ground
@@ -390,4 +479,4 @@ function validate(s) {
   return bad;
 }
 
-export { SCHEMA, PARAMS, GROUPS, TAILS, build, defaults, fitLeg, validate, frame, pivotAt, rot, headScale };
+export { SCHEMA, PARAMS, GROUPS, TAILS, HANDLES, build, defaults, fitLeg, validate, frame, pivotAt, rot, headScale, handles, dragHandle };

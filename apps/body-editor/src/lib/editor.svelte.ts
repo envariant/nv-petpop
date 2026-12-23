@@ -9,6 +9,11 @@ import type { Breed, BreedData, Entry, Filter, Verdict, Version } from './types'
 type Leg = 'fore' | 'hind';
 /** How much each leg's upper joint bends when "Fit to the ground" stretches it. */
 const FIT_BEND: Record<Leg, number> = { fore: 0.97, hind: 0.88 };
+const SLIDERS = 'body-editor-sliders';
+/** which handle sets each parameter, "group.key" to handle id */
+export const HANDLE_OF: Record<string, string> = Object.fromEntries(
+  BS.HANDLES.flatMap((h) => h.params.map(([g, k]) => [`${g}.${k}`, h.id])),
+);
 
 export class Editor {
   me = $state<string | null>(null);
@@ -26,6 +31,10 @@ export class Editor {
   /** a message under the review buttons: a draft or version the server refused */
   message = $state('');
   show = $state({ joints: true, start: false, ghosts: false });
+  /** the handle under the pointer, on the drawing or in the parameters: both light it up */
+  hot = $state<string | null>(null);
+  /** the sections whose drag-set parameters show their sliders too (by default only the drawing sets them) */
+  sliders = $state<Record<string, boolean>>(JSON.parse(localStorage.getItem(SLIDERS) ?? '{}'));
   /** bumped when the view should be framed afresh: another breed, a version shown, the starting shape */
   reframe = $state(0);
 
@@ -228,33 +237,19 @@ export class Editor {
     this.busy = false;
   }
 
+  toggleSliders(g: Group): void {
+    this.sliders = { ...this.sliders, [g]: !this.sliders[g] };
+    localStorage.setItem(SLIDERS, JSON.stringify(this.sliders));
+  }
+
   // ---------------------------------------------------------------- dragging on the stage
-  /** a handle dragged to p (in H): the nape sets the neck, a pivot its place in the trunk, a foot the stance */
-  drag(handle: string, p: [number, number]): void {
+  /** a handle dragged to p (in H): its parameters are solved on a copy, then only they are written back */
+  drag(id: string, p: [number, number]): void {
     const S = this.shape;
-    const built = this.built;
-    if (!S || !built) return;
-    const lim = (g: Group, k: string, v: number) => {
-      const s = BS.PARAMS.find((x) => x[0] === g && x[1] === k)!;
-      return Math.min(s[4], Math.max(s[3], v));
-    };
-    const f = BS.frame(S.trunk);
-    const W = f.W;
-    if (handle === 'nape') {
-      const d = [p[0] - W[0], p[1] - W[1]];
-      S.neck.angle = +lim('neck', 'angle', (Math.atan2(d[1], d[0]) * 180) / Math.PI).toFixed(1);
-      S.neck.length = +lim('neck', 'length', Math.hypot(d[0], d[1])).toFixed(3);
-    } else {
-      const [leg, what] = handle.split('-') as [Leg, 'pivot' | 'foot'];
-      if (what === 'foot') S[leg].stance = +lim(leg, 'stance', p[0] - built.joints[leg][0][0]).toFixed(3);
-      else {
-        const q = BS.rot(p, W, -(S.trunk.lean * Math.PI) / 180);
-        const top = f.top(q[0]);
-        const bot = f.bottom(q[0]);
-        S[leg].u = +lim(leg, 'u', q[0] / f.L).toFixed(3);
-        S[leg].v = +lim(leg, 'v', (q[1] - bot) / Math.max(top - bot, 1e-6)).toFixed(3);
-      }
-    }
+    const h = BS.HANDLES.find((x) => x.id === id);
+    if (!S || !h || !this.breed) return;
+    const solved = BS.dragHandle($state.snapshot(S) as Shape, this.breed.ctx, id, p);
+    for (const [g, k] of h.params) (S[g] as Record<string, number>)[k] = (solved[g] as Record<string, number>)[k];
     this.changed();
   }
 }
