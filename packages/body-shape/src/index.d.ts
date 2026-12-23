@@ -1,4 +1,4 @@
-// Types for index.js: a dog's side view from a few parameters (schema body-shape-3).
+// Types for index.js: a dog's side view from a few parameters (schema body-shape-4).
 export type Point = [number, number];
 export type Part = 'far' | 'body' | 'head' | 'ear' | 'dark';
 export type TailKind = 'bob' | 'curled' | 'sickle' | 'plume' | 'sabre' | 'whip' | 'otter';
@@ -13,7 +13,7 @@ export interface Leg {
   pastern: number; pastern_w: number; pastern_angle: number; foot: number; stance: number;
 }
 export interface Shape {
-  schema: 'body-shape-3';
+  schema: 'body-shape-4';
   /** the height at the withers in cm: the whole dog scales with it */
   size: { height: number };
   trunk: { length: number; depth: number; inflate: number; tuck: number; lean: number; round: number; chest: number };
@@ -80,7 +80,7 @@ export interface Handle {
   pivot?: boolean;
 }
 
-export const SCHEMA: 'body-shape-3';
+export const SCHEMA: 'body-shape-4';
 export const PARAMS: Param[];
 export const GROUPS: Record<Group, string>;
 export const TAILS: TailKind[];
@@ -101,9 +101,9 @@ export function handleRange(shape: Shape, ctx: Context | null, id: string, n?: n
 };
 /** Solve the handle's parameters so it lands as near the target as their ranges allow; changes the shape in place. */
 export function dragHandle(shape: Shape, ctx: Context | null, id: string, target: Point, iterations?: number): Shape;
-/** A shape in the current schema: a body-shape-1 shape (no size) takes the breed's standard height, and an older
- * shape's head meets its neck where it always did. */
-export function upgrade<T>(shape: T, heightCm: number): T extends { schema: 'body-shape-1' | 'body-shape-2' } ? Shape : T;
+/** A shape in the current schema: a body-shape-1 shape (no size) takes the breed's standard height; a 1 or 2 shape's
+ * head takes the pivot that puts it where it sat; a 3 shape's pivot moves to the neck's new point. */
+export function upgrade<T>(shape: T, heightCm: number): T extends { schema: 'body-shape-1' | 'body-shape-2' | 'body-shape-3' } ? Shape : T;
 /** Where the body meets the legs, in H: the brisket and the loin. */
 export function levels(built: Built): { brisket: number; loin: number };
 /** The brisket or loin moved to height y (in H) by the depth or the tuck-up, both legs refitted to the ground. */

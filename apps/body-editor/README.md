@@ -67,10 +67,10 @@ Give each reviewer their own name and a long password (`make body-editor-user NA
   standard's when they differ.
 - Every value has a handle on the drawing (`HANDLES` in packages/body-shape): the rump, the loin, the brisket and the
   point of the shoulder; the throat; the neck's length (an arrow along the neck); the head's eye (swings the head
-  about the withers: the neck's angle); the head's pivot (a ring with a cross on the neck's apex, the peak of the
-  trunk-and-neck outline as drawn, which the head turns about; the apex comes from the neck's shape alone, so
-  dragging the pivot slides the head over it, the neck unchanged, and whichever point of the head is then on the apex
-  is its new pivot; while dragging, the area of the head the pivot can be is outlined); the nose; each leg's
+  about the withers: the neck's angle); the head's pivot (a ring with a cross on the neck's pivot point, a quarter
+  of the neck's thickness in from the middle of its flat end, which the head turns about; that point comes from the
+  neck's shape alone, so dragging the pivot slides the head over it, the neck unchanged, and whichever point of the
+  head is then on it is its new pivot; while dragging, the area of the head the pivot can be is outlined); the nose; each leg's
   pivot, elbow or stifle, wrist or hock, foot and toe; the tail's tip. Dragging one solves just its own values so the
   point lands where it is dropped (within their ranges). Each width is a two-headed arrow on its section's centre
   line (the line joining its joints), pulled across it: outward (the fore leg's front, the hind leg's back, the

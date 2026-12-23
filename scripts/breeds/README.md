@@ -80,7 +80,7 @@ is already a version can be marked only with the other verdict than its newest v
 it back) as the next version, with no change. Clicking a version shows it; changing it and marking it records the next
 version after the latest. Edits between versions are the breed's draft, kept as they are made.
 
-The shape is a few parameters, schema `body-shape-3`, drawn by [packages/body-shape](../../packages/body-shape): the
+The shape is a few parameters, schema `body-shape-4`, drawn by [packages/body-shape](../../packages/body-shape): the
 only geometry, which the app imports and the server runs through node (`node packages/body-shape/src/cli.js < breeds.json`). In units of the height at the
 withers:
 
@@ -91,10 +91,12 @@ withers:
 - neck: its angle and length from the withers to the nape, and its thickness there. The neck does not turn with the
   lean, so the lean sets how high the back sits against the nape.
 - head: the breed's mesh outline at its researched size, times a size; its tilt; its pivot, the point of the head
-  that sits on the neck's apex (the middle of the trunk-and-neck outline's rounded corner at the nape, so it follows
-  from the neck's shape) and that the head tilts about: from the back of the skull (0) to the nose (1), and below or above the
-  eye in head depths (body-shape-1 and -2 had none; `upgrade` gives them the point they always used, 0.22 and
-  -0.12, so they draw the same).
+  that sits on the neck's pivot point (a quarter of the neck's thickness in from the middle of its flat end, the side
+  from the nape to the throat, so it follows from the neck's shape) and that the head tilts about: from the back of
+  the skull (0) to the nose (1), and below or above the eye in head depths. It starts at 0.33 and -0.39, the point
+  of the head that sat there in every breed's starting shape before the pivot could move (the median). `upgrade`
+  gives body-shape-1 and -2 shapes that, so their heads sit about where they did, and moves a body-shape-3 shape's
+  pivot (then on the neck's top corner) by the difference.
 - each leg: a pivot fixed in the trunk, (u, v) from the rump to the brisket and the underline to the topline, so it
   moves with the trunk; three sections (fore: upper arm, forearm, pastern; hind: thigh, second thigh, hock) and a
   foot, each with a length and a width (the foot's back sits at the pastern's back, so a longer foot reaches only

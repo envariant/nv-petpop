@@ -5,7 +5,7 @@
     npm run start -w @petpop/body-editor        # the app built, served by this alone on :8766 (make body-editor-start)
     .venv/bin/python apps/body-editor/server/body_editor.py adduser NAME    # a reviewer (asks for a password)
 
-Each breed is drawn in primitives from a few parameters (schema body-shape-3, packages/body-shape, the one geometry
+Each breed is drawn in primitives from a few parameters (schema body-shape-4, packages/body-shape, the one geometry
 the app draws with and this runs through node). A breed starts from its fitted proportions (dog_body_proportions.json)
 and head (dog_head_profiles.json, dog_head_scale.json).
 
@@ -49,9 +49,12 @@ VERSIONS = BREEDS / "dog_body_versions.json"
 STATE = REPO / "var/body-editor"                    # users.json and secret.key: never committed
 # the reference cut-outs of each breed's side-view photographs (scripts/breeds/reference_library.py); not committed
 LIBRARY = REPO / "var/imports/breed-profiles/library"
-SHAPE_SCHEMA = "body-shape-3"
-OLD_SHAPE_SCHEMAS = ("body-shape-1", "body-shape-2")   # 1: no size (its height was the breed's standard); 2: no head pivot
-HEAD_PIVOT = {"pivot_x": 0.22, "pivot_y": -0.12}       # where a body-shape-2 head met its neck
+SHAPE_SCHEMA = "body-shape-4"
+# 1: no size (its height was the breed's standard); 2: no head pivot; 3: the pivot on the neck's top corner
+OLD_SHAPE_SCHEMAS = ("body-shape-1", "body-shape-2", "body-shape-3")
+HEAD_PIVOT = {"pivot_x": 0.33, "pivot_y": -0.39}       # the pivot that puts a 1 or 2 shape's head where it sat
+PIVOT_3_TO_4 = {"pivot_x": 0.11, "pivot_y": -0.27}     # a 3 shape's pivot, moved to where the neck now meets the head
+PIVOT_RANGE = {"pivot_x": (0.0, 0.8), "pivot_y": (-1.0, 0.6)}
 TAILS = {"bob", "curled", "sickle", "plume", "sabre", "whip", "otter"}
 GROUP_KEYS = {"size", "trunk", "neck", "head", "fore", "hind", "tail"}
 VERDICTS = {"right", "fix"}
@@ -234,14 +237,21 @@ def same_shape(a: dict, b: dict) -> bool:
 
 def upgrade(shape, height_cm: float):
     """An older shape in the current schema, as the package's upgrade() makes it: a body-shape-1 shape (from before
-    the height could change) at the breed's standard height; a body-shape-1 or -2 shape (from before the head had a
-    pivot) with its head meeting the neck where it always did. A copy; anything else is returned as it is."""
+    the height could change) at the breed's standard height; a 1 or 2 shape (from before the head had a pivot) with
+    the pivot that puts its head where it sat; a 3 shape's own pivot moved to where the neck now meets the head. A
+    copy; anything else is returned as it is."""
     if not isinstance(shape, dict) or shape.get("schema") not in OLD_SHAPE_SCHEMAS:
         return shape
     size = shape.get("size")
     if shape["schema"] == "body-shape-1":
         size = {"height": round(min(110.0, max(10.0, height_cm)) * 2) / 2}
-    head = {**HEAD_PIVOT, **shape["head"]} if isinstance(shape.get("head"), dict) else shape.get("head")
+    head = shape.get("head")
+    if isinstance(head, dict):
+        if shape["schema"] == "body-shape-3":
+            head = {**head, **{k: round(min(PIVOT_RANGE[k][1], max(PIVOT_RANGE[k][0], head[k] + d)), 4)
+                               for k, d in PIVOT_3_TO_4.items() if isinstance(head.get(k), (int, float))}}
+        else:
+            head = {**head, **HEAD_PIVOT}
     return {**shape, "schema": SHAPE_SCHEMA, "size": size, "head": head}
 
 

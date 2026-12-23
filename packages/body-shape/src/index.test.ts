@@ -10,7 +10,7 @@ const scale = data('dog_head_scale.json').breeds;
 const ctx = (id: string): Context => ({ head: heads[id], headLengthCm: scale[id].head_cm.length,
   headSeen: (fits[id].head_seen as number) ?? 1, heightCm: fits[id].height_cm });
 
-describe('body-shape-3', () => {
+describe('body-shape-4', () => {
   it('starts every breed valid, standing, with every part', () => {
     for (const id of Object.keys(fits)) {
       const s = defaults(fits[id], ctx(id));
@@ -80,7 +80,7 @@ describe('body-shape-3', () => {
     const { size: _size, ...rest } = s;
     const old = { ...rest, schema: 'body-shape-1' as const };
     const up = upgrade(old, 57.2);
-    expect(up.schema).toBe('body-shape-3');
+    expect(up.schema).toBe('body-shape-4');
     expect(up.size.height).toBe(57);
     expect(validate(up)).toEqual([]);
     expect(old).not.toHaveProperty('size');
@@ -91,6 +91,11 @@ describe('body-shape-3', () => {
     const up2 = upgrade(two, 99);
     expect(up2.size.height).toBe(s.size.height);
     expect(JSON.stringify(build(up2, ctx('labrador')).parts)).toBe(JSON.stringify(build(s, ctx('labrador')).parts));
+    // a body-shape-3 shape keeps its own pivot, moved to where the neck now meets it
+    const three = upgrade({ ...s, schema: 'body-shape-3' as const, head: { ...s.head, pivot_x: 0.3, pivot_y: -0.1 } }, 99);
+    expect(three.schema).toBe('body-shape-4');
+    expect(three.head.pivot_x).toBeCloseTo(0.41, 9);
+    expect(three.head.pivot_y).toBeCloseTo(-0.37, 9);
   });
   it('moves the brisket and the loin to a height, the feet staying on the ground', () => {
     for (const id of ['labrador', 'dachshund', 'great_dane', 'pug', 'greyhound']) {
@@ -143,13 +148,16 @@ describe('body-shape-3', () => {
     expect(validate(p)).toEqual([]);
     expect(p.head.pivot_x).toBe(0.8);
   });
-  it('pivots the head on the neck\'s apex, and the pivot handle slides the head over it, the neck unchanged', () => {
+  it('pivots the head in from the middle of the neck\'s flat end, and the pivot handle slides the head, the neck unchanged', () => {
     for (const id of ['labrador', 'pug', 'great_dane', 'greyhound']) {
       const c = ctx(id), s = defaults(fits[id], c), b = build(s, c);
       const partOf = (x: ReturnType<typeof build>, part: string) => x.parts.find(([p]) => p === part)![1];
-      // the apex is on the trunk-and-neck outline, at its rounded corner by the nape, inside the corner's point
-      const ap = b.anchors.nape;
-      expect(Math.min(...b.regions.trunk[0].map((q) => Math.hypot(q[0] - ap[0], q[1] - ap[1]))), id).toBeLessThan(0.01);
+      // the apex sits a quarter of the neck's thickness in from the middle of its flat end, along the normal
+      const na = (s.neck.angle * Math.PI) / 180, dir = [Math.cos(na), Math.sin(na)];
+      const N = [b.withers[0] + dir[0] * s.neck.length, b.withers[1] + dir[1] * s.neck.length], T = b.anchors.throat;
+      const mid = [(N[0] + T[0]) / 2, (N[1] + T[1]) / 2], ap = b.anchors.nape;
+      expect(ap[0], id).toBeCloseTo(mid[0] - dir[0] * 0.25 * s.neck.thick, 9);
+      expect(ap[1], id).toBeCloseTo(mid[1] - dir[1] * 0.25 * s.neck.thick, 9);
       // drag the pivot handle: the head follows the pointer, the neck stays, the apex stays
       const h = handles(b).find((x) => x.id === 'head-pivot')!;
       const before = partOf(b, 'head'), body = JSON.stringify(b.regions.trunk);

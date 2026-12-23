@@ -1,10 +1,11 @@
-// A dog's side view from a few parameters (schema body-shape-3): the one geometry the body editor draws
+// A dog's side view from a few parameters (schema body-shape-4): the one geometry the body editor draws
 // (apps/body-editor) and the scripts read (node packages/body-shape/src/cli.js < input.json). Plain JavaScript, no
 // dependencies, browser or node; its types are in index.d.ts.
 //
 // Units: the height at the withers is 1 (H); x points to the nose, y up, the ground at y = 0, the rump at x = 0.
 // size.height is that height in cm (body-shape-2; a body-shape-1 shape had none and took its breed's standard): it
-// scales the whole dog, head and all, and nothing else depends on it. body-shape-3 added the head's pivot (below).
+// scales the whole dog, head and all, and nothing else depends on it. body-shape-3 added the head's pivot (below), and
+// body-shape-4 moved the point of the neck it sits on to where it is now.
 //
 // The trunk is one primitive, trunk and neck together: a rounded polygon from the rump over the withers up the neck
 // to the nape, down the throat and the chest to the brisket, back along the underline and up the rear.
@@ -19,14 +20,20 @@
 // vertical, and the two upper sections bend to meet it, the elbow back, the stifle forward. A leg too short to
 // reach the ground hangs straight, and says by how much.
 // The head is the breed's own mesh outline at its researched length (times size), tilted about its pivot, which sits
-// on the neck's apex: the peak of the trunk-and-neck outline at the nape as drawn (the middle of that rounded
-// corner), so it follows from the neck's shape alone. Which point of the head that is, is (pivot_x, pivot_y): pivot_x from the
+// on the neck's apex: in from the middle of the neck's flat end (the side from the nape to the throat) along its
+// normal, by a quarter of the neck's thickness (NECK_IN), inside the neck, so it follows from the neck's shape alone. Which point of the head that is, is (pivot_x, pivot_y): pivot_x from the
 // back of the skull (0) to the nose (1), pivot_y below (-) or above the eye's centre in head depths; moving it
 // slides the head over the apex, the neck unchanged.
-const SCHEMA = 'body-shape-3';
-const OLD_SCHEMAS = ['body-shape-1', 'body-shape-2'];
-/** where a body-shape-2 head met its neck: a little ahead of the back of the skull, under the eye */
-const PIVOT = { pivot_x: 0.22, pivot_y: -0.12 };
+const SCHEMA = 'body-shape-4';
+const OLD_SCHEMAS = ['body-shape-1', 'body-shape-2', 'body-shape-3'];
+/** how far the head's pivot sits in from the middle of the neck's flat end, along its normal, in neck thicknesses */
+const NECK_IN = 0.25;
+/** the head's pivot to start from: the point of the head that sat on the middle of the neck's end in the breeds'
+ * starting shapes before the pivot could move (the median over every breed; half of them within 0.04 and 0.12) */
+const PIVOT = { pivot_x: 0.33, pivot_y: -0.39 };
+/** a body-shape-3 pivot was the point of the head on the neck's top corner, about this far back and up of the one
+ * now on the neck */
+const PIVOT_3_TO_4 = { pivot_x: 0.11, pivot_y: -0.27 };
 const TAILS = ['bob', 'curled', 'sickle', 'plume', 'sabre', 'whip', 'otter'];
 
 // Every parameter: group, key, label, min, max, step, unit (H: a fraction of the height, shown in cm too).
@@ -100,8 +107,7 @@ function bezier(p0, p1, p2, n) {
 }
 
 /** A polygon with bowed sides and rounded corners: side i runs from corner i to corner i + 1 through through[i];
- * corner i is rounded off as an arc of about radius[i], tangent to both sides. The outline's points, and `peaks`:
- * each corner's arc at its middle, the corner as drawn. */
+ * corner i is rounded off as an arc of about radius[i], tangent to both sides. */
 function roundedPolygon(corners, through, radius, n = 10) {
   const m = corners.length;
   const sides = corners.map((c, i) => bezier(c, through[i], corners[(i + 1) % m], 48));
@@ -121,7 +127,7 @@ function roundedPolygon(corners, through, radius, n = 10) {
     const t = (s - a[k - 1]) / Math.max(a[k] - a[k - 1], 1e-9);
     return [add(sides[i][k - 1], mul(d, t)), unit(d)];
   };
-  const pts = [], peaks = [];
+  const pts = [];
   for (let i = 0; i < m; i++) {
     const j = (i + 1) % m;
     sides[i].forEach((p, k) => { if (arcs[i][k] > cut[i] && arcs[i][k] < total[i] - cut[j]) pts.push(p); });
@@ -130,13 +136,12 @@ function roundedPolygon(corners, through, radius, n = 10) {
     const turn = Math.acos(clamp(d0[0] * d3[0] + d0[1] * d3[1], -1, 1));
     const h = (4 / 3) * Math.tan(turn / 4) * len(sub(p3, p0)) / (2 * Math.max(Math.sin(turn / 2), 1e-6));
     const p1 = add(p0, mul(d0, h)), p2 = sub(p3, mul(d3, h));
-    peaks[j] = [(p0[0] + 3 * p1[0] + 3 * p2[0] + p3[0]) / 8, (p0[1] + 3 * p1[1] + 3 * p2[1] + p3[1]) / 8];
     for (let k = 0; k < n; k++) {
       const t = k / (n - 1), a = (1 - t) ** 3, b = 3 * (1 - t) ** 2 * t, c = 3 * (1 - t) * t * t, d = t ** 3;
       pts.push([a * p0[0] + b * p1[0] + c * p2[0] + d * p3[0], a * p0[1] + b * p1[1] + c * p2[1] + d * p3[1]]);
     }
   }
-  return Object.assign(pts, { peaks });
+  return pts;
 }
 
 /** How far each leg section's sides bow out at its middle, as a share of its mean width: most on the thigh and the
@@ -250,8 +255,8 @@ function trunk(s, f) {
     [R, W, N, T, B, Q],
     [back, crest, lerp(N, T, 0.5), lerp(front, C, 0.3), U, P],
     [0.03 + 0.12 * r, 0.12 + 0.1 * r, s.neck.thick * 0.3, s.neck.thick * 0.3, 0.05 + 0.14 * r, 0.03 + 0.15 * r * (0.4 + f.i)]);
-  // the apex: the neck's peak as drawn, the middle of its rounded corner at the nape, where the head pivots
-  const apex = poly.peaks[2];
+  // the apex, where the head pivots: in from the middle of the neck's flat end (nape to throat) along its normal
+  const apex = sub(lerp(N, T, 0.5), mul(dir, NECK_IN * s.neck.thick));
   return { poly, R, W, N, T, B, Q, C, U, tilt, apex };
 }
 
@@ -606,15 +611,11 @@ function defaults(fit, ctx) {
     const back = rot([(nape[0] - tz) * k, (nape[1] - ty) * k], [0, 0], rad(s.head.tilt));
     const want = add(nose, back), W = [0.8 * L, 1];
     s.neck.thick = r4(clamp(h.depth * k * 0.55, 0.1, 0.6));
-    // the head pivots on the outline's apex, a little short of the neck's corner: reach for it there
-    let end = want;
-    for (let it = 0; it < 4; it++) {
-      const d = sub(end, W);
-      s.neck.angle = r4(clamp((Math.atan2(d[1], d[0]) * 180) / Math.PI, 5, 88));
-      s.neck.length = r4(clamp(len(d), 0.12, 0.8));
-      const tr = trunk(s, f);
-      end = add(want, sub(tr.N, tr.apex));                   // the corner, as far past the apex as it is drawn in
-    }
+    // the head pivots in from the middle of the neck's flat end: in the neck's own frame that point is NECK_IN
+    // thicknesses short of the nape along the neck and half a thickness across it, so the neck that puts it there is exact
+    const t = s.neck.thick, v = sub(want, W), c = t / 2, a = Math.sqrt(Math.max(len(v) ** 2 - c * c, 1e-9));
+    s.neck.angle = r4(clamp(((Math.atan2(v[1], v[0]) + Math.atan2(c, a)) * 180) / Math.PI, 5, 88));
+    s.neck.length = r4(clamp(a + NECK_IN * t, 0.12, 0.8));
   }
   fitLeg(s, 'fore', 0.97);
   fitLeg(s, 'hind', clamp(0.94 - 1.2 * ang, 0.75, 0.95));    // the more angulated, the deeper the stifle bends
@@ -641,7 +642,13 @@ function validate(s) {
 function upgrade(s, heightCm) {
   if (!s || !OLD_SCHEMAS.includes(s.schema)) return s;
   const size = s.schema === 'body-shape-1' ? { height: +(Math.round(clamp(heightCm, 10, 110) * 2) / 2).toFixed(1) } : s.size;
-  return { ...s, schema: SCHEMA, size, head: { ...PIVOT, ...s.head } };
+  let head = { ...s.head, ...PIVOT };                         // 1 and 2: the head where it always sat, near enough
+  if (s.schema === 'body-shape-3') {                         // 3: its own pivot, moved to the neck's new point
+    const [, , , xlo, xhi] = SPEC['head.pivot_x'], [, , , ylo, yhi] = SPEC['head.pivot_y'];
+    head = { ...s.head, pivot_x: r4(clamp(s.head.pivot_x + PIVOT_3_TO_4.pivot_x, xlo, xhi)),
+      pivot_y: r4(clamp(s.head.pivot_y + PIVOT_3_TO_4.pivot_y, ylo, yhi)) };
+  }
+  return { ...s, schema: SCHEMA, size, head };
 }
 
 /** Where the body meets the legs, in H: the brisket (the chest's floor, where the fore leg leaves the body) and the

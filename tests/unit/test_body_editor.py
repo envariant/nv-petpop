@@ -61,7 +61,7 @@ def test_a_leg_too_short_says_so_and_fitting_it_brings_the_foot_down():
 
 
 def test_a_shape_is_checked_before_it_is_kept():
-    shape = {"schema": "body-shape-3", **{g: {"a": 1.0} for g in body_editor.GROUP_KEYS}}
+    shape = {"schema": "body-shape-4", **{g: {"a": 1.0} for g in body_editor.GROUP_KEYS}}
     shape["tail"] = {"kind": "otter", "angle": -10}
     assert body_editor.check_shape(shape) is shape
     for bad in ({**shape, "schema": "x"}, {**shape, "tail": {"kind": "fan"}}, {**shape, "neck": {"angle": "steep"}},
@@ -74,13 +74,16 @@ def test_a_shape_is_checked_before_it_is_kept():
     old = {"schema": "body-shape-1", **{g: {"a": 1.0} for g in body_editor.GROUP_KEYS - {"size"}}}
     old["tail"] = {"kind": "otter", "angle": -10}
     up = body_editor.upgrade(old, 57.2)
-    assert up["schema"] == "body-shape-3" and up["size"] == {"height": 57.0} and "size" not in old
-    assert up["head"] == {"a": 1.0, "pivot_x": 0.22, "pivot_y": -0.12} and "pivot_x" not in old["head"]
+    assert up["schema"] == "body-shape-4" and up["size"] == {"height": 57.0} and "size" not in old
+    assert up["head"] == {"a": 1.0, "pivot_x": 0.33, "pivot_y": -0.39} and "pivot_x" not in old["head"]
     assert body_editor.check_shape(up) is up and body_editor.upgrade(shape, 99) is shape
     # one from before the head had a pivot keeps its height and gains the pivot it always had
     two = {**shape, "schema": "body-shape-2", "size": {"height": 61.5}}
     up2 = body_editor.upgrade(two, 99)
-    assert up2["size"] == {"height": 61.5} and up2["head"]["pivot_x"] == 0.22 and two["schema"] == "body-shape-2"
+    assert up2["size"] == {"height": 61.5} and up2["head"]["pivot_x"] == 0.33 and two["schema"] == "body-shape-2"
+    # one from the first pivot keeps its own, moved to where the neck now meets the head (as the package does)
+    three = {**shape, "schema": "body-shape-3", "head": {"a": 1.0, "pivot_x": 0.3, "pivot_y": -0.1}}
+    assert body_editor.upgrade(three, 99)["head"] == {"a": 1.0, "pivot_x": 0.41, "pivot_y": -0.37}
     # the same shape to 4 places is the same version
     a = json.loads(json.dumps(shape))
     a["neck"]["a"] = 1.00001
