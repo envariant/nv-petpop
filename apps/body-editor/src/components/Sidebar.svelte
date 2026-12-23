@@ -44,6 +44,18 @@
         >
           <span class="w-[26px] flex-none text-right text-xs font-normal text-faint">{b.n}</span>
           <span class="flex-1 overflow-hidden text-ellipsis">{b.label}</span>
+          <!-- a column for the reference photographs: a small photograph where the breed has any -->
+          {const n = $derived(editor.refCounts?.[b.id] ?? 0)}
+          <span class="w-[14px] flex-none text-faint {b.id === editor.cur ? 'text-muted' : ''}"
+            title={n ? `${n} reference photograph${n > 1 ? 's' : ''}` : undefined} data-refs={n || undefined}>
+            {#if n}
+              <svg viewBox="0 0 20 20" class="h-[13px] w-[13px]" fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round" aria-label="{n} reference photograph{n > 1 ? 's' : ''}" role="img">
+                <rect x="2.5" y="3.5" width="15" height="13" rx="1.5" />
+                <path d="m2.5 14 4.5-4.5 3.5 3.5 2.5-2.5 4.5 4.5" />
+              </svg>
+            {/if}
+          </span>
         </button>
         <!-- the version and its mark: open this breed's versions -->
         <button

@@ -103,7 +103,8 @@ Give each reviewer their own name and a long password (`make body-editor-user NA
   - `app.css`: the theme. Every colour is a CSS variable there, used through Tailwind names (`text-muted`,
     `fill-dog-head`, …) set up in `tailwind.config.js`.
 - `scripts/`: `dev.mjs`, `start.mjs` and `python.mjs`, which finds the Python.
-  - Reference photographs (`References`, opened by the photograph icon): every side-view photograph of the breed
+  - Reference photographs (`References`, opened by the photograph icon, which is greyed out and can't be pressed for
+    a breed with none; the breed list marks the breeds that have some with a small photograph): every side-view photograph of the breed
     that passed the side-view checks, cut out and turned to face right, as a row to choose from (the dot marks the
     one the breed's outline was traced from; the choice is remembered for each breed). The chosen one is drawn under
     everything else, scaled from the breed standard's height to the drawing's and slid so its nose meets the
@@ -127,5 +128,6 @@ All under `/api/`, all but `login` signed in (an HttpOnly cookie, 30 days):
 | `GET /api/versions` | every breed's versions and draft |
 | `POST /api/versions/<breed>` `{shape, verdict: right\|fix, notes}` | records the next version; 409 if the shape's newest version already has that verdict |
 | `PUT /api/drafts/<breed>` `{shape \| null, notes}` | keeps the edits between versions |
+| `GET /api/references` | how many reference photographs each breed has (breeds with none left out), for the list's photograph column and the toolbar |
 | `GET /api/references/<breed>` | the breed's reference photographs: where each stands in cm, and its credit; `library: false` when there is no library |
 | `GET /api/references/<breed>/<id>.webp` | one of them, cut out |

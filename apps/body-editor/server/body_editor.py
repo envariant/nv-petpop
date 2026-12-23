@@ -415,6 +415,13 @@ def make_server(versions: Path, port: int, state: Path = STATE, host: str = "127
                 if m.group(1) not in heights or not f.is_file():
                     return self.text(404, "no such reference")
                 return self.send(200, f.read_bytes(), "image/webp", headers={"Cache-Control": "private, max-age=86400"})
+            if p == "/api/references":                  # how many each breed has, for the list and the toolbar
+                if not self.user():
+                    return self.text(401, "sign in")
+                index = library / "index.json"
+                got = json.loads(index.read_text())["breeds"] if index.is_file() else {}
+                counts = {bid: len(got[bid]) for bid in heights if got.get(bid)}
+                return self.send(200, json.dumps({"counts": counts, "library": index.is_file()}).encode())
             if p.startswith("/api/references/"):
                 bid = self.breed(r"/api/references/([a-z0-9_]{1,48})")
                 if not bid:
