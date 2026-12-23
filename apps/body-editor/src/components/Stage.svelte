@@ -227,7 +227,7 @@
   }
   const reading = $derived(
     grabbed && editor.shape
-      ? [...grabbed.params, ...(grabbed.also ?? [])].map(([g, k]) => { const sp = specOf([g, k]); return `${sp[2]} ${value(sp, (editor.shape![g] as Record<string, number>)[k])}`; })
+      ? grabbed.params.map(([g, k]) => { const sp = specOf([g, k]); return `${sp[2]} ${value(sp, (editor.shape![g] as Record<string, number>)[k])}`; })
       : [],
   );
   const dragged = $derived(dragging ? hs.find((h) => h.id === dragging) ?? null : null);

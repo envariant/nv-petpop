@@ -64,7 +64,7 @@ describe('body-shape-3', () => {
           expect(Math.abs(moved - 0.02), `${id} ${h.id}`).toBeLessThan(0.003);
         }
         else expect(miss, `${id} ${h.id}`).toBeLessThan(was);
-        const own = new Set([...h.params, ...(h.also ?? [])].map(([g, k]) => `${g}.${k}`));
+        const own = new Set(h.params.map(([g, k]) => `${g}.${k}`));
         const b = JSON.parse(before);
         for (const [g, k] of PARAMS) if (!own.has(`${g}.${k}`)) expect(s[g][k], `${id} ${h.id} ${g}.${k}`).toBe(b[g][k]);
       }
@@ -112,7 +112,8 @@ describe('body-shape-3', () => {
     const s = defaults(fits.labrador, c);
     for (const h of handles(build(s, c))) {
       const r = handleRange(s, c, h.id, 9);
-      const near = (path: number[][]) => Math.min(...path.map((q) => Math.hypot(q[0] - h.anchor[0], q[1] - h.anchor[1])));
+      const on = h.pivot ? h.point : h.anchor;            // the pivot's reach is where it can sit on the head
+      const near = (path: number[][]) => Math.min(...path.map((q) => Math.hypot(q[0] - on[0], q[1] - on[1])));
       if (h.params.length === 1) expect(r.ends, h.id).not.toBeNull();
       else expect(r.outline!.length, h.id).toBe(36);
       // the handle lies on its own path (a 2-parameter handle on both): within a sampling step of it
@@ -138,26 +139,31 @@ describe('body-shape-3', () => {
     const s = dragHandle(defaults(fits.labrador, c), c, 'neck-length', [10, 10]);
     expect(validate(s)).toEqual([]);
     expect(s.neck.length).toBe(0.9);
-    const p = dragHandle(defaults(fits.labrador, c), c, 'head-pivot', [10, 10]);
+    const p = dragHandle(defaults(fits.labrador, c), c, 'head-pivot', [-10, -10]);   // the head far back: the pivot to the nose
     expect(validate(p)).toEqual([]);
     expect(p.head.pivot_x).toBe(0.8);
   });
-  it('moves the head\'s pivot within the head, the head held still and the neck reaching it', () => {
+  it('pivots the head on the neck\'s apex, and the pivot handle slides the head over it, the neck unchanged', () => {
     for (const id of ['labrador', 'pug', 'great_dane', 'greyhound']) {
       const c = ctx(id), s = defaults(fits[id], c), b = build(s, c);
-      const headOf = (x: ReturnType<typeof build>) => x.parts.find(([p]) => p === 'head')![1];
-      const before = headOf(b), eye = b.anchors.eye!;
-      // the pivot to a point between where it is and the eye
-      const target: [number, number] = [(b.anchors.nape[0] + eye[0]) / 2, (b.anchors.nape[1] + eye[1]) / 2];
-      dragHandle(s, c, 'head-pivot', target);
+      const partOf = (x: ReturnType<typeof build>, part: string) => x.parts.find(([p]) => p === part)![1];
+      // the apex is on the trunk-and-neck outline, at its rounded corner by the nape, inside the corner's point
+      const ap = b.anchors.nape;
+      expect(Math.min(...b.regions.trunk[0].map((q) => Math.hypot(q[0] - ap[0], q[1] - ap[1]))), id).toBeLessThan(0.01);
+      // drag the pivot handle: the head follows the pointer, the neck stays, the apex stays
+      const h = handles(b).find((x) => x.id === 'head-pivot')!;
+      const before = partOf(b, 'head'), body = JSON.stringify(b.regions.trunk);
+      dragHandle(s, c, 'head-pivot', [h.anchor[0] - 0.03, h.anchor[1] + 0.02]);
       const a = build(s, c);
-      expect(Math.hypot(a.anchors.nape[0] - target[0], a.anchors.nape[1] - target[1]), id).toBeLessThan(0.003);
-      const moved = Math.max(...headOf(a).map((q, i) => Math.hypot(q[0] - before[i][0], q[1] - before[i][1])));
-      expect(moved, id).toBeLessThan(0.003);
-      // and the head now tilts about the new pivot: the pivot stays put as the nose rises
+      expect(JSON.stringify(a.regions.trunk), id).toBe(body);
+      expect(a.anchors.nape, id).toEqual(b.anchors.nape);
+      const shift = partOf(a, 'head').map((q, i) => [q[0] - before[i][0], q[1] - before[i][1]]);
+      for (const d of shift) { expect(d[0], id).toBeCloseTo(-0.03, 3); expect(d[1], id).toBeCloseTo(0.02, 3); }
+      // and the head turns about the apex: tilting leaves the head's point on it where it was
+      const eyeBefore = a.anchors.eye!, r0 = Math.hypot(eyeBefore[0] - a.anchors.nape[0], eyeBefore[1] - a.anchors.nape[1]);
       s.head.tilt += 10;
-      const t = build(s, c).anchors.nape;
-      expect(Math.hypot(t[0] - a.anchors.nape[0], t[1] - a.anchors.nape[1]), id).toBeLessThan(1e-9);
+      const t = build(s, c), e = t.anchors.eye!;
+      expect(Math.hypot(e[0] - t.anchors.nape[0], e[1] - t.anchors.nape[1]), id).toBeCloseTo(r0, 9);
     }
   });
   it('is quick enough to follow the pointer', () => {

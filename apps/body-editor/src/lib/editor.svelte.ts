@@ -373,7 +373,7 @@ export class Editor {
     const h = BS.HANDLES.find((x) => x.id === id);
     if (!S || !h || !this.breed) return;
     const solved = BS.dragHandle($state.snapshot(S) as Shape, this.breed.ctx, id, p);
-    for (const [g, k] of [...h.params, ...(h.also ?? [])]) (S[g] as Record<string, number>)[k] = (solved[g] as Record<string, number>)[k];
+    for (const [g, k] of h.params) (S[g] as Record<string, number>)[k] = (solved[g] as Record<string, number>)[k];
     this.changed();
   }
 }

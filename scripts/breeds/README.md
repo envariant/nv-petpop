@@ -91,7 +91,8 @@ withers:
 - neck: its angle and length from the withers to the nape, and its thickness there. The neck does not turn with the
   lean, so the lean sets how high the back sits against the nape.
 - head: the breed's mesh outline at its researched size, times a size; its tilt; its pivot, the point of the head
-  the nape sits on and the head tilts about: from the back of the skull (0) to the nose (1), and below or above the
+  that sits on the neck's apex (the middle of the trunk-and-neck outline's rounded corner at the nape, so it follows
+  from the neck's shape) and that the head tilts about: from the back of the skull (0) to the nose (1), and below or above the
   eye in head depths (body-shape-1 and -2 had none; `upgrade` gives them the point they always used, 0.22 and
   -0.12, so they draw the same).
 - each leg: a pivot fixed in the trunk, (u, v) from the rump to the brisket and the underline to the topline, so it

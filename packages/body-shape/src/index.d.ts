@@ -75,10 +75,9 @@ export interface Handle {
   /** drawn as a small picture of its value instead of an arrow */
   glyph?: 'inflate';
   head?: boolean;
-  /** the head's pivot: dragging it moves the pivot within the head and the neck to it, the head held still */
+  /** the head's pivot, drawn on the neck's apex: dragging it slides the head over the apex (the neck unchanged), so
+   * the head follows the pointer and the point of the head on the apex is the new pivot */
   pivot?: boolean;
-  /** parameters a drag changes besides its own (the pivot's: the neck's angle and length, so the head stays put) */
-  also?: [Group, string][];
 }
 
 export const SCHEMA: 'body-shape-3';

@@ -18,10 +18,11 @@
 // stands on the ground at `stance` from the pivot; the pastern (or hock) rises from it at its angle from the
 // vertical, and the two upper sections bend to meet it, the elbow back, the stifle forward. A leg too short to
 // reach the ground hangs straight, and says by how much.
-// The head is the breed's own mesh outline at its researched length (times size), tilted about its pivot: the point
-// of the head the neck's peak (the nape) reaches, (pivot_x, pivot_y): pivot_x from the back of the skull (0) to the
-// nose (1), pivot_y below (-) or above the eye's centre in head depths. It sits on the nape, so moving it within
-// the head moves where the neck ends, and the head with it, unless the neck is set to reach it (dragHandle does).
+// The head is the breed's own mesh outline at its researched length (times size), tilted about its pivot, which sits
+// on the neck's apex: the peak of the trunk-and-neck outline at the nape as drawn (the middle of that rounded
+// corner), so it follows from the neck's shape alone. Which point of the head that is, is (pivot_x, pivot_y): pivot_x from the
+// back of the skull (0) to the nose (1), pivot_y below (-) or above the eye's centre in head depths; moving it
+// slides the head over the apex, the neck unchanged.
 const SCHEMA = 'body-shape-3';
 const OLD_SCHEMAS = ['body-shape-1', 'body-shape-2'];
 /** where a body-shape-2 head met its neck: a little ahead of the back of the skull, under the eye */
@@ -99,7 +100,8 @@ function bezier(p0, p1, p2, n) {
 }
 
 /** A polygon with bowed sides and rounded corners: side i runs from corner i to corner i + 1 through through[i];
- * corner i is rounded off as an arc of about radius[i], tangent to both sides. */
+ * corner i is rounded off as an arc of about radius[i], tangent to both sides. The outline's points, and `peaks`:
+ * each corner's arc at its middle, the corner as drawn. */
 function roundedPolygon(corners, through, radius, n = 10) {
   const m = corners.length;
   const sides = corners.map((c, i) => bezier(c, through[i], corners[(i + 1) % m], 48));
@@ -119,7 +121,7 @@ function roundedPolygon(corners, through, radius, n = 10) {
     const t = (s - a[k - 1]) / Math.max(a[k] - a[k - 1], 1e-9);
     return [add(sides[i][k - 1], mul(d, t)), unit(d)];
   };
-  const pts = [];
+  const pts = [], peaks = [];
   for (let i = 0; i < m; i++) {
     const j = (i + 1) % m;
     sides[i].forEach((p, k) => { if (arcs[i][k] > cut[i] && arcs[i][k] < total[i] - cut[j]) pts.push(p); });
@@ -128,12 +130,13 @@ function roundedPolygon(corners, through, radius, n = 10) {
     const turn = Math.acos(clamp(d0[0] * d3[0] + d0[1] * d3[1], -1, 1));
     const h = (4 / 3) * Math.tan(turn / 4) * len(sub(p3, p0)) / (2 * Math.max(Math.sin(turn / 2), 1e-6));
     const p1 = add(p0, mul(d0, h)), p2 = sub(p3, mul(d3, h));
+    peaks[j] = [(p0[0] + 3 * p1[0] + 3 * p2[0] + p3[0]) / 8, (p0[1] + 3 * p1[1] + 3 * p2[1] + p3[1]) / 8];
     for (let k = 0; k < n; k++) {
       const t = k / (n - 1), a = (1 - t) ** 3, b = 3 * (1 - t) ** 2 * t, c = 3 * (1 - t) * t * t, d = t ** 3;
       pts.push([a * p0[0] + b * p1[0] + c * p2[0] + d * p3[0], a * p0[1] + b * p1[1] + c * p2[1] + d * p3[1]]);
     }
   }
-  return pts;
+  return Object.assign(pts, { peaks });
 }
 
 /** How far each leg section's sides bow out at its middle, as a share of its mean width: most on the thigh and the
@@ -247,7 +250,9 @@ function trunk(s, f) {
     [R, W, N, T, B, Q],
     [back, crest, lerp(N, T, 0.5), lerp(front, C, 0.3), U, P],
     [0.03 + 0.12 * r, 0.12 + 0.1 * r, s.neck.thick * 0.3, s.neck.thick * 0.3, 0.05 + 0.14 * r, 0.03 + 0.15 * r * (0.4 + f.i)]);
-  return { poly, R, W, N, T, B, Q, C, U, tilt };
+  // the apex: the neck's peak as drawn, the middle of its rounded corner at the nape, where the head pivots
+  const apex = poly.peaks[2];
+  return { poly, R, W, N, T, B, Q, C, U, tilt, apex };
 }
 
 // ------------------------------------------------------------------ the legs
@@ -330,26 +335,11 @@ function napeOf(h, hs = PIVOT) {
   return [h.back + hs.pivot_x * (tz - h.back), h.eye.centre[1] + hs.pivot_y * h.depth];
 }
 
-/** Where the head's pivot would sit with these values, the head held where it is now (in H). */
+/** Where the head's pivot would sit with these values, the head held where it is now (in H): its reach on the head. */
 function pivotSpot(s, ctx, N, vals) {
   const h = ctx.head, k = headScale(ctx, s.head.size);
   const now = napeOf(h, s.head), then = napeOf(h, { pivot_x: vals[0], pivot_y: vals[1] });
   return add(N, mul(rot(sub(then, now), [0, 0], rad(s.head.tilt)), k));
-}
-
-/** The head's pivot dragged to the target: it moves within the head, the head stays put, and the neck reaches it. */
-function movePivot(s, ctx, target) {
-  const h = ctx.head, k = headScale(ctx, s.head.size), tilt = rad(s.head.tilt);
-  const f = frame(s.trunk), { N, W } = trunk(s, f);
-  const m = add(napeOf(h, s.head), mul(rot(sub(target, N), [0, 0], -tilt), 1 / k));     // the target in the mesh
-  const [tz] = h.nose_tip;
-  const [, , , xlo, xhi] = SPEC['head.pivot_x'], [, , , ylo, yhi] = SPEC['head.pivot_y'];
-  const to = { pivot_x: r4(clamp((m[0] - h.back) / (tz - h.back), xlo, xhi)), pivot_y: r4(clamp((m[1] - h.eye.centre[1]) / h.depth, ylo, yhi)) };
-  const N2 = pivotSpot(s, ctx, N, [to.pivot_x, to.pivot_y]), d = sub(N2, W);
-  Object.assign(s.head, to);
-  s.neck.angle = r4(clamp((Math.atan2(d[1], d[0]) * 180) / Math.PI, SPEC['neck.angle'][3], SPEC['neck.angle'][4]));
-  s.neck.length = r4(clamp(len(d), SPEC['neck.length'][3], SPEC['neck.length'][4]));
-  return s;
 }
 
 function head(s, ctx, N) {
@@ -385,7 +375,7 @@ function build(s, ctx) {
   parts.push(['body', tr.poly]);
   near.hind.forEach((p) => parts.push(['body', p]));
   near.fore.forEach((p) => parts.push(['body', p]));
-  const hd = ctx && ctx.head ? head(s, ctx, tr.N) : null;
+  const hd = ctx && ctx.head ? head(s, ctx, tr.apex) : null;
   if (hd) parts.push(...hd.parts);
   const problems = [];
   for (const k of ['fore', 'hind'])
@@ -423,11 +413,11 @@ function build(s, ctx) {
     const xs = tl.poly.map((q) => q[0]), top = Math.max(...tl.poly.map((q) => q[1]));
     grips.tailKind = { point: [(Math.min(...xs) + Math.max(...xs)) / 2, top + 0.08], axis: [1, 0] };
   }
-  const anchors = { rump: tr.R, underRump: tr.Q, loin: tr.U, brisket: tr.B, chest: tr.C, nape: tr.N, throat: tr.T,
+  const anchors = { rump: tr.R, underRump: tr.Q, loin: tr.U, brisket: tr.B, chest: tr.C, nape: tr.apex, throat: tr.T,
     nose: hd ? hd.nose : null, eye: hd ? hd.eye : null, tailTip: tl.tip, foreToe: toe('fore'), hindToe: toe('hind') };
   // which outlines are which, front to back, for finding what was pressed: a leg's near and far sections, the tail
   const regions = { fore: [...near.fore, ...away.fore], hind: [...near.hind, ...away.hind], tail: [tl.poly], trunk: [tr.poly] };
-  return { parts, pivots, joints: { fore: legs.fore.joints, hind: legs.hind.joints }, nape: tr.N, withers: tr.W, anchors,
+  return { parts, pivots, joints: { fore: legs.fore.joints, hind: legs.hind.joints }, nape: tr.apex, withers: tr.W, anchors,
     grips, regions, problems, frame: f };
 }
 
@@ -446,7 +436,7 @@ const HANDLES = [
   { id: 'round', group: 'trunk', label: 'Roundness of every corner: up and forward the rounder', params: [['trunk', 'round']], at: (b) => b.grips.round.point, shown: (b) => b.grips.round.centre, axis: (b) => b.grips.round.axis },
   { id: 'neck-length', group: 'neck', label: 'Neck length: along the neck', params: [['neck', 'length']], at: (b) => b.grips.neck.point, axis: (b) => b.grips.neck.axis },
   { id: 'head-swing', group: 'neck', label: 'Head: swing it up or down about the withers (the neck\'s angle)', params: [['neck', 'angle']], at: (b) => b.anchors.eye, head: true },
-  { id: 'head-pivot', group: 'head', label: 'Head pivot: where the neck meets the head, and what it tilts about; the head stays put', params: [['head', 'pivot_x'], ['head', 'pivot_y']], also: [['neck', 'angle'], ['neck', 'length']], at: (b) => (b.anchors.eye ? b.anchors.nape : null), head: true, pivot: true },
+  { id: 'head-pivot', group: 'head', label: 'Head pivot: slide the head over the neck\'s apex, choosing the point it turns about', params: [['head', 'pivot_x'], ['head', 'pivot_y']], at: (b) => b.anchors.eye, shown: (b) => b.anchors.nape, head: true, pivot: true },
   { id: 'throat', group: 'neck', label: 'Throat: neck thickness', params: [['neck', 'thick']], at: (b) => b.anchors.throat },
   { id: 'nose', group: 'head', label: 'Nose: head size and tilt', params: [['head', 'size'], ['head', 'tilt']], at: (b) => b.anchors.nose, head: true },
   ...['fore', 'hind'].flatMap((k) => {
@@ -486,7 +476,7 @@ function handleRange(s, ctx, id, n = 24) {
   const c = h.head ? ctx : null, t = JSON.parse(JSON.stringify(s));
   const specs = h.params.map(([g, k]) => SPEC[`${g}.${k}`]);
   const now = h.params.map(([g, k]) => s[g][k]);
-  const N = h.pivot ? trunk(s, frame(s.trunk)).N : null;    // the pivot: where it can go in the head, held still
+  const N = h.pivot ? trunk(s, frame(s.trunk)).apex : null;  // the pivot: where it can go in the head, held still
   const at = h.pivot ? (vals) => pivotSpot(s, c, N, vals)
     : (vals) => { h.params.forEach(([g, k], i) => { t[g][k] = vals[i]; }); return h.at(build(t, c)); };
   const run = (i, from, to, other) => Array.from({ length: n }, (_, j) => {
@@ -508,7 +498,6 @@ function handleRange(s, ctx, id, n = 24) {
 function dragHandle(s, ctx, id, target, iterations = 12) {
   const h = HANDLES.find((x) => x.id === id);
   if (!h) throw new Error(`no handle ${id}`);
-  if (h.pivot) return ctx && ctx.head ? movePivot(s, ctx, target) : s;
   const c = h.head ? ctx : null;
   const specs = h.params.map(([g, k]) => SPEC[`${g}.${k}`]);
   // a grip counts only its travel along its axis (a width can shift its section a little across the drawing)
@@ -615,10 +604,17 @@ function defaults(fit, ctx) {
     const h = ctx.head, k = headScale(ctx, 1), [tz, ty] = h.nose_tip;
     const nose = [L + fit.nose[0], fit.nose[1]], nape = napeOf(h, s.head);
     const back = rot([(nape[0] - tz) * k, (nape[1] - ty) * k], [0, 0], rad(s.head.tilt));
-    const N = add(nose, back), W = [0.8 * L, 1], d = sub(N, W);
-    s.neck.angle = r4(clamp((Math.atan2(d[1], d[0]) * 180) / Math.PI, 5, 88));
-    s.neck.length = r4(clamp(len(d), 0.12, 0.8));
+    const want = add(nose, back), W = [0.8 * L, 1];
     s.neck.thick = r4(clamp(h.depth * k * 0.55, 0.1, 0.6));
+    // the head pivots on the outline's apex, a little short of the neck's corner: reach for it there
+    let end = want;
+    for (let it = 0; it < 4; it++) {
+      const d = sub(end, W);
+      s.neck.angle = r4(clamp((Math.atan2(d[1], d[0]) * 180) / Math.PI, 5, 88));
+      s.neck.length = r4(clamp(len(d), 0.12, 0.8));
+      const tr = trunk(s, f);
+      end = add(want, sub(tr.N, tr.apex));                   // the corner, as far past the apex as it is drawn in
+    }
   }
   fitLeg(s, 'fore', 0.97);
   fitLeg(s, 'hind', clamp(0.94 - 1.2 * ang, 0.75, 0.95));    // the more angulated, the deeper the stifle bends
