@@ -4,6 +4,7 @@
   import type { Param, Part, Point, Shape } from '@petpop/body-shape';
   import { editor, type ScaleHandle } from '../lib/editor.svelte';
   import PressMenu from './PressMenu.svelte';
+  import KindStrip from './KindStrip.svelte';
   import { smoothPath } from '../lib/smooth';
   import type { Snippet } from 'svelte';
 
@@ -356,11 +357,12 @@
   // moves from where it caught the handle, so nothing jumps
   let offset: Point = [0, 0];
 
-  // the tail's kind: a slider of steps, a kind for every STEP pixels dragged sideways
-  const KIND_STEP = 30;
-  let kindDrag: { x0: number; i0: number } | null = null;
+  // the tail's kind: pressing its slider opens the strip of kinds above it; dragging sideways moves along the strip
+  // (the kind over the finger is chosen), letting go keeps it; a tap leaves the strip open to tap a kind
+  let kindDrag: { x0: number; moved: boolean } | null = null;
+  let strip = $state<{ x: number; y: number; open: boolean } | null>(null);
+  let stripEl: HTMLDivElement | undefined = $state();
   const kindAt = $derived(editor.built?.grips.tailKind?.point ?? null);
-  const kindIndex = $derived(editor.shape ? BS.TAILS.indexOf(editor.shape.tail.kind) : 0);
   /** the tail as it is, fitted into a small box, in screen pixels about the glyph's middle (y down) */
   const tailGlyph = $derived.by(() => {
     const poly = editor.built?.regions.tail[0];
@@ -378,7 +380,9 @@
     e.stopPropagation();
     dragging = name;
     if (name === 'tail-kind') {
-      kindDrag = { x0: e.clientX, i0: kindIndex };
+      kindDrag = { x0: e.clientX, moved: false };
+      const r = (e.currentTarget as Element).getBoundingClientRect(), sr = stage!.getBoundingClientRect();
+      strip = { x: r.left + r.width / 2 - sr.left, y: r.top + r.height / 2 - sr.top, open: false };
       range = null;
       svg?.setPointerCapture(e.pointerId);
       e.preventDefault();
@@ -402,8 +406,13 @@
     if (!dragging && gestureMove(e)) return;
     holdMove(e);
     if (dragging === 'tail-kind' && kindDrag) {
-      const i = Math.min(BS.TAILS.length - 1, Math.max(0, kindDrag.i0 + Math.round((e.clientX - kindDrag.x0) / KIND_STEP)));
-      if (BS.TAILS[i] !== editor.shape?.tail.kind) editor.setTail(BS.TAILS[i]);
+      if (Math.abs(e.clientX - kindDrag.x0) > 6) kindDrag.moved = true;
+      const cells = kindDrag.moved && stripEl ? [...stripEl.querySelectorAll('[role="option"]')] : [];
+      if (cells.length) {
+        const mid = (c: Element) => { const r = c.getBoundingClientRect(); return r.left + r.width / 2; };
+        const i = cells.reduce((b, c, j) => (Math.abs(mid(c) - e.clientX) < Math.abs(mid(cells[b]) - e.clientX) ? j : b), 0);
+        if (BS.TAILS[i] !== editor.shape?.tail.kind) editor.setTail(BS.TAILS[i]);
+      }
     } else if (isScale(dragging)) editor.dragScale(dragging, pointerCm(e)[1] + scaleOff);
     else if (dragging) {
       const at = pointer(e);
@@ -413,6 +422,7 @@
   const drop = (e: PointerEvent) => {
     up(e);
     holdEnd();
+    if (dragging === 'tail-kind' && strip) strip = kindDrag?.moved ? null : { ...strip, open: true };
     dragging = null;
     kindDrag = null;
     range = null;
@@ -457,7 +467,7 @@
   ><title>{label}</title></circle>
 {/snippet}
 
-{#snippet tag(p: Point, lines: string[], k: number, anchor: 'start' | 'middle' | 'end' = 'start', dx = 14, dy = 14, strong = false)}
+{#snippet tag(p: Point, lines: string[], k: number, anchor: 'start' | 'end' = 'start', dx = 14, dy = 14, strong = false)}
   <text
     y={-(p[1] * k) - dy * px}
     transform="scale(1,-1)"
@@ -547,10 +557,7 @@
             {@render handle(h.point, h.id, h.label, k, h.axis, h.glyph === 'inflate' && editor.shape ? inflateGlyph(editor.shape.trunk.inflate) : undefined)}
           {/each}
           {#if kindAt && tailGlyph}
-            {@render handle(kindAt, 'tail-kind', 'Tail shape: drag sideways through the kinds', k, [1, 0], tailGlyph)}
-            {#if dragging === 'tail-kind' && editor.shape}
-              {@render tag(kindAt, [`Tail: ${editor.shape.tail.kind}`, `${kindIndex + 1} of ${BS.TAILS.length}`], k, 'middle', 0, -34, true)}
-            {/if}
+            {@render handle(kindAt, 'tail-kind', 'Tail shape: press to see the kinds, drag along them', k, [1, 0], tailGlyph)}
           {/if}
           <!-- the height scale -->
           <line x1={xs} x2={xs} y1={0} y2={k} stroke-width={px * 2} class="pointer-events-none stroke-pick/50" />
@@ -579,6 +586,9 @@
       style:left="{pressing.x}px" style:top="{pressing.y}px"></div>
   {/if}
   {@render children?.()}
+  {#if strip}
+    <KindStrip x={strip.x} y={strip.y} bounds={{ w: width, h: height }} open={strip.open} bind:el={stripEl} onclose={() => (strip = null)} />
+  {/if}
   {#if menu}
     <PressMenu what={menu.what} x={menu.x} y={menu.y} bounds={{ w: width, h: height }} onclose={() => (menu = null)} />
   {/if}

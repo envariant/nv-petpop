@@ -72,8 +72,10 @@ Give each reviewer their own name and a long password (`make body-editor-user NA
   tail's top) widens; roundness, which rounds every corner, is a diagonal arrow in the trunk's middle, up and forward
   the rounder. Two are shape handles, a small picture of their value between chevrons: wedge to oblong, in the
   trunk's middle under the roundness, a little trunk whose rear deepens as it is pulled toward the rump; and the
-  tail's kind, beside the tail's root on the side the tail is not, the tail as it is, which steps through the seven
-  kinds every 30 pixels dragged sideways, snapping to each. A drag moves a handle by as much as the pointer
+  tail's kind, beside the tail's root on the side the tail is not, the tail as it is. Pressing it opens a strip above
+  it of all seven kinds drawn on this dog, on its own background (`KindStrip`); dragging sideways moves along the
+  strip, the kind over the finger chosen, and letting go keeps it; a tap leaves the strip open, each kind a button,
+  until one is picked or the strip is tapped away. A drag moves a handle by as much as the pointer
   moves from where it caught it, so nothing jumps. Those values show without sliders unless a section's "Show
   sliders" is on. Each handle takes the pointer a little beyond what is drawn. While one is dragged, the drawing
   shows where it can go (`handleRange`: the path from its least to its greatest value, or for a two-value handle the

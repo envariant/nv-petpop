@@ -1,8 +1,9 @@
 <script lang="ts">
   /** What pressing and holding a part offers: the tail's shapes, drawn; a leg's "Fit to the ground". */
   import * as BS from '@petpop/body-shape';
-  import type { Point, Shape, TailKind } from '@petpop/body-shape';
+  import type { Shape, TailKind } from '@petpop/body-shape';
   import { editor } from '../lib/editor.svelte';
+  import { tailPictures } from '../lib/tails';
 
   let { what, x, y, bounds, onclose }: {
     what: 'tail' | 'fore' | 'hind'; x: number; y: number; bounds: { w: number; h: number }; onclose: () => void;
@@ -13,21 +14,7 @@
   const top = $derived(Math.max(8, Math.min(y + 12, bounds.h - (what === 'tail' ? 200 : 110))));
 
   /** each tail kind on this dog, as a small picture */
-  const tails = $derived.by(() => {
-    if (what !== 'tail' || !editor.shape) return [];
-    const base = $state.snapshot(editor.shape) as Shape;
-    return BS.TAILS.map((kind) => {
-      const poly = BS.build({ ...base, tail: { ...base.tail, kind } }, null).regions.tail[0];
-      return { kind, d: fit(poly, 72, 48) };
-    });
-  });
-  function fit(poly: Point[], w: number, h: number): string {
-    const xs = poly.map((p) => p[0]), ys = poly.map((p) => p[1]);
-    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-    const k = Math.min((w - 8) / Math.max(x1 - x0, 1e-6), (h - 8) / Math.max(y1 - y0, 1e-6));
-    const ox = (w - (x1 - x0) * k) / 2, oy = (h - (y1 - y0) * k) / 2;
-    return 'M' + poly.map(([a, b]) => `${(ox + (a - x0) * k).toFixed(1)},${(h - oy - (b - y0) * k).toFixed(1)}`).join('L') + 'Z';
-  }
+  const tails = $derived(what === 'tail' && editor.shape ? tailPictures($state.snapshot(editor.shape) as Shape, 72, 48) : []);
   const short = $derived(
     what === 'tail' ? null : editor.built?.problems.find((p) => p.leg === what) ?? null,
   );
