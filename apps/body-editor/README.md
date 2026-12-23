@@ -83,7 +83,9 @@ Give each reviewer their own name and a long password (`make body-editor-user NA
   region it can reach) and its values as they change. Pressing and holding the tail opens its shapes, drawn on the
   dog, to choose from; holding a leg offers "Fit to the ground" (`PressMenu`).
 - Zoom and pan, to work where handles crowd: pinch with two fingers (a tablet) or on a trackpad, or scroll with Ctrl
-  or Cmd held, to zoom about the fingers or the pointer; drag anywhere but a handle, or scroll on a trackpad, to pan.
+  or Cmd held, to zoom about the fingers or the pointer. Pan with two fingers (as you pinch), a trackpad's scroll,
+  the middle mouse button, or the left with Space held; one finger or the left button alone never pans, so a press
+  that just misses a handle leaves the view where it is.
   Handles keep their size on screen, so zooming in spreads them apart. While zoomed, a "Fit" button at the top right
   (or a double click on the drawing) brings the whole dog back; another breed starts fitted. The drawing fills the
   stage; fitted, the dog sits in the room beside (or above) the card, and zoomed it runs under the card.

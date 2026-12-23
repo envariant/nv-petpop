@@ -242,8 +242,18 @@
     for (const what of ['fore', 'hind', 'tail'] as const) if (r[what].some((poly) => inside(p, poly))) return what;
     return null;
   }
-  // the fingers (or the mouse) on the drawing but not on a handle: one pans, two pinch
+  // The fingers (or the mouse) on the drawing but not on a handle. Two fingers pan and pinch; one finger, or the left
+  // button, never pans (a press that just misses a handle must not move the view): it can only be held for the
+  // part's menu. The middle button, or the left with Space held, pans alone, as a trackpad's scroll does.
   const touches = new Map<number, { x: number; y: number }>();
+  let solo = false;
+  let space = $state(false);
+  const typing = (e: Event) => e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLInputElement;
+  function keys(e: KeyboardEvent) {
+    if (e.code !== 'Space' || typing(e)) return;
+    space = e.type === 'keydown';
+    if (space && !(e.target instanceof HTMLButtonElement)) e.preventDefault();   // a focused button still presses
+  }
   let gesture: { cam: Cam; mid: { x: number; y: number }; dist: number; q: { x: number; y: number } } | null = null;
   let panning = $state(false);
   function baseline() {
@@ -254,15 +264,18 @@
     gesture = { cam: { ...vb }, mid, dist, q: svgPoint(mid.x, mid.y) };
   }
   function down(e: PointerEvent) {
-    if (dragging || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    const mouse = e.pointerType === 'mouse';
+    if (dragging || (mouse && e.button !== 0 && e.button !== 1)) return;
+    solo = mouse && (e.button === 1 || space);
+    if (e.button === 1) e.preventDefault();                  // no autoscroll
     touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
     svg?.setPointerCapture(e.pointerId);
-    if (touches.size > 1) holdEnd();
+    if (touches.size > 1 || solo) holdEnd();
     else holdStart(e);
     baseline();
   }
   function gestureMove(e: PointerEvent): boolean {
-    if (!touches.has(e.pointerId) || !gesture) return false;
+    if (!touches.has(e.pointerId) || !gesture || (touches.size < 2 && !solo)) return false;
     touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
     const ps = [...touches.values()];
     const mid = { x: ps.reduce((a, p) => a + p.x, 0) / ps.length, y: ps.reduce((a, p) => a + p.y, 0) / ps.length };
@@ -271,7 +284,7 @@
       const f = Math.hypot(ps[0].x - ps[1].x, ps[0].y - ps[1].y) / gesture.dist;
       cam = panned(zoomedAbout(gesture.cam, gesture.q, f), dx, dy);
       panning = true;
-    } else if (panning || Math.hypot(dx, dy) > 6) {
+    } else if (solo && (panning || Math.hypot(dx, dy) > 6)) {
       holdEnd();
       cam = panned(gesture.cam, dx, dy);
       panning = true;
@@ -284,6 +297,7 @@
     else {
       gesture = null;
       panning = false;
+      solo = false;
     }
   }
   // the trackpad: pinching (or Ctrl or Cmd with the wheel) zooms about the pointer, scrolling pans
@@ -446,6 +460,8 @@
   };
 </script>
 
+<svelte:window onkeydown={keys} onkeyup={keys} onblur={() => (space = false)} />
+
 {#snippet glyphBox(p: Point, k: number, on: boolean, d: string)}
   <!-- a shape handle: a small picture of its value between two chevrons, its size fixed on screen -->
   <g transform="translate({p[0] * k},{p[1] * k}) scale({px},{-px})" class="pointer-events-none">
@@ -528,7 +544,7 @@
     {const built = $derived(editor.built)}
     <svg
       bind:this={svg}
-      class="block h-full w-full touch-none select-none {panning ? 'cursor-grabbing' : ''}"
+      class="block h-full w-full touch-none select-none {panning ? 'cursor-grabbing' : space ? 'cursor-grab' : ''}"
       viewBox="{vb!.x} {-vb!.top} {vb!.w} {vb!.h}"
       preserveAspectRatio="xMinYMin meet"
       onpointerdown={down}
