@@ -10,6 +10,7 @@ Tools for judging each breed's head size against its body, to real proportions. 
 | `side_profiles.py segment` | the photographs | the dog cut out of each, `var/imports/breed-profiles/masks/` |
 | `side_profiles.py pick` | the cut-outs | `data/breeds/dog_side_profiles.json` |
 | `side_profiles.py review` | the picks | each pick over its photograph, `var/imports/breed-profiles/review/` |
+| `reference_library.py [breed ...]` | the accepted photographs and their cut-outs | each cut out, facing right, as WebP, and `index.json` (where each stands in cm, its credit), `var/imports/breed-profiles/library/`: the body editor's reference photographs |
 | `profile_sheets.py` | the three data files and the head scale | contact sheets, `var/imports/breed-profiles/sheets/` |
 | `body_primitives.py fit` | the silhouettes and the breed presets | `data/breeds/dog_body_proportions.json` |
 | `body_primitives.py sheets` / `check` | the proportions, head outlines and head scale | `primitives-N.png`, `check-N.png` in the sheets folder |

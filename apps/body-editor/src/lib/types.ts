@@ -47,3 +47,21 @@ export interface Entry {
 }
 
 export type Filter = 'all' | 'todo' | 'right' | 'fix';
+
+/** A breed's side-view photograph, cut out and turned to face right, placed in cm the way the traced outlines are:
+ * the ground at y = 0 and the back at back_cm at the withers (scripts/breeds/reference_library.py). */
+export interface Reference {
+  id: string;
+  image: string;
+  px: [number, number];
+  flipped: boolean;
+  /** the cut-out's box in cm: x from the dog's rear-most point, y up from the ground */
+  box: { x: number; y: number; w: number; h: number };
+  /** the x of the dog's front-most point (the nose, as a rule), in cm */
+  front: number;
+  back_cm: number;
+  /** the photograph the side-view pick chose for the breed's outline */
+  picked: boolean;
+  score: number | null;
+  source: { file: string; page: string; author: string; licence: string };
+}

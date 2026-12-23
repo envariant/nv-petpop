@@ -47,7 +47,8 @@ Give each reviewer their own name and a long password (`make body-editor-user NA
     `ParamRow` (a slider) and `DragRow` (a value set on the drawing), `PressMenu` (what holding a part offers),
     `Card` (what floats on the drawing), holding `Review` (the verdict buttons) and `Versions`.
   - The screen is the breed list and the drawing. Over the drawing float the display toggles, icons at its top right
-    (`Toolbar`: the handles, the starting shape behind, the smallest and largest breeds behind), and one card at its
+    (`Toolbar`: the handles, the starting shape behind, the smallest and largest breeds behind, the reference
+    photographs under the drawing), and one card at its
     bottom right (`Card`). The card's grip drags it across: let go and it snaps to the nearer side, remembered between
     visits, and the drawing mirrors (drawn from the far side, the height scale on the side away from the card). Top
     to bottom: what the shape is (`Status`: a version, changed since the latest, or the starting shape); a Parameters
@@ -97,6 +98,15 @@ Give each reviewer their own name and a long password (`make body-editor-user NA
   - `app.css`: the theme. Every colour is a CSS variable there, used through Tailwind names (`text-muted`,
     `fill-dog-head`, …) set up in `tailwind.config.js`.
 - `scripts/`: `dev.mjs`, `start.mjs` and `python.mjs`, which finds the Python.
+  - Reference photographs (`References`, opened by the photograph icon): every side-view photograph of the breed
+    that passed the side-view checks, cut out and turned to face right, as a row to choose from (the dot marks the
+    one the breed's outline was traced from; the choice is remembered for each breed). The chosen one is drawn under
+    everything else, scaled from the breed standard's height to the drawing's and slid so its nose meets the
+    drawing's, the ground on the ground; the frame widens to take it in. A slider sets how solid the drawing is over
+    it, from 100% (the drawing alone) to 0 (the photograph alone); the handles stay as they are. Under the row is the
+    photograph's author and licence, linked to its page: the licences ask for that credit wherever it is shown. The
+    cut-outs come from `scripts/breeds/reference_library.py` into `var/imports/breed-profiles/library/` (not
+    committed), so they are there only on the computer that fetched the photographs; without them the panel says so.
 - The geometry is its own package, [packages/body-shape](../../packages/body-shape), shared with the server.
 
 ## API
@@ -110,3 +120,5 @@ All under `/api/`, all but `login` signed in (an HttpOnly cookie, 30 days):
 | `GET /api/versions` | every breed's versions and draft |
 | `POST /api/versions/<breed>` `{shape, verdict: right\|fix, notes}` | records the next version; 409 if the shape's newest version already has that verdict |
 | `PUT /api/drafts/<breed>` `{shape \| null, notes}` | keeps the edits between versions |
+| `GET /api/references/<breed>` | the breed's reference photographs: where each stands in cm, and its credit; `library: false` when there is no library |
+| `GET /api/references/<breed>/<id>.webp` | one of them, cut out |

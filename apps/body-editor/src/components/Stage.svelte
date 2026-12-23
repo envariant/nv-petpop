@@ -77,6 +77,15 @@
       id, k: ghostShape(id).size?.height ?? editor.byId[id].height_cm, parts: BS.build(ghostShape(id), editor.byId[id].ctx).parts,
     }));
   });
+  // The reference photograph under the drawing, in cm: scaled from the breed standard's height (its frame) to the
+  // drawing's, and slid so its front-most point meets the drawing's nose.
+  const refAt = $derived.by(() => {
+    const r = editor.ref, b = editor.built;
+    if (!editor.show.refs || !r || !b) return null;
+    const k = editor.k, s = k / r.back_cm;
+    const nose = b.anchors.nose?.[0] ?? Math.max(...b.parts.flatMap(([, p]) => p.map(([x]) => x)));
+    return { id: r.id, x: nose * k + (r.box.x - r.front) * s, y: r.box.y * s, w: r.box.w * s, h: r.box.h * s };
+  });
   const startParts = $derived(editor.cur && editor.breed ? BS.build(editor.start(editor.cur), editor.breed.ctx).parts : []);
   const startK = $derived(editor.cur ? editor.start(editor.cur).size.height : 1);
 
@@ -87,13 +96,15 @@
     const b = editor.breed, built = editor.built;
     if (!b || !built) return null;
     const k = editor.k;
-    const key = `${editor.cur}|${editor.show.ghosts}|${editor.reframe}`;
+    const ra = refAt;
+    const key = `${editor.cur}|${editor.show.ghosts}|${editor.reframe}|${ra?.id ?? ''}`;
     const [x0, x1, y1] = extent(built.parts, k);
     // held still while a handle is dragged (the dog may run past it then), so the pointer and the drawing stay together
     if (!box || key !== boxKey || (!dragging && (x0 < box.x || x1 > box.x + box.w || y1 > box.top))) {
       let [a, c, t] = extent(built.parts, k);
       const s = extent(startParts, startK);
       [a, c, t] = [Math.min(a, s[0]), Math.max(c, s[1]), Math.max(t, s[2])];
+      if (ra) [a, c, t] = [Math.min(a, ra.x), Math.max(c, ra.x + ra.w), Math.max(t, ra.y + ra.h)];
       for (const g of ghosts) {
         const e = extent(g.parts, g.k);
         a = Math.min(a, e[0]);
@@ -599,14 +610,21 @@
             {#if part !== 'far' && part !== 'ear' && part !== 'dark'}<path d={path(p, g.k)} class="fill-dog-ghost" />{/if}
           {/each}
         {/each}
+        {#if refAt}
+          <!-- the reference photograph, under everything drawn: noses together, the ground on the ground -->
+          <image href="/api/references/{editor.cur}/{refAt.id}.webp" x={refAt.x} y={-(refAt.y + refAt.h)}
+            width={refAt.w} height={refAt.h} preserveAspectRatio="none" transform="scale(1,-1)" class="pointer-events-none" />
+        {/if}
         {#if editor.show.start}
           {#each startParts as [part, p], i (i)}
             {#if part !== 'far'}<path d={path(p, startK)} class="fill-dog-start" />{/if}
           {/each}
         {/if}
-        {#each built.parts as [part, p], i (i)}
-          <path d={path(p, k)} class={FILL[part]} />
-        {/each}
+        <g opacity={refAt ? editor.shapeOpacity : 1}>
+          {#each built.parts as [part, p], i (i)}
+            <path d={path(p, k)} class={FILL[part]} />
+          {/each}
+        </g>
         <line x1={vb!.x} x2={vb!.x + vb!.w} y1={0} y2={0} stroke-width={1.5 * px} class="stroke-faint" />
         {#if editor.show.joints}
           {#each ['fore', 'hind'] as const as leg (leg)}

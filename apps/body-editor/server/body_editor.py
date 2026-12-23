@@ -47,6 +47,8 @@ SHAPE_CLI = REPO / "packages/body-shape/src/cli.js"
 DIST = Path(__file__).resolve().parents[1] / "dist"     # the built app (npm run build -w @petpop/body-editor)
 VERSIONS = BREEDS / "dog_body_versions.json"
 STATE = REPO / "var/body-editor"                    # users.json and secret.key: never committed
+# the reference cut-outs of each breed's side-view photographs (scripts/breeds/reference_library.py); not committed
+LIBRARY = REPO / "var/imports/breed-profiles/library"
 SHAPE_SCHEMA = "body-shape-2"
 OLD_SHAPE_SCHEMA = "body-shape-1"         # no size: its height was the breed's standard
 TAILS = {"bob", "curled", "sickle", "plume", "sabre", "whip", "otter"}
@@ -323,10 +325,11 @@ def reset_user(doc: dict, name: str) -> dict[str, dict[str, int]]:
 # ---------------------------------------------------------------- the server
 
 def make_server(versions: Path, port: int, state: Path = STATE, host: str = "127.0.0.1",
-                dist: Path = DIST, throttle: Throttle | None = None) -> ThreadingHTTPServer:
+                dist: Path = DIST, throttle: Throttle | None = None, library: Path = LIBRARY) -> ThreadingHTTPServer:
     """Sign-in at /api/login, /api/logout and /api/me; the breeds at /api/breeds; their versions and drafts at
-    /api/versions (GET), /api/versions/<breed> (POST: record a version) and /api/drafts/<breed> (PUT); the built app
-    at every other path.
+    /api/versions (GET), /api/versions/<breed> (POST: record a version) and /api/drafts/<breed> (PUT); a breed's
+    reference photographs, cut out, at /api/references/<breed> (the list, with credits) and
+    /api/references/<breed>/<id>.webp; the built app at every other path.
 
     Safe behind a tunnel (Cloudflare's, say) to the public internet: the sign-in cookie is marked Secure when the
     request reached the tunnel over HTTPS, and failed sign-ins are throttled per client (Cloudflare's
@@ -341,7 +344,7 @@ def make_server(versions: Path, port: int, state: Path = STATE, host: str = "127
         def send(self, code: int, body: bytes, kind: str = "application/json", headers: dict | None = None) -> None:
             self.send_response(code)
             self.send_header("Content-Type", kind)
-            self.send_header("Cache-Control", "no-store")
+            self.send_header("Cache-Control", (headers or {}).pop("Cache-Control", "no-store"))
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("X-Frame-Options", "DENY")
             self.send_header("Referrer-Policy", "same-origin")
@@ -413,6 +416,21 @@ def make_server(versions: Path, port: int, state: Path = STATE, host: str = "127
                     return self.text(401, "sign in")
                 with lock:
                     return self.send(200, json.dumps(read_versions(versions)).encode())
+            m = re.fullmatch(r"/api/references/([a-z0-9_]{1,48})/(\d{2,3})\.webp", p)
+            if m:
+                if not self.user():
+                    return self.text(401, "sign in")
+                f = library / m.group(1) / f"{m.group(2)}.webp"
+                if m.group(1) not in heights or not f.is_file():
+                    return self.text(404, "no such reference")
+                return self.send(200, f.read_bytes(), "image/webp", headers={"Cache-Control": "private, max-age=86400"})
+            if p.startswith("/api/references/"):
+                bid = self.breed(r"/api/references/([a-z0-9_]{1,48})")
+                if not bid:
+                    return
+                index = library / "index.json"
+                refs = json.loads(index.read_text())["breeds"].get(bid, []) if index.is_file() else []
+                return self.send(200, json.dumps({"references": refs, "library": index.is_file()}).encode())
             self.text(404, "not found")
 
         def do_POST(self) -> None:  # noqa: N802
@@ -500,8 +518,11 @@ def make_server(versions: Path, port: int, state: Path = STATE, host: str = "127
     return ThreadingHTTPServer((host, port), Handler)
 
 
-def serve(versions: Path, port: int, host: str, state: Path = STATE) -> None:
-    httpd = make_server(versions, port, state=state, host=host)
+def serve(versions: Path, port: int, host: str, state: Path = STATE, library: Path = LIBRARY) -> None:
+    httpd = make_server(versions, port, state=state, host=host, library=library)
+    if not (library / "index.json").is_file():
+        print(f"No reference library at {library}: make one with  .venv/bin/python scripts/breeds/reference_library.py",
+              flush=True)
     shown = versions.relative_to(REPO) if versions.is_relative_to(REPO) else versions
     if not read_users(state):
         print("No reviewers yet: add one with  make body-editor-user NAME=yourname", flush=True)
@@ -517,6 +538,8 @@ def main() -> None:
     ap.add_argument("command", nargs="?", choices=["serve", "adduser", "users", "reset-user"], default="serve")
     ap.add_argument("name", nargs="?", help="adduser, reset-user: the reviewer's name")
     ap.add_argument("--yes", action="store_true", help="reset-user: do it without asking")
+    ap.add_argument("--library", type=Path, default=LIBRARY, help="the reference cut-outs (default: "
+                    "var/imports/breed-profiles/library)")
     ap.add_argument("--port", type=int, default=8766)
     ap.add_argument("--host", default="127.0.0.1", help="the address to listen on (default: this computer only)")
     ap.add_argument("--versions", type=Path, default=VERSIONS,
@@ -562,7 +585,7 @@ def main() -> None:
         write_json(path, doc)
         print(f"done; the file as it was is kept in {backup}")
         return
-    serve(a.versions.resolve(), a.port, a.host, state)
+    serve(a.versions.resolve(), a.port, a.host, state, a.library.resolve())
 
 
 if __name__ == "__main__":

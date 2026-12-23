@@ -2,11 +2,12 @@
   /** What the drawing shows, as icon toggles floating at its top right, and, while zoomed, a button to fit it. */
   import { editor } from '../lib/editor.svelte';
 
-  type Key = 'joints' | 'start' | 'ghosts';
+  type Key = 'joints' | 'start' | 'ghosts' | 'refs';
   const TOGGLES: { key: Key; label: string }[] = [
     { key: 'joints', label: 'Handles' },
     { key: 'start', label: 'The starting shape, behind' },
     { key: 'ghosts', label: 'The smallest and largest breeds, behind' },
+    { key: 'refs', label: 'Reference photographs, under the drawing' },
   ];
 </script>
 
@@ -43,6 +44,11 @@
           <!-- a shape and its earlier self, behind -->
           <rect x="2.5" y="6.5" width="10" height="9" rx="2.5" stroke-dasharray="2 1.6" />
           <rect x="7.5" y="3.5" width="10" height="9" rx="2.5" fill="currentColor" fill-opacity="0.18" />
+        {:else if t.key === 'refs'}
+          <!-- a photograph: a frame with a hill and a sun -->
+          <rect x="2.5" y="3.5" width="15" height="13" rx="1.5" />
+          <path d="m2.5 14 4.5-4.5 3.5 3.5 2.5-2.5 4.5 4.5" />
+          <circle cx="13.5" cy="7.5" r="1.4" />
         {:else}
           <!-- a small and a large, side by side -->
           <rect x="3" y="11.5" width="5" height="5.5" rx="1.2" />

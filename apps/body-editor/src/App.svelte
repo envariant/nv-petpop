@@ -6,6 +6,7 @@
   import Stage from './components/Stage.svelte';
   import Card from './components/Card.svelte';
   import Toolbar from './components/Toolbar.svelte';
+  import References from './components/References.svelte';
 
   onMount(() => void editor.boot());
 
@@ -51,7 +52,7 @@
         <button class="btn flex-none" onclick={() => editor.step(-1)}>‹ Previous</button>
         <button class="btn flex-none" onclick={() => editor.step(1)}>Next ›</button>
       </div>
-      <Stage><Toolbar /><Card /></Stage>
+      <Stage><Toolbar />{#if editor.show.refs}<References />{/if}<Card /></Stage>
     </main>
   </div>
 {:else}

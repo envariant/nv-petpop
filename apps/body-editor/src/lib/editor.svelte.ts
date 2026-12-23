@@ -4,7 +4,7 @@ import * as BS from '@petpop/body-shape';
 import type { Built, Group, Shape } from '@petpop/body-shape';
 import { api, SignedOut } from './api';
 import { canon, shapeKey } from './canon';
-import type { Breed, BreedData, Entry, Filter, Verdict, Version } from './types';
+import type { Breed, BreedData, Entry, Filter, Reference, Verdict, Version } from './types';
 
 type Leg = 'fore' | 'hind';
 /** How much each leg's upper joint bends when "Fit to the ground" stretches it. */
@@ -12,6 +12,8 @@ const FIT_BEND: Record<Leg, number> = { fore: 0.97, hind: 0.88 };
 const SLIDERS = 'body-editor-sliders';
 const PARAMS_OPEN = 'body-editor-params-open';
 const CARD_SIDE = 'body-editor-card-side';
+const REF_CHOICE = 'body-editor-reference';
+const SHAPE_OPACITY = 'body-editor-shape-opacity';
 /** which handle sets each parameter, "group.key" to handle id */
 export const HANDLE_OF: Record<string, string> = {
   ...Object.fromEntries(BS.HANDLES.flatMap((h) => h.params.map(([g, k]) => [`${g}.${k}`, h.id]))),
@@ -36,7 +38,13 @@ export class Editor {
   busy = $state(false);
   /** a message under the review buttons: a draft or version the server refused */
   message = $state('');
-  show = $state({ joints: true, start: false, ghosts: false });
+  show = $state({ joints: true, start: false, ghosts: false, refs: false });
+  /** each breed's reference photographs, once asked for (undefined: not yet; null: the server has no library) */
+  refs = $state.raw<Record<string, Reference[] | null>>({});
+  /** the reference laid under each breed, by its id: remembered between visits */
+  refChoice = $state<Record<string, string>>(JSON.parse(localStorage.getItem(REF_CHOICE) ?? '{}'));
+  /** how solid the drawn dog is over a reference: 1 hides the photograph under it, 0 shows only the photograph */
+  shapeOpacity = $state(Math.min(1, Math.max(0, +(localStorage.getItem(SHAPE_OPACITY) ?? 0.6))));
   /** the handle under the pointer, on the drawing or in the parameters: both light it up */
   hot = $state<string | null>(null);
   /** the sections whose drag-set parameters show their sliders too (by default only the drawing sets them) */
@@ -171,6 +179,37 @@ export class Editor {
       return;
     }
     this.message = err instanceof Error ? err.message : String(err);
+  }
+
+  // ---------------------------------------------------------------- reference photographs
+  #asking = new Set<string>();
+  /** Ask the server for a breed's references, once. */
+  async loadRefs(id: string): Promise<void> {
+    if (id in this.refs || this.#asking.has(id)) return;
+    this.#asking.add(id);
+    try {
+      const got = await api<{ references: Reference[]; library: boolean }>('GET', `/api/references/${id}`);
+      this.refs = { ...this.refs, [id]: got.library ? got.references : null };
+    } catch (err) {
+      this.#fail(err);
+    } finally {
+      this.#asking.delete(id);
+    }
+  }
+  /** the reference under the current breed: the one chosen, else the one its outline was traced from, else the first */
+  ref = $derived.by<Reference | null>(() => {
+    const list = this.cur ? this.refs[this.cur] : null;
+    if (!list?.length) return null;
+    return list.find((r) => r.id === this.refChoice[this.cur!]) ?? list.find((r) => r.picked) ?? list[0];
+  });
+  chooseRef(id: string): void {
+    if (!this.cur) return;
+    this.refChoice = { ...this.refChoice, [this.cur]: id };
+    localStorage.setItem(REF_CHOICE, JSON.stringify(this.refChoice));
+  }
+  setShapeOpacity(v: number): void {
+    this.shapeOpacity = Math.min(1, Math.max(0, v));
+    localStorage.setItem(SHAPE_OPACITY, String(this.shapeOpacity));
   }
 
   // ---------------------------------------------------------------- moving between breeds

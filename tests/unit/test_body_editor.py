@@ -183,6 +183,34 @@ def test_versions_are_signed_in_numbered_and_never_repeat_a_shape(tmp_path):
         httpd.shutdown()
 
 
+def test_reference_photos_are_listed_and_served_only_when_signed_in(tmp_path):
+    library, state = tmp_path / "library", tmp_path / "state"
+    (library / "pug").mkdir(parents=True)
+    (library / "pug/03.webp").write_bytes(b"RIFF....WEBP")
+    entry = {"id": "03", "image": "03.webp", "px": [10, 8], "flipped": True, "box": {"x": 0, "y": 0, "w": 40, "h": 30},
+             "front": 39, "back_cm": 30, "picked": True, "score": 1.0,
+             "source": {"file": "File:Pug.jpg", "page": "https://example.org/Pug", "author": "A", "licence": "CC0"}}
+    (library / "index.json").write_text(json.dumps({"breeds": {"pug": [entry]}}))
+    body_editor.add_user(state, "nishant", "long password")
+    httpd = body_editor.make_server(tmp_path / "v.json", 0, state=state, dist=tmp_path / "none", library=library)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    c = Client(f"http://127.0.0.1:{httpd.server_port}")
+    try:
+        assert c.call("GET", "/api/references/pug")[0] == 401
+        assert c.call("GET", "/api/references/pug/03.webp")[0] == 401
+        c.call("POST", "/api/login", {"name": "nishant", "password": "long password"})
+        assert c.call("GET", "/api/references/pug") == (200, {"references": [entry], "library": True})
+        assert c.call("GET", "/api/references/beagle") == (200, {"references": [], "library": True})  # none for it
+        assert c.call("GET", "/api/references/no_such_breed")[0] == 404
+        with c.open(c.base + "/api/references/pug/03.webp") as r:
+            assert r.headers["Content-Type"] == "image/webp" and r.read() == b"RIFF....WEBP"
+            assert "max-age" in r.headers["Cache-Control"]
+        assert c.call("GET", "/api/references/pug/04.webp")[0] == 404
+        assert c.call("GET", "/api/references/pug/..%2F..%2Fv.json")[0] == 404
+    finally:
+        httpd.shutdown()
+
+
 def test_without_a_build_the_server_says_how_to_make_one(tmp_path):
     httpd = body_editor.make_server(tmp_path / "v.json", 0, state=tmp_path / "state", dist=tmp_path / "none")
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
