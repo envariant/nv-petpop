@@ -1,0 +1,41 @@
+<script lang="ts">
+  /** What the drawing shows, as icon toggles floating at its top right. */
+  import { editor } from '../lib/editor.svelte';
+
+  type Key = 'joints' | 'start' | 'ghosts';
+  const TOGGLES: { key: Key; label: string }[] = [
+    { key: 'joints', label: 'Handles' },
+    { key: 'start', label: 'The starting shape, behind' },
+    { key: 'ghosts', label: 'The smallest and largest breeds, behind' },
+  ];
+</script>
+
+<div class="pointer-events-auto absolute right-2 top-2 z-[5] flex gap-1">
+  {#each TOGGLES as t (t.key)}
+    {const on = $derived(editor.show[t.key])}
+    <button
+      class="grid h-8 w-8 place-items-center rounded border shadow-[0_2px_8px_rgba(29,31,35,0.08)]
+        {on ? 'border-ink bg-ink text-paper' : 'border-line bg-paper/95 text-muted hover:border-faint hover:text-ink'}"
+      title={t.label}
+      aria-label={t.label}
+      aria-pressed={on}
+      onclick={() => (editor.show[t.key] = !on)}
+    >
+      <svg viewBox="0 0 20 20" class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        {#if t.key === 'joints'}
+          <!-- a handle, and the ways it moves -->
+          <circle cx="10" cy="10" r="2.6" />
+          <path d="M10 2.5v3M10 14.5v3M2.5 10h3M14.5 10h3M8.4 4.1 10 2.5l1.6 1.6M8.4 15.9 10 17.5l1.6-1.6M4.1 8.4 2.5 10l1.6 1.6M15.9 8.4 17.5 10l-1.6 1.6" />
+        {:else if t.key === 'start'}
+          <!-- a shape and its earlier self, behind -->
+          <rect x="2.5" y="6.5" width="10" height="9" rx="2.5" stroke-dasharray="2 1.6" />
+          <rect x="7.5" y="3.5" width="10" height="9" rx="2.5" fill="currentColor" fill-opacity="0.18" />
+        {:else}
+          <!-- a small and a large, side by side -->
+          <rect x="3" y="11.5" width="5" height="5.5" rx="1.2" />
+          <rect x="10.5" y="3" width="6.5" height="14" rx="1.2" />
+        {/if}
+      </svg>
+    </button>
+  {/each}
+</div>

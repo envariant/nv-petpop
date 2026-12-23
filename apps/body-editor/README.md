@@ -42,16 +42,19 @@ Give each reviewer their own name and a long password (`make body-editor-user NA
   - `components/`: `Sidebar` (the breeds and progress), `Stage` (the drawing and its handles), `Params`,
     `ParamRow` (a slider) and `DragRow` (a value set on the drawing), `PressMenu` (what holding a part offers),
     `Card` (what floats on the drawing), holding `Review` (the verdict buttons) and `Versions`.
-  - The screen is the breed list and the drawing, with one card floating at the drawing's bottom right (`Card`). Top
+  - The screen is the breed list and the drawing. Over the drawing float the display toggles, icons at its top right
+    (`Toolbar`: the handles, the starting shape behind, the smallest and largest breeds behind), and one card at its
+    bottom right (`Card`). The card's grip drags it across: let go and it snaps to the nearer side, remembered between
+    visits, and the drawing mirrors (drawn from the far side, the height scale on the side away from the card). Top
     to bottom: what the shape is (`Status`: a version, changed since the latest, or the starting shape); a Parameters
     row with how many values changed since the latest version, opening the parameters beneath it (remembered between
     visits); anything wrong with the shape, each with its fix (`Problems`: a leg short of the ground, "Fit to the
     ground"); the notes and the two verdicts; and the breed's versions (opened from the box beside its name in the
-    list, or the card's "Versions" link). Closed, the dog is drawn from the left with a little room on the right, so
-    its head sits above the card and its fore paws stay clear; where the screen is short of room (a tablet), the dog
-    shrinks until its paws end left of the card, or rises above it, whichever leaves it bigger. Once the card opens,
-    the dog moves left out of its way.
-- The height scale stands at the drawing's left edge, from the ground to the withers, with three handles: the
+    list, or the card's "Versions" link). Closed, the dog is drawn from the far side with a little room on the card's,
+    so its head (or, with the card on the left, its rump and tail) sits above the card and its paws stay clear; where the screen is short of room (a tablet), the dog
+    shrinks until its paws end clear of the card, or rises above it, whichever leaves it bigger. Once the card opens,
+    the dog moves out of its way. "Looks right" is green and "Needs work" orange, a pair of the same brightness.
+- The height scale stands at the drawing's edge away from the card, from the ground to the withers, with three handles: the
   withers, which sets the height in cm (`size.height`; the whole dog scales with it, head and all), and where the
   body meets the legs, the brisket in front (the body's depth) and the loin behind (its tuck-up). Dragging the
   brisket or the loin refits both legs so the feet stay on the ground, each keeping its bend, its pastern or hock

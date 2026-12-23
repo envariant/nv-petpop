@@ -5,6 +5,7 @@
   import Sidebar from './components/Sidebar.svelte';
   import Stage from './components/Stage.svelte';
   import Card from './components/Card.svelte';
+  import Toolbar from './components/Toolbar.svelte';
 
   onMount(() => void editor.boot());
 
@@ -44,18 +45,13 @@
   <div class="grid h-dvh grid-cols-[270px_minmax(0,1fr)]">
     <Sidebar />
     <main class="flex min-h-0 min-w-0 flex-col">
-      <div class="flex items-baseline gap-3.5 px-5 pb-2 pt-3.5">
+      <div class="flex items-baseline gap-3.5 px-5 pb-3 pt-3.5">
         <h2 class="whitespace-nowrap text-[26px] font-bold">{b.n}. {b.label}</h2>
         <span class="min-w-0 flex-1 truncate text-muted" title={facts}>{facts}</span>
         <button class="btn flex-none" onclick={() => editor.step(-1)}>‹ Previous</button>
         <button class="btn flex-none" onclick={() => editor.step(1)}>Next ›</button>
       </div>
-      <div class="flex flex-wrap items-center gap-1.5 px-5 pb-2">
-        <label class="mr-2.5 inline-flex cursor-pointer items-center gap-1.5"><input type="checkbox" bind:checked={editor.show.joints} /> Handles</label>
-        <label class="mr-2.5 inline-flex cursor-pointer items-center gap-1.5"><input type="checkbox" bind:checked={editor.show.start} /> Starting shape</label>
-        <label class="mr-2.5 inline-flex cursor-pointer items-center gap-1.5"><input type="checkbox" bind:checked={editor.show.ghosts} /> Smallest and largest breeds</label>
-      </div>
-      <Stage><Card /></Stage>
+      <Stage><Toolbar /><Card /></Stage>
     </main>
   </div>
 {:else}

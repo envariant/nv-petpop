@@ -19,7 +19,7 @@
   --dog-dark: 29 31 35;
   --dog-ghost: 228 230 234;
   --dog-start: 255 211 176;
-  --verdict-right: 59 64 73;
+  --verdict-right: 58 196 104;  /* a green as bright as the orange: the two verdicts are a pair */
   --verdict-fix: 255 138 61;
 }
 

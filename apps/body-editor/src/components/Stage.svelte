@@ -8,22 +8,25 @@
 
   /** what floats on the drawing: the card */
   let { children }: { children?: Snippet } = $props();
-  // the card floats at the bottom right. Closed, the dog is drawn from the left with a little room on the right, so the
-  // head, which reaches past the fore paws, sits above it and the paws stay clear; open, the dog moves out of its way
+  // The card floats at the bottom right (or left). Closed, the dog is drawn from the far side with a little room on the
+  // card's: on the right, the head, which reaches past the fore paws, sits above it and the paws stay clear; on the
+  // left, the rump and tail above it and the hind paws clear. Open, the dog moves out of its way.
   const PAD = 40;
   const open = $derived(editor.showParams || editor.showVersions);
-  // Closed, where the room is short (a tablet), the dog either shrinks until its fore paws end left of the card or
-  // rises above it, whichever leaves it bigger
+  const onRight = $derived(editor.cardSide === 'right');
+  // Closed, where the room is short (a tablet), the dog either shrinks until its paws end clear of the card or rises
+  // above it, whichever leaves it bigger. near: the inset on the card's side.
   const fitted = $derived.by(() => {
-    if (open) return { right: editor.cardW + 16, bottom: 0 };
-    if (!view) return { right: PAD, bottom: 0 };
+    if (open) return { near: editor.cardW + 16, bottom: 0 };
+    if (!view) return { near: PAD, bottom: 0 };
     const vh = view.top - view.bottom, scale = (w: number, h: number) => Math.min(w / view.w, h / vh);
     const s0 = scale(width - PAD, height);
     const room = width - 8 - editor.cardW - 12;
-    const sLeft = Math.min(s0, room / Math.max(view.paw - view.x, 1e-6));
-    if (sLeft >= s0) return { right: PAD, bottom: 0 };
+    const reach = onRight ? view.paw - view.x : view.x + view.w - view.rear;   // from the far edge to the nearest paw
+    const sClear = Math.min(s0, room / Math.max(reach, 1e-6));
+    if (sClear >= s0) return { near: PAD, bottom: 0 };
     const above = editor.cardH + 16, sUp = scale(width - PAD, height - above);
-    return sLeft >= sUp ? { right: width - sLeft * view.w, bottom: 0 } : { right: PAD, bottom: above };
+    return sClear >= sUp ? { near: width - sClear * view.w, bottom: 0 } : { near: PAD, bottom: above };
   });
   let svgW = $state(800);
   let svgH = $state(600);
@@ -31,8 +34,8 @@
   const FILL: Record<Part, string> = {
     far: 'fill-dog-far', body: 'fill-dog-body', head: 'fill-dog-head', ear: 'fill-dog-ear', dark: 'fill-dog-dark',
   };
-  /** paw: where the fore paws end, in cm, as the box was set */
-  type Box = { x: number; w: number; top: number; bottom: number; paw: number };
+  /** paw: where the fore paws end, rear: where the hind paws or the tail do, in cm, as the box was set */
+  type Box = { x: number; w: number; top: number; bottom: number; paw: number; rear: number };
 
   let svg: SVGSVGElement | undefined = $state();
   let width = $state(800);
@@ -95,7 +98,8 @@
       }
       const m = Math.max(c - a, t) * 0.12;
       const paw = Math.max(...built.regions.fore.flat().map((q) => q[0] * k));
-      box = { x: a - m, w: c - a + 2 * m, top: t + m, bottom: -m * 0.6, paw };
+      const rear = Math.min(...[...built.regions.hind, ...built.regions.tail].flat().map((q) => q[0] * k));
+      box = { x: a - m, w: c - a + 2 * m, top: t + m, bottom: -m * 0.6, paw, rear };
       boxKey = key;
     }
     return box;
@@ -113,7 +117,8 @@
   // the height scale, at the drawing's left edge: the withers (the height), and where the body meets the legs, the
   // brisket in front and the loin behind; dragging those two refits the legs to the ground
   const lv = $derived(editor.built ? BS.levels(editor.built) : null);
-  const xs = $derived(view ? view.x + 20 * px : 0);
+  // on the side away from the card, so it never covers the scale
+  const xs = $derived(view ? (onRight ? view.x + 20 * px : view.x + view.w - 20 * px) : 0);
   const scaleHandles = $derived.by(() => {
     if (!lv || !editor.built) return [];
     const k = editor.k, a = editor.built.anchors, cm = (y: number) => `${(y * k).toFixed(1)} cm`;
@@ -307,7 +312,8 @@
 {/snippet}
 
 <div class="relative min-h-0 flex-1 border-t border-line" bind:clientWidth={width} bind:clientHeight={height} bind:this={stage}>
-  <div class="absolute left-0 top-0 transition-[right,bottom] duration-200" style:right="{fitted.right}px" style:bottom="{fitted.bottom}px"
+  <div class="absolute top-0 transition-[left,right,bottom] duration-200" style:left="{onRight ? 0 : fitted.near}px"
+    style:right="{onRight ? fitted.near : 0}px" style:bottom="{fitted.bottom}px"
     bind:clientWidth={svgW} bind:clientHeight={svgH}>
   {#if view && editor.breed && editor.built}
     {const k = $derived(editor.k)}
@@ -316,7 +322,7 @@
       bind:this={svg}
       class="block h-full w-full touch-none select-none"
       viewBox="{view.x} {-view.top} {view.w} {view.top - view.bottom}"
-      preserveAspectRatio="xMinYMid meet"
+      preserveAspectRatio={onRight ? 'xMinYMid meet' : 'xMaxYMid meet'}
       onpointerdown={holdStart}
       onpointermove={move}
       oncontextmenu={(e) => e.preventDefault()}
@@ -364,7 +370,7 @@
                 stroke-dasharray="{px * 4} {px * 3}" class="pointer-events-none {on ? 'stroke-pick' : 'stroke-pick/35'}" />
             {/if}
             {@render handle([xs / k, sh.y], sh.id, sh.label, k)}
-            {#if on || sh.id === 'scale-height'}{@render tag([xs / k, sh.y], sh.text, k, 'start', 14, sh.id === 'scale-height' ? 8 : -4, on)}{/if}
+            {#if on}{@render tag([xs / k, sh.y], sh.text, k, onRight ? 'start' : 'end', onRight ? 14 : -14, sh.id === 'scale-height' ? 8 : -4, on)}{/if}
           {/each}
           {#if dragged && reading.length}
             <!-- the values as they change, on whichever side of the handle has room -->

@@ -11,6 +11,7 @@ type Leg = 'fore' | 'hind';
 const FIT_BEND: Record<Leg, number> = { fore: 0.97, hind: 0.88 };
 const SLIDERS = 'body-editor-sliders';
 const PARAMS_OPEN = 'body-editor-params-open';
+const CARD_SIDE = 'body-editor-card-side';
 /** which handle sets each parameter, "group.key" to handle id */
 export const HANDLE_OF: Record<string, string> = {
   ...Object.fromEntries(BS.HANDLES.flatMap((h) => h.params.map(([g, k]) => [`${g}.${k}`, h.id]))),
@@ -44,6 +45,8 @@ export class Editor {
   showVersions = $state(false);
   /** the card's width on screen: once it opens, the drawing keeps clear of it */
   cardW = $state(320);
+  /** which side the card is snapped to: the drawing keeps clear of it there */
+  cardSide = $state<'left' | 'right'>(localStorage.getItem(CARD_SIDE) === 'left' ? 'left' : 'right');
   cardH = $state(0);
   /** bumped when the view should be framed afresh: another breed, a version shown, the starting shape */
   reframe = $state(0);
@@ -271,6 +274,10 @@ export class Editor {
     this.busy = false;
   }
 
+  setCardSide(side: 'left' | 'right'): void {
+    this.cardSide = side;
+    localStorage.setItem(CARD_SIDE, side);
+  }
   toggleParams(): void {
     this.showParams = !this.showParams;
     localStorage.setItem(PARAMS_OPEN, this.showParams ? '1' : '0');

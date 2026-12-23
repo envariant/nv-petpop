@@ -5,7 +5,7 @@
   const latest = $derived(editor.cur ? editor.latest(editor.cur) : null);
 </script>
 
-  <div class="shrink-0 px-3.5 pb-2.5 pt-3 text-xs text-muted" data-testid="review-state">
+  <div class="shrink-0 px-3.5 pb-2.5 pt-1 text-xs text-muted" data-testid="review-state">
     {#if editor.here}
       This shape is <b class="text-ink">version {editor.here.version}</b>{editor.here.version === latest?.version ? ', the latest' : ''}.
       Change something to record a new version.

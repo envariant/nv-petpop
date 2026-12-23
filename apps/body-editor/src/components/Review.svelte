@@ -19,9 +19,9 @@
     oninput={(e) => editor.setNotes(e.currentTarget.value)}
   ></textarea>
   <div class="mt-2 flex gap-1.5">
-    <button class="btn flex-1 font-bold enabled:border-dog-body enabled:bg-dog-body enabled:text-paper" disabled={blocked} title={why}
+    <button class="btn flex-1 font-bold enabled:border-verdict-right enabled:bg-verdict-right enabled:text-ink" disabled={blocked} title={why}
       onclick={() => editor.record('right')}>Looks right</button>
-    <button class="btn flex-1 font-bold enabled:border-dog-head enabled:bg-dog-head enabled:text-ink" disabled={blocked} title={why}
+    <button class="btn flex-1 font-bold enabled:border-verdict-fix enabled:bg-verdict-fix enabled:text-ink" disabled={blocked} title={why}
       onclick={() => editor.record('fix')}>Needs work</button>
   </div>
   {#if editor.message}<div class="mt-2 text-xs text-dog-ear" role="alert">{editor.message}</div>{/if}
