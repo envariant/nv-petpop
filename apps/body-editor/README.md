@@ -104,7 +104,9 @@ Give each reviewer their own name and a long password (`make body-editor-user NA
     everything else, scaled from the breed standard's height to the drawing's and slid so its nose meets the
     drawing's, the ground on the ground; the frame widens to take it in. A slider sets how solid the drawing is over
     it, from 100% (the drawing alone) to 0 (the photograph alone); the handles stay as they are. Under the row is the
-    photograph's author and licence, linked to its page: the licences ask for that credit wherever it is shown. The
+    photograph's author and licence, linked to its page: the licences ask for that credit wherever it is shown.
+    Clicking the panel's title folds it to one line (the title, the drawing's opacity and the credit) while the
+    photograph stays under the drawing; it stays folded or open between visits. The
     cut-outs come from `scripts/breeds/reference_library.py` into `var/imports/breed-profiles/library/` (not
     committed), so they are there only on the computer that fetched the photographs; without them the panel says so.
 - The geometry is its own package, [packages/body-shape](../../packages/body-shape), shared with the server.

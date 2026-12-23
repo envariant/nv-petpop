@@ -14,6 +14,7 @@ const PARAMS_OPEN = 'body-editor-params-open';
 const CARD_SIDE = 'body-editor-card-side';
 const REF_CHOICE = 'body-editor-reference';
 const SHAPE_OPACITY = 'body-editor-shape-opacity';
+const REFS_PANEL = 'body-editor-references-open';
 /** which handle sets each parameter, "group.key" to handle id */
 export const HANDLE_OF: Record<string, string> = {
   ...Object.fromEntries(BS.HANDLES.flatMap((h) => h.params.map(([g, k]) => [`${g}.${k}`, h.id]))),
@@ -44,6 +45,8 @@ export class Editor {
   /** the reference laid under each breed, by its id: remembered between visits */
   refChoice = $state<Record<string, string>>(JSON.parse(localStorage.getItem(REF_CHOICE) ?? '{}'));
   /** how solid the drawn dog is over a reference: 1 hides the photograph under it, 0 shows only the photograph */
+  /** the reference panel open, or folded to its title while the photograph stays under the drawing: remembered */
+  refsPanel = $state(localStorage.getItem(REFS_PANEL) !== '0');
   shapeOpacity = $state(Math.min(1, Math.max(0, +(localStorage.getItem(SHAPE_OPACITY) ?? 0.6))));
   /** the handle under the pointer, on the drawing or in the parameters: both light it up */
   hot = $state<string | null>(null);
@@ -206,6 +209,10 @@ export class Editor {
     if (!this.cur) return;
     this.refChoice = { ...this.refChoice, [this.cur]: id };
     localStorage.setItem(REF_CHOICE, JSON.stringify(this.refChoice));
+  }
+  toggleRefsPanel(): void {
+    this.refsPanel = !this.refsPanel;
+    localStorage.setItem(REFS_PANEL, this.refsPanel ? '1' : '0');
   }
   setShapeOpacity(v: number): void {
     this.shapeOpacity = Math.min(1, Math.max(0, v));
