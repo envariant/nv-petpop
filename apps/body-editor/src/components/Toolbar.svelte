@@ -26,13 +26,17 @@
     </button>
   {/if}
   {#each TOGGLES as t (t.key)}
-    {const on = $derived(editor.show[t.key])}
+    <!-- the photographs' toggle is greyed out for a breed with none; turned on, it stays on for the next breed with some -->
+    {const none = $derived(t.key === 'refs' && editor.hasRefs(editor.cur) === false)}
+    {const on = $derived(editor.show[t.key] && !none)}
     <button
       class="grid h-8 w-8 place-items-center rounded border shadow-[0_2px_8px_rgba(29,31,35,0.08)]
-        {on ? 'border-ink bg-ink text-paper' : 'border-line bg-paper/95 text-muted hover:border-faint hover:text-ink'}"
-      title={t.label}
+        {none ? 'cursor-not-allowed border-line bg-paper/70 text-faint opacity-50'
+          : on ? 'border-ink bg-ink text-paper' : 'border-line bg-paper/95 text-muted hover:border-faint hover:text-ink'}"
+      title={none ? 'No reference photographs for this breed' : t.label}
       aria-label={t.label}
       aria-pressed={on}
+      disabled={none}
       onclick={() => (editor.show[t.key] = !on)}
     >
       <svg viewBox="0 0 20 20" class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

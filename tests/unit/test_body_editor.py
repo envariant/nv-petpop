@@ -193,9 +193,11 @@ def test_reference_photos_are_listed_and_served_only_when_signed_in(tmp_path):
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     c = Client(f"http://127.0.0.1:{httpd.server_port}")
     try:
+        assert c.call("GET", "/api/references")[0] == 401
         assert c.call("GET", "/api/references/pug")[0] == 401
         assert c.call("GET", "/api/references/pug/03.webp")[0] == 401
         c.call("POST", "/api/login", {"name": "nishant", "password": "long password"})
+        assert c.call("GET", "/api/references") == (200, {"counts": {"pug": 1}, "library": True})
         assert c.call("GET", "/api/references/pug") == (200, {"references": [entry], "library": True})
         assert c.call("GET", "/api/references/beagle") == (200, {"references": [], "library": True})  # none for it
         assert c.call("GET", "/api/references/no_such_breed")[0] == 404

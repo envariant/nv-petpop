@@ -167,6 +167,7 @@ export class Editor {
       return this.#fail(err);
     }
     this.signedIn = true;
+    void this.loadRefCounts();
     const want = decodeURIComponent(location.hash.slice(1));
     this.open(this.byId[want] ? want : (this.cur ?? this.order[0]));
   }
@@ -179,6 +180,21 @@ export class Editor {
   }
 
   // ---------------------------------------------------------------- reference photographs
+  /** how many reference photographs each breed has; null until known */
+  refCounts = $state.raw<Record<string, number> | null>(null);
+  async loadRefCounts(): Promise<void> {
+    if (this.refCounts) return;
+    try {
+      this.refCounts = (await api<{ counts: Record<string, number> }>('GET', '/api/references')).counts;
+    } catch (err) {
+      this.#fail(err);
+    }
+  }
+  /** whether a breed has reference photographs: null while that is not yet known */
+  hasRefs(id: string | null): boolean | null {
+    if (!id || !this.refCounts) return null;
+    return (this.refCounts[id] ?? 0) > 0;
+  }
   #asking = new Set<string>();
   /** Ask the server for a breed's references, once. */
   async loadRefs(id: string): Promise<void> {

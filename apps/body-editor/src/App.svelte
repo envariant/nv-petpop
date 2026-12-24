@@ -52,7 +52,7 @@
         <button class="btn flex-none" onclick={() => editor.step(-1)}>‹ Previous</button>
         <button class="btn flex-none" onclick={() => editor.step(1)}>Next ›</button>
       </div>
-      <Stage><Toolbar />{#if editor.show.refs}<References />{/if}<Card /></Stage>
+      <Stage><Toolbar />{#if editor.show.refs && editor.hasRefs(editor.cur) !== false}<References />{/if}<Card /></Stage>
     </main>
   </div>
 {:else}

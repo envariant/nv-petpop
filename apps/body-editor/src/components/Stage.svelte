@@ -81,7 +81,7 @@
   // drawing's, and slid so its front-most point meets the drawing's nose.
   const refAt = $derived.by(() => {
     const r = editor.ref, b = editor.built;
-    if (!editor.show.refs || !r || !b) return null;
+    if (!editor.show.refs || editor.hasRefs(editor.cur) === false || !r || !b) return null;
     const k = editor.k, s = k / r.back_cm;
     const nose = b.anchors.nose?.[0] ?? Math.max(...b.parts.flatMap(([, p]) => p.map(([x]) => x)));
     return { id: r.id, x: nose * k + (r.box.x - r.front) * s, y: r.box.y * s, w: r.box.w * s, h: r.box.h * s };
