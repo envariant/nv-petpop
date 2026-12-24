@@ -42,32 +42,32 @@
           aria-current={b.id === editor.cur}
           onclick={() => editor.open(b.id)}
         >
-          <span class="w-[26px] flex-none text-right text-xs font-normal text-faint">{b.n}</span>
+          <span class="w-[26px] flex-none text-right text-xs font-normal tabular-nums text-faint">{b.n}</span>
           <span class="flex-1 overflow-hidden text-ellipsis">{b.label}</span>
-          <!-- a column for the reference photographs: a small photograph where the breed has any -->
-          {const n = $derived(editor.refCounts?.[b.id] ?? 0)}
-          <span class="w-[14px] flex-none text-faint {b.id === editor.cur ? 'text-muted' : ''}"
-            title={n ? `${n} reference photograph${n > 1 ? 's' : ''}` : undefined} data-refs={n || undefined}>
-            {#if n}
-              <svg viewBox="0 0 20 20" class="h-[13px] w-[13px]" fill="none" stroke="currentColor" stroke-width="1.8"
-                stroke-linecap="round" stroke-linejoin="round" aria-label="{n} reference photograph{n > 1 ? 's' : ''}" role="img">
-                <rect x="2.5" y="3.5" width="15" height="13" rx="1.5" />
-                <path d="m2.5 14 4.5-4.5 3.5 3.5 2.5-2.5 4.5 4.5" />
-              </svg>
-            {/if}
-          </span>
         </button>
         <!-- the version and its mark: open this breed's versions -->
         <button
-          class="flex flex-none items-center gap-2 rounded py-[5px] pl-2 pr-4 hover:text-ink {editor.showVersions && b.id === editor.cur ? 'text-pick' : 'text-faint'}"
+          class="flex flex-none items-center gap-1.5 rounded py-[5px] pl-2 pr-2 hover:text-ink {editor.showVersions && b.id === editor.cur ? 'text-pick' : 'text-faint'}"
           title={editor.entries[b.id]?.draft ? 'Unsaved changes · show the versions' : 'Show the versions'}
           aria-label="Versions of {b.label}"
           data-versions={b.id}
           onclick={() => editor.openVersions(b.id)}
         >
-          <span class="text-[11px]">{l ? `v${l.version}` : ''}</span>
+          <span class="w-[22px] flex-none text-right text-[11px] tabular-nums">{l ? `v${l.version}` : ''}</span>
           <span class="mark {MARK[editor.status(b.id)]}"></span>
         </button>
+        <!-- the last column, the reference photographs: a small photograph where the breed has any -->
+        {const n = $derived(editor.refCounts?.[b.id] ?? 0)}
+        <span class="w-[13px] flex-none pr-4 box-content {b.id === editor.cur ? 'text-muted' : 'text-faint'}"
+          title={n ? `${n} reference photograph${n > 1 ? 's' : ''}` : undefined} data-refs={n || undefined}>
+          {#if n}
+            <svg viewBox="0 0 20 20" class="block h-[13px] w-[13px]" fill="none" stroke="currentColor" stroke-width="1.8"
+              stroke-linecap="round" stroke-linejoin="round" aria-label="{n} reference photograph{n > 1 ? 's' : ''}" role="img">
+              <rect x="2.5" y="3.5" width="15" height="13" rx="1.5" />
+              <path d="m2.5 14 4.5-4.5 3.5 3.5 2.5-2.5 4.5 4.5" />
+            </svg>
+          {/if}
+        </span>
       </div>
     {/each}
   </nav>
