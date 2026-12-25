@@ -1,7 +1,6 @@
-import { createApp } from 'vue';
-import { createPinia } from 'pinia';
-import '@petpop/ui-vue/styles.css';
-import { applyMode } from '@petpop/ui-vue';
+import { mount } from 'svelte';
+import '@petpop/ui-svelte/styles.css';
+import { applyMode } from '@petpop/ui-svelte';
 
 async function boot() {
   applyMode();
@@ -9,7 +8,7 @@ async function boot() {
     const { startMockWorker } = await import('./mocks/browser');
     await startMockWorker();
   }
-  const { default: App } = await import('./App.vue');
-  createApp(App).use(createPinia()).mount('#app');
+  const { default: App } = await import('./App.svelte');
+  mount(App, { target: document.getElementById('app')! });
 }
 void boot();

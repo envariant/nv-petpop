@@ -189,11 +189,13 @@ Parked since 2026-10-31 (Nishant moved generation to Tripo); kept so the Mac can
 ## Track F: one customer app for kiosks and the app stores
 
 - [x] `@petpop/scene`: the framework-free three.js layer (release meshes, pattern material, stamps, stage, composed
-  figure), shared by the Vue app and the React Studio viewer
+  figure), shared by the customer app and Studio
 - [x] `apps/customer` in Vue 3 + Pinia + Tailwind: every screen, responsive from phone portrait to desktop landscape,
   `kiosk` and `app` modes; Capacitor 8 Android and iOS projects
 - [x] Playwright on kiosk, phone, tablet and desktop; Storybook stories with a coverage test; gates 0, 1, 2 and 7 on
   the customer app; the React kiosk retired
+- [x] The customer app, Studio and their kit (`@petpop/ui-svelte`) on Svelte 5 with runes, like the body editor; Vue
+  and Pinia gone. Same screens, test ids and Playwright suites; only the incoming screen animates
 - [ ] Device spike (Nishant): `npm run build:native`, run on an iPhone, an Android phone and a tablet; check the 3D
   frame rate and touch painting
 - [x] Native bundle with the showcase assets only (`npm run bundle:native`, about 7 MB, was 82 MB); gate 1 runs the

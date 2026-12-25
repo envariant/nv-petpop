@@ -1,15 +1,9 @@
-import type { Preview } from '@storybook/vue3';
-import { setup } from '@storybook/vue3';
-import { createPinia } from 'pinia';
+import type { Preview } from '@storybook/svelte';
 import { setupWorker } from 'msw/browser';
-import '@petpop/ui-vue/styles.css';
-import { applyMode, mode } from '@petpop/ui-vue';
+import '@petpop/ui-svelte/styles.css';
+import { applyMode, mode } from '@petpop/ui-svelte';
 import { handlers } from '../src/mocks/handlers';
 
-const pinia = createPinia();
-setup((app) => {
-  app.use(pinia);
-});
 applyMode();
 
 let worker: Promise<unknown> | null = null;

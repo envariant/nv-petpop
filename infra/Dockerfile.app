@@ -8,7 +8,7 @@ WORKDIR /src
 COPY package.json package-lock.json ./
 COPY packages/core/package.json packages/core/
 COPY packages/scene/package.json packages/scene/
-COPY packages/ui-vue/package.json packages/ui-vue/
+COPY packages/ui-svelte/package.json packages/ui-svelte/
 COPY apps/customer/package.json apps/customer/
 COPY apps/studio/package.json apps/studio/
 RUN --mount=type=secret,id=build_ca \

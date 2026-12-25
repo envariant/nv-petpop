@@ -1,0 +1,83 @@
+// One visitor's session (runes). reset() wipes everything (idle, Start over, Done). The customer app talks only to
+// the /kiosk routes and never depends on the GenAI host (BRIEF Section 17). The design itself is stores/design.svelte.ts.
+import { ApiFailure, KioskApi, randomSeed, specFromBreed } from '@petpop/core';
+import type { BespokeAccepted, Breed, CompositionBody, PaymentOffer, PetSpec, Species } from '@petpop/core';
+import { useDesign } from './design.svelte';
+import { useAccount } from './account.svelte';
+import { isKiosk } from '@petpop/ui-svelte';
+
+export type Screen = 'attract' | 'species' | 'breed' | 'design' | 'name' | 'contact' | 'order' | 'bespoke' | 'account';
+
+// Actions are arrow functions, so a screen can hand one on as a callback.
+class SessionStore {
+  screen = $state<Screen>('attract');
+  sessionId = $state<string | null>(null);
+  idleSeconds = $state(90);
+  countdownSeconds = $state(15);
+  bespokeEnabled = $state(false);
+  payment = $state<PaymentOffer | null>(null); // how this server takes payment; null: at the counter
+  species = $state<Species | null>(null);
+  breed = $state<Breed | null>(null);
+  spec = $state<PetSpec | null>(null);
+  bespoke = $state<BespokeAccepted | null>(null);
+  error = $state<string | null>(null);
+
+  go = (s: Screen) => {
+    this.screen = s;
+    this.error = null;
+  };
+  private clear() {
+    this.sessionId = null;
+    this.species = null;
+    this.breed = null;
+    this.spec = null;
+    this.bespoke = null;
+    this.error = null;
+  }
+  start = async () => {
+    this.clear();
+    this.screen = 'species';
+    try {
+      const s = await KioskApi.createSession();
+      this.sessionId = s.session_id;
+      this.idleSeconds = s.idle_policy.idle_seconds;
+      this.countdownSeconds = s.idle_policy.countdown_seconds;
+      this.bespokeEnabled = s.bespoke_enabled;
+      this.payment = s.payment ?? null;
+    } catch {
+      /* the offline overlay retries */
+    }
+  };
+  chooseSpecies = (s: Species) => {
+    this.species = s;
+    this.breed = null;
+    this.spec = null;
+    this.screen = 'breed';
+  };
+  chooseBreed = (b: Breed) => {
+    this.breed = b;
+    this.spec = specFromBreed(this.species!, b, randomSeed());
+    this.screen = 'design';
+  };
+  requestBespoke = async (contact: string) => {
+    const composition = useDesign().composition;
+    if (!this.sessionId || !composition) return;
+    this.error = null;
+    try {
+      // The design goes to the studio as the bespoke job's starting point (BRIEF Section 17).
+      const created = await KioskApi.createComposition(this.sessionId, composition as CompositionBody);
+      this.bespoke = await KioskApi.bespoke(created.composition_id, contact.trim() || undefined);
+    } catch (e) {
+      this.error = e instanceof ApiFailure && e.status === 409 ? String(e.detail) : 'Something went wrong. Please ask a member of staff.';
+    }
+  };
+  reset = () => {
+    useDesign().reset();
+    if (isKiosk) void useAccount().signOut(); // a kiosk forgets the customer with the session
+    this.clear();
+    this.screen = 'attract';
+  };
+}
+
+const session = new SessionStore();
+export const useSession = () => session;

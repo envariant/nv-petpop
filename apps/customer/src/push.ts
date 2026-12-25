@@ -2,7 +2,7 @@
 // @capacitor-firebase/messaging; the token is registered with the account and dropped on sign-out. Browsers and
 // kiosks get none (the email or SMS still goes).
 import { AccountApi } from '@petpop/core';
-import { isKiosk } from '@petpop/ui-vue';
+import { isKiosk } from '@petpop/ui-svelte';
 
 let current: string | null = null;
 

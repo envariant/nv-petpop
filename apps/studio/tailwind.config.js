@@ -1,6 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-  content: ['./index.html', './src/**/*.{ts,vue}', './.storybook/**/*.ts', '../../packages/ui-vue/src/**/*.{ts,vue}'],
+  content: ['./index.html', './src/**/*.{ts,svelte}', './.storybook/**/*.ts', '../../packages/ui-svelte/src/**/*.{ts,svelte}'],
   theme: {
     extend: {
       fontFamily: {

@@ -1,5 +1,5 @@
 import { getPath } from '@petpop/core';
-import { useSession } from '../../stores/session';
+import { useSession } from '../../stores/session.svelte';
 
 export type Species = 'dog' | 'cat';
 export const ACC = ['collar', 'bandana', 'bow', 'hat', 'glasses'] as const;

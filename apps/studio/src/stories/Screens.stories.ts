@@ -1,24 +1,20 @@
 // One story per Studio screen and overlay, with the top bar and fixture data. Story args stay primitive (named
-// fixtures): Vue deep-traverses object args.
-import type { Decorator, Meta, StoryObj } from '@storybook/vue3';
-import { defineComponent, h, onMounted, ref, type Component, type PropType } from 'vue';
-import { AppFrame } from '@petpop/ui-vue';
+// fixtures): the fixture names the store setup, which ScreenStory runs once mounted.
+import type { Decorator, Meta, StoryObj } from '@storybook/svelte';
+import type { Component } from 'svelte';
 import { setStaffToken, type ParseResponse, type ProgressEvent } from '@petpop/core';
-import { SCREENS } from '../screens';
-import StudioBar from '../components/StudioBar.vue';
-import LoginScreen from '../screens/Login.vue';
-import Offline from '../components/Offline.vue';
-import QueuePanel from '../components/QueuePanel.vue';
-import { useSession, type Screen } from '../stores/session';
-import { useCurate } from '../stores/curate';
-import { useManual } from '../stores/manual';
-import { useProfiles } from '../stores/profiles';
+import ScreenStory from './ScreenStory.svelte';
+import StoryFrame from './StoryFrame.svelte';
+import LoginScreen from '../screens/Login.svelte';
+import Offline from '../components/Offline.svelte';
+import QueuePanel from '../components/QueuePanel.svelte';
+import { useSession, type Screen } from '../stores/session.svelte';
+import { useCurate } from '../stores/curate.svelte';
+import { useManual } from '../stores/manual.svelte';
 import { MANUAL_TASKS } from '../mocks/manual';
-import { PROFILES } from '../mocks/handlers';
 import { BATCH, BUST_KIT, CORGI, PART_KIT, PART_KITS, PATTERN_ITEM, RELEASES, SPEC, VIEW_PREVIEWS, job } from './fixtures';
-import { useParts } from '../stores/parts';
+import { useParts } from '../stores/parts.svelte';
 
-const OPERATOR = { username: 'operator', role: 'operator' as const };
 const ADMIN = { username: 'admin', role: 'admin' as const };
 const built = { species: 'dog' as const, breed: CORGI, spec: SPEC };
 const ev = (status: string, stage: string, pct: number, message: string, queue_position = 0) =>
@@ -65,46 +61,19 @@ const FIXTURES: Record<string, () => void> = {
   resultPrinted: () => Object.assign(useSession(), built, { jobId: 'j_story', job: job('fulfilled'), ticket: 'PP-4821' }),
 };
 
-const ScreenStory = defineComponent({
-  name: 'ScreenStory',
-  props: {
-    screen: { type: String as PropType<Screen>, required: true },
-    fixture: { type: String, default: 'none' },
-  },
-  setup(props) {
-    const ready = ref(false);
-    onMounted(() => {
-      const s = useSession();
-      s.clearFigure();
-      s.user = OPERATOR;
-      setStaffToken('mock.operator'); // the MSW handlers' staff token
-      Object.assign(useProfiles(), { offered: PROFILES, choice: 'tripo-manual', pipeline: 'multiview', options: { hd_texture: true, hd_geometry: false, quad: false } });
-      FIXTURES[props.fixture]();
-      s.screen = props.screen;
-      ready.value = true;
-    });
-    return () =>
-      ready.value
-        ? h('div', { class: 'flex h-full flex-col' }, [
-          h(StudioBar),
-          h('main', { class: 'relative min-h-0 flex-1' }, [h('div', { class: 'absolute inset-0', 'data-screen': props.screen }, [h(SCREENS[props.screen])])]),
-        ])
-        : null;
-  },
-});
+type Args = { screen: Screen; fixture?: string };
 
-const withFrame: Decorator = (story, ctx) =>
-  defineComponent({
-    setup() {
-      const inner = story(); // once: a new story component per render would remount it, and it resets the stores
-      const session = useSession();
-      return () => h('div', { style: 'height:100vh' }, [h(AppFrame, { species: session.species ?? 'dog', themeName: ctx.globals.theme as string }, () => [h(inner)])]);
-    },
-  });
+/** The app frame around every story, in the toolbar's visual direction. */
+const withFrame: Decorator = (_story, ctx) => ({ Component: StoryFrame, props: { theme: ctx.globals.theme as string } });
 
-const meta: Meta<typeof ScreenStory> = { title: 'Studio/Screens', component: ScreenStory, decorators: [withFrame] };
+const meta: Meta<Args> = {
+  title: 'Studio/Screens',
+  component: ScreenStory as never,
+  decorators: [withFrame],
+  render: (args) => ({ Component: ScreenStory, props: { screen: args.screen, setup: FIXTURES[args.fixture ?? 'none'] } }),
+};
 export default meta;
-type Story = StoryObj<typeof ScreenStory>;
+type Story = StoryObj<Args>;
 
 export const Generate: Story = { args: { screen: 'generate', fixture: 'batchBuilder' } };
 export const Review: Story = { args: { screen: 'review', fixture: 'batch' } };
@@ -129,13 +98,11 @@ export const Result: Story = { args: { screen: 'result', fixture: 'result' } };
 export const ResultFallback: Story = { args: { screen: 'result', fixture: 'resultFallback' } };
 export const ResultSentToPrint: Story = { args: { screen: 'result', fixture: 'resultPrinted' } };
 
-const show = (c: Component, props: Record<string, unknown> = {}, before?: () => void) => () =>
-  defineComponent({
-    setup() {
-      before?.();
-      return () => h(c, props);
-    },
-  });
+// any screen or overlay, whatever its props
+const show = (c: Component<any>, props: Record<string, unknown> = {}, before?: () => void) => () => {
+  before?.();
+  return { Component: c, props };
+};
 export const Login: StoryObj = { render: show(LoginScreen, {}, () => (useSession().user = null)) };
 export const LoginFailed: StoryObj = { render: show(LoginScreen, {}, () => Object.assign(useSession(), { user: null, loginError: 'Wrong username or password.' })) };
 export const QueueOverlay: StoryObj = { render: show(QueuePanel) };

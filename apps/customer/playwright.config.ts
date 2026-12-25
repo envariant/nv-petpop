@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 
-// The Vue customer app (Vite) against the standalone mock server; PP_BACKEND=real swaps in the real backend, and
+// The Svelte customer app (Vite) against the standalone mock server; PP_BACKEND=real swaps in the real backend, and
 // PP_GENAI_DOWN=1 points that backend's GenAI profile at hosts that do not answer (gate 7: the kiosk still sells).
 // Both run the fake payment provider, so every order is paid for in the tests.
 const GENAI_DOWN = process.env.PP_GENAI_DOWN === '1'

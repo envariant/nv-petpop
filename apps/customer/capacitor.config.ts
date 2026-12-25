@@ -1,4 +1,4 @@
-// Capacitor: the same Vue build as an iOS and Android app. The API origin is baked in at build time
+// Capacitor: the same Svelte build as an iOS and Android app. The API origin is baked in at build time
 // (VITE_API_ORIGIN); the backend allows the Capacitor origins (backend/api/contract.py). A kiosk build sets
 // VITE_MODE=kiosk and runs locked to the app (Android lock-task mode, iPad Guided Access).
 import type { CapacitorConfig } from '@capacitor/cli';

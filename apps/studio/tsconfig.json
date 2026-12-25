@@ -1,10 +1,10 @@
 {
+  "extends": "@tsconfig/svelte/tsconfig.json",
   "compilerOptions": {
     "target": "ES2022",
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "module": "ESNext",
     "moduleResolution": "Bundler",
-    "jsx": "preserve",
     "strict": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
@@ -18,5 +18,5 @@
     "baseUrl": ".",
     "paths": { "@data/*": ["../../data/*"], "@fixtures/*": ["../../fixtures/*"], "@mockscripts/*": ["../../mock-server/scripts/*"], "@assets/*": ["../../assets/*"] }
   },
-  "include": ["src", "src/**/*.vue", ".storybook", "../../packages/ui-vue/src/**/*.ts", "../../packages/ui-vue/src/**/*.vue", "tests", "vite.config.ts", "playwright.config.ts"]
+  "include": ["src/**/*.ts", "src/**/*.svelte", "src/**/*.svelte.ts", ".storybook", "../../packages/ui-svelte/src/**/*.ts", "../../packages/ui-svelte/src/**/*.svelte", "tests", "vite.config.ts", "playwright.config.ts"]
 }

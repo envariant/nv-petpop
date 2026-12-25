@@ -1,0 +1,183 @@
+// Studio state (runes): the signed-in staff user and the one-off figurine flow (species to result).
+import { useProfiles } from './profiles.svelte';
+import { ApiFailure, StudioApi, applyPatch, clone, randomSeed, setPath, setStaffToken, specFromBreed } from '@petpop/core';
+import type { Breed, Job, ParseResponse, PetSpec, ProgressEvent, Species, StaffUser } from '@petpop/core';
+
+// The Generate workspace (batch builder), Review, Library and Releases (M8), Manual, and the one-off figurine flow.
+export type Screen = 'generate' | 'review' | 'library' | 'releases' | 'manual' | 'parts' | 'rigging' | 'species' | 'breed' | 'build' | 'brief' | 'name' | 'generating' | 'result';
+const TOKEN_KEY = 'pp-studio-token';
+
+export type Previews = Record<string, string>;
+
+function remember(token: string | null): void {
+  setStaffToken(token);
+  try {
+    if (token) sessionStorage.setItem(TOKEN_KEY, token);
+    else sessionStorage.removeItem(TOKEN_KEY);
+  } catch {
+    /* storage may be blocked; the login lasts until reload */
+  }
+}
+
+/** Tweak sends the user-editable part of the spec; the server keeps the seed. */
+export function tweakPatch(spec: PetSpec): Record<string, unknown> {
+  const { seed: _seed, spec_version: _v, species: _s, ...rest } = spec as unknown as Record<string, unknown>;
+  void _seed; void _v; void _s;
+  return rest;
+}
+
+class Session {
+  user = $state<StaffUser | null>(null);
+  loginError = $state<string | null>(null);
+  screen = $state<Screen>('species');
+  species = $state<Species | null>(null);
+  breed = $state<Breed | null>(null);
+  spec = $state<PetSpec | null>(null);
+  tapped = $state<string[]>([]);
+  briefText = $state('');
+  parse = $state<ParseResponse | null>(null);
+  highlights = $state<string[]>([]);
+  jobId = $state<string | null>(null);
+  job = $state<Job | null>(null);
+  events = $state<ProgressEvent[]>([]);
+  previews = $state<Previews>({});
+  ticket = $state<string | null>(null);
+  tweakOf = $state<string | null>(null);
+  error = $state<string | null>(null);
+
+  /** Back to an empty figure, on the given screen. */
+  clearFigure(to: Screen = 'species') {
+    this.screen = to;
+    this.species = null;
+    this.breed = null;
+    this.spec = null;
+    this.tapped = [];
+    this.briefText = '';
+    this.parse = null;
+    this.highlights = [];
+    this.jobId = null;
+    this.job = null;
+    this.events = [];
+    this.previews = {};
+    this.ticket = null;
+    this.tweakOf = null;
+    this.error = null;
+  }
+
+  async login(username: string, password: string) {
+    try {
+      const t = await StudioApi.login(username, password);
+      remember(t.token);
+      this.clearFigure('generate');
+      this.user = t.user;
+      this.loginError = null;
+    } catch (e) {
+      this.loginError = e instanceof ApiFailure && e.status === 401 ? 'Wrong username or password.' : 'Could not reach the studio.';
+    }
+  }
+  async restore() {
+    let token: string | null = null;
+    try {
+      token = sessionStorage.getItem(TOKEN_KEY);
+    } catch {
+      token = null;
+    }
+    if (!token) return;
+    setStaffToken(token);
+    try {
+      this.user = await StudioApi.me();
+      this.screen = 'generate';
+    } catch {
+      remember(null);
+    }
+  }
+  logout() {
+    remember(null);
+    this.user = null;
+    this.clearFigure();
+  }
+  go(s: Screen) {
+    this.screen = s;
+    this.error = null;
+  }
+  chooseSpecies(s: Species) {
+    this.species = s;
+    this.breed = null;
+    this.spec = null;
+    this.tapped = [];
+    this.screen = 'breed';
+  }
+  chooseBreed(b: Breed) {
+    const seed = this.spec?.seed ?? randomSeed();
+    const name = (this.spec as { pet_name?: string } | null)?.pet_name;
+    this.breed = b;
+    this.spec = specFromBreed(this.species!, b, seed, name);
+    this.tapped = [];
+    this.highlights = [];
+    this.parse = null;
+    this.screen = 'build';
+  }
+  tap(path: string, value: unknown) {
+    if (!this.spec) return;
+    const next = clone(this.spec) as unknown as Record<string, unknown>;
+    setPath(next, path, value);
+    this.spec = next as unknown as PetSpec;
+    if (!this.tapped.includes(path)) this.tapped = [...this.tapped, path];
+    this.highlights = [];
+  }
+  setBrief(t: string) {
+    this.briefText = t;
+  }
+  applyParse(r: ParseResponse) {
+    if (!this.spec) return;
+    const { spec: next, changed } = applyPatch(clone(this.spec), r.patch, this.tapped);
+    (next as unknown as Record<string, unknown>).free_text = this.briefText.slice(0, 500);
+    this.spec = next;
+    this.parse = r;
+    this.highlights = changed;
+  }
+  setName(n: string) {
+    if (this.spec) this.spec = { ...this.spec, pet_name: n.slice(0, 24) } as PetSpec;
+  }
+  async generate() {
+    if (!this.spec) return;
+    this.error = null;
+    const p = useProfiles();
+    try {
+      const plain = clone(this.spec);
+      const created = this.tweakOf ? await StudioApi.tweak(this.tweakOf, tweakPatch(plain)) : await StudioApi.createJob(plain, p.choice, p.pipeline, p.options);
+      this.jobId = created.job_id;
+      this.job = null;
+      this.events = [];
+      this.previews = {};
+      this.ticket = null;
+      this.tweakOf = null;
+      this.screen = 'generating';
+    } catch (e) {
+      this.error = e instanceof ApiFailure && (e.status === 409 || e.status === 422) ? String(e.detail) : 'Something went wrong. Please try again.';
+    }
+  }
+  /** Arrow functions: they are handed to subscribeJob as callbacks. */
+  onEvent = (e: ProgressEvent) => {
+    this.events = [...this.events, e];
+    if (e.preview_url && e.preview_kind) this.previews = { ...this.previews, [e.preview_kind]: e.preview_url };
+  };
+  onJob = (j: Job) => {
+    this.job = j;
+    this.previews = { ...this.previews, ...j.previews };
+    if (j.status === 'fulfilled') this.ticket = j.ticket ?? this.ticket;
+  };
+  async fulfil() {
+    if (!this.jobId) return;
+    this.ticket = (await StudioApi.fulfil(this.jobId)).ticket;
+  }
+  tweak() {
+    this.tweakOf = this.jobId;
+    this.spec = this.job?.spec ?? this.spec;
+    this.screen = 'build';
+    this.highlights = [];
+  }
+}
+
+const session = new Session();
+export const useSession = () => session;

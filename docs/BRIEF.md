@@ -346,11 +346,11 @@ Each gate is a script under `scripts/gates/` that Claude Code runs before moving
 **Repository layout** (`nv-petpop/`, monorepo; the product stays PetPop in code and UI)
 
 ```markdown
-apps/customer/         customer app (Vue, Capacitor): library mode, kiosk and app modes, result page, Storybook
-apps/studio/           staff app (Vue, desktop first): batches, review grid, parts and pattern editors, publish, one-off figurines
+apps/customer/         customer app (Svelte, Capacitor): library mode, kiosk and app modes, result page, Storybook
+apps/studio/           staff app (Svelte, desktop first): batches, review grid, parts and pattern editors, publish, one-off figurines
 packages/core/         PetSpec, manifest and composition schemas, vocab, breed presets, prompt compiler, API client
 packages/scene/        framework-free three.js: release meshes, pattern material, delta/morph application, stamp rasteriser
-packages/ui-vue/       Vue components and theme for both apps: frame and mode, touch primitives, keyboard, 3D views
+packages/ui-svelte/    Svelte components and theme for both apps: frame and mode, touch primitives, keyboard, 3D views
 packages/library/      delta extraction, QC metrics, release packer and loader
 mock-server/           standalone OpenAPI mock: scripted jobs, fixture artefacts, no DB
 backend/api/           FastAPI app: routers kiosk/ and studio/, schemas, auth

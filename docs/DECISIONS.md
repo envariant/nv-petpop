@@ -20,8 +20,10 @@ brief, is Nishant's call, or must not be undone. Never cite an entry by number.
   committed.
 - **Commercial GenAI APIs are allowed for providers Nishant chooses** (Tripo3D first). Every other paid service (SES,
   SNS, payments, hosting) stays his call, and ships off or as `log` until he enables it.
-- **One responsive customer app in Vue, packaged with Capacitor (Nishant),** in place of the React kiosk. Flutter was
-  rejected: pre-1.0, and it would mean rewriting the shader and the byte-exact rasteriser.
+- **One responsive customer app, packaged with Capacitor (Nishant),** in place of the React kiosk. Flutter was
+  rejected: pre-1.0, and it would mean rewriting the shader and the byte-exact rasteriser. Every front end (the
+  customer app on kiosks and phones, Studio, the body editor) is Svelte 5 with runes (Nishant, 2026-12-25); Vue
+  and Pinia are gone.
 - **The concept prompt is "sharp throughout" (Nishant)**, with bokeh, depth of field and macro in the negative.
 
 ## Invariants

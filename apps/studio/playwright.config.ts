@@ -1,6 +1,6 @@
 import { defineConfig } from '@playwright/test';
 
-// The Studio SPA (Vue, Vite, base /studio/) against the standalone mock server; PP_BACKEND=real swaps in the real backend.
+// The Studio SPA (Svelte, Vite, base /studio/) against the standalone mock server; PP_BACKEND=real swaps in the real backend.
 // Studio is a desk app: the tests run on a desktop and on a tablet in portrait.
 const MOCK_PORT = 8012;
 const WEB_PORT = 5182;
