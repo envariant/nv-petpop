@@ -35,7 +35,7 @@
           <p class="text-base text-muted md:text-lg">Scan to open {s.job.pet_name ?? 'Your pet'} on your phone.</p>
         </div>
         {#if s.ticket}
-          <div class="rounded-tile bg-accent p-4 font-display text-2xl text-white" data-testid="ticket">Sent to print! Ticket <b>{s.ticket}</b></div>
+          <div class="rounded-tile bg-accent p-4 font-display text-2xl text-on-accent" data-testid="ticket">Sent to print! Ticket <b>{s.ticket}</b></div>
         {:else}
           <PButton disabled={sending} testId="send-to-print" onclick={send}>{sending ? 'Sending…' : 'Send to print'}</PButton>
         {/if}

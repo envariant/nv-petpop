@@ -24,7 +24,7 @@
 
 {#if s.spec}
   <div class="flex h-full flex-col">
-    <div class="no-scrollbar min-h-0 flex-1 overflow-y-auto">
+    <div class="pp-scroll min-h-0 flex-1 overflow-y-auto">
       <div class="mx-auto grid max-w-6xl gap-6 px-4 pt-6 md:px-8 md:pt-8 lg:grid-cols-2">
         <div>
           <PTitle sub="This name goes on the figurine's page.">What's their name?</PTitle>
@@ -40,7 +40,7 @@
         </div>
         <div>
           <ProfilePicker />
-          {#if s.error}<p class="mt-4 text-lg font-semibold text-accent2" data-testid="generate-error">{s.error}</p>{/if}
+          {#if s.error}<p class="mt-4 text-lg font-semibold text-danger" data-testid="generate-error">{s.error}</p>{/if}
         </div>
       </div>
     </div>

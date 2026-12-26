@@ -3,7 +3,7 @@
   // QC; accept, reject, star heroes and publish.
   import { onMount } from 'svelte';
   import { PButton, PTitle } from '@petpop/ui-svelte';
-  import { usePoll } from '../composables.svelte';
+  import { usePoll, when } from '../composables.svelte';
   import { useCurate } from '../stores/curate.svelte';
   import { useSession } from '../stores/session.svelte';
   import Notice from '../components/Notice.svelte';
@@ -12,11 +12,16 @@
   const c = useCurate();
   const s = useSession();
   onMount(async () => {
-    if (c.batch) return;
     await c.loadBatches();
-    if (c.batches[0]) await c.openBatch(c.batches[0].batch_id);
+    if (!c.batch && c.batches[0]) await c.openBatch(c.batches[0].batch_id);
   });
   usePoll(() => c.refreshBatch(), 2000);
+  // the list, with the open batch as it is now (the list is loaded once; the open batch is polled)
+  const batches = $derived.by(() => {
+    const now = c.batch;
+    if (!now || !c.batches.some((b) => b.batch_id === now.batch_id)) return now ? [now, ...c.batches] : c.batches;
+    return c.batches.map((b) => (b.batch_id === now.batch_id ? now : b));
+  });
   const all = $derived(c.batch ? c.batch.figurines.flatMap((f) => f.candidates) : []);
   const passing = $derived(all.filter((x) => !x.auto_rejected && x.status === 'draft'));
   const accepted = $derived(all.filter((x) => x.status === 'accepted'));
@@ -39,7 +44,15 @@
   </div>
 {:else}
   <Page testId="review" wide>
-    <PTitle sub={summary}>Review {c.batch.species} batch</PTitle>
+    <div class="flex flex-wrap items-start justify-between gap-x-6">
+      <PTitle sub={summary}>Review {c.batch.species} batch</PTitle>
+      <label class="mb-4 flex items-center gap-2 text-base">
+        <span class="text-muted">Batch</span>
+        <select value={c.batch.batch_id} data-testid="review-batch" class="hit max-w-[22rem] rounded-xl border-2 border-line bg-card px-3 py-2 text-ink" onchange={(e) => c.openBatch(e.currentTarget.value)}>
+          {#each batches as b (b.batch_id)}<option value={b.batch_id}>{when(b.created_at)} · {b.species} · {b.summary.finished}/{b.summary.figurines} done · {b.created_by}</option>{/each}
+        </select>
+      </label>
+    </div>
     <Notice error={c.error} notice={c.notice} />
     <div class="mb-4 flex flex-wrap gap-3">
       <PButton variant="soft" disabled={!passing.length || c.busy} testId="accept-passing" onclick={() => c.decide(passing.map((x) => ({ item_id: x.id, action: 'accept' as const })))}>

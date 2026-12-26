@@ -4,8 +4,8 @@
   import { useSession } from '../stores/session.svelte';
   const s = useSession();
   const TILES = [
-    { sp: 'dog' as const, emoji: '🐶', label: 'Dog', colour: '#FF8A3D' },
-    { sp: 'cat' as const, emoji: '🐱', label: 'Cat', colour: '#7A5CFF' },
+    { sp: 'dog' as const, emoji: '🐶', label: 'Dog', colour: '#FF8A3D', text: '#2B2140' },
+    { sp: 'cat' as const, emoji: '🐱', label: 'Cat', colour: '#7050FA', text: '#FFFFFF' },
   ];
 </script>
 
@@ -16,7 +16,7 @@
       <button data-testid="species-{t.sp}" class="press hit flex flex-1 flex-col items-center justify-center rounded-tile shadow-soft"
         style:background={t.colour} onclick={() => s.chooseSpecies(t.sp)}>
         <span class="text-[clamp(4rem,14vw,10rem)] leading-none" aria-hidden="true">{t.emoji}</span>
-        <span class="mt-4 font-display text-4xl font-semibold text-white md:text-5xl">{t.label}</span>
+        <span class="mt-4 font-display text-4xl font-semibold md:text-5xl" style:color={t.text}>{t.label}</span>
       </button>
     {/each}
   </div>

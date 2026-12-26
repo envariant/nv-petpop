@@ -3,6 +3,6 @@
 </script>
 
 {#if error || notice}
-  <p class={['mb-4 text-base font-semibold md:text-lg', error ? 'text-accent2' : 'text-accent']}
+  <p class={['mb-4 text-base font-semibold md:text-lg', error ? 'text-danger' : 'text-success']}
     data-testid="{prefix ?? 'curate'}-{error ? 'error' : 'notice'}">{error ?? notice}</p>
 {/if}

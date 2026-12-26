@@ -10,7 +10,7 @@ describe('customer screen coverage', () => {
   it('every screen has a story', () => {
     const stories = read('./Screens.stories.ts');
     for (const s of SCREENS) expect(stories).toMatch(new RegExp(`export const ${STORY_NAMES[s]}: Story = \\{ args: \\{ screen: '${s}'`));
-    for (const o of ['StillThereOverlay', 'OfflineOverlay', 'StaffPanelLocked', 'PhoneResultPage']) expect(stories).toContain(`export const ${o}`);
+    for (const o of ['AskOverlay', 'StillThereOverlay', 'OfflineOverlay', 'StaffPanelLocked', 'PhoneResultPage']) expect(stories).toContain(`export const ${o}`);
   });
   it('every screen has a Playwright test', () => {
     const spec = read('../../tests/e2e/screens.spec.ts');

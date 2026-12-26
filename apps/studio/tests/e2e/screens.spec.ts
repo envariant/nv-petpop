@@ -126,6 +126,11 @@ test('6c failed stage offers a way back', async ({ page }) => {
   await expect(page.getByTestId('generate-failed')).toContainText('Stage D', { timeout: 60_000 });
   await page.getByRole('button', { name: 'Back to Build' }).tap();
   await expect(page.locator('[data-screen=build]')).toBeVisible();
+  // or run it again from here
+  await page.getByTestId('open-figurine').tap();
+  await page.getByTestId('generate-retry').tap();
+  await expect(page.getByTestId('generate-failed')).toHaveCount(0);
+  await expect(page.locator('[data-screen=result]')).toBeVisible({ timeout: 60_000 });
 });
 
 test('7 result: clay toggle, QR, send to print, tweak keeps the seed', async ({ page }) => {
@@ -148,7 +153,12 @@ test('7 result: clay toggle, QR, send to print, tweak keeps the seed', async ({ 
 
 test('8 generate: the batch spec builder counts breeds x variants x seeds and starts a batch', async ({ page }) => {
   await signInHome(page);
+  await expect(page.getByTestId('start-batch')).toBeInViewport(); // always in view
+  await page.getByTestId('batch-search').fill('beag');
+  await expect(page.getByTestId('batch-breed-pug')).toHaveCount(0);
   await page.getByTestId('batch-breed-beagle').tap();
+  await page.getByTestId('batch-search').fill('');
+  await expect(page.getByTestId('batch-picked-beagle')).toBeVisible();
   await page.getByTestId('batch-breed-pug').tap();
   await page.getByTestId('batch-variant-big_ears').tap();
   await page.getByTestId('seeds-plus').tap();
@@ -165,6 +175,9 @@ test('8 generate: the batch spec builder counts breeds x variants x seeds and st
   await page.getByTestId('pipeline-multiview').tap();
   await page.getByTestId('option-hd_geometry').tap();
   await expect(page.getByTestId('credit-estimate')).toContainText('75 API credits'); // 45 + 10 + 20
+  await page.getByTestId('seeds-plus').tap();
+  await expect(page.getByTestId('batch-cost')).toContainText('150 API credits'); // two figurines
+  await page.getByTestId('seeds-minus').tap();
   await page.getByTestId('start-batch').tap();
   await expect(page.getByTestId('curate-notice')).toContainText('Batch started: 1 figurines');
   await expect(page.getByTestId('batch-list').locator('button')).not.toHaveCount(0);
@@ -179,6 +192,19 @@ test('9 review: each figurine is a mesh of its own with mesh QC; accept, tag, pu
   await expect(figs.first().locator('[data-testid^=cand-]')).toHaveCount(1); // one family, on the figurine's own mesh
   await expect(page.getByTestId('review')).toContainText('Family on its own mesh');
   await expect(page.getByTestId('review')).toContainText('parts labelled');
+  // another batch and back, from here
+  const mine = await page.getByTestId('review-batch').inputValue();
+  const other = (await page.getByTestId('review-batch').locator('option').evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value))).find((v) => v !== mine);
+  if (other) {
+    const fig = (await figs.first().getAttribute('data-testid'))!;
+    await page.getByTestId('review-batch').selectOption(other);
+    await expect(page.getByTestId(fig)).toHaveCount(0);
+    await page.waitForTimeout(2500); // the poll keeps the batch that was picked
+    await expect(page.getByTestId(fig)).toHaveCount(0);
+    await page.getByTestId('review-batch').selectOption(mine);
+    await expect(page.getByTestId(fig)).toBeVisible();
+  }
+  await expect(page.locator('[data-testid^=accept-family_beagle_]')).toHaveText('✓ Accept');
   await page.getByTestId('accept-passing').tap();
   await expect(page.getByTestId('review')).toContainText('accepted');
   const beagle = (await page.locator('[data-testid^=cand-family_beagle_]').getAttribute('data-testid'))!.replace('cand-', '');
@@ -321,6 +347,15 @@ test('14 rigging: joints, symmetry, a pose, commit', async ({ page }) => {
   await expect(page.getByTestId('joint-part-front_leg')).toContainText('in place, cut');
   // move the front-left socket: symmetry moves the front-right one to the mirror position
   await page.getByTestId('joint-slot-front_left').tap();
+  const first = await page.getByTestId('rig-point-0').inputValue();
+  await page.getByTestId('rig-point-0').fill('7');
+  await page.getByTestId('rig-point-0').press('Enter');
+  await expect(page.getByTestId('rig-undo')).toBeEnabled();
+  await page.getByTestId('rig-undo').tap();
+  await expect(page.getByTestId('rig-notice')).toContainText('undone');
+  await expect(page.getByTestId('rig-point-0')).toHaveValue(first);
+  await expect(page.getByTestId('rig-undo')).toBeDisabled(); // nothing before it
+  await expect(page.getByTestId('rig-commit-button')).toBeInViewport();
   await page.getByTestId('rig-point-0').fill('9');
   await page.getByTestId('rig-point-0').press('Enter');
   await page.getByTestId('joint-slot-front_right').tap();
@@ -342,6 +377,17 @@ test('14 rigging: joints, symmetry, a pose, commit', async ({ page }) => {
   const id = `pose_${before + 1}`;
   await page.getByTestId(`pose-${id}-front_left-1`).tap();
   await expect(page.getByTestId(`pose-${id}-front_right-1`)).toHaveAttribute('aria-pressed', 'true'); // symmetry
+  // undo takes the steps back one by one, on the server too: the legs, then the pose
+  await page.getByTestId('rig-undo').tap();
+  await expect(page.getByTestId(`pose-${id}-front_right-1`)).toHaveAttribute('aria-pressed', 'false');
+  await page.getByTestId('rig-undo').tap();
+  await expect(page.getByTestId(`pose-${id}`)).toHaveCount(0);
+  await page.getByTestId('rig-back').tap();
+  await page.getByTestId('open-kit-mixed').tap();
+  await expect(page.locator('[data-testid^=pose-label-]')).toHaveCount(before);
+  await page.getByTestId('pose-add').tap();
+  await page.getByTestId(`pose-${id}-front_left-1`).tap();
+  await expect(page.getByTestId(`pose-${id}-front_right-1`)).toHaveAttribute('aria-pressed', 'true');
   await page.getByTestId(`pose-preview-${id}`).tap();
   await page.getByTestId('joint-slot-front_left').tap();
   await page.waitForTimeout(800);
@@ -460,6 +506,12 @@ test('15 shared library: shared torsos, legs and tails, a breed head, stretched 
   await expect(page.getByTestId('preset-label')).toBeVisible();
   await page.getByTestId('preset-label').fill('Stocky');
   await page.getByTestId('preset-label').press('Enter');
+  await expect(page.getByTestId('torso-presets')).toContainText('Stocky');
+  await page.getByTestId('stretch-torso-0').fill('1.3');
+  await page.getByTestId('stretch-torso-0').press('Enter');
+  await expect(page.getByTestId('stretch-torso-0')).toHaveValue('1.30');
+  await page.getByTestId('rig-undo').tap(); // a preset's stretch, back and again
+  await expect(page.getByTestId('stretch-torso-0')).not.toHaveValue('1.30');
   await expect(page.getByTestId('torso-presets')).toContainText('Stocky');
   await page.getByTestId('stretch-torso-0').fill('1.3');
   await page.getByTestId('stretch-torso-0').press('Enter');

@@ -63,10 +63,10 @@
   {#if !ops}
     <div>
       <TextEntry bind:value={pin} placeholder="Staff PIN" testId="staff-token" mask doneLabel="Open" compact capitalize={false} contact ondone={load} />
-      {#if err}<p class="my-3 text-lg text-accent2">{err}</p>{/if}
+      {#if err}<p class="my-3 text-lg text-danger">{err}</p>{/if}
     </div>
   {:else}
-    {#if err}<p class="mb-3 text-lg text-accent2" data-testid="staff-error">{err}</p>{/if}
+    {#if err}<p class="mb-3 text-lg text-danger" data-testid="staff-error">{err}</p>{/if}
     <dl class="grid grid-cols-2 gap-y-2 text-lg md:text-xl" data-testid="staff-ops">
       <dt class="text-muted">Kiosk</dt><dd>{ops.kiosk_id}</dd>
       <dt class="text-muted">Library release</dt><dd data-testid="ops-release">{Object.values(ops.releases).join(', ') || 'none loaded'}</dd>

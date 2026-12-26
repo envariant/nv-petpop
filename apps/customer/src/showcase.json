@@ -1,5 +1,13 @@
 {
  "//": "The attract loop figurines (fixtures/pets ids). The native bundle ships only these (scripts/prune-native.mjs).",
+ "breeds": {
+  "biscuit": "Corgi",
+  "sunny": "Golden Retriever",
+  "nova": "Husky",
+  "gus": "French Bulldog",
+  "pepper": "Dalmatian",
+  "mochi": "Pug"
+ },
  "pets": [
   "biscuit",
   "sunny",

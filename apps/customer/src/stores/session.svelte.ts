@@ -6,6 +6,12 @@ import { useDesign } from './design.svelte';
 import { useAccount } from './account.svelte';
 import { isKiosk } from '@petpop/ui-svelte';
 
+/** Something the customer would lose, asked before it goes (screens/Ask.svelte). */
+export interface Question { title: string; body: string; yes: string; no: string; run: () => unknown }
+
+/** One step back from each screen; the order has none (it is placed), and the account goes back where it was opened. */
+const BACK: Partial<Record<Screen, Screen>> = { breed: 'species', design: 'breed', name: 'design', bespoke: 'design', contact: 'name' };
+
 export type Screen = 'attract' | 'species' | 'breed' | 'design' | 'name' | 'contact' | 'order' | 'bespoke' | 'account';
 
 // Actions are arrow functions, so a screen can hand one on as a callback.
@@ -21,12 +27,31 @@ class SessionStore {
   spec = $state<PetSpec | null>(null);
   bespoke = $state<BespokeAccepted | null>(null);
   error = $state<string | null>(null);
+  question = $state.raw<Question | null>(null);
   /** The screen the account was opened from, with a figurine or an order in progress: the way back to it. */
   returnTo = $state<Screen | null>(null);
 
   go = (s: Screen) => {
     this.screen = s;
     this.error = null;
+  };
+  /** One step back, keeping the design. From the first step or an order that is under way it starts over instead. */
+  back = () => {
+    if (this.screen === 'account') return this.leaveAccount();
+    const to = this.bespoke ? undefined : BACK[this.screen];
+    if (to) this.go(to);
+    else this.startOver();
+  };
+  /** Wipe the session: at once when there is nothing to lose, else once the customer says so. */
+  startOver = () => {
+    const d = useDesign();
+    const o = d.order;
+    const placed = !!o && (!this.payment || o.payment?.status === 'paid'); // it goes ahead without this screen
+    if (!d.active || placed || this.bespoke) return this.reset();
+    this.question = {
+      title: 'Start over?', yes: 'Start over', no: o ? 'Keep my order' : 'Keep my figurine', run: this.reset,
+      body: o ? 'Your order is not paid yet, so it will not be made.' : `Your ${this.breed?.short_label ?? 'figurine'} and everything you changed on it will be gone.`,
+    };
   };
   openAccount = () => {
     if (this.screen !== 'account') this.returnTo = this.screen === 'attract' ? null : this.screen;
@@ -38,6 +63,7 @@ class SessionStore {
   };
   private clear() {
     this.returnTo = null;
+    this.question = null;
     this.sessionId = null;
     this.species = null;
     this.breed = null;

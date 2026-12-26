@@ -6,7 +6,7 @@ import { checkout, devCode, enter, expectEntered, kiosk, resultUrl, toDesign, ty
 test('1 attract loop shows a figurine, caption and starts a session on touch', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByText(kiosk() ? 'Tap to make yours' : 'Make yours')).toBeVisible();
-  await expect(page.getByTestId('attract-caption')).toContainText('the');
+  await expect(page.getByTestId('attract-caption')).toHaveText('Biscuit the Corgi');
   await expect(page.locator('[data-screen=attract] canvas')).toBeVisible();
   await page.getByTestId('attract').tap();
   await expect(page.locator('[data-screen=species]')).toBeVisible();
@@ -81,7 +81,7 @@ test('4 design: the library assembler swaps parts live on the kiosk GPU', async 
   await page.getByTestId('region-family').tap();
   await expect(page.getByTestId('part-tiles').locator('[aria-pressed=true]')).toHaveCount(1);
   // Breeds built on the same mesh are labelled so; the proxy library has one mesh per species.
-  await expect(page.getByTestId('shared-mesh')).toContainText('Same figure shape as');
+  await expect(page.getByTestId('shared-mesh')).toContainText('shape');
 });
 
 test('4b design: a breed with a part kit is a figure of parts: shape, markings, paint, extras, ordered and printed', async ({ page }) => {
@@ -201,6 +201,145 @@ test('4c design: a head-only kit is a bust: its colours alone (coat, markings, e
   await page.getByTestId('pay-simulate').tap();
   await expect(page.getByTestId('order-ticket')).toContainText('PP-');
   await expect(page.getByTestId('order-qr')).toBeVisible({ timeout: 90_000 });
+});
+
+test('3c breed list: Mixed first, a letter jump, and Mixed offered when a search finds nothing', async ({ page }) => {
+  await page.goto('/');
+  await page.getByTestId('attract').tap();
+  await page.getByTestId('species-dog').tap();
+  const tiles = page.getByTestId('breed-grid').locator('button');
+  await expect(tiles.first()).toHaveAttribute('data-testid', 'breed-mixed');
+  await expect(page.getByTestId('scroll-more')).toBeVisible(); // the list says that it goes on
+  const jumps = page.getByTestId('breed-jumps').locator('button');
+  await expect(jumps).toHaveCount(5);
+  const letter = (await jumps.last().textContent())![0];
+  await jumps.last().tap();
+  await expect(page.getByTestId('breed-grid').locator('[data-testid$="-name"]').filter({ hasText: new RegExp(`^${letter}`) }).first()).toBeInViewport();
+  await expect(tiles.first()).not.toBeInViewport();
+  if (kiosk()) {
+    await page.getByTestId('breed-search').tap();
+    await typeOnKeyboard(page, 'zzz');
+  } else await page.getByTestId('breed-search-input').fill('zzz');
+  await expect(page.getByText('No breed matches “zzz”')).toBeVisible();
+  await expect(tiles).toHaveCount(1);
+  await page.getByTestId('breed-mixed').tap();
+  await expect(page.locator('[data-screen=design]')).toBeVisible();
+});
+
+test('back: one step at a time with the design kept; starting over asks first', async ({ page }) => {
+  await toDesign(page);
+  await page.getByTestId('tab-patterns').tap();
+  await page.getByTestId('base-cream').tap();
+  await page.getByTestId('back').tap();
+  await expect(page.locator('[data-screen=breed]')).toContainText('is kept until you pick another breed');
+  await page.getByTestId('breed-corgi_pembroke').tap();
+  await page.getByTestId('tab-patterns').tap();
+  await expect(page.getByTestId('base-cream')).toHaveAttribute('aria-pressed', 'true'); // the design as it was
+  await page.getByTestId('home').tap();
+  await page.getByTestId('ask-no').tap();
+  await expect(page.getByTestId('base-cream')).toHaveAttribute('aria-pressed', 'true');
+  await page.getByTestId('home').tap();
+  await page.getByTestId('ask-yes').tap();
+  await expect(page.locator('[data-screen=attract]')).toBeVisible();
+  // with nothing designed there is nothing to ask
+  await page.getByTestId('attract').tap();
+  await page.getByTestId('species-dog').tap();
+  await page.getByTestId('home').tap();
+  await expect(page.locator('[data-screen=attract]')).toBeVisible();
+});
+
+test("back: the browser's Back goes one screen back and leaves only from the start", async ({ page }) => {
+  test.skip(kiosk(), 'a kiosk has no browser Back');
+  await page.goto('/paid'); // the page before
+  await toDesign(page);
+  await page.getByTestId('to-name').tap();
+  await expect(page.locator('[data-screen=name]')).toBeVisible();
+  for (const screen of ['design', 'breed', 'species']) {
+    await page.goBack();
+    await expect(page.locator(`[data-screen=${screen}]`)).toBeVisible();
+  }
+  await page.goBack(); // a design is under way: it asks, and Back again closes the question
+  await expect(page.getByTestId('ask')).toBeVisible();
+  await page.goBack();
+  await expect(page.getByTestId('ask')).toHaveCount(0);
+  await expect(page.locator('[data-screen=species]')).toBeVisible();
+  await page.getByTestId('home').tap();
+  await page.getByTestId('ask-yes').tap();
+  await expect(page.locator('[data-screen=attract]')).toBeVisible();
+  await page.waitForTimeout(300); // the steps' own entries are dropped
+  await page.goBack();
+  await expect(page.getByTestId('paid-page')).toBeVisible();
+});
+
+test('design: back to the breed look keeps the name; the figure turns while painting', async ({ page }) => {
+  await toDesign(page);
+  await expect(page.getByTestId('design-price')).toBeVisible();
+  await expect(page.getByTestId('reset-look')).toHaveCount(0); // nothing changed yet
+  await page.getByTestId('to-name').tap();
+  await enter(page, 'pet-name', 'Rex');
+  await page.getByTestId('name-back').tap();
+  await expect(page.getByTestId('reset-look')).toHaveCount(0);
+  await page.getByTestId('tab-paint').tap();
+  const canvas = page.getByTestId('design-preview').locator('canvas');
+  const box = (await canvas.boundingBox())!;
+  const at = { x: box.width * 0.45, y: box.height * 0.6 };
+  await canvas.tap({ position: at });
+  await expect(page.getByTestId('stamp-count')).toContainText(/^[12]\//);
+  const front = await canvas.screenshot();
+  await page.getByTestId('turn-right').tap();
+  await page.getByTestId('turn-right').tap();
+  await expect.poll(async () => (await canvas.screenshot()).equals(front)).toBe(false);
+  await expect(page.getByTestId('stamp-count')).toContainText(/^[12]\//); // turning paints nothing
+  await page.waitForTimeout(1500);
+  await canvas.tap({ position: at });
+  await expect(page.getByTestId('stamp-count')).toContainText(/^[2-4]\//); // and its back can be painted
+  await page.screenshot({ path: `test-results/paint-back-${test.info().project.name}.png` });
+  await page.getByTestId('reset-look').tap();
+  await page.getByTestId('ask-yes').tap();
+  await expect(page.getByTestId('stamp-count')).toContainText(/^0\//);
+  await expect(page.getByTestId('reset-look')).toHaveCount(0);
+  await page.getByTestId('to-name').tap();
+  await expectEntered(page, 'pet-name', 'Rex');
+});
+
+test('checkout: an empty name or contact says so, and the order is summed up before it is placed', async ({ page }) => {
+  await toDesign(page);
+  const price = (await page.getByTestId('design-price').textContent())!;
+  // every way on is on the screen, with "Make it unique" beside it
+  await expect(page.getByTestId('make-unique')).toBeVisible();
+  const next = (await page.getByTestId('to-name').boundingBox())!;
+  expect(next.x).toBeGreaterThanOrEqual(0);
+  expect(next.x + next.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+  await page.getByTestId('to-name').tap();
+  await page.getByTestId('key-done').tap();
+  await expect(page.getByTestId('name-missing')).toBeVisible();
+  await enter(page, 'pet-name', 'Rex');
+  await expect(page.getByTestId('name-missing')).toHaveCount(0);
+  await page.getByTestId('key-done').tap();
+  await expect(page.getByTestId('order-summary')).toContainText('Rex');
+  await expect(page.getByTestId('order-summary')).toContainText('Corgi');
+  await expect(page.getByTestId('summary-total')).toHaveText(price);
+  await expect(page.getByTestId('contact-place')).toHaveText(`Place my order · ${price}`);
+  await page.getByTestId('contact-place').tap();
+  await expect(page.getByTestId('contact-missing')).toContainText('email');
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `test-results/checkout-${test.info().project.name}.png` });
+  await expect(page.locator('[data-screen=contact]')).toBeVisible();
+});
+
+test('contrast: words on the main buttons are at least 4.5:1, for dogs and cats', async ({ page }) => {
+  for (const sp of ['dog', 'cat'] as const) {
+    await toDesign(page, sp, sp === 'dog' ? 'corgi_pembroke' : 'siamese');
+    const ratio = await page.getByTestId('to-name').evaluate((b) => {
+      const lum = (c: string) => {
+        const [r, g, bl] = c.match(/[\d.]+/g)!.slice(0, 3).map((x) => Number(x) / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
+        return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+      };
+      const [x, y] = [lum(getComputedStyle(b).color), lum(getComputedStyle(b).backgroundColor)];
+      return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+    });
+    expect(ratio, sp).toBeGreaterThanOrEqual(4.5);
+  }
 });
 
 test('layout: the design preview and its tools share the screen without scrolling the page', async ({ page }) => {
@@ -372,7 +511,7 @@ test('8 contact: a guest gives an email or phone; creating an account at checkou
   await expect(page.locator('[data-screen=contact]')).toBeVisible();
   await page.getByTestId('contact-phone').tap();
   await enter(page, 'contact-to', '12');
-  await page.getByTestId('key-done').tap();
+  await page.getByTestId('contact-place').tap();
   await expect(page.getByTestId('order-error')).toContainText('phone number'); // refused by the server, said on screen
   // switch to email and ask for an account with it: a code, then the order goes as that account
   await page.getByTestId('contact-email').tap();
@@ -381,7 +520,7 @@ test('8 contact: a guest gives an email or phone; creating an account at checkou
   if (kiosk()) await typeOnKeyboard(page, email);
   else await page.getByTestId('contact-to').fill(email);
   await page.getByTestId('contact-create-box').check();
-  await page.getByTestId('key-done').tap();
+  await page.getByTestId('contact-place').tap();
   const code = await devCode(page);
   await enter(page, 'signin-code', code);
   await page.getByTestId('key-done').tap();

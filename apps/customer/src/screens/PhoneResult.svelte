@@ -21,7 +21,7 @@
     <div class="my-6 h-[60vh] w-full max-w-md rounded-[28px] bg-card shadow-soft">
       <GlbView url={page.glb_url} interactive fallbackImage={page.thumbnail_url ?? undefined} />
     </div>
-    <a class="rounded-full bg-accent px-8 py-4 font-display text-2xl text-white" href={page.glb_url} download="{page.pet_name ?? 'petpop'}.glb">Download 3D file</a>
+    <a class="rounded-full bg-accent px-8 py-4 font-display text-2xl text-on-accent" href={page.glb_url} download="{page.pet_name ?? 'petpop'}.glb">Download 3D file</a>
     <p class="mt-4 text-sm text-muted">Link expires {new Date(page.expires_at).toLocaleDateString()}</p>
   {/if}
 </div>

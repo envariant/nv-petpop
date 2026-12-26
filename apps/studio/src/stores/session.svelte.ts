@@ -165,16 +165,30 @@ class Session {
     try {
       const plain = clone(this.spec);
       const created = this.tweakOf ? await StudioApi.tweak(this.tweakOf, tweakPatch(plain)) : await StudioApi.createJob(plain, p.choice, p.pipeline, p.options);
-      this.jobId = created.job_id;
-      rememberJob(created.job_id);
-      this.job = null;
-      this.events = [];
-      this.previews = {};
-      this.ticket = null;
-      this.tweakOf = null;
-      this.screen = 'generating';
+      this.follow(created.job_id);
     } catch (e) {
       this.error = e instanceof ApiFailure && (e.status === 409 || e.status === 422) ? String(e.detail) : 'Something went wrong. Please try again.';
+    }
+  }
+  /** A new job is under way: watch it. */
+  private follow(id: string) {
+    this.jobId = id;
+    rememberJob(id);
+    this.job = null;
+    this.events = [];
+    this.previews = {};
+    this.ticket = null;
+    this.tweakOf = null;
+    this.screen = 'generating';
+  }
+  /** The open figurine failed: run it again from the start, as a new job. */
+  async retry() {
+    if (!this.jobId) return;
+    this.error = null;
+    try {
+      this.follow((await StudioApi.retry(this.jobId)).job_id);
+    } catch {
+      this.error = 'Could not run it again. Please try once more.';
     }
   }
   /** Make a one-off figurine the open one. Whether it could be loaded. */

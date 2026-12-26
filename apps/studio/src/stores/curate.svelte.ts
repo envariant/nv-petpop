@@ -109,9 +109,11 @@ class Curate {
     if (b) this.batch = b;
   }
   async refreshBatch() {
-    if (!this.batch) return;
+    const id = this.batch?.batch_id;
+    if (!id) return;
     try {
-      this.batch = await StudioApi.batch(this.batch.batch_id);
+      const b = await StudioApi.batch(id);
+      if (this.batch?.batch_id === id) this.batch = b; // unless another batch was opened meanwhile
     } catch {
       /* the offline overlay handles a dropped API */
     }
@@ -120,7 +122,7 @@ class Curate {
     if (!this.batch) return;
     const id = this.batch.batch_id;
     const r = await this.run(() => StudioApi.review(id, decisions));
-    if (r) this.batch = r;
+    if (r && this.batch?.batch_id === id) this.batch = r;
   }
   async loadItems(k?: ItemKind) {
     const want = k ?? this.kind;

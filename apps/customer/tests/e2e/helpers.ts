@@ -22,7 +22,7 @@ export async function checkout(page: Page, contact = 'rex@example.com') {
   await expect(page.locator('[data-screen=contact]')).toBeVisible();
   await page.getByTestId(contact.includes('@') ? 'contact-email' : 'contact-phone').tap();
   await enter(page, 'contact-to', contact);
-  await page.getByTestId('key-done').tap();
+  await page.getByTestId('contact-place').tap();
   await expect(page.locator('[data-screen=order]')).toBeVisible();
 }
 

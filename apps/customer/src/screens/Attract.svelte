@@ -13,6 +13,7 @@
   onMount(() => (t = window.setInterval(() => (i = (i + 1) % SHOWCASE.length), 6000)));
   onDestroy(() => clearInterval(t));
   const pet = $derived(SHOWCASE[i]);
+  const BREEDS: Record<string, string> = showcase.breeds; // as people say them (the fixtures hold breed ids)
 </script>
 
 <!-- Portrait: title, figure, caption, button in a column. Landscape: the words on the left, the figure on the right. -->
@@ -22,8 +23,8 @@
       <div class="font-display text-6xl font-semibold tracking-tight md:text-7xl">Pet<span class="text-accent">Pop</span></div>
       <p class="mt-3 text-xl text-muted md:text-2xl">Your pet, as a tiny collectible figure</p>
     </div>
-    <p class="order-3 text-lg text-muted md:text-xl" data-testid="attract-caption" aria-live="polite">{pet.pet_name} the {pet.breed.replace(/_/g, ' ')}</p>
-    <div class="pulse order-4 rounded-full bg-accent px-10 py-4 font-display text-3xl font-semibold text-white shadow-soft">
+    <p class="order-3 text-lg text-muted md:text-xl" data-testid="attract-caption" aria-live="polite">{pet.pet_name} the {BREEDS[pet.id]}</p>
+    <div class="pulse order-4 rounded-full bg-accent px-10 py-4 font-display text-3xl font-semibold text-on-accent shadow-soft">
       {isKiosk ? 'Tap to make yours' : 'Make yours'}
     </div>
   </div>

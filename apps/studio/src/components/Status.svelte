@@ -2,7 +2,8 @@
   import { cx } from '@petpop/ui-svelte';
   let { status }: { status: string } = $props();
   const STYLE: Record<string, string> = {
-    draft: 'bg-line text-ink', accepted: 'bg-accent text-white', rejected: 'bg-accent2 text-white', published: 'bg-ink text-white', superseded: 'bg-line text-muted',
+    draft: 'bg-line text-ink', accepted: 'bg-success text-on-status', rejected: 'bg-danger text-on-status', published: 'bg-ink text-white', superseded: 'bg-line text-muted',
+    done: 'bg-success text-on-status', failed: 'bg-danger text-on-status',
   };
 </script>
 

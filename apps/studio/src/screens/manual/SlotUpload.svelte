@@ -11,7 +11,7 @@
 <div class="mb-2 flex flex-wrap items-center gap-3 rounded-tile bg-card p-3 text-base shadow-soft md:text-lg" data-testid="manual-slot-{slot}">
   <b class="w-20 capitalize">{slot}</b>
   {#if done}
-    <span class="flex-1 text-accent" data-testid="manual-slot-{slot}-done">received ✓</span>
+    <span class="flex-1 font-semibold text-success" data-testid="manual-slot-{slot}-done">received ✓</span>
   {:else}
     <input type="file" accept={t.expects.accept.join(',')} class="min-w-0 flex-1" data-testid="manual-file-{slot}"
       onchange={(e) => (file = e.currentTarget.files?.[0] ?? null)} />

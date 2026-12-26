@@ -3,7 +3,7 @@
 import { onDestroy, onMount } from 'svelte';
 import { KioskApi } from '@petpop/core';
 import { useDesign } from './stores/design.svelte';
-import { useSession } from './stores/session.svelte';
+import { useSession, type Screen } from './stores/session.svelte';
 
 /** The longest a kiosk waits for one payment before it counts as abandoned. */
 const PAY_WAIT_S = 15 * 60;
@@ -71,6 +71,42 @@ export function useIdle(enabled: boolean): { readonly countdown: number | null; 
     },
     dismiss: () => ((last = Date.now()), (countdown = null)),
   };
+}
+
+const DEPTH: Record<Screen, number> = { attract: 0, species: 1, breed: 2, design: 3, name: 4, bespoke: 4, contact: 5, order: 6, account: 1 };
+
+/** The browser's (and Android's) Back goes one screen back instead of leaving the site: the history holds one entry per
+ *  step taken, added as the customer goes on and dropped as they go back. Not on a kiosk: it has no Back. */
+export function useBrowserBack(enabled: boolean): void {
+  if (!enabled) return;
+  const s = useSession();
+  let at = Number(history.state?.pp ?? 0); // a reload keeps the browser's entries: they are dropped below
+  let own = 0; // history moves of our own, whose popstate says nothing new
+  const depth = () => (s.screen === 'account' ? DEPTH[s.returnTo ?? 'attract'] + 1 : DEPTH[s.screen]);
+  const move = (by: number) => {
+    own += 1;
+    at += by;
+    history.go(by);
+  };
+  function align(want: number) {
+    if (want < at) move(want - at);
+    while (at < want) history.pushState({ pp: ++at }, '');
+  }
+  function popped() {
+    if (own > 0) {
+      own -= 1;
+      return;
+    }
+    const to = Number(history.state?.pp ?? 0);
+    if (to > at) return move(at - to); // Forward: the customer goes on by the screen's own buttons
+    at = to;
+    if (s.question) s.question = null; // Back closes the question
+    else s.back();
+    align(depth()); // where a question holds the screen, the entry comes back
+  }
+  onMount(() => window.addEventListener('popstate', popped));
+  onDestroy(() => window.removeEventListener('popstate', popped));
+  $effect(() => align(depth()));
 }
 
 /** Polls /health; two misses in a row show "Back in a moment" until it answers again. Read `.online`. */

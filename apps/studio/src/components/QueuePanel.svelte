@@ -70,7 +70,7 @@
         <p class="mb-4">
           Mode <b>{q.mode}</b> · GPU <b>{q.gpu.name}</b> · {q.gpu.temp_c ?? '–'} °C · running {q.running ? q.running.pet_name : 'nothing'} · {q.queued.length} queued
         </p>
-        {#if err}<p class="mb-3 font-semibold text-accent2" data-testid="queue-error">{err}</p>{/if}
+        {#if err}<p class="mb-3 font-semibold text-danger" data-testid="queue-error">{err}</p>{/if}
         {#if notice}<p class="mb-3 font-semibold text-ink" data-testid="queue-notice">{notice}</p>{/if}
         <div class="overflow-x-auto">
           <table class="w-full min-w-[40rem] text-left">

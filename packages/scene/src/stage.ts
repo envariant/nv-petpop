@@ -14,6 +14,8 @@ export function webglAvailable(): boolean {
   }
 }
 
+const UP = new THREE.Vector3(0, 1, 0);
+
 export interface StageOptions {
   interactive?: boolean; // orbit and pinch-zoom with the pointer
   spin?: boolean;
@@ -31,6 +33,7 @@ export class FigureStage {
   spin: boolean;
   spinSpeed: number;
   private object: THREE.Object3D | null = null;
+  private toTurn = 0; // radians the camera still has to go round (turn())
   private frame = 0;
   private last = performance.now();
   private resize: ResizeObserver;
@@ -60,6 +63,12 @@ export class FigureStage {
       const dt = Math.min((now - this.last) / 1000, 0.1);
       this.last = now;
       if (this.spin) this.spinner.rotation.y += dt * this.spinSpeed;
+      if (this.toTurn) {
+        const step = Math.sign(this.toTurn) * Math.min(Math.abs(this.toTurn), dt * 5);
+        this.toTurn -= step;
+        this.camera.position.applyAxisAngle(UP, step);
+        this.camera.lookAt(0, 0, 0);
+      }
       this.controls?.update();
       this.renderer.render(this.scene, this.camera);
       this.frame = requestAnimationFrame(tick);
@@ -79,6 +88,12 @@ export class FigureStage {
       this.controls = null;
       this.renderer.domElement.style.touchAction = 'auto';
     }
+  }
+
+  /** Go round the figure by `radians`, in a moment: for when dragging does something else (painting). The camera moves,
+   *  not the figure, so a tap still lands where it looks. */
+  turn(radians: number): void {
+    this.toTurn += radians;
   }
 
   /** Show `object`, centred on the origin and framed to fill the view. */

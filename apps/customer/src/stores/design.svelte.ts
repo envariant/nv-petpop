@@ -69,6 +69,8 @@ class DesignStore {
   kitMode = $derived(!!this.#kitComposition);
   /** A bust of a head-only kit: its colours are all a customer changes. */
   bust = $derived(!!this.#kitComposition && isBust(this.#kitComposition));
+  /** Changed since the breed's own look (the name aside): there is something to put back. */
+  touched = $state(false);
   // the price as the design stands, fetched a moment after each change
   quote = $state<Awaited<ReturnType<typeof KioskApi.quote>> | null>(null);
   #quoting: ReturnType<typeof setTimeout> | null = null;
@@ -90,10 +92,14 @@ class DesignStore {
     }, 250);
   }
   private editKit(f: (c: KitComposition) => KitComposition) {
-    if (this.kitComposition) this.kitComposition = f(this.kitComposition);
+    if (!this.kitComposition) return;
+    this.kitComposition = f(this.kitComposition);
+    this.touched = true;
   }
   private edit(f: (c: Composition) => Composition) {
-    if (this.composition) this.composition = f(this.composition);
+    if (!this.composition) return;
+    this.composition = f(this.composition);
+    this.touched = true;
   }
   manifest = (): ReleaseManifest => release!.manifest;
 
@@ -118,6 +124,7 @@ class DesignStore {
   begin = async (breed: Breed) => {
     await this.load(breed.species);
     if (!release) return;
+    this.touched = false;
     const k = kitFor(release.manifest as unknown as KitManifest, breed.id);
     if (k) {
       this.kit = k;
@@ -148,6 +155,13 @@ class DesignStore {
     this.order = null;
     this.orderError = null;
   };
+  /** Back to the breed's own look: shape, colours, markings, spots and extras. The name and the open tab stay. */
+  resetLook = async (breed: Breed) => {
+    const [name, tab] = [this.active?.pet_name ?? '', this.tab];
+    await this.begin(breed);
+    if (name) this.setName(name);
+    this.tab = tab;
+  };
   setFamily = async (id: string) => {
     const c = this.composition;
     const fam = release?.manifest.families.find((f) => f.id === id);
@@ -165,6 +179,7 @@ class DesignStore {
     const base = mesh?.texture && mesh.coat_hex ? mesh.coat_hex.toUpperCase() : c.base_colour; // untinted on a textured mesh
     this.lib = l;
     this.composition = { ...c, family_id: id, mesh_id: fam.mesh_id, parts, stamps: [], base_colour: base };
+    this.touched = true;
     this.strokes = [];
   };
   setPart = (r: Region, id: string) => this.edit((c) => ({ ...c, parts: { ...c.parts, [r]: id } }));
@@ -197,7 +212,12 @@ class DesignStore {
   };
   setEyes = (hex: string) => (this.kitMode ? this.editKit((c) => ({ ...c, eye_colour: hex })) : this.edit((c) => ({ ...c, eye_colour: hex })));
   setNose = (hex: string) => (this.kitMode ? this.editKit((c) => ({ ...c, nose_colour: hex })) : this.edit((c) => ({ ...c, nose_colour: hex })));
-  setName = (name: string) => (this.kitMode ? this.editKit((c) => ({ ...c, pet_name: name.slice(0, 24) })) : this.edit((c) => ({ ...c, pet_name: name.slice(0, 24) })));
+  setName = (name: string) => {
+    const before = this.touched;
+    if (this.kitMode) this.editKit((c) => ({ ...c, pet_name: name.slice(0, 24) }));
+    else this.edit((c) => ({ ...c, pet_name: name.slice(0, 24) }));
+    this.touched = before; // a name is not a change of look
+  };
 
   // ---- a figure of part kits: the parts, the torso's shape, the pose, the colours and markings
   setKitVariant = (kind: Kind, variant: string) => this.editKit((c) => ({ ...c, variants: { ...c.variants, [kind]: variant } }));
@@ -246,6 +266,7 @@ class DesignStore {
     const s = this.strokes;
     this.strokes = hit.dragging && s.length ? [...s.slice(0, -1), s[s.length - 1] + stamps.length] : [...s, stamps.length];
     this.kitComposition = { ...c, stamps: [...have, ...stamps] };
+    this.touched = true;
   }
   paint = (hit: PaintHit | (KitHit & { dragging: boolean })) => {
     if (this.kitMode) return this.paintKit(hit as KitHit & { dragging: boolean });
@@ -268,6 +289,7 @@ class DesignStore {
     const s = this.strokes;
     this.strokes = hit.dragging && s.length ? [...s.slice(0, -1), s[s.length - 1] + stamps.length] : [...s, stamps.length];
     this.composition = { ...c, stamps: [...c.stamps, ...stamps] };
+    this.touched = true;
   };
   undo = () => {
     const k = this.kitComposition;
@@ -344,6 +366,7 @@ class DesignStore {
     this.composition = null;
     this.kit = null;
     this.kitComposition = null;
+    this.touched = false;
     this.strokes = [];
     this.tab = 'shape';
     this.region = 'family';

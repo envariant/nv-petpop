@@ -3,7 +3,7 @@
   // across accounts, added with a code), Apple and Google, past orders, sign out and deleting the account.
   import { onMount, untrack } from 'svelte';
   import type { Channel } from '@petpop/core';
-  import { PButton, PSection, PTitle, TextEntry } from '@petpop/ui-svelte';
+  import { PButton, PSection, PTitle, ScrollArea, TextEntry } from '@petpop/ui-svelte';
   import { useAccount } from '../stores/account.svelte';
   import { useSession } from '../stores/session.svelte';
   import SignIn from './account/SignIn.svelte';
@@ -48,15 +48,15 @@
   const label = (p: string) => (p === 'apple' ? 'Apple' : 'Google');
 </script>
 
-<div class="no-scrollbar mx-auto h-full max-w-3xl overflow-y-auto px-4 pb-8 pt-2 md:px-8" data-testid="account">
+<ScrollArea class="mx-auto h-full max-w-3xl" inner="px-4 pb-8 pt-2 md:px-8" testId="account">
   {#if back}<PButton class="mb-3" testId="account-return" onclick={s.leaveAccount}>‹ {back}</PButton>{/if}
   {#if !a.account}
     <PTitle sub="Track your orders, get a message when your figurine is ready, and order again.">Sign in or create an account</PTitle>
-    {#if a.notice}<p class="mb-3 text-base text-accent" data-testid="account-notice">{a.notice}</p>{/if}
+    {#if a.notice}<p class="mb-3 text-base font-semibold text-success" data-testid="account-notice">{a.notice}</p>{/if}
     <div class="max-w-md"><SignIn /></div>
   {:else}
     <PTitle sub={a.notice ?? undefined}>Hello{a.account.name ? `, ${a.account.name}` : ''}</PTitle>
-    {#if a.error}<p class="mb-3 text-base font-semibold text-accent2" data-testid="account-error">{a.error}</p>{/if}
+    {#if a.error}<p class="mb-3 text-base font-semibold text-danger" data-testid="account-error">{a.error}</p>{/if}
     <PSection title="Name">
       <form class="flex gap-2" onsubmit={(e) => { e.preventDefault(); void a.rename(name); }}>
         <input bind:value={name} maxlength="60" placeholder="Your name" data-testid="account-name"
@@ -117,7 +117,7 @@
     </div>
     <div class="mt-8 border-t-2 border-line pt-4">
       {#if !confirmDelete}
-        <button class="text-base text-accent2 underline" data-testid="account-delete" onclick={() => (confirmDelete = true)}>Delete my account</button>
+        <button class="text-base text-danger underline" data-testid="account-delete" onclick={() => (confirmDelete = true)}>Delete my account</button>
       {:else}
         <div class="flex flex-col gap-2" data-testid="account-delete-confirm-box">
           <p class="text-base">This deletes your account and your sign-in methods. Past orders stay with the shop, without your details.</p>
@@ -129,4 +129,4 @@
       {/if}
     </div>
   {/if}
-</div>
+</ScrollArea>

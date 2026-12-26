@@ -24,9 +24,9 @@
     <PTitle sub="Staff only: generate, curate and publish library content.">Sign in</PTitle>
     <input bind:value={username} class={field} placeholder="Username" autocomplete="username" data-testid="login-username" />
     <input bind:value={password} class={field} placeholder="Password" type="password" autocomplete="current-password" data-testid="login-password" />
-    {#if s.loginError}<p class="text-lg font-semibold text-accent2" data-testid="login-error">{s.loginError}</p>{/if}
+    {#if s.loginError}<p class="text-lg font-semibold text-danger" data-testid="login-error">{s.loginError}</p>{/if}
     <button type="submit" disabled={busy || !username.trim() || !password} data-testid="login-submit"
-      class="press hit rounded-tile bg-accent px-6 py-3 font-display text-xl font-semibold text-white shadow-soft disabled:opacity-40">
+      class="press hit rounded-tile bg-accent px-6 py-3 font-display text-xl font-semibold text-on-accent shadow-soft disabled:opacity-40">
       {busy ? 'Signing in…' : 'Sign in'}
     </button>
   </form>

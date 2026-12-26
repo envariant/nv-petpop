@@ -52,5 +52,8 @@ export function onChange(deps: () => unknown, f: () => unknown): void {
   });
 }
 
+/** When something was made, short: "26 Dec, 14:05". */
+export const when = (iso: string) => new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
 /** "Snake_case" vocabulary to words. */
 export const words = (s: string) => s.replace(/_/g, ' ');

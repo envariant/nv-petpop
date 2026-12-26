@@ -27,7 +27,7 @@
 </script>
 
 <div class="flex h-full flex-col">
-  <div class="no-scrollbar min-h-0 flex-1 overflow-y-auto">
+  <div class="pp-scroll min-h-0 flex-1 overflow-y-auto">
     <div class="mx-auto max-w-4xl px-4 pt-6 md:px-8 md:pt-8">
       <PTitle sub="Anything that makes them them. We'll match it to the swatches.">Tell us about {name}</PTitle>
       <textarea value={s.briefText} rows="3" maxlength="500" placeholder="e.g. a chunky corgi with one floppy ear who loves snacks" data-testid="brief-text"
@@ -45,7 +45,7 @@
         </div>
       </div>
       {#if s.parse && changed.length}
-        <button class="mb-4 text-lg text-accent underline" data-testid="brief-review" onclick={() => s.go('build')}>See the changes on the swatches</button>
+        <button class="mb-4 text-lg font-semibold text-ink underline" data-testid="brief-review" onclick={() => s.go('build')}>See the changes on the swatches</button>
       {/if}
     </div>
   </div>

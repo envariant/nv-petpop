@@ -39,6 +39,15 @@
     unsubscribe?.();
     clearTimeout(timer);
   });
+  let retrying = $state(false);
+  async function retry() {
+    retrying = true;
+    try {
+      await s.retry();
+    } finally {
+      retrying = false;
+    }
+  }
   const p = $derived(s.previews);
   const views = $derived(['view_front', 'view_left', 'view_back', 'view_right'].filter((k) => p[k]));
   const name = $derived((s.spec as { pet_name?: string } | null)?.pet_name ?? 'your pet');
@@ -52,7 +61,7 @@
   {#if status === 'waiting'}
     <div class="mb-4 flex flex-wrap items-center justify-between gap-4 rounded-tile bg-card p-5 text-lg shadow-soft" data-testid="waiting-operator">
       <span>This figurine is waiting for you: run its request in Tripo Studio and upload the output.</span>
-      <button class="hit font-display text-accent underline" data-testid="open-manual" onclick={() => s.go('manual')}>Manual tasks ›</button>
+      <button class="hit font-display text-ink underline" data-testid="open-manual" onclick={() => s.go('manual')}>Manual tasks ›</button>
     </div>
   {/if}
   {#if status === 'queued'}
@@ -75,8 +84,8 @@
           <span class="absolute bottom-4 left-4 rounded-full bg-ink/80 px-3 py-0.5 text-sm text-paper">Raw shape</span>
         </div>
       {:else if views.length}
-        <div class="absolute inset-0 grid grid-cols-2 gap-3 p-4" data-testid="preview-views" in:fadeIn>
-          {#each views as k (k)}<img src={p[k]} alt={k.replace('_', ' ')} class="h-full w-full rounded-2xl bg-paper object-contain" />{/each}
+        <div class="absolute inset-0 grid grid-cols-2 grid-rows-2 gap-3 p-4" data-testid="preview-views" in:fadeIn>
+          {#each views as k (k)}<img src={p[k]} alt={k.replace('_', ' ')} class="h-full min-h-0 w-full min-w-0 rounded-2xl bg-paper object-contain" />{/each}
         </div>
       {:else if p.concept}
         <img src={p.concept} alt="concept" class="absolute inset-0 h-full w-full object-contain p-4" data-testid="preview-concept" in:fadeIn />
@@ -87,7 +96,7 @@
     <ol class="grid shrink-0 grid-cols-2 gap-2 text-base sm:grid-cols-3 lg:w-72 lg:grid-cols-1">
       {#each STAGES as st (st.id)}
         <li data-testid="stage-{st.id}" data-state={stateOf(st.id)}
-          class={cx('rounded-2xl px-3 py-2', stateOf(st.id) === 'done' ? 'bg-accent/15 text-ink' : stateOf(st.id) === 'current' ? 'bg-accent text-white' : 'bg-card text-muted')}>
+          class={cx('rounded-2xl px-3 py-2', stateOf(st.id) === 'done' ? 'bg-accent/15 text-ink' : stateOf(st.id) === 'current' ? 'bg-accent text-on-accent' : 'bg-card text-muted')}>
           {stateOf(st.id) === 'done' ? '✓ ' : ''}{st.label}
         </li>
       {/each}
@@ -95,7 +104,8 @@
   </div>
   {#if failed}
     <div class="mt-4 flex flex-wrap items-center gap-4" data-testid="generate-failed">
-      <p class="flex-1 text-lg text-muted">{s.job?.error ?? 'Something went wrong.'} Retry it from the queue.</p>
+      <p class="flex-1 text-lg text-muted">{s.job?.error ?? 'Something went wrong.'}{#if s.error}{' '}<b class="text-danger" data-testid="retry-error">{s.error}</b>{/if}</p>
+      <PButton disabled={retrying} testId="generate-retry" onclick={retry}>{retrying ? 'Starting…' : 'Try again'}</PButton>
       <PButton variant="soft" onclick={() => s.go('build')}>Back to Build</PButton>
     </div>
   {/if}

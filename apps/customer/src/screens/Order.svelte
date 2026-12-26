@@ -3,7 +3,7 @@
   // banking app scans) or by card (HitPay's checkout: opened in the app, a QR to scan on a kiosk), then gets the ticket
   // and the result QR. With payments off the shop takes payment at the counter.
   import { apiUrl } from '@petpop/core';
-  import { Chip, FigureView, GlbView, KitFigureView, PButton, PTitle, QrCode, isKiosk } from '@petpop/ui-svelte';
+  import { Chip, FigureView, GlbView, KitFigureView, PButton, PTitle, QrCode, ScrollArea, isKiosk } from '@petpop/ui-svelte';
   import { useDesign } from '../stores/design.svelte';
   import { useSession } from '../stores/session.svelte';
   const s = useSession();
@@ -57,7 +57,7 @@
         <FigureView lib={d.lib} composition={d.composition} spin interactive={false} testId="order-preview" />
       {/if}
     </div>
-    <div class="no-scrollbar flex w-full min-h-0 flex-1 flex-col items-center gap-4 overflow-y-auto landscape:md:w-[min(42%,30rem)] landscape:md:flex-none landscape:md:items-start landscape:md:justify-center">
+    <ScrollArea class="w-full flex-1 landscape:md:w-[min(42%,30rem)] landscape:md:flex-none" inner="flex flex-col items-center gap-4 landscape:md:items-start landscape:md:justify-center">
       <PTitle {sub}>{title}</PTitle>
       {#if !ready && !failed}
         <div class="h-3 w-full shrink-0 overflow-hidden rounded-full bg-line" data-testid="order-progress">
@@ -66,7 +66,7 @@
       {/if}
       {#if failed}
         <div class="flex w-full flex-col items-center gap-3 landscape:md:items-start" data-testid="order-failed">
-          <p class="text-lg font-semibold text-accent2">
+          <p class="text-lg font-semibold text-danger">
             {#if p?.status === 'paid'}
               Your payment went through, and you won't pay again.
             {:else if p?.status === 'pending'}
@@ -77,7 +77,7 @@
             If it keeps failing, show ticket {o.ticket} to a member of staff.
           </p>
           <PButton disabled={retrying} testId="order-retry" onclick={retry}>{retrying ? 'Trying again…' : 'Try again'}</PButton>
-          {#if d.orderError}<p class="text-base font-semibold text-accent2" data-testid="order-retry-error">{d.orderError}</p>{/if}
+          {#if d.orderError}<p class="text-base font-semibold text-danger" data-testid="order-retry-error">{d.orderError}</p>{/if}
         </div>
       {/if}
 
@@ -109,19 +109,19 @@
               <PButton variant="soft" testId="pay-simulate" onclick={() => d.simulatePay()}>Simulate payment (test)</PButton>
             {/if}
           {:else if p && p.status !== 'paid'}
-            <p class="text-base text-accent2" data-testid="pay-retry">That payment did not go through. Choose a way to pay again.</p>
+            <p class="text-base text-danger" data-testid="pay-retry">That payment did not go through. Choose a way to pay again.</p>
           {/if}
-          {#if d.payError}<p class="text-base font-semibold text-accent2" data-testid="pay-error">{d.payError}</p>{/if}
+          {#if d.payError}<p class="text-base font-semibold text-danger" data-testid="pay-error">{d.payError}</p>{/if}
         </section>
       {:else}
         <div class="flex w-full flex-wrap items-center justify-center gap-4 landscape:md:justify-start">
-          <div class="rounded-tile bg-accent px-6 py-3 font-display text-2xl text-white md:text-3xl" data-testid="order-ticket">Ticket <b>{o.ticket}</b></div>
+          <div class="rounded-tile bg-accent px-6 py-3 font-display text-2xl text-on-accent md:text-3xl" data-testid="order-ticket">Ticket <b>{o.ticket}</b></div>
           {#if ready && o.result_url}
             <div class="rounded-tile bg-white p-3" data-testid="order-qr"><QrCode value={o.result_url} size={140} /></div>
           {/if}
         </div>
       {/if}
-      <PButton class="mt-auto w-full shrink-0" variant={needsPay || failed ? 'ghost' : 'primary'} testId="order-done" onclick={() => s.reset()}>{needsPay ? 'Cancel' : 'Done'}</PButton>
-    </div>
+      <PButton class="mt-auto w-full shrink-0" variant={needsPay || failed ? 'ghost' : 'primary'} testId="order-done" onclick={() => (needsPay ? s.startOver() : s.reset())}>{needsPay ? 'Cancel' : 'Done'}</PButton>
+    </ScrollArea>
   </div>
 {/if}

@@ -11,7 +11,7 @@
   data-testid={testId}
   class={cx(
     'press hit whitespace-nowrap rounded-tile px-4 py-2.5 font-display text-lg font-semibold transition-colors disabled:opacity-40 md:px-6 md:py-3 md:text-2xl',
-    variant === 'primary' && 'bg-accent text-white shadow-soft',
+    variant === 'primary' && 'bg-accent text-on-accent shadow-soft',
     variant === 'soft' && 'bg-card text-ink shadow-soft',
     variant === 'ghost' && 'bg-transparent text-muted',
     className,

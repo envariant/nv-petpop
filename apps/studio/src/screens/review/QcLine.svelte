@@ -11,6 +11,6 @@
   );
 </script>
 
-<span class={['text-sm md:text-base', c.auto_rejected ? 'text-accent2' : 'text-muted']} title={(q.reasons ?? []).join('; ')}>
+<span class={['text-sm md:text-base', c.auto_rejected ? 'text-danger' : 'text-muted']} title={(q.reasons ?? []).join('; ')}>
   {text}{c.auto_rejected ? ` · ${(q.reasons ?? [])[0] ?? 'rejected'}` : ''}
 </span>

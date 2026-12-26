@@ -87,7 +87,7 @@
         </label>
       {/each}
     {/if}
-    {#if dirty}<p class="text-base font-semibold text-accent2" data-testid="edit-unsaved">Unsaved changes</p>{/if}
+    {#if dirty}<p class="text-base font-semibold text-danger" data-testid="edit-unsaved">Unsaved changes</p>{/if}
     {#if item.qc}<p class="break-all text-sm text-muted">QC: {JSON.stringify(item.qc)}</p>{/if}
   </div>
   <div class="mt-4 flex flex-wrap gap-3">

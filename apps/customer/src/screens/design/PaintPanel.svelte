@@ -19,8 +19,8 @@
 <div class="mt-3"><Swatches value={d.paintColour} options={FUR} perRow={FUR_ROW} testId="paint" onpick={(hex) => (d.paintColour = hex)} /></div>
 <div class="mt-3 flex flex-wrap items-center gap-2">
   <Chip selected={d.symmetry} testId="symmetry" onclick={() => (d.symmetry = !d.symmetry)}>Mirror both sides</Chip>
-  <Chip selected={d.turning} testId="turn" onclick={() => (d.turning = !d.turning)}>⟳ Turn figure</Chip>
+  <Chip selected={d.turning} testId="turn" onclick={() => (d.turning = !d.turning)}>✋ Drag to turn</Chip>
   <Chip testId="undo" onclick={() => d.undo()}>↶ Undo</Chip>
   <span class="text-base text-muted md:text-lg" data-testid="stamp-count">{count}/{MAX_STAMPS} dabs</span>
 </div>
-<p class="mt-2 text-base text-muted md:text-lg">Tap the figure to add a spot, or drag with the brush.</p>
+<p class="mt-2 text-base text-muted md:text-lg">Tap the figure to add a spot, or drag with the brush. The arrows on the figure turn it, to paint its sides and back.</p>

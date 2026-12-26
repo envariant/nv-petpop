@@ -62,5 +62,5 @@
       compact capitalize={false} contact inputType="text" ondone={verify} />
     <button class="self-start text-base text-muted underline" data-testid="signin-resend" onclick={send}>Send a new code</button>
   {/if}
-  {#if a.error}<p class="text-base font-semibold text-accent2" data-testid="signin-error">{a.error}</p>{/if}
+  {#if a.error}<p class="text-base font-semibold text-danger" data-testid="signin-error">{a.error}</p>{/if}
 </div>

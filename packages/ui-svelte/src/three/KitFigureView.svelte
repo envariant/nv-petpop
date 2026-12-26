@@ -4,6 +4,7 @@
   // data-ready, data-shape and data-extras let tests see it built, re-placed and dressed.
   // `manifest` and `kit` are used as given: keep them out of deep state ($state.raw) in the caller.
   import { onDestroy, onMount, untrack } from 'svelte';
+  import TurnButtons from './TurnButtons.svelte';
   import { FigureStage, KitFigure, webglAvailable, type Kit, type KitComposition, type KitHit, type KitManifest } from '@petpop/scene';
   let { manifest, kit, composition, url, spin = false, interactive = true, paint = false, testId = 'design-preview', onBake, onpaint }:
     { manifest: KitManifest; kit: Kit; composition: KitComposition; url: (path: string) => string;
@@ -93,11 +94,12 @@
   });
 </script>
 
-<div data-testid={testId} role="application" data-ready={ready ? 'true' : 'false'} data-shape={shape} data-extras={extras} class="h-full w-full"
+<div data-testid={testId} role="application" data-ready={ready ? 'true' : 'false'} data-shape={shape} data-extras={extras} class="relative h-full w-full"
   style:touch-action={interactive ? 'none' : 'auto'} onpointerdown={down} onpointermove={move} onpointerup={up} onpointercancel={up} onpointerleave={up}>
   {#if failed}
     <div class="flex h-full items-center justify-center text-lg text-muted">3D preview unavailable</div>
   {:else}
     <div bind:this={el} class="h-full w-full"></div>
+    {#if paint}<TurnButtons onturn={(r) => stage?.turn(r)} />{/if}
   {/if}
 </div>

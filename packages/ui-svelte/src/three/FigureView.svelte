@@ -3,6 +3,7 @@
   // tap or drag to paint when `paint` is on (orbit otherwise), and the atlas bake for gate 7 (print = screen).
   // `lib` is used as given: keep it out of deep state ($state.raw) in the caller.
   import { onDestroy, onMount, untrack } from 'svelte';
+  import TurnButtons from './TurnButtons.svelte';
   import { ComposedFigure, FigureStage, webglAvailable, type Composition, type LoadedLibrary, type PaintHit } from '@petpop/scene';
   let { lib, composition, paint = false, spin = false, interactive = true, testId = 'design-preview', onBake, onpaint }:
     { lib: LoadedLibrary; composition: Composition; paint?: boolean; spin?: boolean; interactive?: boolean; testId?: string;
@@ -73,11 +74,12 @@
   });
 </script>
 
-<div data-testid={testId} role="application" class="h-full w-full" style:touch-action={paint || interactive ? 'none' : 'auto'}
+<div data-testid={testId} role="application" class="relative h-full w-full" style:touch-action={paint || interactive ? 'none' : 'auto'}
   onpointerdown={down} onpointermove={move} onpointerup={up} onpointerleave={up}>
   {#if failed}
     <div class="flex h-full items-center justify-center text-lg text-muted">3D preview unavailable</div>
   {:else}
     <div bind:this={el} class="h-full w-full"></div>
+    {#if paint}<TurnButtons onturn={(r) => stage?.turn(r)} />{/if}
   {/if}
 </div>

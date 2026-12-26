@@ -25,7 +25,7 @@
 </PRow>
 {#if d.region === 'family' && shared.length > 0}
   <p class="mt-2 text-sm opacity-70 md:text-base" data-testid="shared-mesh">
-    Same figure shape as {shared.slice(0, 3).join(', ')}{shared.length > 3 ? ` and ${shared.length - 3} more` : ''}
+    {shared.length > 3 ? `Our classic ${c.species} shape, shared by many breeds.` : `Shares its shape with ${shared.join(', ')}.`} Colours, markings and a name make it yours.
   </p>
 {/if}
 <div class="mt-3 grid grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] gap-2" data-testid="part-tiles">

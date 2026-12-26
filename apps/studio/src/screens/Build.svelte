@@ -25,7 +25,7 @@
         <div class="absolute inset-0"><PreviewView spec={s.spec as PetSpec} /></div>
         <span class="absolute left-4 top-4 rounded-full bg-ink/80 px-3 py-0.5 text-sm font-semibold uppercase tracking-wider text-paper">Preview</span>
       </aside>
-      <div class="no-scrollbar min-h-0 flex-1 overflow-y-auto px-4 pb-8 pt-6 md:order-1 md:px-8" data-testid="build-scroll">
+      <div class="pp-scroll min-h-0 flex-1 overflow-y-auto px-4 pb-8 pt-6 md:order-1 md:px-8" data-testid="build-scroll">
         <h1 class="font-display text-3xl font-semibold md:text-4xl">Build {s.spec.breed.id === 'mixed' ? 'your pet' : `your ${s.spec.breed.label}`}</h1>
         <p class="mb-6 mt-1 text-base text-muted md:text-lg">We filled in the breed look. Pick anything to change it.</p>
         <PSection title="Body size and build" testId="sel-body">

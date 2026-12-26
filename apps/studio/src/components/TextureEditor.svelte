@@ -2,7 +2,7 @@
   // A breed's default texture configuration, edited in the workbench: up to three colours (each a swatch
   // and a name), the pattern, and the markings (names the per-part masks are made for: blaze, socks, ...). Every change
   // is saved as it is made; the kit then has changes to commit. Edits go to a working copy at once and are sent one save
-  // at a time, the latest copy each time, so quick edits never undo each other. With `regions` (a bust) the
+  // at a time in order, so quick edits never overwrite each other and each is a step of its own to undo. With `regions` (a bust) the
   // colours are named for the head's regions and the pattern and markings stay as the region masks set them.
   import { untrack } from 'svelte';
   import type { PartKit } from '@petpop/core';
@@ -18,22 +18,19 @@
   const clone = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
   let t = $state<Texture | null>(clone(untrack(() => ps.kit?.texture ?? null)));
   let saving = false;
-  let dirty = false;
+  let queue: Texture[] = [];
   // the server's, unless edits are on their way
   $effect.pre(() => {
     const now = $state.snapshot(ps.kit?.texture) as Texture | null | undefined;
     untrack(() => {
-      if (!saving && !dirty) t = clone(now ?? null);
+      if (!saving && !queue.length) t = clone(now ?? null);
     });
   });
   async function flush() {
     if (saving) return;
     saving = true;
     try {
-      while (dirty && t) {
-        dirty = false;
-        await ps.setTexture(clone(t));
-      }
+      while (queue.length) await ps.setTexture(queue.shift()!);
     } finally {
       saving = false;
     }
@@ -47,7 +44,7 @@
   function save(next: Partial<Texture>) {
     if (!t) return;
     t = { ...t, ...next } as Texture;
-    dirty = true;
+    queue.push(clone(t));
     void flush();
   }
   function setColour(which: Which, part: 'hex' | 'name', raw: string) {

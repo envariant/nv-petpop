@@ -31,14 +31,14 @@
   <div class="mb-6 flex flex-wrap items-center gap-3">
     {#each SPECIES as sp (sp)}
       <button data-testid="parts-species-{sp}"
-        class={cx('hit rounded-full border-4 px-4 py-1.5 font-display', ps.species === sp ? 'border-accent bg-accent text-white' : 'border-line bg-card')}
+        class={cx('hit rounded-full border-4 px-4 py-1.5 font-display', ps.species === sp ? 'border-accent bg-accent text-on-accent' : 'border-line bg-card')}
         onclick={() => (ps.species = sp)}>{sp === 'dog' ? 'Dogs' : 'Cats'}</button>
     {/each}
     <label class="ml-auto flex cursor-pointer items-center gap-2 text-base" title="Each part exported on its own comes at its own scale: fit it to the breed's size guess. Turn off for parts split from one figure.">
       <input bind:checked={ps.scale} type="checkbox" class="h-5 w-5" data-testid="parts-scale" />
       Scale to size guess
     </label>
-    <label class="press hit cursor-pointer rounded-tile bg-accent px-5 py-2.5 font-display text-lg font-semibold text-white shadow-soft">
+    <label class="press hit cursor-pointer rounded-tile bg-accent px-5 py-2.5 font-display text-lg font-semibold text-on-accent shadow-soft">
       {ps.busy ? 'Uploading…' : 'Upload parts'}
       <input bind:this={input} type="file" accept=".glb,.obj,.mtl,.png,.jpg,.jpeg" multiple class="hidden" data-testid="parts-upload" onchange={upload} />
     </label>

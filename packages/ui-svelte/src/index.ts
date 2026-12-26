@@ -13,6 +13,7 @@ export { default as PTitle } from './PTitle.svelte';
 export { default as TextDisplay } from './TextDisplay.svelte';
 export { default as Keyboard } from './Keyboard.svelte';
 export { default as TextEntry } from './TextEntry.svelte';
+export { default as ScrollArea } from './ScrollArea.svelte';
 export { default as QrCode } from './QrCode.svelte';
 export { default as GlbView } from './three/GlbView.svelte';
 export { default as FigureView } from './three/FigureView.svelte';

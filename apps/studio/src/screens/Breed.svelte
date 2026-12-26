@@ -27,7 +27,7 @@
   <PTitle sub="Search or pick. Not sure? Pick Mixed.">Which breed?</PTitle>
   <input bind:value={q} placeholder="🔍  Search breeds" maxlength="30" data-testid="breed-search" autocomplete="off"
     class="mb-4 w-full rounded-tile border-4 border-line bg-card px-4 py-3 text-lg outline-none focus:border-accent md:text-xl" />
-  <div class="no-scrollbar grid min-h-0 flex-1 auto-rows-[8.5rem] grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-3 overflow-y-auto pb-6" data-testid="breed-grid">
+  <div class="pp-scroll grid min-h-0 flex-1 auto-rows-[8.5rem] grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-3 overflow-y-auto pb-6" data-testid="breed-grid">
     {#each items as b (b.id)}
       <Tile label={b.label} testId="breed-{b.id}" dashed={b.id === 'mixed'} onclick={() => s.chooseBreed(b)}>
         <span class="text-5xl" aria-hidden="true">{b.id === 'mixed' ? '❓' : s.species === 'cat' ? '🐈' : '🐕'}</span>

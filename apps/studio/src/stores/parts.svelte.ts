@@ -15,6 +15,24 @@ type Texture = NonNullable<PartKit['texture']>;
 const message = (e: unknown) =>
   e instanceof ApiFailure ? (e.status === 403 ? 'Your role cannot do that.' : typeof e.detail === 'string' ? e.detail : JSON.stringify(e.detail)) : 'Something went wrong.';
 
+type Rig = Parameters<typeof StudioApi.editPartRig>[3];
+type Setup = Parameters<typeof StudioApi.partKitSetup>[2];
+
+const plain = <T>(x: T): T => JSON.parse(JSON.stringify(x));
+/** The same to a millionth: the server makes axes unit length again, which moves the last digits. */
+const same = (a: unknown, b: unknown) => {
+  const round = (x: unknown) => JSON.stringify(x ?? null, (_, v) => (typeof v === 'number' ? Math.round(v * 1e6) / 1e6 : v));
+  return round(a) === round(b);
+};
+/** What the workbench can change in a kit (not its meshes, masks or versions). */
+const editable = (k: PartKit) => ({
+  defaults: k.defaults, allowed: k.allowed, poses: k.poses, default_pose: k.default_pose, symmetry: k.symmetry, texture: k.texture,
+  parts: k.parts.map((p) => [p.part_id, p.joint, p.attachments, p.limits, p.stretch, p.stretch_edited, p.presets]),
+});
+/** A torso's presets as they are sent: a stretch that is only the torso's own is left to follow it. */
+const presetsOf = (p: Part) => (p.presets ?? []).map((x) => (x.preset_id === 'default' || same(x.stretch, p.stretch) ? { ...x, stretch: null } : x));
+const MAX_UNDO = 50;
+
 class Parts {
   species = $state<Species>('dog');
   kits = $state<PartKitSummary[]>([]);
@@ -30,6 +48,67 @@ class Parts {
   busy = $state(false);
   error = $state<string | null>(null);
   notice = $state<string | null>(null);
+
+  // Every edit is saved as it is made, so undo sends the kit as it was before the edit. `server` is the kit as the
+  // server last answered (the kit on screen can be ahead of it while something is dragged).
+  private server: PartKit | null = null;
+  private history = $state.raw<PartKit[]>([]);
+  canUndo = $derived(this.history.length > 0);
+
+  /** The server's answer to an edit; `undoable` keeps the kit before it, `show` is off while a newer edit is on screen. */
+  private took(r: PartKit, undoable = true, show = true) {
+    const before = this.server;
+    // a texture cannot be taken away again once there is one, so giving a breed its first is not undone
+    if (undoable && before && !same(editable(before), editable(r)) && !(r.texture && !before.texture)) this.history = [...this.history, before].slice(-MAX_UNDO);
+    this.server = plain(r);
+    if (show) this.kit = r;
+  }
+  /** Put the kit back to how it was before the last edit: what differs is sent, and nothing else. */
+  async undo() {
+    const to = this.history[this.history.length - 1];
+    const now = this.server;
+    if (!to || !now || this.busy || this.presetsSaving) return;
+    const [species, breed] = [to.species, to.breed_id];
+    const ok = await this.run(async () => {
+      let r = now;
+      for (const p of to.parts) {
+        const was = now.parts.find((x) => x.part_id === p.part_id);
+        if (!was) continue;
+        // a rig nobody had edited was the first guess: ask for that again, so it is not marked as edited
+        if (was.edited && !p.edited) r = await StudioApi.reguessPart(species, breed, p.part_id);
+        const at = r.parts.find((x) => x.part_id === p.part_id) ?? was;
+        const rig: Rig = {};
+        if (p.joint && !same(p.joint, at.joint)) rig.joint = p.joint;
+        if (p.attachments && !same(p.attachments, at.attachments)) rig.attachments = p.attachments;
+        if (p.limits && !same(p.limits, at.limits)) rig.limits = p.limits;
+        if (Object.keys(rig).length) r = await StudioApi.editPartRig(species, breed, p.part_id, rig);
+      }
+      const body: Setup = {};
+      if (!same(to.defaults, r.defaults)) body.defaults = to.defaults;
+      if (!same(to.allowed, r.allowed)) body.allowed = to.allowed;
+      if (!same(to.poses, r.poses)) body.poses = to.poses;
+      if (to.default_pose !== r.default_pose) body.default_pose = to.default_pose;
+      if (to.symmetry !== r.symmetry) body.symmetry = to.symmetry;
+      if (to.texture && !same(to.texture, r.texture)) body.texture = to.texture;
+      const stretch: NonNullable<Setup['stretch']> = {};
+      const presets: NonNullable<Setup['presets']> = {};
+      for (const p of to.parts) {
+        const at = r.parts.find((x) => x.part_id === p.part_id);
+        if (!at) continue;
+        if (!same([p.stretch, p.stretch_edited], [at.stretch, at.stretch_edited])) stretch[`${p.kind}/${p.variant}`] = p.stretch_edited ? p.stretch : null;
+        if (p.kind === 'torso' && !same(presetsOf(p), presetsOf(at))) presets[`torso/${p.variant}`] = presetsOf(p);
+      }
+      if (Object.keys(stretch).length) body.stretch = stretch;
+      if (Object.keys(presets).length) body.presets = presets;
+      return Object.keys(body).length ? StudioApi.partKitSetup(species, breed, body) : r;
+    });
+    if (this.kit?.breed_id !== breed || this.kit.species !== species) return; // another kit was opened meanwhile
+    if (!ok) return this.reload(); // part of it may be done: show what is; the step stays to try again
+    this.history = this.history.slice(0, -1);
+    this.took(ok, false);
+    if (this.poseId && !ok.poses.some((p) => p.pose_id === this.poseId)) this.poseId = null;
+    this.notice = 'Last change undone';
+  }
 
   private async run<T>(f: () => Promise<T>): Promise<T | null> {
     this.busy = true;
@@ -77,25 +156,27 @@ class Parts {
    *  preset is not the default; otherwise to the torso's own sockets. */
   offsetMode = $derived(!!this.torso && !!this.preset && this.kit?.breed_id !== 'shared'
     && (this.preset.preset_id !== 'default' || !!this.torso.shared));
-  // Preset edits apply to the kit here at once and are sent one save at a time, the latest list each time, so quick
-  // edits (a rename, then a stretch) never undo each other; the server's answer is taken once nothing is waiting.
+  // Preset edits apply to the kit here at once and are sent one save at a time in the order they were made, so quick
+  // edits (a rename, then a stretch) never overwrite each other and each is a step of its own to undo; the server's
+  // answer is shown once nothing is waiting.
   private presetsSaving = false;
-  private presetsDirty = false;
+  private presetsQueue: { variant: string; presets: Preset[] }[] = [];
   private async savePresets(next: Preset[]) {
     const t = this.torso;
     if (!t) return;
     t.presets = next;
-    this.presetsDirty = true;
+    this.presetsQueue.push({ variant: t.variant, presets: plain(t.presets) });
     if (this.presetsSaving) return;
     this.presetsSaving = true;
     try {
-      while (this.presetsDirty && this.kit) {
-        this.presetsDirty = false;
-        const body = { presets: { [`torso/${t.variant}`]: JSON.parse(JSON.stringify(t.presets)) } } as never;
+      while (this.presetsQueue.length && this.kit) {
+        const e = this.presetsQueue.shift()!;
+        const body = { presets: { [`torso/${e.variant}`]: e.presets } } as never;
         const r = await this.run(() => StudioApi.partKitSetup(this.species, this.kit!.breed_id, body));
-        if (r && !this.presetsDirty) this.kit = r;
+        if (r) this.took(r, true, !this.presetsQueue.length);
       }
     } finally {
+      this.presetsQueue = [];
       this.presetsSaving = false;
     }
   }
@@ -165,7 +246,8 @@ class Parts {
   async open(breedId: string) {
     const r = await this.run(() => StudioApi.partKit(this.species, breedId));
     if (r) {
-      this.kit = r;
+      this.history = [];
+      this.took(r, false);
       this.preview = {};
       this.poseId = null;
       this.presetId = 'default';
@@ -202,7 +284,7 @@ class Parts {
   async save(partId: string, patch: Parameters<typeof StudioApi.editPartRig>[3]) {
     if (!this.kit) return;
     const r = await this.run(() => StudioApi.editPartRig(this.species, this.kit!.breed_id, partId, patch));
-    if (r) this.kit = r;
+    if (r) this.took(r);
   }
   async saveTorso() {
     const t = this.torso;
@@ -215,12 +297,12 @@ class Parts {
   async reguess(partId: string) {
     if (!this.kit) return;
     const r = await this.run(() => StudioApi.reguessPart(this.species, this.kit!.breed_id, partId));
-    if (r) this.kit = r;
+    if (r) this.took(r);
   }
-  async setup(body: Parameters<typeof StudioApi.partKitSetup>[2]) {
+  async setup(body: Setup, undoable = true) {
     if (!this.kit) return;
     const r = await this.run(() => StudioApi.partKitSetup(this.species, this.kit!.breed_id, body));
-    if (r) this.kit = r;
+    if (r) this.took(r, undoable);
   }
   /** A head-only kit is shown as a bust, painted with its colour regions. */
   bust = $derived(this.kit?.scope === 'head');
@@ -232,7 +314,7 @@ class Parts {
   private async reload() {
     if (!this.kit) return;
     const r = await this.run(() => StudioApi.partKit(this.species, this.kit!.breed_id));
-    if (r) this.kit = r;
+    if (r) this.took(r, false);
   }
   /** The texture a bust's masks need (as derive_head_regions sets it): the pattern `markings` while that mask exists
    *  (the painter paints only the masks the texture names), a colour B for it and a colour C for `markings_c`. */
@@ -247,7 +329,7 @@ class Parts {
   private async syncBustTexture() {
     if (!this.bust || !this.kit?.texture) return;
     const next = this.regionTexture(this.kit.texture);
-    if (JSON.stringify(next) !== JSON.stringify(this.kit.texture)) await this.setTexture(next);
+    if (JSON.stringify(next) !== JSON.stringify(this.kit.texture)) await this.setup({ texture: next }, false); // not the curator's edit
   }
   /** Add or replace one of the head's region masks: a PNG, white where the region is, on the head's UVs. */
   async putMask(name: string, file: File) {
@@ -269,7 +351,7 @@ class Parts {
     if (!this.kit || !layout) return;
     const r = await this.run(() => StudioApi.deletePartMask(this.species, this.kit!.breed_id, layout, name));
     if (r) {
-      this.kit = r;
+      this.took(r, false);
       await this.syncBustTexture();
       this.notice = `Mask ${name} removed`;
     }
@@ -278,7 +360,7 @@ class Parts {
     if (!this.kit) return;
     const r = await this.run(() => StudioApi.commitPartKit(this.species, this.kit!.breed_id));
     if (r) {
-      this.kit = r;
+      this.took(r, false);
       this.notice = `Committed ${r.breed_label} kit version ${r.version}`;
     }
   }

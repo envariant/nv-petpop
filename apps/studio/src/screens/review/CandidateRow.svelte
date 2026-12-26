@@ -21,9 +21,9 @@
   </div>
   <Status status={c.status} />
   {#if c.status !== 'published'}
-    <Chip selected={c.status === 'accepted'} testId="accept-{c.id}" onclick={() => cur.decide([{ item_id: c.id, action: 'accept' }])}>✓</Chip>
-    <Chip selected={c.status === 'rejected'} testId="reject-{c.id}" onclick={() => cur.decide([{ item_id: c.id, action: 'reject' }])}>✕</Chip>
-    <Chip selected={hero} testId="hero-{c.id}" onclick={toggleHero}>★</Chip>
+    <Chip selected={c.status === 'accepted'} testId="accept-{c.id}" onclick={() => cur.decide([{ item_id: c.id, action: 'accept' }])}>✓ Accept</Chip>
+    <Chip selected={c.status === 'rejected'} testId="reject-{c.id}" onclick={() => cur.decide([{ item_id: c.id, action: 'reject' }])}>✕ Reject</Chip>
+    <Chip selected={hero} testId="hero-{c.id}" onclick={toggleHero}>★ Hero</Chip>
   {/if}
   {#if c.status === 'accepted'}<Chip testId="publish-{c.id}" onclick={publish}>Publish</Chip>{/if}
 </div>

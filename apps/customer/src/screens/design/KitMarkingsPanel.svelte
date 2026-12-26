@@ -11,6 +11,7 @@
   import { COAT, EYE, NOSE, OWN, artworkOf, defaultSize, isSwitch, markingsOf } from '@petpop/scene';
   import { Chip, PRow, PSection } from '@petpop/ui-svelte';
   import { useDesign } from '../../stores/design.svelte';
+  import ColourToggle from './ColourToggle.svelte';
   import Swatches from './Swatches.svelte';
   import { EYES, FUR, FUR_ROW, NOSES } from './palettes';
   const d = useDesign();
@@ -30,6 +31,13 @@
   const rows = $derived(c.texture.markings.filter((m) => own[m] || sized(m)));
   const usesB = $derived(!!c.texture.pattern || markings.some((m) => !own[m] && !isSwitch(m)));
   const markingLabel = (m: string) => (COAT.includes(m) ? `Coat ${COAT.indexOf(m) + 2}` : isSwitch(m) ? `Breed's ${label(m.slice(OWN.length)).toLowerCase()}` : label(m));
+  // one marking shows its colours at a time: the last one switched on, at first the first with a colour of its own
+  let picked = $state<string | null>(null);
+  const open = $derived(picked ?? rows.find((m) => own[m]) ?? null);
+  function toggle(m: string) {
+    if (!c.texture.markings.includes(m) && own[m]) picked = m;
+    d.toggleMarking(m);
+  }
   const nameOf = (hex: string) => FUR.find((f) => f.hex.toUpperCase() === hex.toUpperCase())?.name ?? null;
 </script>
 
@@ -40,24 +48,25 @@
   <PSection title="Markings" testId="kit-markings">
     <PRow>
       {#each markings as m (m)}
-        <Chip selected={c.texture.markings.includes(m)} testId="kit-marking-{m}" onclick={() => d.toggleMarking(m)}>{markingLabel(m)}</Chip>
+        <Chip selected={c.texture.markings.includes(m)} testId="kit-marking-{m}" onclick={() => toggle(m)}>{markingLabel(m)}</Chip>
       {/each}
     </PRow>
   </PSection>
 {/if}
 {#each rows as m (`own-${m}`)}
-  <PSection title={own[m] ? `${markingLabel(m)} colour` : markingLabel(m)} testId="kit-colour-{m}">
-    {#if sized(m)}
-      <div class="mb-2 flex items-center gap-3">
-        <span class="w-16 font-display text-lg">Size</span>
-        <input type="range" min="0" max="1" step="0.01" value={sizeOf(m)} class="h-10 flex-1 accent-[rgb(var(--pp-accent))]"
+  <section class="mb-3 rounded-tile bg-card p-3 shadow-soft" data-testid="kit-colour-{m}">
+    <div class="flex items-center gap-3">
+      <h3 class="w-24 shrink-0 font-display text-base font-semibold leading-tight md:w-28 md:text-lg">{markingLabel(m)}</h3>
+      {#if sized(m)}
+        <input type="range" min="0" max="1" step="0.01" value={sizeOf(m)} class="h-10 min-w-0 flex-1 accent-[rgb(var(--pp-accent))]"
           aria-label="{markingLabel(m)} size" data-testid="kit-size-{m}" oninput={(e) => d.setArtworkSize(m, Number(e.currentTarget.value))} />
-      </div>
+      {:else}<span class="flex-1"></span>{/if}
+      {#if own[m]}<ColourToggle hex={own[m].hex} name={markingLabel(m)} open={open === m} testId="kit-colours-{m}" onclick={() => (picked = open === m ? '' : m)} />{/if}
+    </div>
+    {#if own[m] && open === m}
+      <div class="mt-2"><Swatches value={own[m].hex} options={FUR} perRow={FUR_ROW} testId="kit-colour-{m}" onpick={(hex) => d.setMarkingColour(m, hex, nameOf(hex) ?? undefined)} /></div>
     {/if}
-    {#if own[m]}
-      <Swatches value={own[m].hex} options={FUR} perRow={FUR_ROW} testId="kit-colour-{m}" onpick={(hex) => d.setMarkingColour(m, hex, nameOf(hex) ?? undefined)} />
-    {/if}
-  </PSection>
+  </section>
 {/each}
 {#if usesB}
   <PSection title="Markings colour" testId="kit-secondary">

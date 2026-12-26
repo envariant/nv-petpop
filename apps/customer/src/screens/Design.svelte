@@ -4,7 +4,7 @@
   // a part kit in the release is a figure of parts: its own Shape and Markings tabs, and Paint and Extras
   // as for any figure. A bust of a head-only kit has its colours alone: one Colours tab.
   import { untrack } from 'svelte';
-  import { FigureView, KitFigureView, PButton, PTitle, cx } from '@petpop/ui-svelte';
+  import { FigureView, KitFigureView, PButton, PTitle, ScrollArea, cx, isKiosk } from '@petpop/ui-svelte';
   import { useDesign, type Tab } from '../stores/design.svelte';
   import { useSession } from '../stores/session.svelte';
   import ShapePanel from './design/ShapePanel.svelte';
@@ -33,6 +33,10 @@
       if (b && (!d.active || d.active.breed_id !== b.id || d.active.species !== b.species)) void d.begin(b);
     });
   });
+  const askReset = () => (s.question = {
+    title: 'Back to the breed look?', yes: 'Put it back', no: 'Keep my changes', run: () => d.resetLook(s.breed!),
+    body: `Your colours, markings, spots and extras go, and the figurine is back to the usual ${s.breed!.short_label}.`,
+  });
   let showQuote = $state(false);
   const ready = $derived(d.kitMode ? !!(d.kit && d.kitComposition) : !!(d.lib && d.composition));
   const painting = $derived(d.tab === 'paint' && !d.turning);
@@ -54,7 +58,7 @@
   </div>
 {:else}
   <div class="flex h-full flex-col gap-3 px-4 pb-4 pt-2 md:px-8 landscape:md:flex-row landscape:md:gap-6" data-testid="design">
-    <div class={cx('relative order-2 h-[42%] min-h-[14rem] shrink-0 overflow-hidden rounded-tile bg-card shadow-soft landscape:md:order-1 landscape:md:h-full landscape:md:flex-1', painting && 'ring-highlight')}>
+    <div class={cx('relative order-2 min-h-[14rem] shrink-0 overflow-hidden rounded-tile bg-card shadow-soft landscape:md:order-1 landscape:md:h-full landscape:md:flex-1', isKiosk ? 'h-[42%]' : 'h-[36%] sm:h-[42%]', painting && 'ring-highlight')}>
       {#if ready && d.kitMode}
         <KitFigureView manifest={d.kitManifest()} kit={d.kit!} composition={d.kitComposition!} url={d.fileUrl} paint={painting} onBake={onKitBake} onpaint={d.paint} />
       {:else if ready}
@@ -62,19 +66,24 @@
       {:else}
         <div class="flex h-full items-center justify-center text-xl text-muted" data-testid="design-loading">Getting the parts ready…</div>
       {/if}
+      {#if ready && d.touched}
+        <button class="press hit absolute right-3 top-3 rounded-full bg-paper px-3 py-1 text-base shadow-soft" data-testid="reset-look" onclick={askReset}>↺ Breed look</button>
+      {/if}
     </div>
     <div class="contents landscape:md:order-2 landscape:md:flex landscape:md:min-h-0 landscape:md:w-[min(42%,34rem)] landscape:md:flex-col landscape:md:gap-3">
-      <h1 class="order-1 font-display text-2xl font-semibold md:text-3xl">Design your {s.breed.label}</h1>
+      <h1 class="order-1 font-display text-xl font-semibold leading-tight sm:text-2xl md:text-3xl">Design your {s.breed.label}</h1>
       <div class="order-3 flex gap-2" role="tablist">
         {#each tabs as t (t.id)}
           <button role="tab" aria-selected={d.tab === t.id} data-testid="tab-{t.id}"
-            class={cx('press hit flex-1 rounded-tile py-2 font-display text-base font-semibold md:py-3 md:text-xl', d.tab === t.id ? 'bg-accent text-white shadow-soft' : 'bg-card text-ink')}
+            class={cx('press hit flex-1 rounded-tile py-2 font-display text-base font-semibold md:py-3 md:text-xl', d.tab === t.id ? 'bg-accent text-on-accent shadow-soft' : 'bg-card text-ink')}
             onclick={() => (d.tab = t.id)}>{t.label}</button>
         {/each}
       </div>
-      <div class="no-scrollbar order-4 min-h-0 flex-1 overflow-y-auto" data-testid="panel-{d.tab}">
-        {#if ready}<Panel />{/if}
-      </div>
+      {#key d.tab}
+        <ScrollArea class="order-4 flex-1" inner="pb-2" testId="panel-{d.tab}">
+          {#if ready}<Panel />{/if}
+        </ScrollArea>
+      {/key}
       {#if showQuote && d.quote}
         <div class="order-5 rounded-tile bg-card px-4 py-2 text-base shadow-soft" data-testid="design-quote">
           {#each d.quote.items as it, i (i)}
@@ -82,7 +91,7 @@
           {/each}
         </div>
       {/if}
-      <div class="order-5 flex items-center gap-3">
+      <div class="order-5 flex flex-wrap items-center gap-3">
         {#if d.quote}
           <button class="press hit rounded-tile bg-card px-4 py-2 font-display text-lg font-semibold shadow-soft md:text-xl" data-testid="design-price"
             aria-expanded={showQuote} onclick={() => (showQuote = !showQuote)}>S${d.quote.total.amount}</button>
@@ -90,7 +99,8 @@
         {#if s.bespokeEnabled}
           <PButton variant="soft" testId="make-unique" disabled={!ready} onclick={() => s.go('bespoke')}>Make it unique</PButton>
         {/if}
-        <PButton class="flex-1" testId="to-name" disabled={!ready} onclick={() => s.go('name')}>Next: name it ›</PButton>
+        <!-- on a phone it takes a row of its own when the row is full, never the screen's edge -->
+        <PButton class="grow" testId="to-name" disabled={!ready} onclick={() => s.go('name')}>Next: name it ›</PButton>
       </div>
     </div>
   </div>

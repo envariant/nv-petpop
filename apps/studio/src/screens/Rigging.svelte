@@ -122,9 +122,18 @@
   }
   const AXES = ['yaw', 'pitch', 'roll'] as const;
   const BOUNDS = [0, 1] as const;
+  /** What x, y and z are, over every row of three numbers. */
+  const XYZ = ['x · sideways', 'y · up', 'z · forward'];
+  let panel: HTMLElement | undefined = $state();
+  const SECTIONS = $derived([
+    { id: 'rig-joints', title: 'Joints' }, { id: 'rig-variants', title: 'Variants' },
+    ...(ps.kit?.breed_id !== 'shared' ? [{ id: 'rig-texture', title: 'Texture' }] : []),
+    ...(head ? [{ id: 'rig-limits', title: 'Head limits' }] : []), { id: 'rig-poses', title: 'Poses' },
+  ]);
+  const goTo = (id: string) => panel?.querySelector(`[data-testid="${id}"]`)?.scrollIntoView({ block: 'start', behavior: 'smooth' });
   const SLOT_LIST = SLOTS as Slot[];
   const THIRDS = [0, 1, 2] as const;
-  const conf = (c?: number) => (c == null ? '' : c >= 0.8 ? 'bg-accent/20' : c >= 0.5 ? 'bg-line' : 'bg-accent2/30');
+  const conf = (c?: number) => (c == null ? '' : c >= 0.8 ? 'bg-success/20' : c >= 0.5 ? 'bg-line' : 'bg-danger/20');
 </script>
 
 {#if ps.kit}
@@ -149,7 +158,13 @@
         </div>
       {/if}
     </div>
-    <div class="no-scrollbar min-h-0 overflow-y-auto px-4 pb-8 pt-4 lg:w-[30rem] lg:shrink-0">
+    <div class="flex min-h-0 flex-1 flex-col lg:w-[30rem] lg:flex-none">
+    {#if !ps.bust}
+      <nav class="flex shrink-0 flex-wrap gap-1 border-b-2 border-line px-4 py-2 text-base" aria-label="Sections" data-testid="rig-nav">
+        {#each SECTIONS as x (x.id)}<button class="rounded-full bg-card px-3 py-1.5 shadow-soft" data-testid="go-{x.id}" onclick={() => goTo(x.id)}>{x.title}</button>{/each}
+      </nav>
+    {/if}
+    <div bind:this={panel} class="pp-scroll min-h-0 flex-1 overflow-y-auto px-4 pb-8 pt-4">
       <button class="mb-2 text-base text-muted underline" data-testid="rig-back" onclick={() => s.go('parts')}>‹ All kits</button>
       <PTitle sub="{ps.kit.version ? `Kit v${ps.kit.version}` : 'Not committed yet'}{ps.kit.dirty ? ' · changes to commit' : ''}">{ps.kit.breed_label}</PTitle>
       <Notice error={ps.error} notice={ps.notice} prefix="rig" />
@@ -171,7 +186,7 @@
         <div class="flex flex-col gap-1">
           {#each SLOT_LIST as slot (slot)}
             <button data-testid="joint-slot-{slot}"
-              class={cx('hit flex items-center justify-between rounded-xl px-3 py-1.5 text-left text-base', ps.target.type === 'slot' && ps.target.slot === slot ? 'bg-accent text-white' : 'bg-card')}
+              class={cx('hit flex items-center justify-between rounded-xl px-3 py-1.5 text-left text-base', ps.target.type === 'slot' && ps.target.slot === slot ? 'bg-accent text-on-accent' : 'bg-card')}
               onclick={() => ps.select({ type: 'slot', slot })}>
               <span>Torso · {label(slot)}</span>
               <span class={['rounded-full px-2 text-xs text-ink', conf(ps.torso?.guess[slot]?.confidence)]}>{ps.torso?.guess[slot]?.method}</span>
@@ -179,7 +194,7 @@
           {/each}
           {#each KINDS.filter((k) => k !== 'torso') as kind (kind)}
             <button data-testid="joint-part-{kind}"
-              class={cx('hit flex items-center justify-between rounded-xl px-3 py-1.5 text-left text-base', ps.target.type === 'part' && ps.target.partId === ps.partOf(kind)?.part_id ? 'bg-accent text-white' : 'bg-card')}
+              class={cx('hit flex items-center justify-between rounded-xl px-3 py-1.5 text-left text-base', ps.target.type === 'part' && ps.target.partId === ps.partOf(kind)?.part_id ? 'bg-accent text-on-accent' : 'bg-card')}
               onclick={() => ps.partOf(kind) && ps.select({ type: 'part', partId: ps.partOf(kind)!.part_id })}>
               <span>{label(kind)} pivot {#if ps.partOf(kind)?.edited}<i class="text-xs">(edited)</i>{/if}</span>
               <span class={['rounded-full px-2 text-xs text-ink', conf(ps.partOf(kind)?.guess.joint?.confidence)]}>{ps.partOf(kind)?.guess.joint?.method ?? 'missing'}</span>
@@ -190,16 +205,17 @@
 
       {#if offset && ps.target.type === 'slot'}
         <PSection title="Socket offset · {label(ps.target.slot)}" testId="rig-offset">
-          <p class="mb-1 text-xs text-muted">This breed's move of the torso's socket, preset “{ps.preset?.label}”: mm along x, y, z, then degrees about x, y, z.</p>
+          <p class="mb-1 text-xs text-muted">This breed's move of the torso's socket, preset “{ps.preset?.label}”.</p>
           <div class="grid grid-cols-[4.5rem_1fr_1fr_1fr] items-center gap-1 text-sm">
-            <span>Move</span>
+            <span></span>{#each XYZ as t (t)}<span class="text-xs text-muted">{t}</span>{/each}
+            <span>Move mm</span>
             {#each [0, 1, 2] as i (`t${i}`)}
-              <LazyInput type="number" step="0.5" value={offset.translate[i]} data-testid="rig-offset-t-{i}"
+              <LazyInput type="number" step="0.5" value={offset.translate[i]} aria-label="Move {XYZ[i]}" data-testid="rig-offset-t-{i}"
                 class="min-w-0 rounded-lg border-2 border-line bg-paper px-2 py-1" oncommit={(v) => setOffsetNumber('translate', i, v)} />
             {/each}
             <span>Turn °</span>
             {#each [0, 1, 2] as i (`r${i}`)}
-              <LazyInput type="number" step="1" value={Number(offset.rotate[i]).toFixed(1)} data-testid="rig-offset-r-{i}"
+              <LazyInput type="number" step="1" value={Number(offset.rotate[i]).toFixed(1)} aria-label="Turn {XYZ[i]}" data-testid="rig-offset-r-{i}"
                 class="min-w-0 rounded-lg border-2 border-line bg-paper px-2 py-1" oncommit={(v) => setOffsetNumber('rotate', i, v)} />
             {/each}
           </div>
@@ -209,14 +225,15 @@
       {#if sel && !(offset && ps.target.type === 'slot')}
         <PSection title="Selected joint" testId="rig-selected">
           <div class="grid grid-cols-[4.5rem_1fr_1fr_1fr] items-center gap-1 text-sm">
+            <span></span>{#each XYZ as t (t)}<span class="text-xs text-muted">{t}</span>{/each}
             <span>{ps.target.type === 'slot' ? 'Position' : 'Pivot'}</span>
             {#each [0, 1, 2] as i (`p${i}`)}
-              <LazyInput type="number" step="0.5" value={sel.point[i]} data-testid="rig-point-{i}"
+              <LazyInput type="number" step="0.5" value={sel.point[i]} aria-label="Position {XYZ[i]}" data-testid="rig-point-{i}"
                 class="min-w-0 rounded-lg border-2 border-line bg-paper px-2 py-1" oncommit={(v) => setNumber('point', i, v)} />
             {/each}
             <span>Axis</span>
             {#each [0, 1, 2] as i (`a${i}`)}
-              <LazyInput type="number" step="0.05" value={Number(sel.axis[i]).toFixed(3)} data-testid="rig-axis-{i}"
+              <LazyInput type="number" step="0.05" value={Number(sel.axis[i]).toFixed(3)} aria-label="Axis {XYZ[i]}" data-testid="rig-axis-{i}"
                 class="min-w-0 rounded-lg border-2 border-line bg-paper px-2 py-1" oncommit={(v) => setNumber('axis', i, v)} />
             {/each}
             <span>Twist °</span>
@@ -250,7 +267,7 @@
               {/if}
             </div>
             {#if previewed(kind)}
-              <div class="ml-24 mt-1 flex flex-wrap items-center gap-2 text-sm">
+              <div class="ml-10 mt-1 flex flex-wrap items-center gap-2 text-sm">
                 <label class="flex items-center gap-1">
                   <input type="checkbox" checked={ps.allowed(kind, previewed(kind)!.variant)} disabled={ps.kit.defaults[kind] === previewed(kind)!.variant || !previewed(kind)!.shared}
                     data-testid="variant-allow-{kind}" onchange={(e) => ps.setAllowed(kind, previewed(kind)!.variant, e.currentTarget.checked)} />
@@ -258,9 +275,10 @@
                 </label>
                 <span class="text-muted">stretch</span>
                 {#each [0, 1, 2] as i (i)}
+                  <label class="flex items-center gap-1"><span class="text-xs text-muted">{['wide', 'tall', 'long'][i]}</span>
                   <LazyInput type="number" step="0.05" min="0.05" value={Number(stretchOf(kind)[i] ?? 1).toFixed(2)}
                     data-testid="stretch-{kind}-{i}" title={['side to side', 'up', 'front to back'][i]}
-                    class="w-16 rounded-lg border-2 border-line bg-paper px-1 py-0.5" oncommit={(v) => setStretchAxis(kind, i, v)} />
+                    class="w-12 rounded-lg border-2 border-line bg-paper px-1 py-0.5" oncommit={(v) => setStretchAxis(kind, i, v)} /></label>
                 {/each}
                 {#if canReset(kind)}
                   <button class="underline" data-testid="stretch-reset-{kind}" onclick={() => resetStretch(kind)}>
@@ -270,7 +288,7 @@
               </div>
             {/if}
             {#if kind === 'torso' && ps.torso}
-              <div class="ml-24 mt-1 flex flex-wrap items-center gap-2 text-sm" data-testid="torso-presets">
+              <div class="ml-10 mt-1 flex flex-wrap items-center gap-2 text-sm" data-testid="torso-presets">
                 <span class="text-muted">shapes</span>
                 {#each ps.presets as p (p.preset_id)}
                   <Chip selected={ps.preset?.preset_id === p.preset_id} testId="preset-{p.preset_id}"
@@ -298,6 +316,7 @@
 
       {#if head}
         <PSection title="Head limits (degrees)" testId="rig-limits">
+          <div class="mb-1 grid grid-cols-[4rem_1fr_1fr] gap-2 text-xs text-muted"><span></span><span>lowest</span><span>highest</span></div>
           {#each AXES as ax (ax)}
             <div class="mb-1 grid grid-cols-[4rem_1fr_1fr] items-center gap-2 text-sm">
               <span>{ax}</span>
@@ -346,7 +365,7 @@
                 </select>
               </div>
             {/each}
-            {#each headProblems(p, limits) as w (w)}<p class="text-xs text-accent2">{w}</p>{/each}
+            {#each headProblems(p, limits) as w (w)}<p class="text-xs text-danger">{w}</p>{/each}
           </div>
         {/each}
         <PButton variant="soft" testId="pose-add" onclick={addPose}>Add a pose</PButton>
@@ -354,17 +373,23 @@
 
       {/if}
 
-      <PSection title="Commit" testId="rig-commit">
-        {#if ps.kit.problems.length}
-          <ul class="mb-2 list-disc pl-5 text-sm text-accent2" data-testid="rig-problems">
-            {#each ps.kit.problems as p (p)}<li>{p}</li>{/each}
-          </ul>
-        {/if}
-        <PButton disabled={ps.busy || !!ps.kit.problems.length || !ps.kit.dirty} testId="rig-commit-button" onclick={() => ps.commit()}>
+      {#if !ps.bust}<p class="text-xs text-muted">Slots: {SLOTS.map((x) => `${label(x)} (${label(SLOT_KIND[x])})`).join(', ')}.</p>{/if}
+    </div>
+    <!-- always in view: undo, what stands in the way of a commit, and the commit -->
+    <div class="shrink-0 border-t-2 border-line bg-paper px-4 py-3" data-testid="rig-commit">
+      {#if ps.kit.problems.length}
+        <ul class="pp-scroll mb-2 max-h-24 list-disc overflow-y-auto pl-5 text-sm text-danger" data-testid="rig-problems">
+          {#each ps.kit.problems as p (p)}<li>{p}</li>{/each}
+        </ul>
+      {/if}
+      <div class="flex items-center gap-3">
+        <PButton variant="soft" disabled={ps.busy || !ps.canUndo} testId="rig-undo" onclick={() => ps.undo()}>↶ Undo</PButton>
+        <PButton class="flex-1" disabled={ps.busy || !!ps.kit.problems.length || !ps.kit.dirty} testId="rig-commit-button" onclick={() => ps.commit()}>
           Commit kit v{ps.kit.version + 1}
         </PButton>
-      </PSection>
-      {#if !ps.bust}<p class="text-xs text-muted">Slots: {SLOTS.map((x) => `${label(x)} (${label(SLOT_KIND[x])})`).join(', ')}.</p>{/if}
+      </div>
+      <p class="mt-1 text-xs text-muted">Changes save as you make them. Commit makes them a version a release can ship.</p>
+    </div>
     </div>
   </div>
 {/if}
