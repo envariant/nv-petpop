@@ -52,7 +52,7 @@
           <button aria-label="Start over" data-testid="home" class="hit rounded-full px-3 py-1 text-base text-muted md:text-lg" onclick={() => s.reset()}>✕ Start over</button>
           <div class="flex items-center gap-3">
             {#if !isKiosk && s.screen !== 'account'}
-              <button class="hit rounded-full bg-card px-3 py-1 text-base shadow-soft md:text-lg" data-testid="account-button" onclick={() => s.go('account')}>
+              <button class="hit rounded-full bg-card px-3 py-1 text-base shadow-soft md:text-lg" data-testid="account-button" onclick={s.openAccount}>
                 {account.account ? (account.account.name || 'Account') : 'Sign in'}
               </button>
             {/if}
@@ -61,7 +61,7 @@
         </header>
       {/if}
       {#if !isKiosk && s.screen === 'attract'}
-        <button class="hit absolute right-4 top-4 z-10 rounded-full bg-card px-4 py-2 text-base shadow-soft md:text-lg" data-testid="account-button" onclick={() => s.go('account')}>
+        <button class="hit absolute right-4 top-4 z-10 rounded-full bg-card px-4 py-2 text-base shadow-soft md:text-lg" data-testid="account-button" onclick={s.openAccount}>
           {account.account ? (account.account.name || 'Account') : 'Sign in'}
         </button>
       {/if}

@@ -6,6 +6,7 @@ import type { Breed, Job, ParseResponse, PetSpec, ProgressEvent, Species, StaffU
 // The Generate workspace (batch builder), Review, Library and Releases (M8), Manual, and the one-off figurine flow.
 export type Screen = 'generate' | 'review' | 'library' | 'releases' | 'manual' | 'parts' | 'rigging' | 'species' | 'breed' | 'build' | 'brief' | 'name' | 'generating' | 'result';
 const TOKEN_KEY = 'pp-studio-token';
+const JOB_KEY = 'pp-studio-job'; // the open one-off figurine, so a reload keeps the way back to it
 
 export type Previews = Record<string, string>;
 
@@ -16,6 +17,15 @@ function remember(token: string | null): void {
     else sessionStorage.removeItem(TOKEN_KEY);
   } catch {
     /* storage may be blocked; the login lasts until reload */
+  }
+}
+
+function rememberJob(id: string | null): void {
+  try {
+    if (id) sessionStorage.setItem(JOB_KEY, id);
+    else sessionStorage.removeItem(JOB_KEY);
+  } catch {
+    /* storage may be blocked; the queue still opens it */
   }
 }
 
@@ -56,6 +66,7 @@ class Session {
     this.parse = null;
     this.highlights = [];
     this.jobId = null;
+    rememberJob(null);
     this.job = null;
     this.events = [];
     this.previews = {};
@@ -89,7 +100,15 @@ class Session {
       this.screen = 'generate';
     } catch {
       remember(null);
+      return;
     }
+    let open: string | null = null;
+    try {
+      open = sessionStorage.getItem(JOB_KEY);
+    } catch {
+      open = null;
+    }
+    if (open) await this.loadJob(open);
   }
   logout() {
     remember(null);
@@ -147,6 +166,7 @@ class Session {
       const plain = clone(this.spec);
       const created = this.tweakOf ? await StudioApi.tweak(this.tweakOf, tweakPatch(plain)) : await StudioApi.createJob(plain, p.choice, p.pipeline, p.options);
       this.jobId = created.job_id;
+      rememberJob(created.job_id);
       this.job = null;
       this.events = [];
       this.previews = {};
@@ -156,6 +176,29 @@ class Session {
     } catch (e) {
       this.error = e instanceof ApiFailure && (e.status === 409 || e.status === 422) ? String(e.detail) : 'Something went wrong. Please try again.';
     }
+  }
+  /** Make a one-off figurine the open one. Whether it could be loaded. */
+  private async loadJob(id: string): Promise<boolean> {
+    try {
+      const j = await StudioApi.job(id);
+      this.clearFigure(this.screen);
+      this.jobId = id;
+      rememberJob(id);
+      this.job = j;
+      this.spec = j.spec;
+      this.species = j.species;
+      this.previews = { ...j.previews };
+      this.ticket = j.status === 'fulfilled' ? (j.ticket ?? null) : null;
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  /** Back to a one-off figurine, running or finished: its progress or its result. */
+  async openJob(id: string): Promise<boolean> {
+    if (!(await this.loadJob(id))) return false;
+    this.screen = this.job?.status === 'done' || this.job?.status === 'fulfilled' ? 'result' : 'generating';
+    return true;
   }
   /** Arrow functions: they are handed to subscribeJob as callbacks. */
   onEvent = (e: ProgressEvent) => {

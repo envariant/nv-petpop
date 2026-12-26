@@ -47,6 +47,7 @@ def test_a_job_waits_for_the_operator_and_resumes(studio):
     assert worker.run_job(job_id) == "waiting"
     job = c.get(f"{S}/jobs/{job_id}").json()
     assert job["status"] == "waiting" and job["stage"] == "B" and "Concept image" in job["message"]
+    assert [j["job_id"] for j in c.get(f"{S}/queue").json()["queued"]] == [job_id]  # Studio's queue leads back to it
     inbox = c.get(f"{S}/manual").json()
     assert inbox["pending"] == 1
     concept = inbox["items"][0]

@@ -25,6 +25,7 @@ test('studio curation walkthrough: batch, review, publish, release', async ({ pa
 
   await page.getByTestId('nav-releases').tap();
   await page.getByTestId('create-release').tap();
+  await page.getByTestId('confirm-release').tap();
   await expect(page.getByTestId('curate-notice')).toContainText('release-dog-2');
   await shot('4-release');
 

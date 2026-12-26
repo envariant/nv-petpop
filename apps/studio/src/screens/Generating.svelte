@@ -20,6 +20,7 @@
     const id = s.jobId;
     untrack(() => {
       unsubscribe?.();
+      clearTimeout(timer); // another figurine was opened: the last one's result no longer follows
       unsubscribe = id ? subscribeJob(id, s.onEvent, s.onJob) : null;
     });
   });
@@ -62,7 +63,7 @@
   <div class="mb-3 h-4 shrink-0 overflow-hidden rounded-full bg-line" role="progressbar" aria-valuenow={pct} aria-valuemin="0" aria-valuemax="100">
     <div class="h-full bg-accent transition-[width] duration-500" style:width="{pct}%"></div>
   </div>
-  <p class="mb-4 text-lg" data-testid="progress-message" aria-live="polite">{last?.message ?? 'Starting…'}</p>
+  <p class="mb-4 text-lg" data-testid="progress-message" aria-live="polite">{last?.message ?? s.job?.message ?? 'Starting…'}</p>
   <div class="flex min-h-0 flex-1 flex-col gap-4 lg:flex-row">
     <div class="relative min-h-[16rem] flex-1 overflow-hidden rounded-tile bg-card shadow-soft" data-testid="preview-stage">
       <!-- each preview fades in as it replaces the one before (only the incoming one animates) -->

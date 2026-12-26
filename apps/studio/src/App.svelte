@@ -10,6 +10,7 @@
   import Login from './screens/Login.svelte';
   import Offline from './components/Offline.svelte';
   import QueuePanel from './components/QueuePanel.svelte';
+  import Confirm from './components/Confirm.svelte';
 
   const s = useSession();
   const net = useOnline();
@@ -36,4 +37,5 @@
   {/if}
   {#if !net.online}<Offline />{/if}
   {#if queue && s.user}<QueuePanel onclose={() => (queue = false)} />{/if}
+  {#if s.user}<Confirm />{/if}
 </AppFrame>

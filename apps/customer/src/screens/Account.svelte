@@ -44,10 +44,12 @@
   }
   const CHANNELS = ['email', 'phone'] as const;
   const PROVIDERS = ['apple', 'google'] as const;
+  const back = $derived(!s.returnTo ? null : s.returnTo === 'contact' || s.returnTo === 'order' ? 'Back to your order' : 'Back to your figurine');
   const label = (p: string) => (p === 'apple' ? 'Apple' : 'Google');
 </script>
 
 <div class="no-scrollbar mx-auto h-full max-w-3xl overflow-y-auto px-4 pb-8 pt-2 md:px-8" data-testid="account">
+  {#if back}<PButton class="mb-3" testId="account-return" onclick={s.leaveAccount}>‹ {back}</PButton>{/if}
   {#if !a.account}
     <PTitle sub="Track your orders, get a message when your figurine is ready, and order again.">Sign in or create an account</PTitle>
     {#if a.notice}<p class="mb-3 text-base text-accent" data-testid="account-notice">{a.notice}</p>{/if}

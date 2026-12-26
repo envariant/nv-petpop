@@ -545,7 +545,8 @@ class BackendApi:
         studio = JobRow.queue == "studio"
         with self.db() as db:
             running = db.scalars(select(JobRow).where(studio, JobRow.status == "running")).first()
-            queued = db.scalars(select(JobRow).where(studio, JobRow.status == "queued").order_by(JobRow.created_at)).all()
+            # a job waiting for its manual task is still under way: without it Studio has no way back to it
+            queued = db.scalars(select(JobRow).where(studio, JobRow.status.in_(("queued", "waiting"))).order_by(JobRow.created_at)).all()
             recent = db.scalars(select(JobRow).where(studio, JobRow.status.in_(TERMINAL))
                                 .order_by(JobRow.finished_at.desc()).limit(20)).all()
         return m.StaffQueue(mode=self.mode, running=self._staff_job(running) if running else None,

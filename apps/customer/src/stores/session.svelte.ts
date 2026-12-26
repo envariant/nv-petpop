@@ -21,12 +21,23 @@ class SessionStore {
   spec = $state<PetSpec | null>(null);
   bespoke = $state<BespokeAccepted | null>(null);
   error = $state<string | null>(null);
+  /** The screen the account was opened from, with a figurine or an order in progress: the way back to it. */
+  returnTo = $state<Screen | null>(null);
 
   go = (s: Screen) => {
     this.screen = s;
     this.error = null;
   };
+  openAccount = () => {
+    if (this.screen !== 'account') this.returnTo = this.screen === 'attract' ? null : this.screen;
+    this.go('account');
+  };
+  leaveAccount = () => {
+    this.go(this.returnTo ?? 'attract');
+    this.returnTo = null;
+  };
   private clear() {
+    this.returnTo = null;
     this.sessionId = null;
     this.species = null;
     this.breed = null;

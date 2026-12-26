@@ -1,6 +1,6 @@
 // One Playwright test per customer-app screen and behaviour (BRIEF Sections 2, 4, 16 and 17), on a
 // kiosk and on a phone, a tablet and a desktop in app mode.
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { checkout, devCode, enter, expectEntered, kiosk, resultUrl, toDesign, typeOnKeyboard } from './helpers';
 
 test('1 attract loop shows a figurine, caption and starts a session on touch', async ({ page }) => {
@@ -299,6 +299,60 @@ test('6 order: pay by PayNow or card, then the ticket, QR and the printed figuri
   await expect(page.locator('[data-screen=attract]')).toBeVisible();
 });
 
+/** To the payment step, with an email that needs the keyboard's - and _. */
+async function toPayment(page: Page) {
+  await toDesign(page);
+  await page.getByTestId('to-name').tap();
+  await enter(page, 'pet-name', 'Rex');
+  await page.getByTestId('key-done').tap();
+  await checkout(page, 'rex_the-dog@example.com');
+}
+
+test('order: a print that could not be prepared takes no money and can be tried again', async ({ page }) => {
+  let broken = true;
+  await page.route(/\/kiosk\/compositions\/[^/]+$/, async (r) => {
+    const res = await r.fetch();
+    const body = await res.json();
+    await r.fulfill({ response: res, json: broken ? { ...body, status: 'failed', previews: {}, result_url: null, error: 'Stage F failed' } : body });
+  });
+  await toPayment(page);
+  await expect(page.getByText('We could not prepare your figurine')).toBeVisible();
+  await expect(page.getByTestId('order-failed')).toContainText('You have not been charged. If it keeps failing, show ticket PP-');
+  await expect(page.getByTestId('order-pay')).toHaveCount(0);
+  broken = false;
+  await page.getByTestId('order-retry').tap();
+  await expect(page.getByTestId('order-failed')).toHaveCount(0);
+  await page.getByTestId('pay-paynow').tap(); // prepared: now it can be paid for
+  await expect(page.getByTestId('pay-qr').locator('svg')).toBeVisible();
+});
+
+test('contact: signing in at checkout keeps the order; the account leads back to it', async ({ page }) => {
+  test.skip(kiosk(), 'a kiosk has no account screen: customers sign in at checkout only');
+  const email = `back.${test.info().project.name}.${Date.now()}@example.com`;
+  await toDesign(page);
+  await page.getByTestId('account-button').tap(); // from the design and back to it
+  await page.getByTestId('account-return').tap();
+  await expect(page.locator('[data-screen=design]')).toBeVisible();
+  await page.getByTestId('to-name').tap();
+  await enter(page, 'pet-name', 'Rex');
+  await page.getByTestId('key-done').tap();
+  await page.getByTestId('contact-signin').tap();
+  await page.getByTestId('contact-back').tap(); // changed their mind: still at checkout
+  await expect(page.getByTestId('contact-to')).toBeVisible();
+  await page.getByTestId('contact-signin').tap();
+  await page.getByTestId('signin-email').tap();
+  await page.getByTestId('signin-to').fill(email);
+  await page.getByTestId('key-done').tap();
+  await page.getByTestId('signin-code').fill(await devCode(page));
+  await page.getByTestId('key-done').tap();
+  await expect(page.getByTestId('contact-account')).toHaveText(`We'll tell you at ${email} and in the app.`);
+  await page.getByTestId('account-button').tap();
+  await expect(page.getByTestId('account-return')).toContainText('Back to your order');
+  await page.getByTestId('account-return').tap();
+  await page.getByTestId('contact-place').tap();
+  await expect(page.locator('[data-screen=order]')).toBeVisible();
+});
+
 test('7 bespoke: make it unique is a studio request with a ticket, never a Generating screen', async ({ page }) => {
   await toDesign(page);
   await page.getByTestId('make-unique').tap();
@@ -406,6 +460,25 @@ test('idle: "Still there?" countdown, then the session is wiped', async ({ page 
   await expect(page.locator('[data-screen=attract]')).toBeVisible({ timeout: 20_000 });
 });
 
+test('idle: a customer paying on their phone is not wiped; an abandoned payment is', async ({ page }) => {
+  test.skip(!kiosk(), 'kiosk mode only');
+  await page.goto('/?idle=8&countdown=3&paywait=20');
+  await page.getByTestId('attract').tap();
+  await page.getByTestId('species-dog').tap();
+  await page.getByTestId('breed-corgi_pembroke').tap();
+  await page.getByTestId('to-name').tap();
+  await enter(page, 'pet-name', 'Rex');
+  await page.getByTestId('key-done').tap();
+  await checkout(page, 'a@b.co');
+  await page.getByTestId('pay-paynow').tap();
+  await expect(page.getByTestId('pay-qr')).toBeVisible();
+  await page.waitForTimeout(14_000); // past idle + countdown
+  await expect(page.getByTestId('pay-qr')).toBeVisible();
+  await expect(page.getByTestId('still-there')).toBeHidden();
+  await expect(page.getByTestId('still-there')).toBeVisible({ timeout: 30_000 }); // the wait for the payment is over
+  await expect(page.locator('[data-screen=attract]')).toBeVisible({ timeout: 20_000 });
+});
+
 test('offline: "Back in a moment" while the API is down, auto-recovers', async ({ page }) => {
   await page.goto('/');
   await page.route('**/api/v1/health', (r) => r.abort());
@@ -430,4 +503,39 @@ test('staff panel opens with five corner taps and shows release and health, no g
   await expect(page.getByRole('button', { name: /retry|generate/i })).toHaveCount(0);
   await page.getByTestId('staff-close').tap();
   await expect(page.getByTestId('staff-panel')).toBeHidden();
+  // the PIN is asked for every time, can have digits, and is not kept on the kiosk
+  expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain('staffpin');
+  for (let i = 0; i < 5; i++) await page.getByTestId('staff-corner').tap();
+  await expect(page.getByTestId('staff-ops')).toHaveCount(0);
+  // every key is inside the keyboard, the 0 of a PIN among them
+  const board = (await page.getByTestId('keyboard').boundingBox())!;
+  for (const k of await page.getByTestId('keyboard').locator('button').all()) {
+    const b = (await k.boundingBox())!;
+    expect(b.x).toBeGreaterThanOrEqual(board.x);
+    expect(b.x + b.width).toBeLessThanOrEqual(board.x + board.width);
+    expect(b.width).toBeGreaterThanOrEqual(36);
+  }
+  await typeOnKeyboard(page, '2460');
+  await expect(page.getByTestId('staff-token')).toContainText('••••');
+});
+
+test('staff panel: a failed order is prepared again, not reprinted', async ({ page }) => {
+  test.skip(!kiosk(), 'kiosk mode only');
+  const order = { composition_id: 'c_failed', ticket: 'PP-1234', pet_name: 'Rex', species: 'dog', status: 'failed', created_at: new Date().toISOString(), thumbnail_url: null };
+  let prepared = false;
+  await page.route('**/kiosk/ops', async (r) => {
+    const res = await r.fetch();
+    await r.fulfill({ response: res, json: { ...(await res.json()), orders: [{ ...order, status: prepared ? 'exporting' : 'failed' }] } });
+  });
+  await page.route('**/compositions/c_failed/export', (r) => {
+    prepared = true;
+    return r.fulfill({ status: 202, json: { composition_id: 'c_failed', job_id: 'j_2', ticket: 'PP-1234', queue_position: 1 } });
+  });
+  await page.goto('/');
+  for (let i = 0; i < 5; i++) await page.getByTestId('staff-corner').tap();
+  await typeOnKeyboard(page, 'staffpin');
+  await page.getByTestId('key-done').tap();
+  await expect(page.getByTestId('reprint-PP-1234')).toHaveCount(0);
+  await page.getByTestId('prepare-PP-1234').tap();
+  await expect(page.getByTestId('ops-order-PP-1234')).toContainText('exporting');
 });

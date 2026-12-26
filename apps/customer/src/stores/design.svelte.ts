@@ -311,6 +311,17 @@ class DesignStore {
       this.payError = e instanceof ApiFailure && e.status === 502 ? 'Payment is not available right now. Please pay at the counter.' : 'We could not start the payment. Please try again.';
     }
   };
+  /** The print could not be prepared: prepare it again. The order keeps its ticket, contact and payment. */
+  retryOrder = async () => {
+    if (!this.order) return;
+    this.orderError = null;
+    try {
+      await KioskApi.exportComposition(this.order.composition_id);
+      this.order = await KioskApi.composition(this.order.composition_id);
+    } catch {
+      this.orderError = 'We could not try again. Please ask a member of staff.';
+    }
+  };
   simulatePay = async () => {
     if (!this.order) return;
     await KioskApi.simulatePayment(this.order.composition_id);

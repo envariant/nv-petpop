@@ -1,6 +1,7 @@
 // Studio curation state (BRIEF Section 16, M8): the batch spec builder, the review grid, the parts and pattern
 // editors and releases. The single-figurine Generate flow keeps its own state in session.svelte.ts.
 import { ApiFailure, StudioApi } from '@petpop/core';
+import { useConfirm } from './confirm.svelte';
 import { useProfiles } from './profiles.svelte';
 import type { Batch, ItemKind, LibraryItem, LibraryItemPatch, ReleaseInfo, ReviewDecision, Species } from '@petpop/core';
 
@@ -28,6 +29,8 @@ class Curate {
   kind = $state<ItemKind>('region');
   items = $state<LibraryItem[]>([]);
   selected = $state<LibraryItem | null>(null);
+  /** The open item's unsaved edits (library/Editor.svelte keeps it); null when there are none. */
+  draft = $state.raw<LibraryItemPatch | null>(null);
   releases = $state<ReleaseInfo[]>([]);
   busy = $state(false);
   error = $state<string | null>(null);
@@ -51,6 +54,20 @@ class Curate {
     if (this.selected?.id === r.id) this.selected = r;
   }
 
+  /** Do something that closes the open item: at once, or with unsaved edits, once the curator says what becomes of them. */
+  guard(action: () => unknown) {
+    const draft = this.draft;
+    if (!draft) return void action();
+    useConfirm().ask({
+      title: 'Save your changes?',
+      body: `${this.selected?.name ?? 'This item'} has edits that are not saved yet.`,
+      cancel: 'Keep editing',
+      actions: [
+        { label: 'Save', testId: 'confirm-save', run: async () => { if (await this.edit(draft)) action(); } },
+        { label: 'Discard', testId: 'confirm-discard', run: action },
+      ],
+    });
+  }
   setSpecies(s: Species) {
     this.species = s;
     this.breeds = [];
@@ -114,15 +131,17 @@ class Curate {
       this.selected = r.items.find((i) => i.id === this.selected?.id) ?? null;
     }
   }
-  async edit(patch: LibraryItemPatch) {
+  /** Whether it was saved. */
+  async edit(patch: LibraryItemPatch): Promise<boolean> {
     const it = this.selected;
-    if (!it) return;
+    if (!it) return false;
     const r = await this.run(() => StudioApi.editItem(it.species, it.kind, it.id, patch));
     if (r) {
       this.replace(r);
       this.selected = r;
       this.notice = `Saved ${r.name} as version ${r.version}`;
     }
+    return !!r;
   }
   async publish(item: Pick<LibraryItem, 'species' | 'kind' | 'id'>) {
     const r = await this.run(() => StudioApi.publishItem(item.species, item.kind, item.id));

@@ -27,7 +27,7 @@
   <Notice error={c.error} notice={c.notice} />
   <div class="mb-4 flex flex-wrap items-center gap-4">
     <SpeciesChips />
-    <PRow>{#each KINDS as k (k.kind)}<Chip selected={c.kind === k.kind} testId="kind-{k.kind}" onclick={() => c.loadItems(k.kind)}>{k.title}</Chip>{/each}</PRow>
+    <PRow>{#each KINDS as k (k.kind)}<Chip selected={c.kind === k.kind} testId="kind-{k.kind}" onclick={() => c.guard(() => c.loadItems(k.kind))}>{k.title}</Chip>{/each}</PRow>
   </div>
   <div class="flex flex-col gap-6 lg:flex-row-reverse lg:items-start">
     {#if c.selected}<div class="lg:sticky lg:top-0 lg:w-[30rem] lg:shrink-0"><Editor item={c.selected} /></div>{/if}
@@ -35,7 +35,7 @@
       {#each c.items as it (it.id)}
         <button data-testid="item-{it.id}"
           class={cx('hit flex flex-col items-center gap-1 rounded-tile border-4 bg-card p-2 shadow-soft', c.selected?.id === it.id ? 'border-accent' : 'border-transparent')}
-          onclick={() => (c.selected = it)}>
+          onclick={() => c.selected?.id !== it.id && c.guard(() => (c.selected = it))}>
           {#if it.thumbnail_url}<img src={it.thumbnail_url} alt="" class="h-20 w-20 object-contain" />{/if}
           <span class="w-full truncate text-center font-display text-base">{it.name}</span>
           <span class="text-sm text-muted">v{it.version} · {it.status}</span>

@@ -6,14 +6,7 @@
   import { PButton, TextEntry } from '@petpop/ui-svelte';
   import Backdrop from './Backdrop.svelte';
   let { onclose }: { onclose?: () => void } = $props();
-  const stored = (() => {
-    try {
-      return localStorage.getItem('pp-staff-token') ?? '';
-    } catch {
-      return '';
-    }
-  })();
-  let pin = $state(stored);
+  let pin = $state(''); // asked for each time and never stored: the kiosk is in customers' hands
   let ops = $state<KioskOps | null>(null);
   let err = $state<string | null>(null);
   let reprinted = $state<string | null>(null);
@@ -21,14 +14,19 @@
     try {
       ops = await KioskApi.ops(pin);
       err = null;
-      try {
-        localStorage.setItem('pp-staff-token', pin);
-      } catch {
-        /* storage may be blocked */
-      }
     } catch {
       err = 'PIN not accepted';
       ops = null;
+    }
+  }
+  /** An order whose print could not be prepared has nothing to reprint: prepare it again, under the same ticket. */
+  async function prepare(id: string) {
+    try {
+      await KioskApi.exportComposition(id);
+      ops = await KioskApi.ops(pin);
+      err = null;
+    } catch {
+      err = 'Could not prepare it again';
     }
   }
   let told = $state<string | null>(null);
@@ -48,7 +46,13 @@
       err = 'Reprint failed';
     }
   }
-  onMount(() => pin && void load());
+  onMount(() => {
+    try {
+      localStorage.removeItem('pp-staff-token'); // earlier versions kept the PIN here
+    } catch {
+      /* storage may be blocked */
+    }
+  });
 </script>
 
 <Backdrop testId="staff-panel">
@@ -58,10 +62,11 @@
   </div>
   {#if !ops}
     <div>
-      <TextEntry bind:value={pin} placeholder="Staff PIN" testId="staff-token" mask doneLabel="Open" compact capitalize={false} ondone={load} />
+      <TextEntry bind:value={pin} placeholder="Staff PIN" testId="staff-token" mask doneLabel="Open" compact capitalize={false} contact ondone={load} />
       {#if err}<p class="my-3 text-lg text-accent2">{err}</p>{/if}
     </div>
   {:else}
+    {#if err}<p class="mb-3 text-lg text-accent2" data-testid="staff-error">{err}</p>{/if}
     <dl class="grid grid-cols-2 gap-y-2 text-lg md:text-xl" data-testid="staff-ops">
       <dt class="text-muted">Kiosk</dt><dd>{ops.kiosk_id}</dd>
       <dt class="text-muted">Library release</dt><dd data-testid="ops-release">{Object.values(ops.releases).join(', ') || 'none loaded'}</dd>
@@ -73,8 +78,12 @@
       {#each ops.orders as o (o.composition_id)}
         <dd class="col-span-2 flex items-center justify-between gap-4" data-testid="ops-order-{o.ticket}">
           <span><b>{o.ticket}</b> · {o.pet_name || 'unnamed'} · {o.status}</span>
-          <PButton variant="soft" disabled={o.status !== 'ready'} testId="reprint-{o.ticket}" onclick={() => reprint(o.composition_id)}>{reprinted === o.composition_id ? 'Sent ✓' : 'Reprint'}</PButton>
-          <PButton variant="soft" disabled={o.status !== 'ready'} testId="ready-{o.ticket}" onclick={() => ready(o.composition_id)}>{told === o.composition_id ? 'Told ✓' : 'Ready'}</PButton>
+          {#if o.status === 'failed'}
+            <PButton variant="soft" testId="prepare-{o.ticket}" onclick={() => prepare(o.composition_id)}>Prepare again</PButton>
+          {:else}
+            <PButton variant="soft" disabled={o.status !== 'ready'} testId="reprint-{o.ticket}" onclick={() => reprint(o.composition_id)}>{reprinted === o.composition_id ? 'Sent ✓' : 'Reprint'}</PButton>
+            <PButton variant="soft" disabled={o.status !== 'ready'} testId="ready-{o.ticket}" onclick={() => ready(o.composition_id)}>{told === o.composition_id ? 'Told ✓' : 'Ready'}</PButton>
+          {/if}
         </dd>
       {/each}
     </dl>

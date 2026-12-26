@@ -107,6 +107,20 @@ test('6b slow queue shows the queue position', async ({ page }) => {
   await expect(page.locator('[data-screen=result]')).toBeVisible({ timeout: 60_000 });
 });
 
+test('6d leaving a running figurine: the bar and the queue lead back to it, after a reload too', async ({ page }) => {
+  await toGenerate(page, 'Slowpoke');
+  await page.getByTestId('nav-review').tap();
+  await expect(page.getByTestId('open-figurine')).toContainText('Back to Slowpoke');
+  await page.reload();
+  await page.getByTestId('open-figurine').tap();
+  await expect(page.locator('[data-screen=generating], [data-screen=result]')).toBeVisible();
+  await page.getByTestId('nav-generate').tap();
+  await page.getByTestId('open-queue').tap();
+  await page.getByTestId('staff-queue').getByRole('row', { name: /Slowpoke/ }).first().getByRole('button', { name: 'Open' }).tap();
+  await expect(page.getByTestId('staff-panel')).toHaveCount(0);
+  await expect(page.locator('[data-screen=result]')).toContainText('Slowpoke', { timeout: 60_000 });
+});
+
 test('6c failed stage offers a way back', async ({ page }) => {
   await toGenerate(page, 'Oops');
   await expect(page.getByTestId('generate-failed')).toContainText('Stage D', { timeout: 60_000 });
@@ -199,6 +213,31 @@ test('10 library: the pattern editor versions a published layer; publish ships t
   await page.getByTestId('edit-tags').fill('classic, red');
   await page.getByTestId('edit-save').tap();
   await expect(page.getByTestId('item-editor')).toContainText('version 2');
+  // Publish takes the edits on screen with it
+  await page.getByTestId('edit-tags').fill('classic');
+  await expect(page.getByTestId('edit-unsaved')).toBeVisible();
+  await page.getByTestId('edit-publish').tap();
+  await expect(page.getByTestId('curate-notice')).toContainText('Published');
+  await expect(page.getByTestId('edit-tags')).toHaveValue('classic');
+  await expect(page.getByTestId('edit-unsaved')).toHaveCount(0);
+  // leaving with unsaved edits asks: keep editing, discard or save
+  const name = await page.getByTestId('edit-name').inputValue();
+  await page.getByTestId('edit-name').fill('Lost name');
+  await page.getByTestId('nav-review').tap();
+  await page.getByTestId('confirm-cancel').tap();
+  await expect(page.getByTestId('edit-name')).toHaveValue('Lost name');
+  await page.getByTestId('kind-pattern').tap();
+  await page.getByTestId('confirm-discard').tap();
+  await expect(page.getByTestId('item-pattern_blaze')).toBeVisible();
+  await page.getByTestId('kind-shell').tap();
+  await page.getByTestId('item-shell_collar').tap();
+  await expect(page.getByTestId('edit-name')).toHaveValue(name);
+  await page.getByTestId('edit-name').fill('Kept name');
+  await page.getByTestId('kind-pattern').tap();
+  await page.getByTestId('confirm-save').tap();
+  await expect(page.getByTestId('item-pattern_blaze')).toBeVisible();
+  await page.getByTestId('kind-shell').tap();
+  await expect(page.getByTestId('item-shell_collar')).toContainText('Kept name');
 });
 
 test('11 releases: only an admin publishes a release, and it lists with its counts', async ({ page }) => {
@@ -210,6 +249,12 @@ test('11 releases: only an admin publishes a release, and it lists with its coun
   await signInHome(page, 'admin');
   await page.getByTestId('nav-releases').tap();
   await page.getByTestId('create-release').tap();
+  await expect(page.getByTestId('confirm')).toContainText('Every kiosk switches to it');
+  await page.keyboard.press('Escape'); // nothing goes out until it is confirmed
+  await expect(page.getByTestId('confirm')).toHaveCount(0);
+  await expect(page.locator('[data-testid^=release-release-dog-]')).toHaveCount(1);
+  await page.getByTestId('create-release').tap();
+  await page.getByTestId('confirm-release').tap();
   await expect(page.getByTestId('curate-notice')).toContainText('release-dog-');
   await expect(page.locator('[data-testid^=release-release-dog-]')).toHaveCount(2);
 });
@@ -449,7 +494,13 @@ test('queue panel lists jobs with who asked for them, retry re-runs one', async 
   await page.getByTestId('open-queue').tap();
   await expect(page.getByTestId('staff-queue')).toContainText('Biscuit');
   await expect(page.getByTestId('staff-queue')).toContainText('operator');
+  // a finished one is made again only once confirmed: a paid service charges for it
   await page.getByRole('button', { name: 'Retry' }).first().tap();
+  await page.getByTestId('confirm-cancel').tap();
+  await expect(page.getByTestId('queue-notice')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Retry' }).first().tap();
+  await page.getByTestId('confirm-retry').tap();
+  await expect(page.getByTestId('queue-notice')).toContainText('in the queue again');
   await page.getByTestId('staff-close').tap();
   await expect(page.getByTestId('staff-panel')).toBeHidden();
 });

@@ -8,6 +8,8 @@ import StoryFrame from './StoryFrame.svelte';
 import LoginScreen from '../screens/Login.svelte';
 import Offline from '../components/Offline.svelte';
 import QueuePanel from '../components/QueuePanel.svelte';
+import Confirm from '../components/Confirm.svelte';
+import { useConfirm } from '../stores/confirm.svelte';
 import { useSession, type Screen } from '../stores/session.svelte';
 import { useCurate } from '../stores/curate.svelte';
 import { useManual } from '../stores/manual.svelte';
@@ -106,4 +108,10 @@ const show = (c: Component<any>, props: Record<string, unknown> = {}, before?: (
 export const Login: StoryObj = { render: show(LoginScreen, {}, () => (useSession().user = null)) };
 export const LoginFailed: StoryObj = { render: show(LoginScreen, {}, () => Object.assign(useSession(), { user: null, loginError: 'Wrong username or password.' })) };
 export const QueueOverlay: StoryObj = { render: show(QueuePanel) };
+export const ConfirmOverlay: StoryObj = {
+  render: show(Confirm, {}, () => useConfirm().ask({
+    title: 'Save your changes?', body: 'Blaze has edits that are not saved yet.', cancel: 'Keep editing',
+    actions: [{ label: 'Save', testId: 'confirm-save', run: () => undefined }, { label: 'Discard', testId: 'confirm-discard', run: () => undefined }],
+  })),
+};
 export const OfflineOverlay: StoryObj = { render: show(Offline) };

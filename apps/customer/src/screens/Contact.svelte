@@ -15,7 +15,8 @@
   let to = $state('');
   let create = $state(false);
   let other = $state(false);
-  let signingIn = $state(false);
+  // the sign-in steps shown in place: a new account's code (then the order goes at once), or an existing account's sign-in
+  let signingIn = $state<'create' | 'existing' | null>(null);
   let busy = $state(false);
   const mine = $derived(a.account && (a.account.email || a.account.phone));
 
@@ -32,14 +33,15 @@
   async function guest() {
     if (!to.trim()) return;
     if (create) {
-      signingIn = true; // the code step: SignIn sends the code and signs in; then the order goes as the account
+      signingIn = 'create'; // the code step: SignIn sends the code and signs in; then the order goes as the account
       return;
     }
     await place(channel === 'email' ? { email: to } : { phone: to });
   }
   async function signedIn() {
-    signingIn = false;
-    await place(null);
+    const placing = signingIn === 'create';
+    signingIn = null;
+    if (placing) await place(null); // an existing account sees which contact it uses first
   }
 </script>
 
@@ -48,11 +50,11 @@
     <PTitle sub="We'll tell you when it is ready to collect.">How should we reach you?</PTitle>
 
     {#if signingIn}
-      <!-- creating an account: the code step (first, so signing in does not swap it out before the order goes) -->
-      <SignIn {channel} {to} ondone={signedIn} />
+      <!-- signing in or creating an account (first, so signing in does not swap it out before the order goes) -->
+      {#if signingIn === 'create'}<SignIn {channel} {to} ondone={signedIn} />{:else}<SignIn ondone={signedIn} />{/if}
     {:else if a.account && mine && !other}
       <!-- signed in: the account's own contact -->
-      <p class="mb-4 text-lg" data-testid="contact-account">We'll tell you at <b>{a.account.email ?? a.account.phone}</b>{#if !isKiosk}<span> and in the app</span>{/if}.</p>
+      <p class="mb-4 text-lg" data-testid="contact-account">We'll tell you at <b>{a.account.email ?? a.account.phone}</b>{isKiosk ? '' : ' and in the app'}.</p>
       <PButton testId="contact-place" disabled={busy} onclick={() => place(null)}>{busy ? 'Ordering…' : 'Place my order'}</PButton>
       <button class="mt-3 self-start text-base text-muted underline" data-testid="contact-other" onclick={() => (other = true)}>Use another email or phone for this order</button>
     {:else}
@@ -74,12 +76,12 @@
       {/if}
       {#if !a.account && !isKiosk}
         <p class="mt-3 text-base text-muted">
-          Have an account? <button class="underline" data-testid="contact-signin" onclick={() => s.go('account')}>Sign in</button>
+          Have an account? <button class="underline" data-testid="contact-signin" onclick={() => (signingIn = 'existing')}>Sign in</button>
         </p>
       {/if}
     {/if}
 
     {#if d.orderError}<p class="mt-4 text-lg font-semibold text-accent2" data-testid="order-error">{d.orderError}</p>{/if}
-    <PButton variant="ghost" class="mt-auto self-start" testId="contact-back" onclick={() => s.go('name')}>‹ Back</PButton>
+    <PButton variant="ghost" class="mt-auto self-start" testId="contact-back" onclick={() => (signingIn ? (signingIn = null) : s.go('name'))}>‹ Back</PButton>
   </div>
 {/if}

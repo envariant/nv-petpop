@@ -62,7 +62,7 @@
           class="hit mb-2 flex w-full items-center justify-between gap-3 rounded-tile bg-card p-4 text-left text-base shadow-soft" onclick={() => open(b.batch_id)}>
           <span>
             <b>{b.species}</b> · {b.summary.finished}/{b.summary.figurines} done · {b.summary.passed_qc}/{b.summary.candidates} pass QC ·
-            {b.summary.meshes_published} meshes published · by {b.created_by}{#if b.genai_profile}<span data-testid="batch-profile-{b.batch_id}">
+            {b.summary.meshes_published} meshes published · by {b.created_by}{#if b.genai_profile}{' '}<span data-testid="batch-profile-{b.batch_id}">
               · on {b.genai_profile}{b.pipeline ? `, ${b.pipeline.replace('_', ' ')}` : ''}</span>{/if}
           </span>
           <Status status={b.status} />

@@ -7,7 +7,7 @@
 
 <PRow>
   {#each SPECIES as sp (sp)}
-    <Chip selected={c.species === sp} testId="curate-species-{sp}" onclick={() => c.setSpecies(sp)}>
+    <Chip selected={c.species === sp} testId="curate-species-{sp}" onclick={() => c.species !== sp && c.guard(() => c.setSpecies(sp))}>
       {sp === 'dog' ? 'Dogs' : 'Cats'}
     </Chip>
   {/each}

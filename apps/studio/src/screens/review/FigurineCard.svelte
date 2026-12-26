@@ -18,7 +18,7 @@
     </div>
     <div class="flex min-w-0 flex-1 flex-col">
       <span class="font-display text-xl">{label(f.breed_id)} · {f.variant} · seed {f.seed}</span>
-      <span class="text-base text-muted">{f.status}{#if f.error} · {f.error}{/if}</span>
+      <span class="text-base text-muted">{f.status}{f.error ? ` · ${f.error}` : ''}</span>
       {#each f.candidates as c (c.id)}<CandidateRow {c} />{/each}
     </div>
   </div>

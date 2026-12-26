@@ -5,7 +5,7 @@ export const kiosk = () => test.info().project.name === 'kiosk';
 
 export async function typeOnKeyboard(page: Page, text: string) {
   for (const ch of text.toLowerCase()) {
-    const named: Record<string, string> = { ' ': 'key-space', ',': 'key-comma', '.': 'key-dot', '@': 'key-at', '+': 'key-plus' };
+    const named: Record<string, string> = { ' ': 'key-space', ',': 'key-comma', '.': 'key-dot', '@': 'key-at', '+': 'key-plus', '-': 'key-dash', '_': 'key-underscore' };
     const id = named[ch] ?? `key-${ch}`;
     await page.getByTestId(id).first().tap();
   }
