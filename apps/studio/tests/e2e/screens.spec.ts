@@ -133,6 +133,41 @@ test('6c failed stage offers a way back', async ({ page }) => {
   await expect(page.locator('[data-screen=result]')).toBeVisible({ timeout: 60_000 });
 });
 
+test('6e a paid service: Try again and the queue\'s Retry say what it costs and ask first', async ({ page }) => {
+  // the failed job as if it had run on the Tripo API, multiview with HD texture: 45 + 10 credits
+  const paid = { genai_profile: 'tripo', pipeline: 'multiview', options: { hd_texture: true, hd_geometry: false, quad: false } };
+  let runs = 0;
+  await page.route('**/api/v1/studio/jobs/*/retry', (r) => { runs += 1; return r.continue(); });
+  await page.route(/\/api\/v1\/(studio\/)?jobs\/[^/]+$/, async (r) => {
+    if (r.request().method() !== 'GET') return r.continue();
+    const res = await r.fetch();
+    return r.fulfill({ response: res, json: { ...(await res.json()), ...paid } });
+  });
+  await page.route('**/api/v1/studio/queue', async (r) => {
+    const res = await r.fetch();
+    const q = await res.json();
+    return r.fulfill({ response: res, json: { ...q, recent: q.recent.map((j: object) => ({ ...j, ...paid })) } });
+  });
+  await toGenerate(page, 'Oops');
+  await expect(page.getByTestId('generate-failed')).toContainText('Stage D', { timeout: 60_000 });
+  await page.getByTestId('generate-retry').tap();
+  await expect(page.getByTestId('confirm')).toContainText('about 55 API credits ($0.55)');
+  await page.getByTestId('confirm-cancel').tap();
+  await expect(page.getByTestId('generate-retry')).toBeEnabled();
+
+  await page.getByTestId('nav-generate').tap();
+  await page.getByTestId('open-queue').tap();
+  const row = page.getByTestId('staff-queue').getByRole('row', { name: /Oops.*failed/ }).first();
+  await row.getByRole('button', { name: 'Retry' }).tap();
+  await expect(page.getByTestId('confirm')).toContainText('about 55 API credits');
+  await page.getByTestId('confirm-cancel').tap();
+  expect(runs).toBe(0);
+  await row.getByRole('button', { name: 'Retry' }).tap();
+  await page.getByTestId('confirm-retry').tap();
+  await expect(page.getByTestId('queue-notice')).toContainText('in the queue again');
+  expect(runs).toBe(1);
+});
+
 test('7 result: clay toggle, QR, send to print, tweak keeps the seed', async ({ page }) => {
   await toGenerate(page, 'Plan B');
   await expect(page.locator('[data-screen=result]')).toBeVisible({ timeout: 60_000 });
@@ -546,7 +581,7 @@ test('queue panel lists jobs with who asked for them, retry re-runs one', async 
   await page.getByTestId('open-queue').tap();
   await expect(page.getByTestId('staff-queue')).toContainText('Biscuit');
   await expect(page.getByTestId('staff-queue')).toContainText('operator');
-  // a finished one is made again only once confirmed: a paid service charges for it
+  // a finished one is made again only once confirmed, on a free profile too
   await page.getByRole('button', { name: 'Retry' }).first().tap();
   await page.getByTestId('confirm-cancel').tap();
   await expect(page.getByTestId('queue-notice')).toHaveCount(0);

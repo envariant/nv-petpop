@@ -4,8 +4,8 @@
   import { StudioApi } from '@petpop/core';
   import type { StaffJob, StaffQueue } from '@petpop/core';
   import { PButton } from '@petpop/ui-svelte';
-  import { useConfirm } from '../stores/confirm.svelte';
   import { useCurate } from '../stores/curate.svelte';
+  import { rerun } from '../stores/rerun';
   import { useSession } from '../stores/session.svelte';
   import Backdrop from './Backdrop.svelte';
   let { onclose }: { onclose?: () => void } = $props();
@@ -22,7 +22,6 @@
   onMount(() => void load());
   const s = useSession();
   const c = useCurate();
-  const confirm = useConfirm();
   let notice = $state<string | null>(null);
   // one row per job: one that moves on while the server reads its lists can be in two of them (the later one holds)
   const jobs = $derived(q ? [...new Map([...(q.running ? [q.running] : []), ...q.queued, ...q.recent].map((j) => [j.job_id, j])).values()] : []);
@@ -46,14 +45,7 @@
     else err = `Could not open ${name(j)}`;
   });
   const run = (j: StaffJob) => act(() => StudioApi.retry(j.job_id), `${j.pet_name || 'The figurine'} is in the queue again`, `Could not run ${name(j)} again`);
-  function retry(j: StaffJob) {
-    if (!finished(j)) return void run(j);
-    confirm.ask({
-      title: `Make ${name(j)} again?`,
-      body: `It already finished. This makes a new figurine from the start${j.genai_profile ? ` on ${j.genai_profile}` : ''}, and a paid service charges credits for it again.`,
-      actions: [{ label: 'Make it again', testId: 'confirm-retry', run: () => run(j) }],
-    });
-  }
+  const retry = (j: StaffJob) => void rerun(j, name(j), finished(j), () => run(j));
   const reprint = (j: StaffJob) => void act(() => StudioApi.fulfil(j.job_id), `${j.pet_name || 'The figurine'} is sent to print`, `Could not reprint ${name(j)}`);
 </script>
 

@@ -3,6 +3,7 @@
   import { onDestroy, untrack } from 'svelte';
   import { subscribeJob } from '@petpop/core';
   import { GlbView, PButton, PTitle, cx, fadeIn } from '@petpop/ui-svelte';
+  import { rerun } from '../stores/rerun';
   import { useSession } from '../stores/session.svelte';
   const s = useSession();
   const STAGES = [
@@ -40,13 +41,19 @@
     clearTimeout(timer);
   });
   let retrying = $state(false);
-  async function retry() {
+  async function busy(what: () => Promise<void>) {
     retrying = true;
     try {
-      await s.retry();
+      await what();
     } finally {
       retrying = false;
     }
+  }
+  function retry() {
+    const id = s.jobId; // the figurine the question is about: another may be opened before the answer
+    void busy(() => rerun(s.job, name, false, () => busy(async () => {
+      if (s.jobId === id) await s.retry();
+    })));
   }
   const p = $derived(s.previews);
   const views = $derived(['view_front', 'view_left', 'view_back', 'view_right'].filter((k) => p[k]));
