@@ -5,7 +5,7 @@
   import type { StaffJob, StaffQueue } from '@petpop/core';
   import { PButton } from '@petpop/ui-svelte';
   import { useCurate } from '../stores/curate.svelte';
-  import { rerun } from '../stores/rerun';
+  import { rerun } from '../stores/spend';
   import { useSession } from '../stores/session.svelte';
   import Backdrop from './Backdrop.svelte';
   let { onclose }: { onclose?: () => void } = $props();

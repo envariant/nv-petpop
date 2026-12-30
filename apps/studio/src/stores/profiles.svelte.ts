@@ -43,9 +43,14 @@ class Profiles {
       /* the offline overlay handles a dropped API; jobs then use the server default */
     }
   }
-  /** What making this job again charges by itself: API credits, 0 for nothing, null when it cannot be told (its
+  /** What a new job would run on: the current choices, loading them if they are not here yet. */
+  async chosen(): Promise<JobRun> {
+    if (!this.choice) await this.load();
+    return { genai_profile: this.choice, pipeline: this.pipeline, options: { ...this.options } };
+  }
+  /** What one figurine on this run charges by itself: API credits, 0 for nothing, null when it cannot be told (its
    *  profile is no longer offered, or the list did not load), so the caller asks rather than spends. */
-  async rerunCost(job: JobRun | null): Promise<number | null> {
+  async runCost(job: JobRun | null): Promise<number | null> {
     const name = job?.genai_profile;
     if (!job || !name) return null;
     if (name === 'mock' || byHand(name)) return 0;

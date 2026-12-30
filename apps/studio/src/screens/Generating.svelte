@@ -3,7 +3,7 @@
   import { onDestroy, untrack } from 'svelte';
   import { subscribeJob } from '@petpop/core';
   import { GlbView, PButton, PTitle, cx, fadeIn } from '@petpop/ui-svelte';
-  import { rerun } from '../stores/rerun';
+  import { rerun } from '../stores/spend';
   import { useSession } from '../stores/session.svelte';
   const s = useSession();
   const STAGES = [

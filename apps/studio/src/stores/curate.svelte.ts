@@ -3,7 +3,8 @@
 import { ApiFailure, StudioApi } from '@petpop/core';
 import { useConfirm } from './confirm.svelte';
 import { useProfiles } from './profiles.svelte';
-import type { Batch, ItemKind, LibraryItem, LibraryItemPatch, ReleaseInfo, ReviewDecision, Species } from '@petpop/core';
+import { firstRun } from './spend';
+import type { Batch, BatchCreate, ItemKind, LibraryItem, LibraryItemPatch, ReleaseInfo, ReviewDecision, Species } from '@petpop/core';
 
 /** Variants a batch can apply over each breed preset (PetSpec patches; every value is in the vocabulary). */
 export const VARIANTS: { label: string; title: string; patch: Record<string, unknown> }[] = [
@@ -82,19 +83,22 @@ class Curate {
     this.variants = on.length ? on : ['preset'];
   }
   async startBatch() {
-    const p = useProfiles();
-    const b = await this.run(() =>
-      StudioApi.createBatch({
-        species: this.species, breeds: this.breeds, seeds: this.seeds, first_seed: 1, genai_profile: p.choice, pipeline: p.pipeline, options: p.options,
-        variants: VARIANTS.filter((v) => this.variants.includes(v.label)).map((v) => ({ label: v.label, patch: v.patch })),
-      }),
-    );
+    const on = await useProfiles().chosen();
+    const body: BatchCreate = {
+      species: this.species, breeds: [...this.breeds], seeds: this.seeds, first_seed: 1, ...on,
+      variants: VARIANTS.filter((v) => this.variants.includes(v.label)).map((v) => ({ label: v.label, patch: v.patch })),
+    };
+    const figurines = body.breeds.length * body.variants!.length * this.seeds;
+    const some = `${figurines} figurine${figurines === 1 ? '' : 's'}`;
+    await firstRun(on, { title: `Generate ${some}?`, body: `This makes ${some}`, figurines }, () => this.createBatch(body));
+  }
+  private async createBatch(body: BatchCreate) {
+    const b = await this.run(() => StudioApi.createBatch(body));
     if (b) {
       this.batch = b;
       this.breeds = [];
       this.notice = `Batch started: ${b.summary.figurines} figurines`;
     }
-    return b;
   }
   async loadBatches() {
     // polled every few seconds: silent, so it never clears the notice or error the curator is reading

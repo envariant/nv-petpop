@@ -3,7 +3,7 @@ import { beforeEach, expect, test, vi } from 'vitest';
 import { PROFILES } from '../mocks/handlers';
 import { useConfirm } from './confirm.svelte';
 import { useProfiles } from './profiles.svelte';
-import { rerun } from './rerun';
+import { firstRun, rerun } from './spend';
 
 const confirm = useConfirm();
 beforeEach(() => {
@@ -44,4 +44,29 @@ test('one whose price cannot be told asks too', async () => {
 test('a finished one asks on a free profile, without a price', async () => {
   await rerun({ genai_profile: 'mock' }, 'Biscuit', true, vi.fn());
   expect(confirm.question?.body).toBe('It already finished. This makes a new figurine from the start on mock.');
+});
+
+const figure = { title: 'Make Biscuit?', body: 'This makes one figurine' };
+
+test.each(['mock', 'tripo-manual'])('a first run on %s starts straight away', async (genai_profile) => {
+  const run = vi.fn();
+  await firstRun({ genai_profile }, figure, run);
+  expect(run).toHaveBeenCalledOnce();
+  expect(confirm.question).toBeNull();
+});
+
+test('a paid batch asks with the price of all its figurines', async () => {
+  const run = vi.fn();
+  await firstRun({ genai_profile: 'tripo' }, { title: 'Generate 4 figurines?', body: 'This makes 4 figurines', figurines: 4 }, run);
+  expect(run).not.toHaveBeenCalled();
+  expect(confirm.question?.body).toBe('This makes 4 figurines on tripo. It spends about 180 API credits ($1.80).');
+});
+
+test('a first run asks when the profile list did not load', async () => {
+  vi.spyOn(StudioApi, 'profiles').mockRejectedValue(new Error('down'));
+  useProfiles().choice = null;
+  const run = vi.fn();
+  await firstRun(await useProfiles().chosen(), figure, run);
+  expect(run).not.toHaveBeenCalled();
+  expect(confirm.question?.body).toContain('may charge');
 });

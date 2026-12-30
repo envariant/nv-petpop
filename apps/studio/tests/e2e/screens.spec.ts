@@ -186,6 +186,54 @@ test('7 result: clay toggle, QR, send to print, tweak keeps the seed', async ({ 
   await expect(page.locator('[data-screen=generating]')).toBeVisible();
 });
 
+test('7b a paid service: a first figurine, its tweak and a batch say what they cost and ask first', async ({ page }) => {
+  // the Tripo API as if its key were set; the mock server still makes the figurine with stand-ins
+  await page.route('**/api/v1/studio/profiles', async (r) => {
+    const res = await r.fetch();
+    const o = await res.json();
+    return r.fulfill({ response: res, json: { ...o, items: o.items.map((p: object) => ({ ...p, ready: true, missing: [] })) } });
+  });
+  const made: string[] = [];
+  page.on('request', (r) => r.method() === 'POST' && /studio\/(jobs|batches)/.test(r.url()) && made.push(new URL(r.url()).pathname));
+  const confirm = page.getByTestId('confirm');
+
+  await signInHome(page);
+  await page.getByTestId('batch-breed-beagle').tap();
+  await page.getByTestId('seeds-plus').tap();
+  await page.getByTestId('profile-tripo').tap();
+  await page.getByTestId('start-batch').tap();
+  await expect(confirm).toContainText('2 figurines on tripo. It spends about 90 API credits ($0.90)');
+  await page.getByTestId('confirm-cancel').tap();
+  await expect(page.getByTestId('batch-picked-beagle')).toBeVisible(); // nothing started, nothing lost
+
+  await page.getByTestId('one-off').tap();
+  await page.getByTestId('species-dog').tap();
+  await page.getByTestId('breed-corgi_pembroke').tap();
+  await page.getByTestId('nav-next').tap();
+  await page.getByTestId('nav-next').tap();
+  await typeInto(page, 'name-text', 'Penny');
+  await page.getByTestId('nav-next').tap();
+  await expect(confirm).toContainText('about 45 API credits');
+  await page.getByTestId('confirm-cancel').tap();
+  await expect(page.locator('[data-screen=name]')).toBeVisible();
+  expect(made).toEqual([]);
+  await page.getByTestId('nav-next').tap();
+  await page.getByTestId('confirm-generate').tap();
+  await expect(page.locator('[data-screen=result]')).toBeVisible({ timeout: 60_000 });
+  expect(made).toHaveLength(1);
+
+  // a tweak runs where the original ran, whatever is picked now
+  await page.getByTestId('tweak').tap();
+  for (let i = 0; i < 2; i++) await page.getByTestId('nav-next').tap();
+  await page.getByTestId('profile-mock').tap();
+  await page.getByTestId('nav-next').tap();
+  await expect(confirm).toContainText('on tripo. It spends about 45 API credits');
+  expect(made).toHaveLength(1);
+  await page.getByTestId('confirm-generate').tap();
+  await expect(page.locator('[data-screen=generating]')).toBeVisible();
+  expect(made).toHaveLength(2);
+});
+
 test('8 generate: the batch spec builder counts breeds x variants x seeds and starts a batch', async ({ page }) => {
   await signInHome(page);
   await expect(page.getByTestId('start-batch')).toBeInViewport(); // always in view

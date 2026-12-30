@@ -1,5 +1,7 @@
 // Studio state (runes): the signed-in staff user and the one-off figurine flow (species to result).
 import { useProfiles } from './profiles.svelte';
+import type { JobRun } from './profiles.svelte';
+import { firstRun } from './spend';
 import { ApiFailure, StudioApi, applyPatch, clone, randomSeed, setPath, setStaffToken, specFromBreed } from '@petpop/core';
 import type { Breed, Job, ParseResponse, PetSpec, ProgressEvent, Species, StaffUser } from '@petpop/core';
 
@@ -158,13 +160,21 @@ class Session {
   setName(n: string) {
     if (this.spec) this.spec = { ...this.spec, pet_name: n.slice(0, 24) } as PetSpec;
   }
+  /** Make the figure: a new job on the chosen profile, or a tweak, which the server runs where the original ran. */
   async generate() {
     if (!this.spec) return;
     this.error = null;
-    const p = useProfiles();
+    const spec = clone(this.spec);
+    const of = this.tweakOf;
+    const on = of ? (this.job?.job_id === of ? this.job : null) : await useProfiles().chosen();
+    const name = (spec as { pet_name?: string }).pet_name ?? 'this figurine';
+    await firstRun(on, of
+      ? { title: `Make the tweaked ${name}?`, body: 'This makes a new figurine with your changes' }
+      : { title: `Make ${name}?`, body: 'This makes one figurine' }, () => this.create(spec, of, on));
+  }
+  private async create(spec: PetSpec, of: string | null, on: JobRun | null) {
     try {
-      const plain = clone(this.spec);
-      const created = this.tweakOf ? await StudioApi.tweak(this.tweakOf, tweakPatch(plain)) : await StudioApi.createJob(plain, p.choice, p.pipeline, p.options);
+      const created = of ? await StudioApi.tweak(of, tweakPatch(spec)) : await StudioApi.createJob(spec, on?.genai_profile, on?.pipeline, on?.options);
       this.follow(created.job_id);
     } catch (e) {
       this.error = e instanceof ApiFailure && (e.status === 409 || e.status === 422) ? String(e.detail) : 'Something went wrong. Please try again.';
